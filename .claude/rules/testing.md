@@ -25,3 +25,8 @@ paths:
 
 - Tìm phần tử theo vai trò hoặc nhãn, hạn chế `data-testid`.
 - Giá và đặt phòng phải có ca biên: khách mới nhận phòng đúng ngày khách cũ trả, qua tháng, qua năm, hai yêu cầu đặt cùng lúc.
+
+## Frontend
+- Phải có test: hook tự viết, hàm có logic trong `utils/`, và component có nhánh điều kiện, thao tác của người dùng hoặc lấy dữ liệu.
+- Không cần test component chỉ hiển thị hay hành vi của thư viện.
+- Thao tác bằng `user-event`, giả lập API bằng MSW. Không mock hàm trong `features/*/api/`, trừ khi test không thể chạy qua mạng giả.
