@@ -1,0 +1,42 @@
+lefthook: .bin/lefthook
+
+pre-commit:
+  parallel: true
+  jobs:
+    - name: secrets
+      run: .bin/gitleaks git --staged --redact --no-banner .
+    - name: backend
+      root: backend/
+      glob: "*.go"
+      exclude: ["**/*.gen.go", "**/db/*.go"]
+      group:
+        piped: true
+        jobs:
+          - name: format
+            run: ../.bin/golangci-lint fmt {staged_files}
+            stage_fixed: true
+          - name: lint
+            run: ../.bin/golangci-lint run ./...
+    - name: frontend
+      root: frontend/
+      group:
+        piped: true
+        jobs:
+          - name: lint
+            glob: "*.{ts,tsx,mjs}"
+            exclude: ["**/*.gen.ts"]
+            run: pnpm exec eslint --fix --max-warnings 0 {staged_files}
+            stage_fixed: true
+          - name: format
+            glob: "*.{ts,tsx,mjs,css,json,md}"
+            run: pnpm exec prettier --write --ignore-unknown {staged_files}
+            stage_fixed: true
+
+commit-msg:
+  jobs:
+    - name: conventional-commit
+      run: |
+        grep -qE '^((feat|fix|docs|style|refactor|perf|test|build|ci|chore|revert)(\([a-z0-9-]+\))?!?: .+|Merge |Revert |fixup! )' {1} || {
+          echo 'Commit cần theo dạng "feat(booking): mô tả".'
+          exit 1
+        }

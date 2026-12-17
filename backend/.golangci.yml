@@ -1,0 +1,137 @@
+version: "2"
+linters:
+  default: standard
+  enable:
+    - bodyclose
+    - contextcheck
+    - depguard
+    - errorlint
+    - gochecknoglobals
+    - gocritic
+    - gosec
+    - misspell
+    - nilerr
+    - noctx
+    - nolintlint
+    - revive
+    - rowserrcheck
+    - sloglint
+    - sqlclosecheck
+    - thelper
+    - unconvert
+    - unparam
+  settings:
+    nolintlint:
+      require-explanation: true
+      require-specific: true
+    sloglint:
+      attr-only: true
+      context: scope
+    depguard:
+      rules:
+        # Import một chiều: routes → handler → service → repository. models và phần dùng chung không biết các lớp này.
+        handler:
+          list-mode: lax
+          files: ["**/internal/handler/*.go", "!$test"]
+          deny:
+            - { pkg: github.com/jackc/pgx, desc: chỉ repository truy cập database }
+            - { pkg: database/sql, desc: chỉ repository truy cập database }
+            - { pkg: happy-home/backend/internal/database, desc: chỉ repository truy cập database }
+            - { pkg: happy-home/backend/internal/repository/db, desc: chỉ repository dùng code sqlc }
+            - { pkg: github.com/gin-gonic/gin, desc: handler theo interface sinh từ openapi.yaml }
+            - { pkg: happy-home/backend/internal/repository, desc: handler đi qua service }
+            - { pkg: happy-home/backend/internal/routes, desc: không import ngược lên routes }
+            - { pkg: happy-home/backend/internal/app, desc: không import ngược lên app }
+        service:
+          list-mode: lax
+          files: ["**/internal/service/*.go", "!$test"]
+          deny:
+            - { pkg: net/http, desc: service không biết HTTP }
+            - { pkg: github.com/gin-gonic/gin, desc: service không biết HTTP }
+            - { pkg: happy-home/backend/internal/api, desc: service không biết HTTP }
+            - { pkg: happy-home/backend/internal/problem, desc: service không biết HTTP }
+            - { pkg: happy-home/backend/internal/middleware, desc: service không biết HTTP }
+            - { pkg: happy-home/backend/internal/routes, desc: service không biết HTTP }
+            - { pkg: happy-home/backend/internal/handler, desc: service không import ngược lên handler }
+            - { pkg: happy-home/backend/internal/app, desc: service không import ngược lên app }
+            - { pkg: github.com/jackc/pgx, desc: chỉ repository truy cập database }
+            - { pkg: database/sql, desc: chỉ repository truy cập database }
+            - { pkg: happy-home/backend/internal/database, desc: chỉ repository truy cập database }
+            - { pkg: happy-home/backend/internal/repository/db, desc: chỉ repository dùng code sqlc }
+        repository:
+          list-mode: lax
+          files: ["**/internal/repository/*.go", "!$test"]
+          deny:
+            - { pkg: net/http, desc: repository không biết HTTP }
+            - { pkg: github.com/gin-gonic/gin, desc: repository không biết HTTP }
+            - { pkg: happy-home/backend/internal/api, desc: repository không biết HTTP }
+            - { pkg: happy-home/backend/internal/problem, desc: repository không biết HTTP }
+            - { pkg: happy-home/backend/internal/middleware, desc: repository không biết HTTP }
+            - { pkg: happy-home/backend/internal/routes, desc: repository không biết HTTP }
+            - { pkg: happy-home/backend/internal/handler, desc: repository không import ngược lên handler }
+            - { pkg: happy-home/backend/internal/app, desc: repository không import ngược lên app }
+            - { pkg: happy-home/backend/internal/service, desc: không import ngược lên service }
+        middleware:
+          list-mode: lax
+          files: ["**/internal/middleware/*.go", "!$test"]
+          deny:
+            - { pkg: github.com/jackc/pgx, desc: chỉ repository truy cập database }
+            - { pkg: database/sql, desc: chỉ repository truy cập database }
+            - { pkg: happy-home/backend/internal/database, desc: chỉ repository truy cập database }
+            - { pkg: happy-home/backend/internal/repository/db, desc: chỉ repository dùng code sqlc }
+            - { pkg: happy-home/backend/internal/repository, desc: middleware đi qua service }
+            - { pkg: happy-home/backend/internal/handler, desc: middleware không biết handler }
+            - { pkg: happy-home/backend/internal/routes, desc: không import ngược lên routes }
+            - { pkg: happy-home/backend/internal/app, desc: không import ngược lên app }
+        models:
+          list-mode: lax
+          files: ["**/internal/models/*.go", "!$test"]
+          deny:
+            - { pkg: happy-home/backend/internal, desc: models không import lớp khác }
+            - { pkg: github.com/gin-gonic/gin, desc: models không biết HTTP }
+            - { pkg: github.com/jackc/pgx, desc: models không biết database }
+        shared:
+          list-mode: lax
+          files:
+            - "**/internal/config/*.go"
+            - "**/internal/database/*.go"
+            - "**/internal/logs/*.go"
+            - "**/internal/requestid/*.go"
+            - "!$test"
+          deny:
+            - { pkg: happy-home/backend/internal/app, desc: phần dùng chung không biết các lớp trên }
+            - { pkg: happy-home/backend/internal/routes, desc: phần dùng chung không biết các lớp trên }
+            - { pkg: happy-home/backend/internal/handler, desc: phần dùng chung không biết các lớp trên }
+            - { pkg: happy-home/backend/internal/middleware, desc: phần dùng chung không biết các lớp trên }
+            - { pkg: happy-home/backend/internal/service, desc: phần dùng chung không biết các lớp trên }
+            - { pkg: happy-home/backend/internal/repository, desc: phần dùng chung không biết các lớp trên }
+            - { pkg: happy-home/backend/internal/problem, desc: phần dùng chung không biết HTTP }
+            - { pkg: github.com/gin-gonic/gin, desc: phần dùng chung không biết HTTP }
+        problem:
+          list-mode: lax
+          files: ["**/internal/problem/*.go", "!$test"]
+          deny:
+            - { pkg: happy-home/backend/internal/app, desc: problem không biết các lớp trên }
+            - { pkg: happy-home/backend/internal/routes, desc: problem không biết các lớp trên }
+            - { pkg: happy-home/backend/internal/handler, desc: problem không biết các lớp trên }
+            - { pkg: happy-home/backend/internal/middleware, desc: problem không biết các lớp trên }
+            - { pkg: happy-home/backend/internal/service, desc: problem không biết các lớp trên }
+            - { pkg: happy-home/backend/internal/repository, desc: problem không biết các lớp trên }
+            - { pkg: happy-home/backend/internal/database, desc: problem không biết các lớp trên }
+  exclusions:
+    generated: strict
+    presets: [std-error-handling]
+    rules:
+      # contextcheck không nhận ra context nằm trong gin.Context của middleware.
+      - linters: [contextcheck]
+        text: New->
+issues:
+  # Hiện mọi lỗi trên cùng một dòng, để lỗi ranh giới không bị lỗi khác che.
+  uniq-by-line: false
+formatters:
+  enable: [gofumpt, goimports]
+  settings:
+    gofumpt:
+      module-path: happy-home/backend
+    goimports:
+      local-prefixes: [happy-home/backend]

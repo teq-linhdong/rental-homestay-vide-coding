@@ -1,0 +1,64 @@
+name: happy-home
+
+services:
+  postgres:
+    image: postgres:18-alpine
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-happyhome}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-happyhome}
+      POSTGRES_DB: ${POSTGRES_DB:-happyhome}
+    ports: ["127.0.0.1:${POSTGRES_PORT:-5433}:5432"]
+    volumes: ["postgres-data:/var/lib/postgresql"]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $$POSTGRES_USER -d $$POSTGRES_DB"]
+      interval: 2s
+      timeout: 3s
+      retries: 30
+
+  migrate:
+    profiles: [full]
+    build: ./backend
+    command: ["/migrate"]
+    environment: &api-environment
+      DATABASE_URL: postgres://${POSTGRES_USER:-happyhome}:${POSTGRES_PASSWORD:-happyhome}@postgres:5432/${POSTGRES_DB:-happyhome}?sslmode=disable
+      LOG_LEVEL: ${LOG_LEVEL:-info}
+    depends_on:
+      postgres: { condition: service_healthy }
+
+  api:
+    profiles: [full]
+    build: ./backend
+    environment: *api-environment
+    ports: ["127.0.0.1:${API_PORT:-8080}:8080"]
+    depends_on:
+      migrate: { condition: service_completed_successfully }
+
+  web:
+    profiles: [full]
+    build: ./frontend
+    environment:
+      API_INTERNAL_URL: http://api:8080
+    ports: ["127.0.0.1:${WEB_PORT:-3000}:3000"]
+    depends_on: [api]
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://127.0.0.1:3000/"]
+      interval: 2s
+      timeout: 3s
+      retries: 30
+
+  # API giả từ hợp đồng. Chạy bằng Docker để Prism không nằm trong thư viện của frontend.
+  mock-api:
+    profiles: [mock]
+    image: stoplight/prism:5
+    # Image này bị lỗi khi chạy nhiều tiến trình.
+    command: ["mock", "--multiprocess", "false", "--host", "0.0.0.0", "/openapi.yaml"]
+    volumes: ["./backend/openapi.yaml:/openapi.yaml:ro"]
+    ports: ["127.0.0.1:4010:4010"]
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://127.0.0.1:4010/livez"]
+      interval: 2s
+      timeout: 5s
+      retries: 30
+
+volumes:
+  postgres-data:

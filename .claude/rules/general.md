@@ -1,0 +1,27 @@
+# Quy định chung
+
+Lý do của các quyết định nằm ở `docs/design.md`. Nếu yêu cầu mới trái với tài liệu đó, nêu ra và hỏi trước khi làm; khi đã đổi quyết định thì cập nhật tài liệu trong cùng thay đổi.
+
+## Phạm vi
+- Source code chỉ nằm trong `backend/` và `frontend/`. Thư mục gốc chỉ chứa cấu hình dùng chung.
+- Không thêm thư viện hay hạ tầng mới nếu chưa có nhu cầu cụ thể. Khi thêm, nói rõ lý do.
+- Không tự chọn câu trả lời cho mục "Câu hỏi còn mở" trong design doc. Hãy hỏi.
+
+## Chất lượng
+- Chạy `make check` trước khi báo hoàn thành. Nếu không chạy được hoặc có lỗi, nói rõ.
+- Không tắt rule lint, bỏ qua test hay dùng `--no-verify` để qua kiểm tra. Nếu thật sự cần tắt một rule, chỉ tắt đúng dòng đó và ghi lý do.
+- Không sửa tay code sinh tự động. Sửa nguồn rồi chạy `make generate`.
+
+## Dữ liệu
+- Tiền VND: số nguyên, đơn vị đồng. Không dùng số thực.
+- Ngày nhận và trả phòng: kiểu `date`, dạng `YYYY-MM-DD`, không kèm giờ hay múi giờ.
+- Mốc thời gian hệ thống: `timestamptz`, lưu UTC, hiển thị theo `Asia/Ho_Chi_Minh`.
+- Khoảng ngày ở không tính ngày trả phòng: `[check_in, check_out)`.
+
+## Bảo mật
+- Không commit secret. Biến môi trường mới phải có trong `.env.example` với giá trị mẫu.
+- Không ghi log mật khẩu, token, số điện thoại hay email của khách.
+
+## Git
+- Commit theo Conventional Commits: `feat(booking): ...`, `fix(room): ...`.
+- Không push thẳng lên `main`.

@@ -1,0 +1,12 @@
+.bin/
+.env
+.env.*
+!.env.example
+.DS_Store
+node_modules/
+.next/
+next-env.d.ts
+*.tsbuildinfo
+coverage/
+playwright-report/
+test-results/

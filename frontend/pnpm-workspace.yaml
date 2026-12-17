@@ -1,0 +1,3 @@
+# Không chạy script cài đặt của thư viện, trừ khi được cho phép ở đây.
+strictDepBuilds: true
+allowBuilds: {}

@@ -1,0 +1,75 @@
+openapi: 3.0.3
+info:
+  title: Happy Home API
+  version: 0.1.0
+  description: Hợp đồng chung giữa frontend và backend. API nghiệp vụ nằm dưới /api/v1.
+servers:
+  - url: /
+tags:
+  - name: health
+    description: Trạng thái hệ thống, chỉ dùng nội bộ
+paths:
+  /livez:
+    get:
+      operationId: getLiveness
+      summary: Tiến trình còn chạy
+      tags: [health]
+      responses:
+        "200":
+          $ref: "#/components/responses/Healthy"
+  /readyz:
+    get:
+      operationId: getReadiness
+      summary: Sẵn sàng phục vụ, gồm cả kết nối database
+      tags: [health]
+      responses:
+        "200":
+          $ref: "#/components/responses/Healthy"
+        "503":
+          $ref: "#/components/responses/ServiceUnavailable"
+components:
+  responses:
+    Healthy:
+      description: Hoạt động bình thường
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/HealthStatus"
+          example:
+            status: ok
+    ServiceUnavailable:
+      description: Một thành phần phụ thuộc không phản hồi
+      content:
+        application/problem+json:
+          schema:
+            $ref: "#/components/schemas/Problem"
+          example:
+            type: about:blank
+            title: Service Unavailable
+            status: 503
+            detail: Không kết nối được database
+  schemas:
+    HealthStatus:
+      type: object
+      additionalProperties: false
+      required: [status]
+      properties:
+        status:
+          type: string
+          enum: [ok]
+    Problem:
+      description: Định dạng lỗi theo RFC 9457
+      type: object
+      required: [type, title, status]
+      properties:
+        type:
+          type: string
+        title:
+          type: string
+        status:
+          type: integer
+          format: int32
+        detail:
+          type: string
+        requestId:
+          type: string
