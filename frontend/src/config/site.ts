@@ -5,9 +5,9 @@ export type NavItem = { label: string; href: string };
 type NavGroup = { title: string; items: NavItem[] };
 
 // Thông tin liên hệ thật chưa có. Giá trị null hiện thành "Đang cập nhật".
-type Contact = { address: string | null; phone: string | null };
+type Contact = { address: string | null; phone: string | null; mapUrl: string | null };
 
-const contact: Contact = { address: null, phone: null };
+const contact: Contact = { address: null, phone: null, mapUrl: null };
 
 const mainNav: NavItem[] = [
   { label: "Trang chủ", href: paths.home },

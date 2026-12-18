@@ -14,7 +14,7 @@ Import một chiều: phần dùng chung → `features` → `app`.
 - Phần dùng chung không chứa nghiệp vụ cụ thể như phòng hay đặt phòng.
 - Không tạo barrel file (`index.ts` gom export). Import thẳng file cần dùng.
 - Dùng đường dẫn tuyệt đối `@/`.
-- Tính năng chỉ tạo thư mục con khi cần: `api/`, `components/`, `hooks/`, `types/`, `utils/`.
+- Tính năng chỉ tạo thư mục con khi cần: `api/`, `components/`, `hooks/`, `mocks/` (giai đoạn 2), `types/`, `utils/`.
 
 ## Component
 - Mặc định là Server Component. Chỉ thêm `"use client"` ở component nhỏ nhất cần tương tác.
