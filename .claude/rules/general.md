@@ -17,6 +17,7 @@ Lý do của các quyết định nằm ở `docs/design.md`. Nếu yêu cầu m
 - Ngày nhận và trả phòng: kiểu `date`, dạng `YYYY-MM-DD`, không kèm giờ hay múi giờ.
 - Mốc thời gian hệ thống: `timestamptz`, lưu UTC, hiển thị theo `Asia/Ho_Chi_Minh`.
 - Khoảng ngày ở không tính ngày trả phòng: `[check_in, check_out)`.
+- Một chủ có nhiều cơ sở, mỗi cơ sở nhiều phòng. Cơ sở trong code, database và API gọi là `branch`, trên URL là `co-so`.
 
 ## Bảo mật
 - Không commit secret. Biến môi trường mới phải có trong `.env.example` với giá trị mẫu.

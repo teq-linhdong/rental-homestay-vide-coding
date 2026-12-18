@@ -5,7 +5,8 @@ import { BookingSteps } from "@/features/home/components/booking-steps";
 import { HomeCta } from "@/features/home/components/home-cta";
 import { HomeFaq } from "@/features/home/components/home-faq";
 import { HomeHero } from "@/features/home/components/home-hero";
-import { HomeLocation } from "@/features/home/components/home-location";
+import { getBranches } from "@/features/rooms/api/get-rooms";
+import { BranchList } from "@/features/rooms/components/branch-list";
 import {
   FeaturedRooms,
   FeaturedRoomsHeader,
@@ -15,10 +16,12 @@ import { RoomSearchForm } from "@/features/rooms/components/room-search-form";
 
 const SEARCH_ID = "tim-phong";
 
-export default function HomePage() {
+export default async function HomePage() {
+  const branches = await getBranches();
+
   return (
     <>
-      <HomeHero search={<RoomSearchForm id={SEARCH_ID} />} />
+      <HomeHero search={<RoomSearchForm id={SEARCH_ID} branches={branches} />} />
       <PageContainer className="items-stretch gap-14 md:gap-20">
         <section aria-labelledby="phong-noi-bat" className="flex flex-col gap-5 md:gap-6">
           <FeaturedRoomsHeader headingId="phong-noi-bat" />
@@ -27,7 +30,7 @@ export default function HomePage() {
           </Suspense>
         </section>
         <BookingSteps />
-        <HomeLocation />
+        <BranchList headingId="cac-co-so" />
         <HomeFaq />
         <HomeCta searchId={SEARCH_ID} />
       </PageContainer>

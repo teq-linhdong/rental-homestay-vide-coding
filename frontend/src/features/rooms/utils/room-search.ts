@@ -5,15 +5,24 @@ import { parseIsoDate } from "@/utils/date";
 export const MAX_GUESTS = 6;
 export const DEFAULT_GUESTS = 2;
 
-/** Tham số tìm phòng trên URL: /phong?nhan=YYYY-MM-DD&tra=YYYY-MM-DD&khach=2 */
+/** Tham số tìm phòng trên URL: /phong?co-so=ho-tay&nhan=YYYY-MM-DD&tra=YYYY-MM-DD&khach=2 */
 export type RoomSearch = {
+  /** Slug cơ sở; không có nghĩa là mọi cơ sở. */
+  branch?: string | undefined;
   checkIn?: string | undefined;
   checkOut?: string | undefined;
   guests?: number | undefined;
 };
 
-/** Giá trị đang nhập trong form; ô trống là "". */
-export type RoomSearchInput = { checkIn: string; checkOut: string; guests: string };
+/** Giá trị đang nhập trong form; ô trống là "". `branch` rỗng là mọi cơ sở. */
+export type RoomSearchInput = {
+  branch?: string;
+  checkIn: string;
+  checkOut: string;
+  guests: string;
+};
+
+const SLUG_PATTERN = /^[a-z0-9-]+$/;
 
 export type RoomSearchErrors = Partial<Record<"checkIn" | "checkOut", string>>;
 
@@ -49,11 +58,12 @@ export function validateRoomSearch(input: RoomSearchInput, today: string): RoomS
   }
 
   const guests = z.coerce.number().int().min(1).max(MAX_GUESTS).safeParse(input.guests);
+  const branch = input.branch && SLUG_PATTERN.test(input.branch) ? input.branch : undefined;
 
   if (Object.keys(errors).length > 0) return { isValid: false, errors };
   return {
     isValid: true,
-    search: { checkIn, checkOut, guests: guests.success ? guests.data : undefined },
+    search: { branch, checkIn, checkOut, guests: guests.success ? guests.data : undefined },
   };
 }
 
@@ -76,7 +86,7 @@ export const DEFAULT_SORT: RoomSort = "gia-tang";
 
 /**
  * Bộ lọc của trang danh sách phòng, đọc từ URL:
- * /phong?nhan=&tra=&khach=&gia=&tien-nghi=ban-cong,bon-tam&xep=
+ * /phong?co-so=&nhan=&tra=&khach=&gia=&tien-nghi=ban-cong,bon-tam&xep=
  */
 export type RoomListSearch = RoomSearch & {
   price?: PriceRange | undefined;
@@ -93,6 +103,7 @@ function firstValue(value: unknown): unknown {
 }
 
 const urlSchema = z.object({
+  "co-so": z.preprocess(firstValue, z.string().regex(SLUG_PATTERN).optional().catch(undefined)),
   nhan: z.preprocess(firstValue, z.iso.date().optional().catch(undefined)),
   tra: z.preprocess(firstValue, z.iso.date().optional().catch(undefined)),
   khach: z.preprocess(
@@ -113,7 +124,7 @@ const urlSchema = z.object({
       .optional()
       .catch(undefined)
       .transform((value) => [
-        ...new Set((value ?? "").split(",").filter((slug) => /^[a-z0-9-]+$/.test(slug))),
+        ...new Set((value ?? "").split(",").filter((slug) => SLUG_PATTERN.test(slug))),
       ]),
   ),
   xep: z.preprocess(
@@ -133,6 +144,7 @@ export function parseRoomListSearch(params: SearchParams): RoomListSearch {
   const hasDates = checkIn !== null && checkOut !== null && checkOut.isAfter(checkIn, "day");
 
   return {
+    branch: data["co-so"],
     checkIn: hasDates ? data.nhan : undefined,
     checkOut: hasDates ? data.tra : undefined,
     guests: data.khach,
@@ -151,6 +163,7 @@ type RoomListQueryInput = RoomSearch & {
 
 export function toRoomListQuery(search: RoomListQueryInput): string {
   const params = new URLSearchParams();
+  if (search.branch) params.set("co-so", search.branch);
   if (search.checkIn) params.set("nhan", search.checkIn);
   if (search.checkOut) params.set("tra", search.checkOut);
   if (search.guests !== undefined) params.set("khach", String(search.guests));
@@ -161,4 +174,9 @@ export function toRoomListQuery(search: RoomListQueryInput): string {
   if (search.sort && search.sort !== DEFAULT_SORT) params.set("xep", search.sort);
   // Giữ dấu phẩy dễ đọc trên URL.
   return params.toString().replaceAll("%2C", ",");
+}
+
+/** Cơ sở đang chọn trong danh sách đã có; slug không còn tồn tại thì coi như mọi cơ sở. */
+export function findBranch<T extends { slug: string }>(branches: T[], slug: string | undefined) {
+  return slug === undefined ? undefined : branches.find((branch) => branch.slug === slug);
 }

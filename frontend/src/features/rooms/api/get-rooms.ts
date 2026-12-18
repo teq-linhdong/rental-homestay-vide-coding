@@ -1,7 +1,12 @@
 import "server-only";
 
-import { mockAmenities, mockBookedRoomSlugs, mockRooms } from "@/features/rooms/mocks/rooms";
-import type { Amenity, RoomListItem } from "@/features/rooms/types/room";
+import {
+  mockAmenities,
+  mockBookedRoomSlugs,
+  mockBranches,
+  mockRooms,
+} from "@/features/rooms/mocks/rooms";
+import type { Amenity, Branch, RoomListItem } from "@/features/rooms/types/room";
 import type { RoomListSearch } from "@/features/rooms/utils/room-search";
 import { countNights } from "@/utils/date";
 
@@ -29,4 +34,9 @@ export async function getRooms(search: RoomListSearch): Promise<RoomListItem[]> 
 /** Tiện nghi để lọc nhanh. Việc 3.2 đổi sang gọi API. */
 export async function getAmenities(): Promise<Amenity[]> {
   return Promise.resolve([...mockAmenities]);
+}
+
+/** Các cơ sở, theo thứ tự hiển thị. Việc 3.2 đổi sang gọi API. */
+export async function getBranches(): Promise<Branch[]> {
+  return Promise.resolve([...mockBranches]);
 }

@@ -3,13 +3,28 @@
 
 export type RoomImage = { url: string; alt: string };
 
+/** Cơ sở: một địa chỉ có nhiều phòng. */
+export type Branch = {
+  slug: string;
+  name: string;
+  /** Quận, huyện; hiện trên thẻ phòng cho gọn. */
+  district: string;
+  address: string;
+  /** Link Google Maps, null khi chưa có. */
+  mapUrl: string | null;
+};
+
+/** Phần thông tin cơ sở đi kèm mỗi phòng. */
+export type RoomBranch = Pick<Branch, "slug" | "name" | "district">;
+
 /** Tiện nghi dùng để lọc; `slug` nằm trên URL, `label` để hiển thị. */
 export type Amenity = { slug: string; label: string };
 
 export type RoomSummary = {
   slug: string;
-  /** Mã phòng hiển thị, như "P.201". */
+  /** Mã phòng hiển thị, như "P.201"; chỉ duy nhất trong một cơ sở. */
   code: string;
+  branch: RoomBranch;
   name: string;
   maxGuests: number;
   /** Diện tích m², null khi chưa có số liệu. */

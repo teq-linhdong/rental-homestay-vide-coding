@@ -27,21 +27,21 @@ Nhãn **[GĐ]** là giả định chưa được chốt, xem [bảng giả đị
   *Xong khi:* mọi trang dùng chung khung, dùng được bằng bàn phím.
   *Hiện tại:* đã xong trên nhánh `feat/ui-design-and-shell`, chờ PR merge. Component cơ bản sau đó được thay bằng bản shadcn/ui, xem [design.md mục 11](../design.md#thư-viện-giao-diện-chốt-ngày-2026-12-18).
 
-- [ ] **2.4 Trang chủ:** ảnh giới thiệu, ô tìm theo ngày và số khách, phòng nổi bật, vị trí, lời mời đặt phòng.
+- [ ] **2.4 Trang chủ:** ảnh giới thiệu, ô tìm theo cơ sở, ngày và số khách, phòng nổi bật, các cơ sở, lời mời đặt phòng.
   *Xong khi:* tìm kiếm dẫn sang danh sách với đúng bộ lọc.
-  *Hiện tại:* đã xong trên nhánh `feat/ui-design-and-shell` với dữ liệu mock, chờ PR merge. Ô tìm dùng Select và bộ chọn khoảng ngày custom; E2E đi hết luồng tìm phòng. `/phong` còn trả 404 cho tới 2.5.
+  *Hiện tại:* đã xong trên nhánh `feat/ui-design-and-shell` với dữ liệu mock, chờ PR merge. Ô tìm dùng Select và bộ chọn khoảng ngày custom; E2E đi hết luồng tìm phòng. `/phong` còn trả 404 cho tới 2.5. Ngày 2026-12-18 thêm ô cơ sở và khối "Các cơ sở" thay khối vị trí một địa chỉ.
 
-- [ ] **2.5 Danh sách phòng:** thẻ phòng, bộ lọc, sắp xếp; trạng thái đang tải, trống, lỗi.
+- [ ] **2.5 Danh sách phòng:** thẻ phòng, bộ lọc (có cơ sở), sắp xếp; trạng thái đang tải, trống, lỗi.
   *Xong khi:* bộ lọc nằm trên URL, tải lại hay chia sẻ link vẫn giữ nguyên.
-  *Hiện tại:* đã xong trên nhánh `feat/ui-design-and-shell` với dữ liệu mock, chờ PR merge. Bố cục đã đổi theo trang tham khảo: thanh tìm kiếm dính đầu trang, cột bộ lọc giá và tiện nghi (máy tính), nút mở bảng trượt Tiện nghi / Giá / Sắp xếp (điện thoại), thẻ phòng nằm ngang có tổng tiền hoặc "đã kín"; trạng thái đang tải, trống, lỗi. E2E kiểm tra tải lại vẫn giữ bộ lọc. Mock chưa lọc hay sắp xếp thật. `/phong/[slug]` còn trả 404 cho tới 2.6.
+  *Hiện tại:* đã xong trên nhánh `feat/ui-design-and-shell` với dữ liệu mock, chờ PR merge. Bố cục đã đổi theo trang tham khảo: thanh tìm kiếm dính đầu trang, cột bộ lọc giá và tiện nghi (máy tính), nút mở bảng trượt Tiện nghi / Giá / Sắp xếp (điện thoại), thẻ phòng nằm ngang có cơ sở, tổng tiền hoặc "đã kín"; lọc theo cơ sở trong ô tìm kiếm; trạng thái đang tải, trống, lỗi. E2E kiểm tra tải lại vẫn giữ bộ lọc. Mock chưa lọc hay sắp xếp thật. `/phong/[slug]` còn trả 404 cho tới 2.6.
 
-- [ ] **2.6 Chi tiết phòng** **[GĐ]**: thư viện ảnh, tiện nghi, nội quy, bản đồ, lịch chọn ngày, khung giá.
+- [ ] **2.6 Chi tiết phòng** **[GĐ]**: thư viện ảnh, tiện nghi, nội quy, cơ sở và bản đồ của cơ sở, lịch chọn ngày, khung giá.
   *Xong khi:* ngày kín không chọn được; khách mới nhận phòng được đúng ngày khách cũ trả.
 
 - [ ] **2.7 Form đặt phòng** **[GĐ]**: thông tin khách, xem lại đơn, trang xác nhận có mã đơn. Dùng React Hook Form và Zod.
   *Xong khi:* lỗi nhập hiện ngay cạnh ô; xử lý được trường hợp "phòng vừa có người đặt"; bấm hai lần không gửi hai đơn.
 
-- [ ] **2.8 Trang nội dung:** giới thiệu, liên hệ, câu hỏi thường gặp, chính sách hủy, chính sách bảo mật.
+- [ ] **2.8 Trang nội dung:** giới thiệu, liên hệ (địa chỉ và bản đồ từng cơ sở), câu hỏi thường gặp, chính sách hủy, chính sách bảo mật.
   *Xong khi:* đủ trang, phần chưa có nội dung thật được đánh dấu rõ.
 
 ## Hoàn thiện

@@ -4,10 +4,11 @@ export type NavItem = { label: string; href: string };
 
 type NavGroup = { title: string; items: NavItem[] };
 
-// Thông tin liên hệ thật chưa có. Giá trị null hiện thành "Đang cập nhật".
-type Contact = { address: string | null; phone: string | null; mapUrl: string | null };
+// Thông tin liên hệ chung, thật chưa có. Giá trị null hiện thành "Đang cập nhật".
+// Địa chỉ và bản đồ thuộc từng cơ sở, không nằm ở đây.
+type Contact = { phone: string | null };
 
-const contact: Contact = { address: null, phone: null, mapUrl: null };
+const contact: Contact = { phone: null };
 
 const mainNav: NavItem[] = [
   { label: "Trang chủ", href: paths.home },

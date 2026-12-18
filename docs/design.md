@@ -8,7 +8,7 @@ Tài liệu này ghi **quyết định và lý do**. Quy định khi viết code
 
 ## 1. Mục tiêu
 
-Happy Home là trang web giới thiệu và cho thuê phòng homestay của **một chủ, nhiều phòng** (chốt ngày 2026-12-17). Hệ thống chỉ có khách và admin, không có vai trò chủ nhà, duyệt tin, hoa hồng hay đối soát.
+Happy Home là trang web giới thiệu và cho thuê phòng homestay của **một chủ, nhiều cơ sở, mỗi cơ sở nhiều phòng** (chốt một chủ ngày 2026-12-17, nhiều cơ sở ngày 2026-12-18). Cơ sở là một địa chỉ có nhiều phòng; trong code và API gọi là `branch`, trên URL là `co-so`. Hệ thống chỉ có khách và admin, không có vai trò chủ nhà, duyệt tin, hoa hồng hay đối soát.
 
 Giai đoạn 1 tạo một source base sạch, có lint, type và test chặn lỗi tự động, để các giai đoạn sau chỉ cần làm theo khuôn có sẵn.
 
@@ -198,12 +198,12 @@ Chỉ học bố cục và cách sắp xếp thông tin. Không chép logo, ản
 Những phần lấy theo:
 
 - **Trang chủ:** ảnh lớn có ô tìm kiếm nổi đè lên ảnh, thẻ phòng nổi bật, khối giải thích cách thuê và giá, các bước đặt phòng, lời mời đặt phòng.
-- **Danh sách phòng:** thẻ có mã phòng, tên, số khách, diện tích, nhãn tiện nghi và giá từng đêm; lọc nhanh theo nhãn như ban công, bồn tắm.
+- **Danh sách phòng:** thẻ có mã phòng, tên, cơ sở, số khách, diện tích, nhãn tiện nghi và giá từng đêm; lọc theo cơ sở và theo nhãn như ban công, bồn tắm.
 - **Chi tiết phòng:** thư viện ảnh, nhãn tiện nghi, bảng giá theo ngày trong tuần, tiện ích trong phòng, chính sách tóm tắt, phòng khác. Trên máy tính có khung giá và nút đặt dính bên phải.
 - **Đặt phòng:** các bước có đánh số, tổng tiền luôn hiện.
 - Câu hỏi thường gặp ngay trên trang. Đánh giá của khách để sau ra mắt, theo [plan/](plan/README.md#sau-ra-mắt).
 
-**Không theo Lahomes ở những điểm còn là giả định** (xem bảng ở [plan/](plan/README.md#giả-định-đang-dùng)): thuê theo giờ, theo tháng, nhiều cơ sở và thanh toán bằng QR. Nếu muốn có, cần chốt lại câu hỏi tương ứng trước.
+**Không theo Lahomes ở những điểm còn là giả định** (xem bảng ở [plan/](plan/README.md#giả-định-đang-dùng)): thuê theo giờ, theo tháng và thanh toán bằng QR. Nếu muốn có, cần chốt lại câu hỏi tương ứng trước.
 
 ### Bố cục (việc 2.2, duyệt ngày 2026-12-18)
 
@@ -212,7 +212,7 @@ Bản vẽ cho máy tính và điện thoại lưu trong repo ở [docs/ui/](ui/
 | Trang | Đường dẫn | Việc |
 |---|---|---|
 | Trang chủ | `/` | 2.4 |
-| Danh sách phòng | `/phong?nhan=&tra=&khach=&gia=&tien-nghi=&xep=` | 2.5 |
+| Danh sách phòng | `/phong?co-so=&nhan=&tra=&khach=&gia=&tien-nghi=&xep=` | 2.5 |
 | Chi tiết phòng | `/phong/[slug]` | 2.6 |
 | Đặt phòng, bước 1–2 | `/dat-phong?phong=&nhan=&tra=&khach=` | 2.7 |
 | Đã gửi, bước 3 | `/dat-phong/da-gui/[ma]` | 2.7 |
@@ -221,14 +221,20 @@ Bản vẽ cho máy tính và điện thoại lưu trong repo ở [docs/ui/](ui/
 
 - **Đường dẫn tiếng Việt không dấu** vì khách tìm bằng tiếng Việt. API vẫn giữ tên tiếng Anh như `/api/v1/rooms`.
 - **Điện thoại:** ô tìm kiếm thu gọn thành một nút, chạm vào mở bảng chọn ngày từ dưới lên.
-- **Bộ lọc danh sách phòng nằm trên URL** (việc 2.5): `nhan`, `tra` dạng `YYYY-MM-DD`; `khach` 1–6; `gia` là `duoi-500`, `500-800` hoặc `tren-800`; `tien-nghi` là các slug cách nhau bằng dấu phẩy; `xep` là `gia-tang` (mặc định, không ghi lên URL), `gia-giam` hoặc `rong-nhat`. Giá trị sai bị bỏ qua thay vì báo lỗi, để link cũ hay gõ tay vẫn mở được; hai ngày chỉ giữ khi đủ cả hai và ngày trả sau ngày nhận. Ngày và số khách đổi khi bấm "Tìm phòng"; giá, tiện nghi và cách sắp xếp đổi URL mà không cuộn lên đầu trang.
+- **Bộ lọc danh sách phòng nằm trên URL** (việc 2.5): `co-so` là slug của một cơ sở, không có nghĩa là mọi cơ sở; `nhan`, `tra` dạng `YYYY-MM-DD`; `khach` 1–6; `gia` là `duoi-500`, `500-800` hoặc `tren-800`; `tien-nghi` là các slug cách nhau bằng dấu phẩy; `xep` là `gia-tang` (mặc định, không ghi lên URL), `gia-giam` hoặc `rong-nhat`. Giá trị sai bị bỏ qua thay vì báo lỗi, để link cũ hay gõ tay vẫn mở được; hai ngày chỉ giữ khi đủ cả hai và ngày trả sau ngày nhận. Cơ sở, ngày và số khách đổi khi bấm "Tìm phòng"; giá, tiện nghi và cách sắp xếp đổi URL mà không cuộn lên đầu trang.
 - **Bố cục danh sách phòng (chốt ngày 2026-12-18, khác bản vẽ trong `docs/ui/`):** bố cục tham khảo trang danh sách phòng của một chuỗi homestay khác, chỉ lấy cách sắp xếp, không lấy nhận diện thương hiệu.
-  - Thanh tìm kiếm chỉ có ngày và số khách, dính ở đầu trang khi cuộn. Trên điện thoại nó thu gọn thành nút mở bảng trượt.
+  - Thanh tìm kiếm có cơ sở, ngày và số khách, dính ở đầu trang khi cuộn. Trên điện thoại nó thu gọn thành nút mở bảng trượt.
   - Máy tính (từ `lg`): cột "Bộ lọc" bên trái gồm giá mỗi đêm (chọn một) và tiện nghi (chọn nhiều). Chọn đến đâu URL đổi đến đó. Ô sắp xếp nằm bên phải tiêu đề.
   - Dưới `lg`: hàng ba nút "Tiện nghi", "Giá", "Sắp xếp", mỗi nút mở một bảng trượt. Lựa chọn chỉ áp dụng khi bấm "Áp dụng". Nút hiện số bộ lọc đang chọn.
   - Danh sách một cột. Từ `md`, thẻ nằm ngang với ảnh bên trái. Trên ảnh có nhãn "Còn phòng" hoặc "Đã kín" khi khách đã chọn ngày. Thẻ có mã, tên, ô sức chứa và diện tích kèm icon, nhãn tiện nghi, giá và nút "Xem phòng".
   - Giá lọc theo ba khoảng có sẵn thay vì thanh kéo, vì ba khoảng ghi lên URL gọn hơn và dễ chia sẻ hơn.
-  - Không có bộ lọc theo cơ sở, đánh giá sao hay nút yêu thích. Lọc theo cơ sở chờ câu hỏi mở "một hay nhiều cơ sở"; hai phần còn lại nằm ngoài phạm vi.
+  - Không có đánh giá sao hay nút yêu thích, vì nằm ngoài phạm vi.
+- **Nhiều cơ sở trên giao diện (chốt ngày 2026-12-18):**
+  - Ô tìm kiếm ở trang chủ và trang danh sách có ô "Cơ sở" đứng đầu, chọn một cơ sở hoặc "Tất cả cơ sở". Chọn một vì khách thường đã biết muốn ở khu nào; muốn so sánh thì để "Tất cả cơ sở".
+  - Thẻ phòng hiện tên cơ sở và quận. Phòng vẫn có đường dẫn riêng `/phong/[slug]`, slug là duy nhất trên mọi cơ sở. Mã phòng như "P.201" chỉ duy nhất trong một cơ sở.
+  - Trang chủ thay khối "Vị trí" một địa chỉ bằng khối "Các cơ sở": mỗi cơ sở có địa chỉ, nút mở bản đồ và liên kết sang `/phong?co-so=`.
+  - Footer bỏ dòng địa chỉ chung, chỉ giữ số điện thoại chung. Địa chỉ từng cơ sở nằm ở khối "Các cơ sở" và trang liên hệ.
+  - Chưa có trang riêng cho từng cơ sở; khi cần thì thêm `/co-so/[slug]`.
 - **Thanh điều hướng dưới trên điện thoại:** Trang chủ, Phòng, Tìm phòng (nút nổi ở giữa), Câu hỏi, Liên hệ. Ẩn ở chi tiết phòng và đặt phòng, nơi thanh giá và nút đặt nằm cuối màn hình thay chỗ. Không có mục "Đơn của tôi" như Lahomes vì chưa có tài khoản khách.
 - **Đặt phòng 3 bước:** thông tin khách, xem lại, đã gửi kèm mã đơn. Lỗi "phòng vừa có người đặt" giữ nguyên thông tin đã nhập.
 
@@ -284,13 +290,12 @@ Giai đoạn 2 dựng giao diện trước, chưa có hợp đồng API. Để k
 - Trang lấy dữ liệu qua hàm trong `features/<tính năng>/api/`, khai báo `async` như lời gọi API thật. Giai đoạn 2 hàm này trả dữ liệu mock; khi có API thì thay ruột hàm bằng lời gọi qua `lib/api-client`, giữ nguyên chữ ký.
 - Kiểu dữ liệu tạm viết tay ở `features/<tính năng>/types/`, đặt tên trường theo dự kiến của API (tiếng Anh, tiền là số nguyên đồng, ngày `YYYY-MM-DD`). Khi có kiểu sinh từ hợp đồng thì xóa kiểu tạm, lỗi biên dịch sẽ chỉ ra chỗ lệch.
 - Đầu mỗi file mock ghi `// MOCK: thay bằng API ở việc 3.x` để tìm lại bằng `grep -r "MOCK:"`.
-- Mock không giả lập logic như lọc, sắp xếp hay tính lịch trống. Riêng các trường trả lời theo truy vấn được điền bằng phép tính đơn giản để giao diện có số liệu hợp lý: danh sách phòng có tổng tiền bằng giá đêm × số đêm, và một phòng luôn "đã kín" khi khách chọn ngày. Giai đoạn này duyệt giao diện, chưa duyệt logic.
+- Mock không giả lập logic như lọc, sắp xếp hay tính lịch trống. Riêng các trường trả lời theo truy vấn được điền bằng phép tính đơn giản để giao diện có số liệu hợp lý: danh sách phòng có tổng tiền bằng giá đêm × số đêm, và một phòng luôn "đã kín" khi khách chọn ngày. Chọn một cơ sở vẫn thấy phòng của mọi cơ sở, vì mock không lọc. Giai đoạn này duyệt giao diện, chưa duyệt logic.
 
 ## 12. Câu hỏi còn mở
 
 | Câu hỏi | Cần trước | Đề xuất |
 |---|---|---|
-| Các phòng nằm ở một hay nhiều cơ sở? | Giai đoạn 2 | Một cơ sở; nếu nhiều thì cần thêm trang và bộ lọc theo cơ sở |
 | Thuê theo đêm, giờ hay tháng? | Giai đoạn 2 | Theo đêm |
 | Admin duyệt hay thanh toán online? | Giai đoạn 2 | Admin duyệt |
 | Có song ngữ không? | Giai đoạn 2 | Chưa có đề xuất, tùy tệp khách |

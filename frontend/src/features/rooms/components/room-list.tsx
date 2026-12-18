@@ -56,6 +56,8 @@ function describeResult(search: RoomListSearch, count: number): string {
 }
 
 export function RoomListEmpty({ search }: { search: RoomListSearch }) {
+  // Chỉ dùng slug để biết có lọc cơ sở hay không; tên cơ sở đã hiện ở tiêu đề.
+  const place = search.branch ? " ở cơ sở này" : "";
   const range =
     search.checkIn && search.checkOut
       ? ` từ ${formatDate(search.checkIn).slice(0, 5)} đến ${formatDate(search.checkOut).slice(0, 5)}`
@@ -65,8 +67,9 @@ export function RoomListEmpty({ search }: { search: RoomListSearch }) {
     <Card role="status" className="gap-3 p-6 shadow-none">
       <h2 className="text-lg font-semibold">Không còn phòng trống</h2>
       <p className="text-muted-foreground">
-        Không có phòng phù hợp{range} cho {search.guests ?? DEFAULT_GUESTS} khách. Thử đổi ngày hoặc
-        bỏ bớt bộ lọc.
+        Không có phòng phù hợp{place}
+        {range} cho {search.guests ?? DEFAULT_GUESTS} khách. Thử đổi ngày, chọn cơ sở khác hoặc bỏ
+        bớt bộ lọc.
       </p>
       <Link
         href={paths.rooms}

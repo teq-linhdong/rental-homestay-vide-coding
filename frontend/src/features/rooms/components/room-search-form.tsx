@@ -27,6 +27,8 @@ import { cn } from "@/utils/cn";
 import { todayInVietnam } from "@/utils/date";
 
 const guestOptions = Array.from({ length: MAX_GUESTS }, (_, index) => index + 1);
+/** Giá trị của lựa chọn "Tất cả cơ sở"; không ghi lên URL. */
+const ALL_BRANCHES = "tat-ca";
 
 /**
  * - `hero`: ô nổi trên ảnh ở trang chủ.
@@ -35,8 +37,11 @@ const guestOptions = Array.from({ length: MAX_GUESTS }, (_, index) => index + 1)
  */
 type Layout = "hero" | "bar" | "sheet";
 
+type BranchOption = { slug: string; name: string };
+
 type RoomSearchFormProps = {
   id?: string;
+  branches: BranchOption[];
   layout?: Layout;
   /** Bộ lọc đang có trên URL; giá, tiện nghi và cách sắp xếp được giữ nguyên khi gửi form. */
   defaultSearch?: RoomListSearch;
@@ -49,9 +54,10 @@ function readField(form: FormData, name: string): string {
   return typeof value === "string" ? value : "";
 }
 
-/** Ô tìm phòng theo ngày và số khách, dẫn sang danh sách phòng với bộ lọc trên URL. */
+/** Ô tìm phòng theo cơ sở, ngày và số khách, dẫn sang danh sách phòng với bộ lọc trên URL. */
 export function RoomSearchForm({
   id,
+  branches,
   layout = "hero",
   defaultSearch,
   onSubmitted,
@@ -65,8 +71,10 @@ export function RoomSearchForm({
   function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     const form = new FormData(event.currentTarget);
+    const branch = readField(form, "co-so");
     const result = validateRoomSearch(
       {
+        branch: branch === ALL_BRANCHES ? "" : branch,
         checkIn: readField(form, "nhan"),
         checkOut: readField(form, "tra"),
         guests: readField(form, "khach"),
@@ -89,8 +97,40 @@ export function RoomSearchForm({
     onSubmitted?.();
   }
 
+  const branchField = (
+    <Field
+      className={cn(
+        "gap-1.5",
+        layout !== "bar" && "col-span-2",
+        layout === "hero" && "lg:col-span-1",
+      )}
+    >
+      <FieldLabel htmlFor={`${id ?? layout}-co-so`}>Cơ sở</FieldLabel>
+      <Select
+        name="co-so"
+        defaultValue={
+          defaultSearch?.branch && branches.some((item) => item.slug === defaultSearch.branch)
+            ? defaultSearch.branch
+            : ALL_BRANCHES
+        }
+      >
+        <SelectTrigger id={`${id ?? layout}-co-so`}>
+          <SelectValue />
+        </SelectTrigger>
+        <SelectContent>
+          <SelectItem value={ALL_BRANCHES}>Tất cả cơ sở</SelectItem>
+          {branches.map((item) => (
+            <SelectItem key={item.slug} value={item.slug}>
+              {item.name}
+            </SelectItem>
+          ))}
+        </SelectContent>
+      </Select>
+    </Field>
+  );
+
   const guests = (
-    <Field className={cn("gap-1.5", layout === "hero" && "col-span-2 md:col-span-1")}>
+    <Field className={cn("gap-1.5", layout === "hero" && "col-span-2 lg:col-span-1")}>
       <FieldLabel htmlFor={`${id ?? layout}-khach`}>Số khách</FieldLabel>
       <Select name="khach" defaultValue={String(defaultSearch?.guests ?? DEFAULT_GUESTS)}>
         <SelectTrigger id={`${id ?? layout}-khach`}>
@@ -119,12 +159,13 @@ export function RoomSearchForm({
       className={cn(
         "grid w-full items-start gap-3",
         layout === "hero" &&
-          "scroll-mt-24 grid-cols-2 rounded-xl bg-card p-4 shadow-lg md:grid-cols-[1fr_1fr_1fr_auto]",
-        layout === "bar" && "grid-cols-[1fr_1fr_0.8fr_auto]",
+          "scroll-mt-24 grid-cols-2 rounded-xl bg-card p-4 shadow-lg md:grid-cols-4 lg:grid-cols-[1.2fr_1fr_1fr_0.8fr_auto]",
+        layout === "bar" && "grid-cols-[1.1fr_1fr_1fr_0.8fr_auto]",
         layout === "sheet" && "grid-cols-2",
         className,
       )}
     >
+      {branchField}
       <DateRangePicker
         fromName="nhan"
         toName="tra"
@@ -135,14 +176,14 @@ export function RoomSearchForm({
         errors={{ from: errors.checkIn, to: errors.checkOut }}
         onChange={() => setErrors({})}
         isInline={layout === "sheet"}
-        className={layout === "sheet" ? "col-span-2" : "md:col-span-2"}
+        className="col-span-2"
       />
       {guests}
       <Button
         type="submit"
         size="lg"
         className={cn(
-          layout === "hero" && "col-span-2 md:col-span-1 md:mt-6.5 md:h-12",
+          layout === "hero" && "col-span-2 md:mt-6.5 md:h-12 lg:col-span-1",
           layout === "bar" && "mt-6.5 h-12",
           layout === "sheet" && "col-span-2 mt-2",
         )}

@@ -53,3 +53,21 @@ test("thẻ phòng dẫn sang trang chi tiết", async ({ page }) => {
   await page.getByRole("link", { name: "Phòng Ban Công" }).click();
   await expect(page).toHaveURL(/\/phong\/phong-ban-cong$/);
 });
+
+test("trang chủ dẫn sang phòng của một cơ sở, tải lại vẫn giữ cơ sở", async ({
+  page,
+  isMobile,
+}) => {
+  await page.goto("/");
+  await page.getByRole("link", { name: "Xem phòng ở Cầu Giấy" }).click();
+
+  await expect(page).toHaveURL(/\/phong\?co-so=cau-giay$/);
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Phòng tại cơ sở Cầu Giấy");
+
+  await page.reload();
+  if (isMobile) {
+    await expect(page.getByRole("button", { name: /Cơ sở Cầu Giấy/ })).toBeVisible();
+  } else {
+    await expect(page.getByRole("combobox", { name: "Cơ sở" })).toHaveText("Cầu Giấy");
+  }
+});

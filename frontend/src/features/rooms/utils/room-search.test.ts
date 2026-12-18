@@ -1,6 +1,11 @@
 import { describe, expect, it } from "vitest";
 
-import { parseRoomListSearch, toRoomListQuery, validateRoomSearch } from "./room-search";
+import {
+  findBranch,
+  parseRoomListSearch,
+  toRoomListQuery,
+  validateRoomSearch,
+} from "./room-search";
 
 const today = "2026-12-18";
 
@@ -10,6 +15,16 @@ describe("validateRoomSearch", () => {
       isValid: true,
       search: { checkIn: undefined, checkOut: undefined, guests: 2 },
     });
+  });
+
+  it("giữ slug cơ sở; rỗng hay sai dạng thì là mọi cơ sở", () => {
+    const branchOf = (branch: string) => {
+      const result = validateRoomSearch({ branch, checkIn: "", checkOut: "", guests: "2" }, today);
+      return result.isValid ? result.search.branch : "lỗi";
+    };
+    expect(branchOf("ho-tay")).toBe("ho-tay");
+    expect(branchOf("")).toBeUndefined();
+    expect(branchOf("Hồ Tây")).toBeUndefined();
   });
 
   it("nhận khoảng ngày qua năm", () => {
@@ -101,10 +116,11 @@ describe("toRoomListQuery", () => {
 describe("parseRoomListSearch", () => {
   it("đọc đủ bộ lọc từ URL, và ghi lại ra đúng URL ban đầu", () => {
     const url =
-      "nhan=2026-12-31&tra=2027-01-02&khach=3&gia=tren-800&tien-nghi=ban-cong,bep&xep=rong-nhat";
+      "co-so=ho-tay&nhan=2026-12-31&tra=2027-01-02&khach=3&gia=tren-800&tien-nghi=ban-cong,bep&xep=rong-nhat";
     const search = parseRoomListSearch(Object.fromEntries(new URLSearchParams(url)));
 
     expect(search).toEqual({
+      branch: "ho-tay",
       checkIn: "2026-12-31",
       checkOut: "2027-01-02",
       guests: 3,
@@ -117,6 +133,7 @@ describe("parseRoomListSearch", () => {
 
   it("URL trống thì không lọc và sắp xếp mặc định", () => {
     expect(parseRoomListSearch({})).toEqual({
+      branch: undefined,
       checkIn: undefined,
       checkOut: undefined,
       guests: undefined,
@@ -129,12 +146,14 @@ describe("parseRoomListSearch", () => {
   it("bỏ qua giá trị sai thay vì báo lỗi", () => {
     expect(
       parseRoomListSearch({
+        "co-so": "Hồ Tây",
         khach: "99",
         gia: "re-nhat",
         "tien-nghi": "ban-cong,,BEP,ban-cong,<script>",
         xep: "ngau-nhien",
       }),
     ).toMatchObject({
+      branch: undefined,
       guests: undefined,
       price: undefined,
       amenities: ["ban-cong"],
@@ -155,5 +174,15 @@ describe("parseRoomListSearch", () => {
 
   it("lấy giá trị đầu khi một tham số lặp lại", () => {
     expect(parseRoomListSearch({ khach: ["4", "2"] }).guests).toBe(4);
+  });
+});
+
+describe("findBranch", () => {
+  const branches = [{ slug: "ho-tay" }, { slug: "cau-giay" }];
+
+  it("tìm cơ sở theo slug; không có hoặc slug lạ thì là mọi cơ sở", () => {
+    expect(findBranch(branches, "cau-giay")).toEqual({ slug: "cau-giay" });
+    expect(findBranch(branches, "da-dong-cua")).toBeUndefined();
+    expect(findBranch(branches, undefined)).toBeUndefined();
   });
 });

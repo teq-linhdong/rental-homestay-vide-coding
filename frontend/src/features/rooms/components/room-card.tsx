@@ -1,4 +1,4 @@
-import { ArrowRightIcon, MaximizeIcon, UsersIcon } from "lucide-react";
+import { ArrowRightIcon, MapPinIcon, MaximizeIcon, UsersIcon } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
 
@@ -79,6 +79,10 @@ export function RoomCard({ room, stay = null, orientation = "vertical" }: RoomCa
               {room.name}
             </Link>
           </h3>
+          <p className="flex items-center gap-1.5 text-sm text-primary-deep">
+            <MapPinIcon aria-hidden="true" className="size-4 shrink-0" />
+            Cơ sở {room.branch.name} · {room.branch.district}
+          </p>
         </div>
         <ul
           aria-label="Thông tin phòng"

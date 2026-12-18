@@ -4,7 +4,7 @@ import { Suspense } from "react";
 
 import { PageContainer } from "@/components/layouts/page-container";
 import { paths } from "@/config/paths";
-import { getAmenities } from "@/features/rooms/api/get-rooms";
+import { getAmenities, getBranches } from "@/features/rooms/api/get-rooms";
 import { RoomFilterBar } from "@/features/rooms/components/room-filter-bar";
 import { RoomFilterSidebar } from "@/features/rooms/components/room-filter-sidebar";
 import { RoomList, RoomListSkeleton } from "@/features/rooms/components/room-list";
@@ -12,16 +12,20 @@ import { RoomListTitle } from "@/features/rooms/components/room-list-title";
 import { RoomSearchForm } from "@/features/rooms/components/room-search-form";
 import { RoomSearchSheet } from "@/features/rooms/components/room-search-sheet";
 import { RoomSortSelect } from "@/features/rooms/components/room-sort-select";
-import { parseRoomListSearch, toRoomListQuery } from "@/features/rooms/utils/room-search";
+import {
+  findBranch,
+  parseRoomListSearch,
+  toRoomListQuery,
+} from "@/features/rooms/utils/room-search";
 
 export const metadata: Metadata = {
   title: "Danh sách phòng",
-  description: "Xem các phòng còn trống theo ngày, số khách, giá và tiện nghi.",
+  description: "Xem các phòng còn trống theo cơ sở, ngày, số khách, giá và tiện nghi.",
 };
 
 export default async function RoomsPage({ searchParams }: PageProps<"/phong">) {
   const search = parseRoomListSearch(await searchParams);
-  const amenities = await getAmenities();
+  const [amenities, branches] = await Promise.all([getAmenities(), getBranches()]);
   // Đổi bộ lọc thì dựng lại các ô theo URL mới và hiện khung chờ cho danh sách.
   const query = toRoomListQuery(search);
 
@@ -30,10 +34,16 @@ export default async function RoomsPage({ searchParams }: PageProps<"/phong">) {
       <div className="sticky top-0 z-10 border-b bg-background/95 backdrop-blur">
         <div className="mx-auto flex max-w-[1200px] flex-col gap-2 px-4 py-3 md:px-6">
           <div className="md:hidden">
-            <RoomSearchSheet key={query} search={search} />
+            <RoomSearchSheet key={query} search={search} branches={branches} />
           </div>
           <div className="hidden rounded-2xl border bg-card p-3 shadow-sm md:block">
-            <RoomSearchForm key={query} layout="bar" id="tim-phong" defaultSearch={search} />
+            <RoomSearchForm
+              key={query}
+              layout="bar"
+              id="tim-phong"
+              branches={branches}
+              defaultSearch={search}
+            />
           </div>
           <div className="lg:hidden">
             <RoomFilterBar key={query} amenities={amenities} search={search} />
@@ -59,7 +69,7 @@ export default async function RoomsPage({ searchParams }: PageProps<"/phong">) {
             </ol>
           </nav>
           <div className="flex flex-wrap items-center justify-between gap-3">
-            <RoomListTitle search={search} />
+            <RoomListTitle search={search} branch={findBranch(branches, search.branch)} />
             <div className="hidden lg:block">
               <RoomSortSelect search={search} />
             </div>

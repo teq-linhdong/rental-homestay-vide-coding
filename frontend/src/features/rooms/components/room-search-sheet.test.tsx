@@ -21,6 +21,11 @@ afterEach(() => {
 
 const setupUser = () => userEvent.setup({ advanceTimers: vi.advanceTimersByTime });
 
+const branches = [
+  { slug: "ho-tay", name: "Hồ Tây" },
+  { slug: "cau-giay", name: "Cầu Giấy" },
+];
+
 const search: RoomListSearch = {
   checkIn: "2026-12-20",
   checkOut: "2026-12-22",
@@ -32,7 +37,7 @@ const search: RoomListSearch = {
 
 it("điện thoại: nút tóm tắt mở bảng, đổi ngày rồi xem phòng, giữ giá, tiện nghi và sắp xếp", async () => {
   const user = setupUser();
-  render(<RoomSearchSheet search={{ ...search, price: "duoi-500" }} />);
+  render(<RoomSearchSheet search={{ ...search, price: "duoi-500" }} branches={branches} />);
 
   const summary = screen.getByRole("button", { name: /20\/12 – 22\/12 · 3 khách/ });
   await user.click(summary);
@@ -51,7 +56,7 @@ it("điện thoại: nút tóm tắt mở bảng, đổi ngày rồi xem phòng,
 
 it("máy tính: thanh tìm kiếm điền sẵn ngày và số khách hiện tại, đổi số khách rồi tìm", async () => {
   const user = setupUser();
-  render(<RoomSearchForm layout="bar" defaultSearch={search} />);
+  render(<RoomSearchForm layout="bar" branches={branches} defaultSearch={search} />);
 
   expect(screen.getByRole("button", { name: /Nhận phòng/ })).toHaveAccessibleName(
     "Nhận phòng 20/12/2026",
@@ -62,5 +67,21 @@ it("máy tính: thanh tìm kiếm điền sẵn ngày và số khách hiện t�
 
   expect(push).toHaveBeenCalledWith(
     "/phong?nhan=2026-12-20&tra=2026-12-22&khach=2&tien-nghi=bon-tam&xep=gia-giam",
+  );
+});
+
+it("điện thoại: nút tóm tắt hiện cơ sở đang chọn, đổi cơ sở trong bảng rồi xem phòng", async () => {
+  const user = setupUser();
+  render(<RoomSearchSheet search={{ ...search, branch: "ho-tay" }} branches={branches} />);
+
+  const summary = screen.getByRole("button", { name: /Cơ sở Hồ Tây/ });
+  await user.click(summary);
+  const sheet = await screen.findByRole("dialog", { name: "Tìm phòng trống" });
+  await user.click(within(sheet).getByRole("combobox", { name: "Cơ sở" }));
+  await user.click(await screen.findByRole("option", { name: "Cầu Giấy" }));
+  await user.click(within(sheet).getByRole("button", { name: "Xem phòng" }));
+
+  expect(push).toHaveBeenCalledWith(
+    "/phong?co-so=cau-giay&nhan=2026-12-20&tra=2026-12-22&khach=3&tien-nghi=bon-tam&xep=gia-giam",
   );
 });

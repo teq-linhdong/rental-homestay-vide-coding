@@ -27,7 +27,6 @@ Thư mục này ghi **việc cần làm và thứ tự**, mỗi giai đoạn m�
 |---|---|
 | Thuê theo đêm | Theo giờ: đổi cách lưu lịch, tính giá và bộ chọn ngày (2.6, 2.7, 3.0, 3.3, 3.4) |
 | Khách gửi yêu cầu, admin duyệt | Thanh toán online: thêm cổng thanh toán, hoàn tiền và tài khoản merchant (2.7, 3.0, 3.5) |
-| Một cơ sở | Nhiều cơ sở: thêm bảng, trang và bộ lọc (2.5, 3.0, 3.2) |
 | Chỉ tiếng Việt | Song ngữ: nên làm từ 2.3, vì thêm sau phải sửa mọi trang |
 | Đơn chờ duyệt giữ chỗ 12 giờ | Chỉ đổi một cấu hình (3.5) |
 

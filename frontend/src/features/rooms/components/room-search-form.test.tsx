@@ -22,10 +22,14 @@ afterEach(() => {
 
 const setupUser = () => userEvent.setup({ advanceTimers: vi.advanceTimersByTime });
 const search = () => screen.getByRole("button", { name: "Tìm phòng trống" });
+const branches = [
+  { slug: "ho-tay", name: "Hồ Tây" },
+  { slug: "cau-giay", name: "Cầu Giấy" },
+];
 
 it("dẫn sang danh sách phòng với ngày và số khách trên URL", async () => {
   const user = setupUser();
-  render(<RoomSearchForm />);
+  render(<RoomSearchForm branches={branches} />);
 
   await user.click(screen.getByRole("button", { name: /Nhận phòng/ }));
   await user.click(await screen.findByRole("button", { name: /ngày 31 tháng 12 năm 2026/ }));
@@ -39,7 +43,7 @@ it("dẫn sang danh sách phòng với ngày và số khách trên URL", async (
 
 it("không chọn ngày thì vẫn tìm với số khách mặc định", async () => {
   const user = setupUser();
-  render(<RoomSearchForm />);
+  render(<RoomSearchForm branches={branches} />);
 
   await user.click(search());
 
@@ -48,7 +52,7 @@ it("không chọn ngày thì vẫn tìm với số khách mặc định", async 
 
 it("chỉ chọn ngày nhận thì báo lỗi cạnh ô ngày trả, chọn tiếp thì lỗi biến mất", async () => {
   const user = setupUser();
-  render(<RoomSearchForm />);
+  render(<RoomSearchForm branches={branches} />);
 
   await user.click(screen.getByRole("button", { name: /Nhận phòng/ }));
   await user.click(await screen.findByRole("button", { name: /ngày 20 tháng 12 năm 2026/ }));
@@ -65,4 +69,29 @@ it("chỉ chọn ngày nhận thì báo lỗi cạnh ô ngày trả, chọn ti�
   expect(screen.queryByText("Chọn ngày trả phòng")).not.toBeInTheDocument();
   await user.click(search());
   expect(push).toHaveBeenCalledWith("/phong?nhan=2026-12-20&tra=2026-12-21&khach=2");
+});
+
+it("chọn cơ sở thì ghi cơ sở lên URL; mặc định là tất cả cơ sở", async () => {
+  const user = setupUser();
+  render(<RoomSearchForm branches={branches} />);
+
+  const branch = screen.getByRole("combobox", { name: "Cơ sở" });
+  expect(branch).toHaveTextContent("Tất cả cơ sở");
+
+  await user.click(branch);
+  await user.click(await screen.findByRole("option", { name: "Cầu Giấy" }));
+  await user.click(search());
+
+  expect(push).toHaveBeenCalledWith("/phong?co-so=cau-giay&khach=2");
+});
+
+it("cơ sở trên URL không còn tồn tại thì ô hiện tất cả cơ sở", () => {
+  render(
+    <RoomSearchForm
+      branches={branches}
+      defaultSearch={{ branch: "da-dong-cua", amenities: [], sort: "gia-tang" }}
+    />,
+  );
+
+  expect(screen.getByRole("combobox", { name: "Cơ sở" })).toHaveTextContent("Tất cả cơ sở");
 });

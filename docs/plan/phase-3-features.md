@@ -10,7 +10,8 @@ Nhãn **[GĐ]** là giả định chưa được chốt, xem [bảng giả đị
 **Chốt trước khi bắt đầu:** quy tắc giá, cọc và hủy; thời gian giữ chỗ; có bán trên Airbnb, Booking không.
 
 - [ ] **3.0 Hợp đồng API cho phía khách** **[GĐ]** *(dời từ 2.1)*
-  - `GET /api/v1/rooms`: danh sách, lọc theo ngày, số khách, giá, tiện nghi
+  - `GET /api/v1/branches`: danh sách cơ sở, địa chỉ, bản đồ
+  - `GET /api/v1/rooms`: danh sách, lọc theo cơ sở, ngày, số khách, giá, tiện nghi
   - `GET /api/v1/rooms/{slug}`: chi tiết, ảnh, tiện nghi, nội quy
   - `GET /api/v1/rooms/{slug}/availability`: các ngày đã kín
   - `GET /api/v1/rooms/{slug}/quote`: giá theo từng đêm và tổng tiền
@@ -30,8 +31,8 @@ Nhãn **[GĐ]** là giả định chưa được chốt, xem [bảng giả đị
   *Xong khi:* mỗi phần có test. Làm chung PR với 3.2 nếu nhỏ, để có chỗ dùng thật.
 
 - [ ] **3.2 Phòng** *(cần 3.1)*
-  - Bảng `rooms`, `room_images`, `amenities`, `room_amenities`; dữ liệu mẫu cho máy phát triển
-  - API danh sách và chi tiết; trang chủ, danh sách và chi tiết bỏ mock, chuyển sang dữ liệu thật
+  - Bảng `branches` (cơ sở), `rooms` (có `branch_id`; `slug` duy nhất toàn hệ thống, mã phòng duy nhất trong một cơ sở), `room_images`, `amenities`, `room_amenities`; dữ liệu mẫu cho máy phát triển
+  - API cơ sở, danh sách và chi tiết phòng; trang chủ, danh sách và chi tiết bỏ mock, chuyển sang dữ liệu thật
 
   *Xong khi:* lọc đúng với Postgres thật; phòng đang ẩn không lộ ra API.
 
@@ -78,7 +79,7 @@ Nhãn **[GĐ]** là giả định chưa được chốt, xem [bảng giả đị
   *Xong khi:* mỗi thay đổi ghi lại ai làm, lúc nào; dùng được trên điện thoại.
 
 - [ ] **3.8 Admin: phòng và giá** *(cần 3.6)*
-  - Thêm, sửa, ẩn phòng; tải và sắp xếp ảnh; sửa giá
+  - Thêm, sửa, ẩn cơ sở và phòng; tải và sắp xếp ảnh; sửa giá
   - Cần chọn nơi lưu ảnh trước khi làm
 
   *Xong khi:* đổi giá không làm thay đổi đơn cũ; chỉ nhận đúng loại và dung lượng ảnh cho phép.

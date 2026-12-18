@@ -1,5 +1,31 @@
-// MOCK: thay bằng API ở việc 3.2. Tên, số liệu và giá là dữ liệu giả để dựng giao diện.
-import type { Amenity, RoomSummary } from "@/features/rooms/types/room";
+// MOCK: thay bằng API ở việc 3.2. Cơ sở, tên, số liệu và giá là dữ liệu giả để dựng giao diện.
+import type { Amenity, Branch, RoomSummary } from "@/features/rooms/types/room";
+
+export const mockBranches = [
+  {
+    slug: "ho-tay",
+    name: "Hồ Tây",
+    district: "Tây Hồ",
+    address: "[Số nhà, đường], Tây Hồ, Hà Nội",
+    mapUrl: null,
+  },
+  {
+    slug: "hoan-kiem",
+    name: "Hoàn Kiếm",
+    district: "Hoàn Kiếm",
+    address: "[Số nhà, đường], Hoàn Kiếm, Hà Nội",
+    mapUrl: null,
+  },
+  {
+    slug: "cau-giay",
+    name: "Cầu Giấy",
+    district: "Cầu Giấy",
+    address: "[Số nhà, đường], Cầu Giấy, Hà Nội",
+    mapUrl: null,
+  },
+] as const satisfies readonly Branch[];
+
+const [hoTay, hoanKiem, cauGiay] = mockBranches;
 
 export const mockAmenities = [
   { slug: "ban-cong", label: "Ban công" },
@@ -15,6 +41,7 @@ export const mockRooms: RoomSummary[] = [
   {
     slug: "phong-ban-cong",
     code: "P.201",
+    branch: hoTay,
     name: "Phòng Ban Công",
     maxGuests: 2,
     areaM2: 25,
@@ -25,6 +52,7 @@ export const mockRooms: RoomSummary[] = [
   {
     slug: "phong-bon-tam",
     code: "P.301",
+    branch: hoanKiem,
     name: "Phòng Bồn Tắm",
     maxGuests: 3,
     areaM2: 30,
@@ -35,6 +63,7 @@ export const mockRooms: RoomSummary[] = [
   {
     slug: "phong-gia-dinh",
     code: "P.401",
+    branch: cauGiay,
     name: "Phòng Gia Đình",
     maxGuests: 4,
     areaM2: 40,
@@ -45,6 +74,7 @@ export const mockRooms: RoomSummary[] = [
   {
     slug: "phong-cua-so",
     code: "P.202",
+    branch: hoTay,
     name: "Phòng Cửa Sổ",
     maxGuests: 2,
     areaM2: 22,

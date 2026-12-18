@@ -5,16 +5,16 @@ import { site } from "@/config/site";
 const pending = "Đang cập nhật";
 
 export function SiteFooter() {
-  const { address, phone } = site.contact;
+  const { phone } = site.contact;
 
   return (
     <footer className="mt-auto bg-primary-deep text-primary-deep-foreground">
       <div className="mx-auto grid max-w-[1200px] gap-8 px-4 py-10 md:grid-cols-3 md:px-6 md:py-12">
         <div className="flex flex-col gap-2">
           <p className="text-lg font-bold">{site.name}</p>
-          <p>Địa chỉ: {address ?? pending}</p>
+          <p>Hệ thống homestay nhiều cơ sở.</p>
           <p>
-            Điện thoại:{" "}
+            Hotline:{" "}
             {phone ? (
               <a href={`tel:${phone}`} className="underline">
                 {phone}
