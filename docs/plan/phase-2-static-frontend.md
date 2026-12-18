@@ -45,6 +45,7 @@ Nhãn **[GĐ]** là giả định chưa được chốt, xem [bảng giả đị
 
 - [ ] **2.8 Trang nội dung:** giới thiệu, liên hệ (địa chỉ và bản đồ từng cơ sở), câu hỏi thường gặp, chính sách hủy, chính sách bảo mật.
   *Xong khi:* đủ trang, phần chưa có nội dung thật được đánh dấu rõ.
+  *Hiện tại:* đã xong trên nhánh `feat/ui-design-and-shell`, chờ PR merge. Đủ năm trang: `/gioi-thieu`, `/lien-he` (số điện thoại chung và địa chỉ, bản đồ từng cơ sở), `/cau-hoi-thuong-gap`, `/chinh-sach/huy-phong`, `/chinh-sach/bao-mat`, dùng chung khung `ContentPage` ở `features/content`. Mỗi trang có ghi chú "Bản nháp" và chữ trong ngoặc vuông là chỗ chờ nội dung thật. Chính sách bảo mật chỉ viết sẵn những gì form đặt phòng thu thập, phần còn lại chờ chủ nhà. Trang chủ lấy 3 câu đầu từ cùng danh sách câu hỏi. Bản đồ chưa có, đang là chỗ giữ; liên hệ hiện "Đang cập nhật" khi chưa có số điện thoại.
 
 ## Hoàn thiện
 

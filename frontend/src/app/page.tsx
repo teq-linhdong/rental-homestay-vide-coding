@@ -1,6 +1,8 @@
 import { Suspense } from "react";
 
 import { PageContainer } from "@/components/layouts/page-container";
+import { FaqList } from "@/features/content/components/faq-list";
+import { faqItems } from "@/features/content/utils/faq-items";
 import { BookingSteps } from "@/features/home/components/booking-steps";
 import { HomeCta } from "@/features/home/components/home-cta";
 import { HomeFaq } from "@/features/home/components/home-faq";
@@ -15,6 +17,7 @@ import {
 import { RoomSearchForm } from "@/features/rooms/components/room-search-form";
 
 const SEARCH_ID = "tim-phong";
+const HOME_FAQ_COUNT = 3;
 
 export default async function HomePage() {
   const branches = await getBranches();
@@ -31,7 +34,9 @@ export default async function HomePage() {
         </section>
         <BookingSteps />
         <BranchList headingId="cac-co-so" />
-        <HomeFaq />
+        <HomeFaq>
+          <FaqList items={faqItems.slice(0, HOME_FAQ_COUNT)} />
+        </HomeFaq>
         <HomeCta searchId={SEARCH_ID} />
       </PageContainer>
     </>
