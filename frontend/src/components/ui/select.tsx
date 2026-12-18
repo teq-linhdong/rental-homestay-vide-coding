@@ -1,6 +1,6 @@
 "use client";
 
-// Từ shadcn/ui (CLI 4.24). Đã chỉnh: rộng hết khung, cao 48px, nền trắng, chữ 16px; mục chọn cao 44px, nền khi chọn dùng secondary thay accent.
+// Từ shadcn/ui (CLI 4.24). Đã chỉnh: rộng hết khung, cao 48px, nền trắng, chữ 16px; mục chọn cao 44px, nền khi chọn dùng secondary thay accent; danh sách mở dưới ô (popper).
 
 import { CheckIcon, ChevronDownIcon, ChevronUpIcon } from "lucide-react";
 import { Select as SelectPrimitive } from "radix-ui";
@@ -49,8 +49,9 @@ function SelectTrigger({
 function SelectContent({
   className,
   children,
-  position = "item-aligned",
-  align = "center",
+  // Mở danh sách bên dưới ô, không đè lên ô như kiểu "item-aligned" mặc định.
+  position = "popper",
+  align = "start",
   ...props
 }: React.ComponentProps<typeof SelectPrimitive.Content>) {
   return (
