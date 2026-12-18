@@ -31,3 +31,8 @@ export function countNights(from: string, to: string): number | null {
   if (!start || !end) return null;
   return end.diff(start, "day");
 }
+
+/** Giờ hiện tại (0–23) theo giờ Việt Nam, bất kể múi giờ của máy. */
+export function hourInVietnam(now: Date = new Date()): number {
+  return dayjs(now).tz(VIETNAM_TIME_ZONE).hour();
+}

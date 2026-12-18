@@ -46,7 +46,7 @@ Postgres local dùng cổng 5433.
 
 ## Quy ước dữ liệu
 
-- VND là số nguyên đồng. Ngày ở là `date` (`YYYY-MM-DD`), khoảng `[check_in, check_out)`. Mốc hệ thống `timestamptz` UTC, hiển thị `Asia/Ho_Chi_Minh`.
+- VND là số nguyên đồng. Ngày ở là `date` (`YYYY-MM-DD`), khoảng `[check_in, check_out)`; thuê theo giờ là một ngày, giờ tròn, `[start, start + hours)`, chung lịch với đơn đêm. Mốc hệ thống `timestamptz` UTC, hiển thị `Asia/Ho_Chi_Minh`.
 - Ngày tháng ở frontend qua `@/lib/dayjs`, `parseIsoDate`, `todayInVietnam()`; không import thẳng `dayjs`/`date-fns`. Biến môi trường đọc qua `config/env`; biến mới phải có trong `.env.example`.
 - Ràng buộc luôn đúng (như không trùng lịch) phải do database đảm bảo. Không sửa migration đã merge.
 

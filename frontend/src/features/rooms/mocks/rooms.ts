@@ -47,6 +47,7 @@ export const mockRooms: RoomSummary[] = [
     areaM2: 25,
     amenities: [balcony, kitchen],
     nightlyPriceFrom: 450_000,
+    hourlyPriceFrom: 160_000,
     coverImage: null,
   },
   {
@@ -58,6 +59,7 @@ export const mockRooms: RoomSummary[] = [
     areaM2: 30,
     amenities: [bathtub],
     nightlyPriceFrom: 550_000,
+    hourlyPriceFrom: 190_000,
     coverImage: null,
   },
   {
@@ -69,6 +71,7 @@ export const mockRooms: RoomSummary[] = [
     areaM2: 40,
     amenities: [twoBeds, projector],
     nightlyPriceFrom: 750_000,
+    hourlyPriceFrom: 250_000,
     coverImage: null,
   },
   {
@@ -80,6 +83,7 @@ export const mockRooms: RoomSummary[] = [
     areaM2: 22,
     amenities: [],
     nightlyPriceFrom: 400_000,
+    hourlyPriceFrom: 140_000,
     coverImage: null,
   },
 ];
@@ -92,11 +96,17 @@ export const mockRoomDetailContent = {
   floor: 2,
   description: "[Vài câu về không gian, ánh sáng, hợp với ai]",
   features: ["Giường [kích thước]", "Wi-Fi", "Điều hòa", "Bếp, tủ lạnh", "Smart TV", "Máy sấy tóc"],
-  checkInTime: "[giờ]",
-  checkOutTime: "[giờ]",
+  checkInTime: "14:00",
+  checkOutTime: "12:00",
   rules: ["[Hút thuốc, thú cưng, tiếng ồn]"],
   cancellationSummary: "[Hủy phòng: tóm tắt một dòng]",
 } as const;
 
 /** Số đêm kể từ hôm nay mà phòng giả lập là đã có khách. Dựng giao diện ngày kín trên lịch. */
 export const mockBookedNightOffsets = [4, 5, 11] as const;
+
+/**
+ * Đơn theo giờ giả lập: số ngày kể từ hôm nay, giờ bắt đầu và số giờ. Dựng giao diện giờ kín trên lịch.
+ * Đơn đêm kín (`mockBookedNightOffsets`) tự chiếm giờ từ lúc nhận phòng tới lúc trả phòng hôm sau.
+ */
+export const mockBookedHourSlots = [{ dayOffset: 2, startHour: 10, hours: 3 }] as const;

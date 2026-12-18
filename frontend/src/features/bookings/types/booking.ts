@@ -9,12 +9,28 @@ export type BookingGuest = {
   notes: string | null;
 };
 
+/** Thời gian thuê: theo đêm hoặc theo giờ trong một ngày. */
+export type BookingStay =
+  | {
+      kind: "night";
+      /** YYYY-MM-DD */
+      checkIn: string;
+      /** YYYY-MM-DD, không tính đêm ở */
+      checkOut: string;
+    }
+  | {
+      kind: "hour";
+      /** YYYY-MM-DD */
+      date: string;
+      /** Giờ bắt đầu, 0–23. */
+      startHour: number;
+      /** Số giờ; đơn kết thúc lúc startHour + hours. */
+      hours: number;
+    };
+
 export type BookingRequest = {
   roomSlug: string;
-  /** YYYY-MM-DD */
-  checkIn: string;
-  /** YYYY-MM-DD, không tính đêm ở */
-  checkOut: string;
+  stay: BookingStay;
   guests: number;
   guest: BookingGuest;
   /** Gửi lại cùng khóa thì không tạo thêm đơn. */

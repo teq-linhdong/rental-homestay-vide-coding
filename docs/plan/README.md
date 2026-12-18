@@ -25,7 +25,7 @@ Thư mục này ghi **việc cần làm và thứ tự**, mỗi giai đoạn m�
 
 | Giả định | Nếu đổi thì ảnh hưởng |
 |---|---|
-| Thuê theo đêm | Theo giờ: đổi cách lưu lịch, tính giá và bộ chọn ngày (2.6, 2.7, 3.0, 3.3, 3.4) |
+| Thuê theo đêm **và theo giờ** (chốt ngày 2026-12-18; theo giờ: một ngày, giờ tròn, tối thiểu 2 giờ, giá giờ đầu + giờ tiếp theo có trần là giá một đêm, chung lịch với đơn đêm) | Theo tháng: thêm kiểu thuê, giá và lịch riêng. Khung giờ 08:00–22:00, giờ nhận/trả 14:00/12:00 và các mức giá giờ là số mock, chờ chốt (3.3, 3.4) |
 | Khách gửi yêu cầu, admin duyệt | Thanh toán online: thêm cổng thanh toán, hoàn tiền và tài khoản merchant (2.7, 3.0, 3.5) |
 | Chỉ tiếng Việt | Song ngữ: nên làm từ 2.3, vì thêm sau phải sửa mọi trang |
 | Đơn chờ duyệt giữ chỗ 12 giờ | Chỉ đổi một cấu hình (3.5) |
