@@ -41,6 +41,7 @@ Nhãn **[GĐ]** là giả định chưa được chốt, xem [bảng giả đị
 
 - [ ] **2.7 Form đặt phòng** **[GĐ]**: thông tin khách, xem lại đơn, trang xác nhận có mã đơn. Dùng React Hook Form và Zod.
   *Xong khi:* lỗi nhập hiện ngay cạnh ô; xử lý được trường hợp "phòng vừa có người đặt"; bấm hai lần không gửi hai đơn.
+  *Hiện tại:* đã xong trên nhánh `feat/ui-design-and-shell` với dữ liệu mock, chờ PR merge. `/dat-phong` có bước 1 (thông tin khách, kiểm tra bằng Zod), bước 2 (xem lại, có nút Sửa), `/dat-phong/da-gui/[ma]` hiện mã đơn `HH-XXXXXX` kèm nút sao chép. Gửi qua server action giả (`features/bookings/api/create-booking.ts`): phòng `phong-cua-so` luôn báo "vừa có người đặt" để dựng giao diện lỗi, còn lại trả mã ngẫu nhiên, chưa lưu gì. Nút gửi khóa bằng ref và state, kèm khóa chống gửi trùng (`idempotencyKey`) để API thật dùng ở 3.5. Đã thêm `react-hook-form` và `@hookform/resolvers`. Link thiếu thông tin hoặc ngày đè đêm kín thì báo "Chưa thể đặt phòng này". Dòng "Chủ nhà sẽ gọi xác nhận trong [thời gian]" chờ nội dung thật.
 
 - [ ] **2.8 Trang nội dung:** giới thiệu, liên hệ (địa chỉ và bản đồ từng cơ sở), câu hỏi thường gặp, chính sách hủy, chính sách bảo mật.
   *Xong khi:* đủ trang, phần chưa có nội dung thật được đánh dấu rõ.
