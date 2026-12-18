@@ -1,6 +1,6 @@
 # Bản thiết kế giao diện
 
-Bản lưu của việc 2.2, đã duyệt ngày 2026-12-18. Lý do các quyết định nằm ở [design.md mục 11](../design.md#11-giao-diện).
+Bản lưu của việc 2.2, đã duyệt ngày 2026-12-18. Cập nhật cùng ngày cho bố cục danh sách phòng mới và nhiều cơ sở: trang chủ, danh sách phòng và sơ đồ trang. Lý do các quyết định nằm ở [design.md mục 11](../design.md#11-giao-diện).
 
 Mỗi trang là một file HTML tĩnh, mở thẳng bằng trình duyệt, không cần cài gì. Các trang liên kết với nhau như trang thật. Ảnh chụp trong `screenshots/` để xem nhanh trên GitHub.
 

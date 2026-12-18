@@ -8,7 +8,7 @@ Tài liệu này ghi **quyết định và lý do**. Quy định khi viết code
 
 ## 1. Mục tiêu
 
-Happy Home là trang web giới thiệu và cho thuê phòng homestay của **một chủ, nhiều phòng** (chốt ngày 2026-12-17). Hệ thống chỉ có khách và admin, không có vai trò chủ nhà, duyệt tin, hoa hồng hay đối soát.
+Happy Home là trang web giới thiệu và cho thuê phòng homestay của **một chủ, nhiều cơ sở, mỗi cơ sở nhiều phòng** (chốt một chủ ngày 2026-12-17, nhiều cơ sở ngày 2026-12-18). Cơ sở là một địa chỉ có nhiều phòng; trong code và API gọi là `branch`, trên URL là `co-so`. Hệ thống chỉ có khách và admin, không có vai trò chủ nhà, duyệt tin, hoa hồng hay đối soát.
 
 Giai đoạn 1 tạo một source base sạch, có lint, type và test chặn lỗi tự động, để các giai đoạn sau chỉ cần làm theo khuôn có sẵn.
 
@@ -21,7 +21,7 @@ Việc cụ thể của từng giai đoạn nằm ở [plan/](plan/README.md).
 | Giai đoạn | Nội dung | Xong khi |
 |---|---|---|
 | 1. Nền tảng | Cấu trúc source, lint, type, test, CI | Đạt mục 9 |
-| 2. Frontend tĩnh | Các trang phía khách, chạy với API giả | Giao diện được duyệt trên điện thoại và máy tính; có bản deploy thử |
+| 2. Frontend tĩnh | Khung và các trang phía khách, dữ liệu hardcode tạm | Giao diện được duyệt trên điện thoại và máy tính; có bản deploy thử |
 | 3. Tính năng | Làm trọn từng tính năng từ DB, API đến giao diện | Từng tính năng chạy với dữ liệu thật và có test |
 | 4. Ra mắt (đề xuất thêm) | Tên miền, sao lưu, theo dõi lỗi, rà soát bảo mật | Trang chạy thật |
 
@@ -118,7 +118,8 @@ Phiên bản được tra ngày 2026-12-17 và đã ghim trong repo.
 |---|---|---|
 | Runtime | Go 1.27, Node 24 | Bản còn được hỗ trợ dài |
 | **pnpm** | **11, chưa dùng 12** | pnpm 10 cài sẵn trên máy không tự chuyển lên 12 được, nhưng chuyển lên 11 được |
-| Web | Next.js 16, React 19, Tailwind 4, shadcn/ui | App Router; component nằm trong repo nên dễ sửa |
+| Web | Next.js 16, React 19, Tailwind 4, shadcn/ui (CLI 4.24), radix-ui 1.9, lucide-react, react-day-picker 10, vaul 1.1, tw-animate-css | App Router; UI dựng bằng Tailwind và component shadcn/ui, xem mục 11. Các thư viện sau shadcn/ui là thứ mà component của nó cần: Radix, icon, lịch (Calendar), bảng trượt (Drawer), hiệu ứng mở và đóng |
+| Ngày tháng | dayjs 1.11 với plugin `customParseFormat`, `utc`, `timezone` | Chủ dự án chọn ngày 2026-12-18. Nhỏ, API dễ đọc; đọc `YYYY-MM-DD` kiểu chặt và đổi sang giờ `Asia/Ho_Chi_Minh` |
 | Dữ liệu ở client | TanStack Query 5, Zod 4 | Cache dữ liệu API; kiểm tra env và form |
 | **TypeScript** | **5.9, chưa dùng 7.0** | `openapi-typescript` cần `5.x`, `typescript-eslint` cần `<6.1` |
 | **ESLint** | **9, chưa dùng 10** | `import`, `react` và `jsx-a11y` chưa khai báo hỗ trợ bản 10 |
@@ -135,7 +136,8 @@ Chưa dùng Redis, message queue, Kubernetes, Turborepo, Storybook, Zustand vì 
 
 - **`make generate`** sinh lại toàn bộ code từ hợp đồng và từ SQL.
 - **Code sinh ra được commit.** Docker của frontend không đọc được file ngoài `frontend/`, nên cần có sẵn kiểu. CI sinh lại và báo lỗi nếu có khác biệt.
-- **Prism** dựng API giả từ hợp đồng cho giai đoạn 2, chạy bằng `make dev-mock`. Prism chạy trong Docker vì gói npm của nó kéo theo thư viện có lỗ hổng mức cao. **MSW** chỉ dùng trong test component.
+- **Prism** dựng API giả từ hợp đồng, chạy bằng `make dev-mock`, dùng khi hợp đồng đã có endpoint (từ việc 3.0). Prism chạy trong Docker vì gói npm của nó kéo theo thư viện có lỗ hổng mức cao. **MSW** chỉ dùng trong test component.
+- **Giai đoạn 2 chưa viết hợp đồng** (chủ dự án chốt ngày 2026-12-18): dựng khung và giao diện tĩnh trước, phần dữ liệu và API làm sau. Chỗ cần dữ liệu từ API dùng dữ liệu mock hardcode, theo quy ước ở mục 11.
 - API nghiệp vụ nằm dưới `/api/v1`. `/livez` và `/readyz` nằm ngoài và không được rewrite ra trình duyệt.
 - Lỗi trả về theo `application/problem+json` (RFC 9457).
 
@@ -196,12 +198,12 @@ Chỉ học bố cục và cách sắp xếp thông tin. Không chép logo, ản
 Những phần lấy theo:
 
 - **Trang chủ:** ảnh lớn có ô tìm kiếm nổi đè lên ảnh, thẻ phòng nổi bật, khối giải thích cách thuê và giá, các bước đặt phòng, lời mời đặt phòng.
-- **Danh sách phòng:** thẻ có mã phòng, tên, số khách, diện tích, nhãn tiện nghi và giá từng đêm; lọc nhanh theo nhãn như ban công, bồn tắm.
+- **Danh sách phòng:** thẻ có mã phòng, tên, cơ sở, số khách, diện tích, nhãn tiện nghi và giá từng đêm; lọc theo cơ sở và theo nhãn như ban công, bồn tắm.
 - **Chi tiết phòng:** thư viện ảnh, nhãn tiện nghi, bảng giá theo ngày trong tuần, tiện ích trong phòng, chính sách tóm tắt, phòng khác. Trên máy tính có khung giá và nút đặt dính bên phải.
 - **Đặt phòng:** các bước có đánh số, tổng tiền luôn hiện.
 - Câu hỏi thường gặp ngay trên trang. Đánh giá của khách để sau ra mắt, theo [plan/](plan/README.md#sau-ra-mắt).
 
-**Không theo Lahomes ở những điểm còn là giả định** (xem bảng ở [plan/](plan/README.md#giả-định-đang-dùng)): thuê theo giờ, theo tháng, nhiều cơ sở và thanh toán bằng QR. Nếu muốn có, cần chốt lại câu hỏi tương ứng trước.
+**Không theo Lahomes ở những điểm còn là giả định** (xem bảng ở [plan/](plan/README.md#giả-định-đang-dùng)): thuê theo giờ, theo tháng và thanh toán bằng QR. Nếu muốn có, cần chốt lại câu hỏi tương ứng trước.
 
 ### Bố cục (việc 2.2, duyệt ngày 2026-12-18)
 
@@ -210,7 +212,7 @@ Bản vẽ cho máy tính và điện thoại lưu trong repo ở [docs/ui/](ui/
 | Trang | Đường dẫn | Việc |
 |---|---|---|
 | Trang chủ | `/` | 2.4 |
-| Danh sách phòng | `/phong?nhan=&tra=&khach=` | 2.5 |
+| Danh sách phòng | `/phong?co-so=&nhan=&tra=&khach=&gia=&tien-nghi=&xep=` | 2.5 |
 | Chi tiết phòng | `/phong/[slug]` | 2.6 |
 | Đặt phòng, bước 1–2 | `/dat-phong?phong=&nhan=&tra=&khach=` | 2.7 |
 | Đã gửi, bước 3 | `/dat-phong/da-gui/[ma]` | 2.7 |
@@ -219,6 +221,20 @@ Bản vẽ cho máy tính và điện thoại lưu trong repo ở [docs/ui/](ui/
 
 - **Đường dẫn tiếng Việt không dấu** vì khách tìm bằng tiếng Việt. API vẫn giữ tên tiếng Anh như `/api/v1/rooms`.
 - **Điện thoại:** ô tìm kiếm thu gọn thành một nút, chạm vào mở bảng chọn ngày từ dưới lên.
+- **Bộ lọc danh sách phòng nằm trên URL** (việc 2.5): `co-so` là slug của một cơ sở, không có nghĩa là mọi cơ sở; `nhan`, `tra` dạng `YYYY-MM-DD`; `khach` 1–6; `gia` là `duoi-500`, `500-800` hoặc `tren-800`; `tien-nghi` là các slug cách nhau bằng dấu phẩy; `xep` là `gia-tang` (mặc định, không ghi lên URL), `gia-giam` hoặc `rong-nhat`. Giá trị sai bị bỏ qua thay vì báo lỗi, để link cũ hay gõ tay vẫn mở được; hai ngày chỉ giữ khi đủ cả hai và ngày trả sau ngày nhận. Cơ sở, ngày và số khách đổi khi bấm "Tìm phòng"; giá, tiện nghi và cách sắp xếp đổi URL mà không cuộn lên đầu trang.
+- **Bố cục danh sách phòng (chốt ngày 2026-12-18, bản vẽ trong `docs/ui/` đã cập nhật theo):** bố cục tham khảo trang danh sách phòng của một chuỗi homestay khác, chỉ lấy cách sắp xếp, không lấy nhận diện thương hiệu.
+  - Thanh tìm kiếm có cơ sở, ngày và số khách, dính ở đầu trang khi cuộn. Trên điện thoại nó thu gọn thành nút mở bảng trượt.
+  - Máy tính (từ `lg`): cột "Bộ lọc" bên trái gồm giá mỗi đêm (chọn một) và tiện nghi (chọn nhiều). Chọn đến đâu URL đổi đến đó. Ô sắp xếp nằm bên phải tiêu đề.
+  - Dưới `lg`: hàng ba nút "Tiện nghi", "Giá", "Sắp xếp", mỗi nút mở một bảng trượt. Lựa chọn chỉ áp dụng khi bấm "Áp dụng". Nút hiện số bộ lọc đang chọn.
+  - Danh sách một cột. Từ `md`, thẻ nằm ngang với ảnh bên trái. Trên ảnh có nhãn "Còn phòng" hoặc "Đã kín" khi khách đã chọn ngày. Thẻ có mã, tên, ô sức chứa và diện tích kèm icon, nhãn tiện nghi, giá và nút "Xem phòng".
+  - Giá lọc theo ba khoảng có sẵn thay vì thanh kéo, vì ba khoảng ghi lên URL gọn hơn và dễ chia sẻ hơn.
+  - Không có đánh giá sao hay nút yêu thích, vì nằm ngoài phạm vi.
+- **Nhiều cơ sở trên giao diện (chốt ngày 2026-12-18):**
+  - Ô tìm kiếm ở trang chủ và trang danh sách có ô "Cơ sở" đứng đầu, chọn một cơ sở hoặc "Tất cả cơ sở". Chọn một vì khách thường đã biết muốn ở khu nào; muốn so sánh thì để "Tất cả cơ sở".
+  - Thẻ phòng hiện tên cơ sở và quận. Phòng vẫn có đường dẫn riêng `/phong/[slug]`, slug là duy nhất trên mọi cơ sở. Mã phòng như "P.201" chỉ duy nhất trong một cơ sở.
+  - Trang chủ thay khối "Vị trí" một địa chỉ bằng khối "Các cơ sở": mỗi cơ sở có địa chỉ, nút mở bản đồ và liên kết sang `/phong?co-so=`.
+  - Footer bỏ dòng địa chỉ chung, chỉ giữ số điện thoại chung. Địa chỉ từng cơ sở nằm ở khối "Các cơ sở" và trang liên hệ.
+  - Chưa có trang riêng cho từng cơ sở; khi cần thì thêm `/co-so/[slug]`.
 - **Thanh điều hướng dưới trên điện thoại:** Trang chủ, Phòng, Tìm phòng (nút nổi ở giữa), Câu hỏi, Liên hệ. Ẩn ở chi tiết phòng và đặt phòng, nơi thanh giá và nút đặt nằm cuối màn hình thay chỗ. Không có mục "Đơn của tôi" như Lahomes vì chưa có tài khoản khách.
 - **Đặt phòng 3 bước:** thông tin khách, xem lại, đã gửi kèm mã đơn. Lỗi "phòng vừa có người đặt" giữ nguyên thông tin đã nhập.
 
@@ -241,11 +257,47 @@ Chủ dự án chọn theo tông màu Lahomes: xanh lá, xanh rừng và nền k
 - **Font Be Vietnam Pro**, tải bằng `next/font` để có đủ dấu tiếng Việt và không gọi Google lúc khách mở trang. Bước build cần mạng để tải font.
 - Bo góc 10px cho nút và ô nhập, 14–16px cho thẻ. Vùng bấm tối thiểu 44px. Ô nhập cỡ chữ 16px để iPhone không tự phóng to.
 
+### Thư viện giao diện (chốt ngày 2026-12-18)
+
+Chủ dự án chọn **Tailwind CSS 4 và shadcn/ui** để dựng toàn bộ giao diện.
+
+- **Tailwind 4** cấu hình bằng CSS trong `frontend/src/app/globals.css` (`@theme inline`), không có `tailwind.config`. Chỉ dùng class sinh từ biến theme, không viết mã màu.
+- **shadcn/ui** không phải gói npm: CLI chép mã nguồn component vào `frontend/src/components/ui/`, nên component thuộc về repo và sửa được. Cấu hình CLI ở `frontend/components.json` (kiểu `new-york`, RSC, đường dẫn `@/components/ui`, hàm `cn` ở `@/utils/cn`).
+- **Thêm component:** chạy trong `frontend/` lệnh `pnpm dlx shadcn@4.24.1 add <tên>` (ghim phiên bản CLI), rồi `pnpm eslint src --fix` và `pnpm format` để theo quy ước import và format của repo. Chỉ thêm khi có chỗ dùng thật.
+- **CLI 4.24 import `cn` từ gói npm `cn`** và tự cài gói đó, cùng `radix-ui` với dấu `^`. Repo giữ hàm `cn` ở `@/utils/cn` (clsx và tailwind-merge): đổi import sang `@/utils/cn`, gỡ gói `cn`, và ghim phiên bản chính xác cho thư viện mới. Icon dùng `lucide-react` theo `iconLibrary` trong `components.json`.
+- **Không chạy lại `shadcn init`**, vì lệnh này ghi đè `globals.css` và theme đã duyệt. Sau mỗi lần `add`, xem diff của `globals.css` và bỏ các biến màu CLI tự thêm nếu trùng theme. `globals.css` đã có sẵn quy tắc `* { border-border }` mà component shadcn cần, vì chúng viết `border` không kèm màu.
+- **Sau khi thêm, chỉnh cho khớp dự án:** named export, chữ tiếng Việt, vùng bấm tối thiểu 44px, ô nhập cỡ chữ 16px, chỉ dùng màu theme. Component shadcn không phải code sinh tự động theo nghĩa của `make generate`, nên được sửa tay; khi sửa nhiều so với bản gốc thì ghi chú ngắn đầu file.
+- **Khác biệt về tên màu cần để ý:** shadcn dùng `accent` làm nền khi trỏ chuột (nút `ghost`, menu, lịch), còn ở dự án này `accent` là xanh non nổi bật. Component mới dùng `hover:bg-accent` thì đổi sang `hover:bg-muted` hoặc `hover:bg-secondary`. Component cần biến chưa có như `popover` thì thêm biến vào theme, chọn từ bảng màu ở trên.
+- **Component hiện có** trong `components/ui/` đều lấy từ CLI (ngày 2026-12-18, thay bản tự viết ở việc 2.3): Button, Input, Textarea, Label, Badge, Card, Select, Field, Separator, Calendar, Popover, Drawer, Checkbox, RadioGroup. Phần đã chỉnh so với bản gốc ghi ở dòng đầu mỗi file. Button có thêm biến thể `accent`, cỡ mặc định cao 44px. `ImagePlaceholder` là component riêng của dự án.
+- **Ô chọn và chọn ngày dùng component custom** (chủ dự án chốt ngày 2026-12-18, thay quyết định dùng `<select>` và `<input type="date">` gốc): giao diện đồng nhất trên mọi máy theo theme, và lịch phải làm mờ được ngày đã kín cho việc 2.6, ô ngày gốc không làm được. Đổi lại tốn thêm JavaScript và cần tự lo truy cập; Radix và react-day-picker đã có sẵn bàn phím và ARIA.
+  - Ô chọn: `Select` (Radix). Lỗi của ô nhập: `Field`, `FieldLabel`, `FieldError`.
+  - Chọn ngày: `DateRangePicker` ở `components/forms/`, ghép `Calendar` với `Popover` và `Drawer`. Một lịch chọn liền ngày nhận và ngày trả. Máy tính mở lịch hai tháng ngay dưới ô và tự đóng khi chọn đủ; điện thoại mở bảng trượt từ dưới lên một tháng, giữ mở để khách xem lại rồi bấm "Xong". Giá trị gửi kèm form qua ô ẩn dạng `YYYY-MM-DD`.
+- **Ưu tiên theo thứ tự:** component đã có trong `components/ui/` → thêm từ shadcn/ui → tự viết bằng Tailwind khi shadcn không có. Thẻ HTML gốc như `<details>` vẫn được dùng khi đủ nhu cầu và không cần giao diện riêng.
+
+### Ngày tháng ở frontend (chốt ngày 2026-12-18)
+
+- Mọi logic ngày tháng ở frontend dùng **dayjs**, import từ `@/lib/dayjs` để plugin luôn được nạp. ESLint chặn import thẳng gói `dayjs`.
+- Ngày nhận và trả phòng là chuỗi `YYYY-MM-DD`. Đọc bằng `parseIsoDate` trong `@/utils/date` (kiểu chặt, ngày không tồn tại như 30/02 trả `null`) và so sánh theo đơn vị `"day"`. Không đổi sang `Date` hay timestamp, để không bị lệch ngày theo múi giờ của máy khách.
+- "Hôm nay" lấy theo giờ Việt Nam bằng `todayInVietnam()`. Mốc thời gian hệ thống (`timestamptz`) hiển thị bằng `dayjs(value).tz(VIETNAM_TIME_ZONE)`.
+- Định dạng hiển thị đặt trong `@/utils/format`, như `formatDate` ra `05/12/2026`.
+- **Chỗ nối với lịch:** react-day-picker làm việc với `Date` và tự dùng date-fns bên trong. Code của dự án không import date-fns (ESLint chặn); chỉ đổi qua lại ở ranh giới bằng `toCalendarDate` và `toIsoDate` trong `@/utils/date`.
+
+### Dữ liệu mock hardcode (giai đoạn 2, chốt ngày 2026-12-18)
+
+Giai đoạn 2 dựng giao diện trước, chưa có hợp đồng API. Để khi có API chỉ phải sửa một chỗ:
+
+- Dữ liệu mock nằm trong tính năng của nó, ở `features/<tính năng>/mocks/`. Trang và component không import thẳng file mock.
+- Trang lấy dữ liệu qua hàm trong `features/<tính năng>/api/`, khai báo `async` như lời gọi API thật. Giai đoạn 2 hàm này trả dữ liệu mock; khi có API thì thay ruột hàm bằng lời gọi qua `lib/api-client`, giữ nguyên chữ ký.
+- Kiểu dữ liệu tạm viết tay ở `features/<tính năng>/types/`, đặt tên trường theo dự kiến của API (tiếng Anh, tiền là số nguyên đồng, ngày `YYYY-MM-DD`). Khi có kiểu sinh từ hợp đồng thì xóa kiểu tạm, lỗi biên dịch sẽ chỉ ra chỗ lệch.
+- Đầu mỗi file mock ghi `// MOCK: thay bằng API ở việc 3.x` để tìm lại bằng `grep -r "MOCK:"`.
+- Mock không giả lập logic như lọc, sắp xếp hay tính lịch trống. Riêng các trường trả lời theo truy vấn được điền bằng phép tính đơn giản để giao diện có số liệu hợp lý: danh sách phòng có tổng tiền bằng giá đêm × số đêm, và một phòng luôn "đã kín" khi khách chọn ngày. Ngoại lệ duy nhất về lọc: danh sách phòng lọc theo cơ sở (thêm ngày 2026-12-18), vì tiêu đề ghi tên cơ sở mà danh sách hiện phòng nơi khác thì khó duyệt. Các bộ lọc khác vẫn không lọc. Trang chi tiết phòng có lịch với vài đêm kín giả lập (tính từ hôm nay); quy tắc chọn ngày không đè lên đêm kín (`utils/availability.ts`) là logic thật để dựng giao diện, API sẽ vẫn là nơi quyết định phòng còn trống. Giai đoạn này duyệt giao diện, chưa duyệt logic.
+
+- **SEO (việc 2.9):** `SITE_URL` là địa chỉ công khai dùng cho canonical, sitemap và ảnh chia sẻ; `ALLOW_INDEXING` mặc định `false` để bản thử không lọt vào Google, chỉ đặt `true` khi ra mắt. Cả hai được cố định lúc build với trang tĩnh (xem `ARG` trong `frontend/Dockerfile`). `tsconfig.json` loại `.next/dev` khỏi kiểm tra kiểu vì file `validator.ts` do Next sinh cho chế độ dev có import thừa khi app có route metadata (robots, sitemap, ảnh).
+
 ## 12. Câu hỏi còn mở
 
 | Câu hỏi | Cần trước | Đề xuất |
 |---|---|---|
-| Các phòng nằm ở một hay nhiều cơ sở? | Giai đoạn 2 | Một cơ sở; nếu nhiều thì cần thêm trang và bộ lọc theo cơ sở |
 | Thuê theo đêm, giờ hay tháng? | Giai đoạn 2 | Theo đêm |
 | Admin duyệt hay thanh toán online? | Giai đoạn 2 | Admin duyệt |
 | Có song ngữ không? | Giai đoạn 2 | Chưa có đề xuất, tùy tệp khách |
@@ -261,5 +313,5 @@ Chủ dự án chọn theo tông màu Lahomes: xanh lá, xanh rừng và nền k
 | Rủi ro | Cách xử lý |
 |---|---|
 | PR lỗi vẫn merge được | Bật branch protection cho `main`; repo private có thể cần gói trả phí |
-| API giả khác API thật | Cả hai theo cùng hợp đồng, CI kiểm tra code sinh ra |
+| Dữ liệu mock khác API thật | Mock gom trong `features/*/mocks/` sau hàm `api/`; khi có hợp đồng thì thay kiểu tạm bằng kiểu sinh ra để lộ chỗ lệch; CI kiểm tra code sinh ra |
 | Thư viện chưa theo kịp TypeScript 7, ESLint 10 | Ghim phiên bản, xem lại khi các plugin hỗ trợ |

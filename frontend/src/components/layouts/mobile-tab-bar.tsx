@@ -1,5 +1,6 @@
 "use client";
 
+import { BedDoubleIcon, CircleHelpIcon, HouseIcon, PhoneIcon, SearchIcon } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import type { ReactNode } from "react";
@@ -9,65 +10,35 @@ import { cn } from "@/utils/cn";
 
 type Tab = { label: string; href: string; icon: ReactNode; isMain?: boolean };
 
-const iconProps = {
-  "aria-hidden": true,
-  width: 22,
-  height: 22,
-  viewBox: "0 0 24 24",
-  fill: "none",
-  stroke: "currentColor",
-  strokeWidth: 2,
-} as const;
+const iconClassName = "size-5.5";
 
 const tabs: Tab[] = [
   {
     label: "Trang chủ",
     href: paths.home,
-    icon: (
-      <svg {...iconProps}>
-        <path d="M4 11 12 4l8 7v9h-5v-6H9v6H4z" />
-      </svg>
-    ),
+    icon: <HouseIcon aria-hidden="true" className={iconClassName} />,
   },
   {
     label: "Phòng",
     href: paths.rooms,
-    icon: (
-      <svg {...iconProps}>
-        <path d="M3 18v-6a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v6M3 18h18M3 18v2M21 18v2M6 10V6h12v4" />
-      </svg>
-    ),
+    icon: <BedDoubleIcon aria-hidden="true" className={iconClassName} />,
   },
   {
-    // Giai đoạn 2.5 sẽ mở bảng chọn ngày; trước mắt dẫn sang danh sách phòng.
+    // Dẫn sang danh sách phòng; ở đó ô tìm kiếm mở bảng chọn ngày từ dưới lên.
     label: "Tìm phòng",
     href: paths.rooms,
     isMain: true,
-    icon: (
-      <svg {...iconProps} strokeWidth={2.4}>
-        <circle cx="11" cy="11" r="7" />
-        <path d="m20 20-3.5-3.5" />
-      </svg>
-    ),
+    icon: <SearchIcon aria-hidden="true" className={iconClassName} strokeWidth={2.4} />,
   },
   {
     label: "Câu hỏi",
     href: paths.faq,
-    icon: (
-      <svg {...iconProps}>
-        <circle cx="12" cy="12" r="9" />
-        <path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .9-1 1.6M12 17h.01" />
-      </svg>
-    ),
+    icon: <CircleHelpIcon aria-hidden="true" className={iconClassName} />,
   },
   {
     label: "Liên hệ",
     href: paths.contact,
-    icon: (
-      <svg {...iconProps}>
-        <path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2" />
-      </svg>
-    ),
+    icon: <PhoneIcon aria-hidden="true" className={iconClassName} />,
   },
 ];
 

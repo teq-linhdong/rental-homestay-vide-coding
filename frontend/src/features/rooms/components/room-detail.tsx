@@ -1,0 +1,207 @@
+import { CheckIcon, MapPinIcon, MaximizeIcon, UsersIcon } from "lucide-react";
+import Link from "next/link";
+
+import { Badge } from "@/components/ui/badge";
+import { ImagePlaceholder } from "@/components/ui/image-placeholder";
+import { paths } from "@/config/paths";
+import { getOtherRooms } from "@/features/rooms/api/get-rooms";
+import { RoomAvailability } from "@/features/rooms/components/room-availability";
+import { RoomBookingProvider } from "@/features/rooms/components/room-booking-provider";
+import { RoomCard } from "@/features/rooms/components/room-card";
+import { RoomGallery } from "@/features/rooms/components/room-gallery";
+import { RoomMobileBookingBar } from "@/features/rooms/components/room-mobile-booking-bar";
+import { RoomPricePanel } from "@/features/rooms/components/room-price-panel";
+import type { RoomDetail as RoomDetailData } from "@/features/rooms/types/room";
+import { DEFAULT_GUESTS, type RoomSearch } from "@/features/rooms/utils/room-search";
+import { isRangeFree } from "@/utils/availability";
+import { formatVnd } from "@/utils/format";
+
+function Section({
+  id,
+  title,
+  children,
+}: {
+  id?: string;
+  title: string;
+  children: React.ReactNode;
+}) {
+  const headingId = `${id ?? title}-tieu-de`.replaceAll(" ", "-");
+  return (
+    <section id={id} aria-labelledby={headingId} className="flex scroll-mt-24 flex-col gap-3">
+      <h2 id={headingId} className="text-xl font-bold tracking-tight">
+        {title}
+      </h2>
+      {children}
+    </section>
+  );
+}
+
+/**
+ * Chi tiết phòng. Ngày và số khách trên URL được dùng làm giá trị ban đầu của lịch;
+ * khoảng ngày chứa đêm đã kín bị bỏ để khách không bắt đầu từ lựa chọn không hợp lệ.
+ */
+export async function RoomDetail({ room, search }: { room: RoomDetailData; search: RoomSearch }) {
+  const otherRooms = await getOtherRooms(room.slug);
+  const booked = new Set(room.bookedNights);
+  const hasValidDates =
+    search.checkIn !== undefined &&
+    search.checkOut !== undefined &&
+    isRangeFree(search.checkIn, search.checkOut, booked);
+  const defaultGuests = Math.min(search.guests ?? DEFAULT_GUESTS, room.maxGuests);
+
+  return (
+    <RoomBookingProvider
+      roomSlug={room.slug}
+      nightlyPriceFrom={room.nightlyPriceFrom}
+      maxGuests={room.maxGuests}
+      bookedNights={room.bookedNights}
+      defaultRange={
+        hasValidDates
+          ? { from: search.checkIn, to: search.checkOut }
+          : { from: undefined, to: undefined }
+      }
+      defaultGuests={defaultGuests}
+    >
+      <div className="mx-auto flex w-full max-w-[1200px] flex-col gap-6 px-4 pt-4 pb-24 md:px-6 md:pt-6 lg:pb-16">
+        <nav aria-label="Đường dẫn" className="hidden text-sm text-muted-foreground md:block">
+          <ol className="flex gap-1.5">
+            <li>
+              <Link href={paths.home} className="text-primary-deep underline">
+                Trang chủ
+              </Link>
+            </li>
+            <li aria-hidden="true">/</li>
+            <li>
+              <Link href={paths.rooms} className="text-primary-deep underline">
+                Phòng
+              </Link>
+            </li>
+            <li aria-hidden="true">/</li>
+            <li aria-current="page">{room.code}</li>
+          </ol>
+        </nav>
+
+        <RoomGallery images={room.images} />
+
+        <div className="grid gap-8 lg:grid-cols-[1fr_360px] lg:gap-10">
+          <div className="flex min-w-0 flex-col gap-8">
+            <header className="flex flex-col gap-3">
+              <p className="text-xs font-semibold tracking-wide text-muted-foreground">
+                {room.code} · TẦNG {room.floor}
+              </p>
+              <h1 className="text-3xl font-bold tracking-tight">{room.name}</h1>
+              <p className="flex items-center gap-1.5 text-primary-deep">
+                <MapPinIcon aria-hidden="true" className="size-4 shrink-0" />
+                Cơ sở {room.branch.name} · {room.branch.district}
+              </p>
+              <ul
+                aria-label="Thông tin phòng"
+                className="flex flex-wrap gap-2 text-sm text-muted-foreground"
+              >
+                <li className="inline-flex items-center gap-1.5 rounded-md bg-muted px-2.5 py-1">
+                  <UsersIcon aria-hidden="true" className="size-4" />
+                  Tối đa {room.maxGuests} khách
+                </li>
+                {room.areaM2 !== null && (
+                  <li className="inline-flex items-center gap-1.5 rounded-md bg-muted px-2.5 py-1">
+                    <MaximizeIcon aria-hidden="true" className="size-4" />
+                    {room.areaM2} m²
+                  </li>
+                )}
+                <li className="rounded-md bg-muted px-2.5 py-1">
+                  Nhận {room.checkInTime} · Trả {room.checkOutTime}
+                </li>
+              </ul>
+              {room.amenities.length > 0 && (
+                <ul aria-label="Tiện nghi nổi bật" className="flex flex-wrap gap-2">
+                  {room.amenities.map((amenity) => (
+                    <li key={amenity.slug}>
+                      <Badge variant="secondary">{amenity.label}</Badge>
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </header>
+
+            <Section title="Mô tả">
+              <p className="text-muted-foreground">{room.description}</p>
+            </Section>
+
+            <Section title="Tiện nghi trong phòng">
+              <ul className="grid grid-cols-2 gap-x-4 gap-y-2">
+                {room.features.map((feature) => (
+                  <li key={feature} className="flex items-center gap-2">
+                    <CheckIcon aria-hidden="true" className="size-4 shrink-0 text-primary-deep" />
+                    {feature}
+                  </li>
+                ))}
+              </ul>
+            </Section>
+
+            <Section id="lich" title="Lịch phòng trống">
+              <RoomAvailability />
+            </Section>
+
+            <Section title="Giá theo đêm">
+              <dl className="divide-y rounded-xl border bg-card">
+                {room.priceTiers.map((tier) => (
+                  <div key={tier.label} className="flex justify-between gap-3 px-4 py-3">
+                    <dt>{tier.label}</dt>
+                    <dd className="font-semibold">{formatVnd(tier.price)}</dd>
+                  </div>
+                ))}
+              </dl>
+              <p className="text-sm text-muted-foreground">
+                Bảng này chỉ là ví dụ: cách chia giá theo ngày còn chờ chốt quy tắc giá.
+              </p>
+            </Section>
+
+            <Section title="Nội quy và hủy phòng">
+              <ul className="flex list-disc flex-col gap-1 pl-5 text-muted-foreground">
+                {room.rules.map((rule) => (
+                  <li key={rule}>{rule}</li>
+                ))}
+                <li>{room.cancellationSummary}</li>
+              </ul>
+              <Link
+                href={paths.cancellationPolicy}
+                className="font-semibold text-primary-deep underline"
+              >
+                Xem chính sách hủy phòng
+              </Link>
+            </Section>
+
+            <Section title="Vị trí">
+              <ImagePlaceholder label="Bản đồ" className="aspect-[16/9] rounded-xl" />
+              <p>{room.branch.address}</p>
+              {room.branch.mapUrl && (
+                <a href={room.branch.mapUrl} className="font-semibold text-primary-deep underline">
+                  Mở Google Maps
+                </a>
+              )}
+            </Section>
+          </div>
+
+          <aside aria-label="Đặt phòng" className="hidden lg:block">
+            <div className="sticky top-24">
+              <RoomPricePanel />
+            </div>
+          </aside>
+        </div>
+
+        {otherRooms.length > 0 && (
+          <Section title="Phòng khác">
+            <ul className="grid gap-4 md:grid-cols-3 md:gap-6">
+              {otherRooms.map((other) => (
+                <li key={other.slug}>
+                  <RoomCard room={other} />
+                </li>
+              ))}
+            </ul>
+          </Section>
+        )}
+      </div>
+      <RoomMobileBookingBar />
+    </RoomBookingProvider>
+  );
+}

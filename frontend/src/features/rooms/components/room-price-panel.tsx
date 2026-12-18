@@ -1,0 +1,78 @@
+"use client";
+
+import Link from "next/link";
+
+import { Button } from "@/components/ui/button";
+import { Card } from "@/components/ui/card";
+import { Field, FieldLabel } from "@/components/ui/field";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
+import { useRoomBooking } from "@/features/rooms/components/room-booking-provider";
+import { formatDate, formatVnd } from "@/utils/format";
+
+/** Khung giá dính bên phải trên máy tính. Điện thoại dùng `RoomMobileBookingBar`. */
+export function RoomPricePanel() {
+  const { range, nights, guests, onGuestsChange, maxGuests, nightlyPriceFrom, bookingHref } =
+    useRoomBooking();
+  const guestOptions = Array.from({ length: maxGuests }, (_, index) => index + 1);
+
+  return (
+    <Card className="gap-4 p-5">
+      <p className="text-sm text-muted-foreground">
+        Từ{" "}
+        <strong className="text-2xl font-bold text-foreground">
+          {formatVnd(nightlyPriceFrom)}
+        </strong>{" "}
+        / đêm
+      </p>
+      <dl className="grid grid-cols-2 gap-3 text-sm">
+        <div>
+          <dt className="text-xs font-semibold text-muted-foreground">NHẬN PHÒNG</dt>
+          <dd className="font-medium">{range.from ? formatDate(range.from) : "Chọn trên lịch"}</dd>
+        </div>
+        <div>
+          <dt className="text-xs font-semibold text-muted-foreground">TRẢ PHÒNG</dt>
+          <dd className="font-medium">{range.to ? formatDate(range.to) : "Chọn trên lịch"}</dd>
+        </div>
+      </dl>
+      <Field className="gap-1.5">
+        <FieldLabel htmlFor="chi-tiet-khach">Số khách</FieldLabel>
+        <Select value={String(guests)} onValueChange={(value) => onGuestsChange(Number(value))}>
+          <SelectTrigger id="chi-tiet-khach">
+            <SelectValue />
+          </SelectTrigger>
+          <SelectContent>
+            {guestOptions.map((count) => (
+              <SelectItem key={count} value={String(count)}>
+                {count} khách
+              </SelectItem>
+            ))}
+          </SelectContent>
+        </Select>
+      </Field>
+      {nights !== null && (
+        <p role="status" className="flex items-baseline justify-between gap-3 border-t pt-4">
+          <span className="font-semibold">Tổng {nights} đêm</span>
+          <strong className="text-xl font-bold">{formatVnd(nightlyPriceFrom * nights)}</strong>
+        </p>
+      )}
+      {nights === null ? (
+        <Button size="lg" disabled>
+          Chọn ngày để đặt phòng
+        </Button>
+      ) : (
+        <Button size="lg" asChild>
+          <Link href={bookingHref}>Gửi yêu cầu đặt phòng</Link>
+        </Button>
+      )}
+      <p className="text-center text-sm text-muted-foreground">
+        Chưa phải trả tiền. Chủ nhà sẽ liên hệ xác nhận.
+      </p>
+    </Card>
+  );
+}

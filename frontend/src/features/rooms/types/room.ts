@@ -1,0 +1,64 @@
+// Kiểu tạm cho giai đoạn 2, đặt tên theo dự kiến của API.
+// Thay bằng kiểu sinh từ backend/openapi.yaml ở việc 3.0.
+
+export type RoomImage = { url: string; alt: string };
+
+/** Cơ sở: một địa chỉ có nhiều phòng. */
+export type Branch = {
+  slug: string;
+  name: string;
+  /** Quận, huyện; hiện trên thẻ phòng cho gọn. */
+  district: string;
+  address: string;
+  /** Link Google Maps, null khi chưa có. */
+  mapUrl: string | null;
+};
+
+/** Phần thông tin cơ sở đi kèm mỗi phòng. */
+export type RoomBranch = Pick<Branch, "slug" | "name" | "district">;
+
+/** Tiện nghi dùng để lọc; `slug` nằm trên URL, `label` để hiển thị. */
+export type Amenity = { slug: string; label: string };
+
+export type RoomSummary = {
+  slug: string;
+  /** Mã phòng hiển thị, như "P.201"; chỉ duy nhất trong một cơ sở. */
+  code: string;
+  branch: RoomBranch;
+  name: string;
+  maxGuests: number;
+  /** Diện tích m², null khi chưa có số liệu. */
+  areaM2: number | null;
+  /** Tiện nghi nổi bật như ban công, bồn tắm. */
+  amenities: Amenity[];
+  /** Giá thấp nhất một đêm, số nguyên đồng. */
+  nightlyPriceFrom: number;
+  coverImage: RoomImage | null;
+};
+
+/** Tình trạng phòng trong khoảng ngày khách chọn. API tính, frontend chỉ hiển thị. */
+export type RoomStay =
+  | { isAvailable: true; nights: number; totalPrice: number }
+  | { isAvailable: false; nights: number };
+
+/** Một dòng trong danh sách phòng; `stay` là null khi khách chưa chọn ngày. */
+export type RoomListItem = RoomSummary & { stay: RoomStay | null };
+
+/** Giá một đêm theo nhóm ngày trong tuần, số nguyên đồng. */
+export type PriceTier = { label: string; price: number };
+
+/** Trang chi tiết phòng. `bookedNights` là các đêm đã có khách (YYYY-MM-DD), API tính. */
+export type RoomDetail = Omit<RoomSummary, "branch"> & {
+  branch: Branch;
+  floor: number;
+  description: string;
+  images: RoomImage[];
+  /** Mọi tiện ích trong phòng, đủ hơn `amenities` (nhãn nổi bật dùng để lọc). */
+  features: string[];
+  checkInTime: string;
+  checkOutTime: string;
+  priceTiers: PriceTier[];
+  rules: string[];
+  cancellationSummary: string;
+  bookedNights: string[];
+};

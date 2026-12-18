@@ -10,13 +10,14 @@ Lý do của các quyết định nằm ở `docs/design.md`. Nếu yêu cầu m
 ## Chất lượng
 - Chạy `make check` trước khi báo hoàn thành. Nếu không chạy được hoặc có lỗi, nói rõ.
 - Không tắt rule lint, bỏ qua test hay dùng `--no-verify` để qua kiểm tra. Nếu thật sự cần tắt một rule, chỉ tắt đúng dòng đó và ghi lý do.
-- Không sửa tay code sinh tự động. Sửa nguồn rồi chạy `make generate`.
+- Không sửa tay code sinh tự động. Sửa nguồn rồi chạy `make generate`. Component shadcn/ui trong `frontend/src/components/ui/` không thuộc loại này, được sửa tay.
 
 ## Dữ liệu
 - Tiền VND: số nguyên, đơn vị đồng. Không dùng số thực.
 - Ngày nhận và trả phòng: kiểu `date`, dạng `YYYY-MM-DD`, không kèm giờ hay múi giờ.
 - Mốc thời gian hệ thống: `timestamptz`, lưu UTC, hiển thị theo `Asia/Ho_Chi_Minh`.
 - Khoảng ngày ở không tính ngày trả phòng: `[check_in, check_out)`.
+- Một chủ có nhiều cơ sở, mỗi cơ sở nhiều phòng. Cơ sở trong code, database và API gọi là `branch`, trên URL là `co-so`.
 
 ## Bảo mật
 - Không commit secret. Biến môi trường mới phải có trong `.env.example` với giá trị mẫu.
@@ -24,4 +25,6 @@ Lý do của các quyết định nằm ở `docs/design.md`. Nếu yêu cầu m
 
 ## Git
 - Commit theo Conventional Commits: `feat(booking): ...`, `fix(room): ...`.
+- Xong mỗi bước (một mã việc trong `docs/plan/`, hoặc một yêu cầu thay đổi riêng) thì tạo ngay một commit, sau khi `make check` đạt. Không gộp nhiều bước vào một commit, không để dồn thay đổi chưa commit sang bước sau.
+- Cùng commit đó cập nhật docs liên quan: trạng thái việc trong `docs/plan/`, quyết định mới trong `docs/design.md`, và `.claude/rules/` hay skill nếu quy ước đổi.
 - Không push thẳng lên `main`.

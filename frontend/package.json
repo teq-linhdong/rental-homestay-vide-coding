@@ -21,16 +21,22 @@
     "generate": "openapi-typescript ../backend/openapi.yaml --output src/types/api.gen.ts"
   },
   "dependencies": {
-    "@radix-ui/react-slot": "1.5.3",
+    "@hookform/resolvers": "7.0.22",
     "@tanstack/react-query": "5.108.7",
     "class-variance-authority": "0.7.1",
     "clsx": "2.1.1",
+    "dayjs": "1.11.23",
+    "lucide-react": "1.94.0",
     "next": "16.5.2",
     "openapi-fetch": "0.17.0",
+    "radix-ui": "1.9.0",
     "react": "19.3.1",
+    "react-day-picker": "10.0.3",
     "react-dom": "19.3.1",
+    "react-hook-form": "7.93.0",
     "server-only": "0.0.1",
     "tailwind-merge": "3.7.3",
+    "vaul": "1.1.2",
     "zod": "4.6.7"
   },
   "devDependencies": {
@@ -54,6 +60,7 @@
     "prettier": "3.10.3",
     "prettier-plugin-tailwindcss": "0.8.1",
     "tailwindcss": "4.3.5",
+    "tw-animate-css": "1.5.0",
     "typescript": "5.9.3",
     "typescript-eslint": "8.76.0",
     "vite": "8.4.4",

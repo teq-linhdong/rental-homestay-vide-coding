@@ -15,7 +15,7 @@ Các quy định chi tiết nằm ở `.claude/rules/`. Đọc file tương ứn
 2. Đọc `docs/design.md`, nhất là "Câu hỏi còn mở". Nếu tính năng phụ thuộc vào câu chưa chốt, hỏi trước khi làm.
 3. Nêu ngắn gọn: người dùng làm được gì, phần nào không làm, tiêu chí hoàn thành.
 4. Xác định phạm vi theo giai đoạn:
-   - **Giai đoạn 2:** làm bước 1, 4, 5, frontend chạy với Prism.
+   - **Giai đoạn 2:** chỉ làm frontend (bước 4, 5) với dữ liệu mock hardcode, theo quy ước "Dữ liệu mock hardcode" ở `docs/design.md` mục 11. Chưa sửa `openapi.yaml`.
    - **Giai đoạn 3:** làm tất cả các bước.
 
 ## 1. Hợp đồng API
@@ -44,7 +44,7 @@ Bỏ qua nếu không đổi dữ liệu.
 
 1. Tạo `frontend/src/features/<tính-năng>/`, chỉ gồm thư mục con cần dùng.
 2. Viết hàm gọi API trong `api/`, dùng kiểu được sinh ra.
-3. Viết component, đủ trạng thái đang tải, trống và lỗi.
+3. Viết component bằng Tailwind và shadcn/ui, đủ trạng thái đang tải, trống và lỗi. Thiếu component cơ bản thì thêm từ shadcn theo `.claude/rules/frontend.md`, không tự viết lại.
 4. Ghép vào route trong `app/`, thêm metadata cho trang công khai.
 
 ## 5. Kiểm tra

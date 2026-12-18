@@ -96,7 +96,15 @@ export default defineConfig([
       ],
       "no-restricted-imports": [
         "error",
-        { patterns: [{ group: ["../*"], message: "Dùng đường dẫn tuyệt đối @/." }] },
+        {
+          patterns: [
+            { group: ["../*"], message: "Dùng đường dẫn tuyệt đối @/." },
+            {
+              regex: "^(dayjs|date-fns)(/.*)?$",
+              message: "Ngày tháng dùng dayjs, import từ @/lib/dayjs để plugin luôn được nạp.",
+            },
+          ],
+        },
       ],
       "check-file/filename-naming-convention": [
         "error",
@@ -108,6 +116,16 @@ export default defineConfig([
         "error",
         { "src/**/index.{ts,tsx}": "*.ts" },
         { errorMessage: "Không dùng barrel file, hãy import thẳng file cần dùng." },
+      ],
+    },
+  },
+  {
+    // Nơi duy nhất được import dayjs trực tiếp.
+    files: ["src/lib/dayjs.ts"],
+    rules: {
+      "no-restricted-imports": [
+        "error",
+        { patterns: [{ group: ["../*"], message: "Dùng đường dẫn tuyệt đối @/." }] },
       ],
     },
   },
