@@ -5,7 +5,8 @@ import { Suspense } from "react";
 import { PageContainer } from "@/components/layouts/page-container";
 import { paths } from "@/config/paths";
 import { getAmenities } from "@/features/rooms/api/get-rooms";
-import { AmenityFilter } from "@/features/rooms/components/amenity-filter";
+import { RoomFilterBar } from "@/features/rooms/components/room-filter-bar";
+import { RoomFilterSidebar } from "@/features/rooms/components/room-filter-sidebar";
 import { RoomList, RoomListSkeleton } from "@/features/rooms/components/room-list";
 import { RoomListTitle } from "@/features/rooms/components/room-list-title";
 import { RoomSearchForm } from "@/features/rooms/components/room-search-form";
@@ -21,39 +22,52 @@ export const metadata: Metadata = {
 export default async function RoomsPage({ searchParams }: PageProps<"/phong">) {
   const search = parseRoomListSearch(await searchParams);
   const amenities = await getAmenities();
-  // Đổi bộ lọc thì dựng lại form và hiện khung chờ cho danh sách.
+  // Đổi bộ lọc thì dựng lại các ô theo URL mới và hiện khung chờ cho danh sách.
   const query = toRoomListQuery(search);
 
   return (
     <>
-      <div className="hidden border-b bg-card md:block">
-        <div className="mx-auto max-w-[1200px] px-6 py-4">
-          <RoomSearchForm key={query} layout="bar" id="tim-phong" defaultSearch={search} />
+      <div className="sticky top-0 z-10 border-b bg-background/95 backdrop-blur">
+        <div className="mx-auto flex max-w-[1200px] flex-col gap-2 px-4 py-3 md:px-6">
+          <div className="md:hidden">
+            <RoomSearchSheet key={query} search={search} />
+          </div>
+          <div className="hidden rounded-2xl border bg-card p-3 shadow-sm md:block">
+            <RoomSearchForm key={query} layout="bar" id="tim-phong" defaultSearch={search} />
+          </div>
+          <div className="lg:hidden">
+            <RoomFilterBar key={query} amenities={amenities} search={search} />
+          </div>
         </div>
       </div>
-      <PageContainer className="items-stretch gap-5 pt-4 md:pt-6">
-        <div className="md:hidden">
-          <RoomSearchSheet key={query} search={search} />
+      <PageContainer className="items-stretch gap-6 pt-4 md:pt-6 lg:grid lg:grid-cols-[260px_1fr] lg:gap-8">
+        <div className="hidden lg:block">
+          <div className="sticky top-32">
+            <RoomFilterSidebar amenities={amenities} search={search} />
+          </div>
         </div>
-        <nav aria-label="Đường dẫn" className="hidden text-sm text-muted-foreground md:block">
-          <ol className="flex gap-1.5">
-            <li>
-              <Link href={paths.home} className="text-primary-deep underline">
-                Trang chủ
-              </Link>
-            </li>
-            <li aria-hidden="true">/</li>
-            <li aria-current="page">Phòng</li>
-          </ol>
-        </nav>
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <RoomListTitle search={search} />
-          <RoomSortSelect search={search} />
+        <div className="flex min-w-0 flex-col gap-5">
+          <nav aria-label="Đường dẫn" className="hidden text-sm text-muted-foreground md:block">
+            <ol className="flex gap-1.5">
+              <li>
+                <Link href={paths.home} className="text-primary-deep underline">
+                  Trang chủ
+                </Link>
+              </li>
+              <li aria-hidden="true">/</li>
+              <li aria-current="page">Phòng</li>
+            </ol>
+          </nav>
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <RoomListTitle search={search} />
+            <div className="hidden lg:block">
+              <RoomSortSelect search={search} />
+            </div>
+          </div>
+          <Suspense key={query} fallback={<RoomListSkeleton />}>
+            <RoomList search={search} />
+          </Suspense>
         </div>
-        <AmenityFilter amenities={amenities} search={search} />
-        <Suspense key={query} fallback={<RoomListSkeleton />}>
-          <RoomList search={search} />
-        </Suspense>
       </PageContainer>
     </>
   );

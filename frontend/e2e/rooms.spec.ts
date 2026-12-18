@@ -1,26 +1,51 @@
-import { expect, test } from "@playwright/test";
+import { expect, test, type Page } from "@playwright/test";
 
-test("bộ lọc danh sách phòng nằm trên URL, tải lại vẫn giữ nguyên", async ({ page }) => {
+/** Máy tính dùng cột bộ lọc; điện thoại dùng nút mở bảng trượt rồi bấm "Áp dụng". */
+async function chooseAmenity(page: Page, isMobile: boolean, label: string) {
+  if (isMobile) {
+    await page.getByRole("button", { name: /Tiện nghi/ }).click();
+    const sheet = page.getByRole("dialog", { name: "Tiện nghi" });
+    await sheet.getByRole("checkbox", { name: label }).click();
+    await sheet.getByRole("button", { name: "Áp dụng" }).click();
+  } else {
+    await page.getByRole("checkbox", { name: label }).click();
+  }
+}
+
+async function chooseSort(page: Page, isMobile: boolean, label: string) {
+  if (isMobile) {
+    await page.getByRole("button", { name: /Sắp xếp/ }).click();
+    const sheet = page.getByRole("dialog", { name: "Sắp xếp" });
+    await sheet.getByRole("radio", { name: label }).click();
+    await sheet.getByRole("button", { name: "Áp dụng" }).click();
+  } else {
+    await page.getByRole("combobox", { name: "Sắp xếp" }).click();
+    await page.getByRole("option", { name: label }).click();
+  }
+}
+
+test("bộ lọc danh sách phòng nằm trên URL, tải lại vẫn giữ nguyên", async ({ page, isMobile }) => {
   await page.goto("/phong?nhan=2099-12-20&tra=2099-12-22&khach=2");
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("Phòng trống 20/12 – 22/12");
   await expect(page.getByRole("status")).toContainText("2 đêm · 2 khách");
 
-  await page.getByRole("button", { name: "Bồn tắm" }).click();
+  await chooseAmenity(page, isMobile, "Bồn tắm");
   await expect(page).toHaveURL(/tien-nghi=bon-tam/);
 
-  await page.getByRole("combobox", { name: "Sắp xếp" }).click();
-  await page.getByRole("option", { name: "Giá cao trước" }).click();
+  await chooseSort(page, isMobile, "Giá cao trước");
   await expect(page).toHaveURL(
     /\/phong\?nhan=2099-12-20&tra=2099-12-22&khach=2&tien-nghi=bon-tam&xep=gia-giam$/,
   );
 
   await page.reload();
-  await expect(page.getByRole("button", { name: "Bồn tắm" })).toHaveAttribute(
-    "aria-pressed",
-    "true",
-  );
-  await expect(page.getByRole("combobox", { name: "Sắp xếp" })).toHaveText("Giá cao trước");
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("Phòng trống 20/12 – 22/12");
+  if (isMobile) {
+    await expect(page.getByRole("button", { name: /Tiện nghi/ })).toContainText("1");
+    await expect(page.getByRole("button", { name: /Sắp xếp/ })).toContainText("1");
+  } else {
+    await expect(page.getByRole("checkbox", { name: "Bồn tắm" })).toBeChecked();
+    await expect(page.getByRole("combobox", { name: "Sắp xếp" })).toHaveText("Giá cao trước");
+  }
 });
 
 test("thẻ phòng dẫn sang trang chi tiết", async ({ page }) => {

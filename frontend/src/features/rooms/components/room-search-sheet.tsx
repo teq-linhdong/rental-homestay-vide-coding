@@ -38,7 +38,7 @@ export function RoomSearchSheet({ search }: { search: RoomListSearch }) {
         <SearchIcon aria-hidden="true" className="size-5 shrink-0 text-primary" />
         <span className="flex flex-col">
           <span className="font-semibold">{describeSearch(search)}</span>
-          <span className="text-xs text-muted-foreground">Chạm để đổi ngày, số khách, giá</span>
+          <span className="text-xs text-muted-foreground">Chạm để đổi ngày, số khách</span>
         </span>
       </button>
       <Drawer open={isOpen} onOpenChange={setIsOpen}>
@@ -46,7 +46,7 @@ export function RoomSearchSheet({ search }: { search: RoomListSearch }) {
           <DrawerHeader className="pb-2">
             <DrawerTitle>Tìm phòng trống</DrawerTitle>
             <DrawerDescription className="sr-only">
-              Chọn ngày nhận, ngày trả, số khách và mức giá
+              Chọn ngày nhận, ngày trả và số khách
             </DrawerDescription>
           </DrawerHeader>
           <div className="overflow-y-auto px-4 pb-6">

@@ -30,9 +30,9 @@ const search: RoomListSearch = {
   sort: "gia-giam",
 };
 
-it("điện thoại: nút tóm tắt mở bảng, đổi ngày và giá rồi xem phòng, giữ tiện nghi và sắp xếp", async () => {
+it("điện thoại: nút tóm tắt mở bảng, đổi ngày rồi xem phòng, giữ giá, tiện nghi và sắp xếp", async () => {
   const user = setupUser();
-  render(<RoomSearchSheet search={search} />);
+  render(<RoomSearchSheet search={{ ...search, price: "duoi-500" }} />);
 
   const summary = screen.getByRole("button", { name: /20\/12 – 22\/12 · 3 khách/ });
   await user.click(summary);
@@ -40,8 +40,6 @@ it("điện thoại: nút tóm tắt mở bảng, đổi ngày và giá rồi xe
 
   await user.click(within(sheet).getByRole("button", { name: /ngày 24 tháng 12 năm 2026/ }));
   await user.click(within(sheet).getByRole("button", { name: /ngày 26 tháng 12 năm 2026/ }));
-  await user.click(within(sheet).getByRole("combobox", { name: "Giá mỗi đêm" }));
-  await user.click(await screen.findByRole("option", { name: "Dưới 500.000đ" }));
   await user.click(within(sheet).getByRole("button", { name: "Xem phòng" }));
 
   expect(push).toHaveBeenCalledWith(
@@ -51,20 +49,18 @@ it("điện thoại: nút tóm tắt mở bảng, đổi ngày và giá rồi xe
   expect(summary).toHaveAttribute("aria-expanded", "false");
 });
 
-it("máy tính: thanh tìm kiếm điền sẵn bộ lọc hiện tại và bỏ lọc giá khi chọn Mọi mức giá", async () => {
+it("máy tính: thanh tìm kiếm điền sẵn ngày và số khách hiện tại, đổi số khách rồi tìm", async () => {
   const user = setupUser();
-  render(<RoomSearchForm layout="bar" defaultSearch={{ ...search, price: "tren-800" }} />);
+  render(<RoomSearchForm layout="bar" defaultSearch={search} />);
 
   expect(screen.getByRole("button", { name: /Nhận phòng/ })).toHaveAccessibleName(
     "Nhận phòng 20/12/2026",
   );
-  expect(screen.getByRole("combobox", { name: "Số khách" })).toHaveTextContent("3 khách");
-
-  await user.click(screen.getByRole("combobox", { name: "Giá mỗi đêm" }));
-  await user.click(await screen.findByRole("option", { name: "Mọi mức giá" }));
-  await user.click(screen.getByRole("button", { name: "Cập nhật" }));
+  await user.click(screen.getByRole("combobox", { name: "Số khách" }));
+  await user.click(await screen.findByRole("option", { name: "2 khách" }));
+  await user.click(screen.getByRole("button", { name: "Tìm phòng" }));
 
   expect(push).toHaveBeenCalledWith(
-    "/phong?nhan=2026-12-20&tra=2026-12-22&khach=3&tien-nghi=bon-tam&xep=gia-giam",
+    "/phong?nhan=2026-12-20&tra=2026-12-22&khach=2&tien-nghi=bon-tam&xep=gia-giam",
   );
 });

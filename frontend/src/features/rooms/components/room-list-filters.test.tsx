@@ -1,10 +1,11 @@
-import { render, screen } from "@testing-library/react";
+import { render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import type { RoomListSearch } from "@/features/rooms/utils/room-search";
 
-import { AmenityFilter } from "./amenity-filter";
+import { RoomFilterBar } from "./room-filter-bar";
+import { RoomFilterSidebar } from "./room-filter-sidebar";
 import { RoomListError } from "./room-list-error";
 import { RoomSortSelect } from "./room-sort-select";
 
@@ -29,46 +30,79 @@ const amenities = [
   { slug: "bon-tam", label: "Bồn tắm" },
 ];
 
-describe("AmenityFilter", () => {
-  it("đánh dấu nhãn đang chọn", () => {
-    render(<AmenityFilter amenities={amenities} search={search} />);
+const base = "/phong?nhan=2026-12-20&tra=2026-12-22&khach=2";
 
-    expect(screen.getByRole("button", { name: "Ban công" })).toHaveAttribute(
-      "aria-pressed",
-      "true",
-    );
-    expect(screen.getByRole("button", { name: "Bồn tắm" })).toHaveAttribute(
-      "aria-pressed",
-      "false",
-    );
-    expect(screen.getByRole("button", { name: "Tất cả" })).toHaveAttribute("aria-pressed", "false");
+describe("RoomFilterSidebar (máy tính)", () => {
+  it("đánh dấu bộ lọc đang có trên URL", () => {
+    render(<RoomFilterSidebar amenities={amenities} search={search} />);
+
+    expect(screen.getByRole("checkbox", { name: "Ban công" })).toBeChecked();
+    expect(screen.getByRole("checkbox", { name: "Bồn tắm" })).not.toBeChecked();
+    expect(screen.getByRole("radio", { name: "Mọi mức giá" })).toBeChecked();
   });
 
-  it("thêm nhãn vào URL, giữ nguyên ngày và số khách, không cuộn lên đầu", async () => {
+  it("chọn tiện nghi hay giá thì đổi URL ngay, giữ ngày và số khách, không cuộn lên đầu", async () => {
     const user = userEvent.setup();
-    render(<AmenityFilter amenities={amenities} search={search} />);
+    render(<RoomFilterSidebar amenities={amenities} search={search} />);
 
-    await user.click(screen.getByRole("button", { name: "Bồn tắm" }));
+    await user.click(screen.getByRole("checkbox", { name: "Bồn tắm" }));
+    expect(push).toHaveBeenLastCalledWith(`${base}&tien-nghi=ban-cong,bon-tam`, { scroll: false });
 
-    expect(push).toHaveBeenCalledWith(
-      "/phong?nhan=2026-12-20&tra=2026-12-22&khach=2&tien-nghi=ban-cong,bon-tam",
-      { scroll: false },
-    );
+    await user.click(screen.getByRole("radio", { name: "Dưới 500.000đ" }));
+    expect(push).toHaveBeenLastCalledWith(`${base}&gia=duoi-500&tien-nghi=ban-cong`, {
+      scroll: false,
+    });
   });
 
-  it("bỏ nhãn đang chọn, và Tất cả bỏ hết nhãn", async () => {
+  it("Xóa bộ lọc bỏ giá và tiện nghi, giữ ngày và số khách", async () => {
     const user = userEvent.setup();
-    render(<AmenityFilter amenities={amenities} search={search} />);
+    render(<RoomFilterSidebar amenities={amenities} search={{ ...search, price: "500-800" }} />);
 
-    await user.click(screen.getByRole("button", { name: "Ban công" }));
-    expect(push).toHaveBeenLastCalledWith("/phong?nhan=2026-12-20&tra=2026-12-22&khach=2", {
-      scroll: false,
-    });
+    await user.click(screen.getByRole("button", { name: "Xóa bộ lọc" }));
 
-    await user.click(screen.getByRole("button", { name: "Tất cả" }));
-    expect(push).toHaveBeenLastCalledWith("/phong?nhan=2026-12-20&tra=2026-12-22&khach=2", {
-      scroll: false,
-    });
+    expect(push).toHaveBeenCalledWith(base, { scroll: false });
+  });
+
+  it("không có bộ lọc thì không hiện Xóa bộ lọc", () => {
+    render(<RoomFilterSidebar amenities={amenities} search={{ ...search, amenities: [] }} />);
+
+    expect(screen.queryByRole("button", { name: "Xóa bộ lọc" })).not.toBeInTheDocument();
+  });
+});
+
+describe("RoomFilterBar (điện thoại)", () => {
+  it("nút hiện số bộ lọc đang chọn", () => {
+    render(<RoomFilterBar amenities={amenities} search={search} />);
+
+    expect(screen.getByRole("button", { name: /Tiện nghi/ })).toHaveAccessibleName(
+      /Tiện nghi\s*, đang chọn\s*1/,
+    );
+    expect(screen.getByRole("button", { name: "Giá" })).toBeInTheDocument();
+  });
+
+  it("chỉ đổi URL khi bấm Áp dụng", async () => {
+    const user = userEvent.setup();
+    render(<RoomFilterBar amenities={amenities} search={search} />);
+
+    await user.click(screen.getByRole("button", { name: /Tiện nghi/ }));
+    const sheet = await screen.findByRole("dialog", { name: "Tiện nghi" });
+    await user.click(within(sheet).getByRole("checkbox", { name: "Bồn tắm" }));
+    expect(push).not.toHaveBeenCalled();
+
+    await user.click(within(sheet).getByRole("button", { name: "Áp dụng" }));
+    expect(push).toHaveBeenCalledWith(`${base}&tien-nghi=ban-cong,bon-tam`, { scroll: false });
+  });
+
+  it("đóng bảng mà không bấm Áp dụng thì URL giữ nguyên", async () => {
+    const user = userEvent.setup();
+    render(<RoomFilterBar amenities={amenities} search={search} />);
+
+    await user.click(screen.getByRole("button", { name: "Sắp xếp" }));
+    const sheet = await screen.findByRole("dialog", { name: "Sắp xếp" });
+    await user.click(within(sheet).getByRole("radio", { name: "Giá cao trước" }));
+    await user.keyboard("{Escape}");
+
+    expect(push).not.toHaveBeenCalled();
   });
 });
 
@@ -80,10 +114,9 @@ describe("RoomSortSelect", () => {
     await user.click(screen.getByRole("combobox", { name: "Sắp xếp" }));
     await user.click(await screen.findByRole("option", { name: "Giá cao trước" }));
 
-    expect(push).toHaveBeenCalledWith(
-      "/phong?nhan=2026-12-20&tra=2026-12-22&khach=2&tien-nghi=ban-cong&xep=gia-giam",
-      { scroll: false },
-    );
+    expect(push).toHaveBeenCalledWith(`${base}&tien-nghi=ban-cong&xep=gia-giam`, {
+      scroll: false,
+    });
   });
 });
 

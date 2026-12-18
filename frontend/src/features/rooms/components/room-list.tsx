@@ -27,10 +27,10 @@ export async function RoomList({ search }: { search: RoomListSearch }) {
       <p role="status" className="text-muted-foreground">
         {describeResult(search, availableCount)}
       </p>
-      <ul className="grid gap-4 sm:grid-cols-2 md:gap-6 lg:grid-cols-3">
+      <ul className="flex flex-col gap-4 md:gap-5">
         {sortForDisplay(rooms).map((room) => (
           <li key={room.slug}>
-            <RoomCard room={room} stay={room.stay} />
+            <RoomCard room={room} stay={room.stay} orientation="horizontal" />
           </li>
         ))}
       </ul>
@@ -62,11 +62,11 @@ export function RoomListEmpty({ search }: { search: RoomListSearch }) {
       : "";
 
   return (
-    <Card role="status" className="max-w-xl gap-3 p-6 shadow-none">
+    <Card role="status" className="gap-3 p-6 shadow-none">
       <h2 className="text-lg font-semibold">Không còn phòng trống</h2>
       <p className="text-muted-foreground">
         Không có phòng phù hợp{range} cho {search.guests ?? DEFAULT_GUESTS} khách. Thử đổi ngày hoặc
-        bỏ bớt tiện nghi.
+        bỏ bớt bộ lọc.
       </p>
       <Link
         href={paths.rooms}
@@ -83,11 +83,14 @@ export function RoomListSkeleton() {
     <div role="status" className="flex flex-col gap-4">
       <span className="sr-only">Đang tải danh sách phòng</span>
       <div aria-hidden="true" className="h-6 w-56 animate-pulse rounded-md bg-muted" />
-      <div aria-hidden="true" className="grid gap-4 sm:grid-cols-2 md:gap-6 lg:grid-cols-3">
+      <div aria-hidden="true" className="flex flex-col gap-4 md:gap-5">
         {[0, 1, 2].map((key) => (
-          <div key={key} className="overflow-hidden rounded-xl border bg-card">
-            <div className="aspect-[4/3] animate-pulse bg-muted" />
-            <div className="flex flex-col gap-3 p-4">
+          <div
+            key={key}
+            className="overflow-hidden rounded-xl border bg-card md:grid md:grid-cols-[minmax(0,2fr)_minmax(0,3fr)] lg:grid-cols-[280px_1fr]"
+          >
+            <div className="aspect-[4/3] animate-pulse bg-muted md:m-3 md:aspect-auto md:min-h-48 md:rounded-lg" />
+            <div className="flex flex-col gap-3 p-4 md:py-5">
               <div className="h-4 w-1/3 animate-pulse rounded bg-muted" />
               <div className="h-5 w-2/3 animate-pulse rounded bg-muted" />
               <div className="h-4 w-1/2 animate-pulse rounded bg-muted" />
