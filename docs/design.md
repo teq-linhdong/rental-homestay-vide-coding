@@ -222,7 +222,7 @@ Bản vẽ cho máy tính và điện thoại lưu trong repo ở [docs/ui/](ui/
 - **Đường dẫn tiếng Việt không dấu** vì khách tìm bằng tiếng Việt. API vẫn giữ tên tiếng Anh như `/api/v1/rooms`.
 - **Điện thoại:** ô tìm kiếm thu gọn thành một nút, chạm vào mở bảng chọn ngày từ dưới lên.
 - **Bộ lọc danh sách phòng nằm trên URL** (việc 2.5): `co-so` là slug của một cơ sở, không có nghĩa là mọi cơ sở; `nhan`, `tra` dạng `YYYY-MM-DD`; `khach` 1–6; `gia` là `duoi-500`, `500-800` hoặc `tren-800`; `tien-nghi` là các slug cách nhau bằng dấu phẩy; `xep` là `gia-tang` (mặc định, không ghi lên URL), `gia-giam` hoặc `rong-nhat`. Giá trị sai bị bỏ qua thay vì báo lỗi, để link cũ hay gõ tay vẫn mở được; hai ngày chỉ giữ khi đủ cả hai và ngày trả sau ngày nhận. Cơ sở, ngày và số khách đổi khi bấm "Tìm phòng"; giá, tiện nghi và cách sắp xếp đổi URL mà không cuộn lên đầu trang.
-- **Bố cục danh sách phòng (chốt ngày 2026-12-18, khác bản vẽ trong `docs/ui/`):** bố cục tham khảo trang danh sách phòng của một chuỗi homestay khác, chỉ lấy cách sắp xếp, không lấy nhận diện thương hiệu.
+- **Bố cục danh sách phòng (chốt ngày 2026-12-18, bản vẽ trong `docs/ui/` đã cập nhật theo):** bố cục tham khảo trang danh sách phòng của một chuỗi homestay khác, chỉ lấy cách sắp xếp, không lấy nhận diện thương hiệu.
   - Thanh tìm kiếm có cơ sở, ngày và số khách, dính ở đầu trang khi cuộn. Trên điện thoại nó thu gọn thành nút mở bảng trượt.
   - Máy tính (từ `lg`): cột "Bộ lọc" bên trái gồm giá mỗi đêm (chọn một) và tiện nghi (chọn nhiều). Chọn đến đâu URL đổi đến đó. Ô sắp xếp nằm bên phải tiêu đề.
   - Dưới `lg`: hàng ba nút "Tiện nghi", "Giá", "Sắp xếp", mỗi nút mở một bảng trượt. Lựa chọn chỉ áp dụng khi bấm "Áp dụng". Nút hiện số bộ lọc đang chọn.
