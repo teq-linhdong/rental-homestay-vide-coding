@@ -9,6 +9,18 @@ Nhãn **[GĐ]** là giả định chưa được chốt, xem [bảng giả đị
 
 **Chốt trước khi bắt đầu:** quy tắc giá, cọc và hủy; thời gian giữ chỗ; có bán trên Airbnb, Booking không.
 
+- [ ] **3.0 Hợp đồng API cho phía khách** **[GĐ]** *(dời từ 2.1)*
+  - `GET /api/v1/rooms`: danh sách, lọc theo ngày, số khách, giá, tiện nghi
+  - `GET /api/v1/rooms/{slug}`: chi tiết, ảnh, tiện nghi, nội quy
+  - `GET /api/v1/rooms/{slug}/availability`: các ngày đã kín
+  - `GET /api/v1/rooms/{slug}/quote`: giá theo từng đêm và tổng tiền
+  - `POST /api/v1/bookings`: gửi yêu cầu đặt phòng
+  - Mỗi response có ví dụ thực tế cho Prism, gồm cả trường hợp lỗi
+  - Lấy hình dạng dữ liệu từ kiểu tạm ở `frontend/src/features/*/types/` làm điểm xuất phát, rồi thay kiểu tạm bằng kiểu sinh từ hợp đồng
+  - Backend phải có handler cho mọi endpoint mới thì mới build được. Tạm trả `501` qua một file riêng, các việc sau gỡ dần từng cái.
+
+  *Xong khi:* `make dev-mock` trả đủ dữ liệu mẫu, frontend dùng kiểu sinh ra thay cho kiểu tạm, `make check` đạt ở cả hai bên.
+
 - [ ] **3.1 Phần dùng chung của backend**
   - Kiểm tra dữ liệu đầu vào theo ràng buộc trong `openapi.yaml`
   - Đổi lỗi nghiệp vụ sang mã HTTP ở một chỗ
@@ -19,7 +31,7 @@ Nhãn **[GĐ]** là giả định chưa được chốt, xem [bảng giả đị
 
 - [ ] **3.2 Phòng** *(cần 3.1)*
   - Bảng `rooms`, `room_images`, `amenities`, `room_amenities`; dữ liệu mẫu cho máy phát triển
-  - API danh sách và chi tiết; trang danh sách và chi tiết chuyển sang dữ liệu thật
+  - API danh sách và chi tiết; trang chủ, danh sách và chi tiết bỏ mock, chuyển sang dữ liệu thật
 
   *Xong khi:* lọc đúng với Postgres thật; phòng đang ẩn không lộ ra API.
 

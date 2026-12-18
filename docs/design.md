@@ -21,7 +21,7 @@ Việc cụ thể của từng giai đoạn nằm ở [plan/](plan/README.md).
 | Giai đoạn | Nội dung | Xong khi |
 |---|---|---|
 | 1. Nền tảng | Cấu trúc source, lint, type, test, CI | Đạt mục 9 |
-| 2. Frontend tĩnh | Các trang phía khách, chạy với API giả | Giao diện được duyệt trên điện thoại và máy tính; có bản deploy thử |
+| 2. Frontend tĩnh | Khung và các trang phía khách, dữ liệu hardcode tạm | Giao diện được duyệt trên điện thoại và máy tính; có bản deploy thử |
 | 3. Tính năng | Làm trọn từng tính năng từ DB, API đến giao diện | Từng tính năng chạy với dữ liệu thật và có test |
 | 4. Ra mắt (đề xuất thêm) | Tên miền, sao lưu, theo dõi lỗi, rà soát bảo mật | Trang chạy thật |
 
@@ -135,7 +135,8 @@ Chưa dùng Redis, message queue, Kubernetes, Turborepo, Storybook, Zustand vì 
 
 - **`make generate`** sinh lại toàn bộ code từ hợp đồng và từ SQL.
 - **Code sinh ra được commit.** Docker của frontend không đọc được file ngoài `frontend/`, nên cần có sẵn kiểu. CI sinh lại và báo lỗi nếu có khác biệt.
-- **Prism** dựng API giả từ hợp đồng cho giai đoạn 2, chạy bằng `make dev-mock`. Prism chạy trong Docker vì gói npm của nó kéo theo thư viện có lỗ hổng mức cao. **MSW** chỉ dùng trong test component.
+- **Prism** dựng API giả từ hợp đồng, chạy bằng `make dev-mock`, dùng khi hợp đồng đã có endpoint (từ việc 3.0). Prism chạy trong Docker vì gói npm của nó kéo theo thư viện có lỗ hổng mức cao. **MSW** chỉ dùng trong test component.
+- **Giai đoạn 2 chưa viết hợp đồng** (chủ dự án chốt ngày 2026-12-18): dựng khung và giao diện tĩnh trước, phần dữ liệu và API làm sau. Chỗ cần dữ liệu từ API dùng dữ liệu mock hardcode, theo quy ước ở mục 11.
 - API nghiệp vụ nằm dưới `/api/v1`. `/livez` và `/readyz` nằm ngoài và không được rewrite ra trình duyệt.
 - Lỗi trả về theo `application/problem+json` (RFC 9457).
 
@@ -241,6 +242,16 @@ Chủ dự án chọn theo tông màu Lahomes: xanh lá, xanh rừng và nền k
 - **Font Be Vietnam Pro**, tải bằng `next/font` để có đủ dấu tiếng Việt và không gọi Google lúc khách mở trang. Bước build cần mạng để tải font.
 - Bo góc 10px cho nút và ô nhập, 14–16px cho thẻ. Vùng bấm tối thiểu 44px. Ô nhập cỡ chữ 16px để iPhone không tự phóng to.
 
+### Dữ liệu mock hardcode (giai đoạn 2, chốt ngày 2026-12-18)
+
+Giai đoạn 2 dựng giao diện trước, chưa có hợp đồng API. Để khi có API chỉ phải sửa một chỗ:
+
+- Dữ liệu mock nằm trong tính năng của nó, ở `features/<tính năng>/mocks/`. Trang và component không import thẳng file mock.
+- Trang lấy dữ liệu qua hàm trong `features/<tính năng>/api/`, khai báo `async` như lời gọi API thật. Giai đoạn 2 hàm này trả dữ liệu mock; khi có API thì thay ruột hàm bằng lời gọi qua `lib/api-client`, giữ nguyên chữ ký.
+- Kiểu dữ liệu tạm viết tay ở `features/<tính năng>/types/`, đặt tên trường theo dự kiến của API (tiếng Anh, tiền là số nguyên đồng, ngày `YYYY-MM-DD`). Khi có kiểu sinh từ hợp đồng thì xóa kiểu tạm, lỗi biên dịch sẽ chỉ ra chỗ lệch.
+- Đầu mỗi file mock ghi `// MOCK: thay bằng API ở việc 3.x` để tìm lại bằng `grep -r "MOCK:"`.
+- Mock không giả lập logic như lọc, tính giá hay lịch trống. Giai đoạn này duyệt giao diện, chưa duyệt logic.
+
 ## 12. Câu hỏi còn mở
 
 | Câu hỏi | Cần trước | Đề xuất |
@@ -261,5 +272,5 @@ Chủ dự án chọn theo tông màu Lahomes: xanh lá, xanh rừng và nền k
 | Rủi ro | Cách xử lý |
 |---|---|
 | PR lỗi vẫn merge được | Bật branch protection cho `main`; repo private có thể cần gói trả phí |
-| API giả khác API thật | Cả hai theo cùng hợp đồng, CI kiểm tra code sinh ra |
+| Dữ liệu mock khác API thật | Mock gom trong `features/*/mocks/` sau hàm `api/`; khi có hợp đồng thì thay kiểu tạm bằng kiểu sinh ra để lộ chỗ lệch; CI kiểm tra code sinh ra |
 | Thư viện chưa theo kịp TypeScript 7, ESLint 10 | Ghim phiên bản, xem lại khi các plugin hỗ trợ |

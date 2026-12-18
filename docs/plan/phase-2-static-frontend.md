@@ -4,24 +4,15 @@
 
 Nhãn **[GĐ]** là giả định chưa được chốt, xem [bảng giả định](README.md#giả-định-đang-dùng).
 
-**Mục tiêu:** khách xem được toàn bộ giao diện, chạy với API giả.
-**Ngoài phạm vi:** database, lưu đơn thật, trang quản trị.
+**Mục tiêu:** khách xem được toàn bộ giao diện. Dựng khung và thành phần tĩnh trước; chỗ cần dữ liệu từ API dùng dữ liệu mock hardcode, theo [quy ước mock](../design.md#dữ-liệu-mock-hardcode-giai-đoạn-2-chốt-ngày-2026-12-18).
+**Ngoài phạm vi:** hợp đồng API (dời sang [3.0](phase-3-features.md)), database, lưu đơn thật, trang quản trị.
 
 ## Chuẩn bị
 
 - [ ] **2.0 Chốt câu hỏi còn mở** của giai đoạn 2 trong design doc, kèm trang mẫu, logo và ảnh phòng nếu có.
   *Xong khi:* [bảng giả định](README.md#giả-định-đang-dùng) không còn dòng nào thuộc giai đoạn này.
 
-- [ ] **2.1 Hợp đồng API cho phía khách** **[GĐ]**
-  - `GET /api/v1/rooms`: danh sách, lọc theo ngày, số khách, giá, tiện nghi
-  - `GET /api/v1/rooms/{slug}`: chi tiết, ảnh, tiện nghi, nội quy
-  - `GET /api/v1/rooms/{slug}/availability`: các ngày đã kín
-  - `GET /api/v1/rooms/{slug}/quote`: giá theo từng đêm và tổng tiền
-  - `POST /api/v1/bookings`: gửi yêu cầu đặt phòng
-  - Mỗi response có ví dụ thực tế cho Prism, gồm cả trường hợp lỗi
-  - Backend phải có handler cho mọi endpoint mới thì mới build được. Tạm trả `501` qua một file riêng, giai đoạn 3 gỡ dần từng cái.
-
-  *Xong khi:* `make dev-mock` trả đủ dữ liệu mẫu, `make check` đạt ở cả hai bên.
+- **2.1 Hợp đồng API cho phía khách:** dời sang [3.0](phase-3-features.md) (chốt ngày 2026-12-18). Giai đoạn này dùng dữ liệu mock hardcode.
 
 - [ ] **2.2 Thiết kế**
   - Sơ đồ trang, bố cục từng trang cho điện thoại và máy tính
@@ -56,6 +47,6 @@ Nhãn **[GĐ]** là giả định chưa được chốt, xem [bảng giả đị
   *Xong khi:* Lighthouse trên điện thoại đạt từ 90 ở cả bốn mục cho trang chủ và chi tiết phòng.
 
 - [ ] **2.10 Deploy thử và duyệt:** đưa lên một địa chỉ thử, chặn Google lập chỉ mục.
-  *Xong khi:* bạn duyệt trên điện thoại thật và máy tính; E2E đi hết luồng xem phòng đến gửi yêu cầu.
+  *Xong khi:* bạn duyệt trên điện thoại thật và máy tính; E2E đi hết luồng xem phòng đến gửi yêu cầu (với dữ liệu mock).
 
-**Giới hạn của API giả:** Prism luôn trả cùng một ví dụ, nên lọc phòng và giá theo ngày chưa thay đổi thật. Giai đoạn này duyệt giao diện, chưa duyệt logic.
+**Giới hạn của dữ liệu mock:** dữ liệu hardcode không đổi theo bộ lọc hay ngày, nên lọc phòng, lịch trống và giá chưa thay đổi thật. Giai đoạn này duyệt giao diện, chưa duyệt logic. Các trường hợp lỗi như "phòng vừa có người đặt" được giả lập bằng mock để dựng giao diện.

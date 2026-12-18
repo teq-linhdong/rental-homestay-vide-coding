@@ -27,6 +27,7 @@ Import một chiều: phần dùng chung → `features` → `app`.
 
 ## Dữ liệu và state
 - Mọi lời gọi API đi qua `lib/api-client` và nằm trong `features/*/api/`.
+- Giai đoạn 2 chưa có API: dữ liệu mock hardcode nằm ở `features/*/mocks/`, chỉ được đọc qua hàm `async` trong `features/*/api/`; kiểu tạm ở `features/*/types/`. Chi tiết ở `docs/design.md` mục 11, "Dữ liệu mock hardcode".
 - Nội dung cần SEO lấy ở server. TanStack Query chỉ dùng cho phần tương tác ở client.
 - Bộ lọc, ngày và phân trang lưu trên URL.
 - Đọc biến môi trường qua `config/env`, không dùng `process.env` ở nơi khác.
