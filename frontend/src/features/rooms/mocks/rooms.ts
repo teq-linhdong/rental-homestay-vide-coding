@@ -86,3 +86,17 @@ export const mockRooms: RoomSummary[] = [
 
 /** Phòng giả lập là đã kín khi khách chọn ngày, để dựng giao diện "Đã kín". */
 export const mockBookedRoomSlugs = new Set(["phong-cua-so"]);
+
+/** Nội dung riêng của trang chi tiết; chữ trong ngoặc vuông là chỗ chờ nội dung thật. */
+export const mockRoomDetailContent = {
+  floor: 2,
+  description: "[Vài câu về không gian, ánh sáng, hợp với ai]",
+  features: ["Giường [kích thước]", "Wi-Fi", "Điều hòa", "Bếp, tủ lạnh", "Smart TV", "Máy sấy tóc"],
+  checkInTime: "[giờ]",
+  checkOutTime: "[giờ]",
+  rules: ["[Hút thuốc, thú cưng, tiếng ồn]"],
+  cancellationSummary: "[Hủy phòng: tóm tắt một dòng]",
+} as const;
+
+/** Số đêm kể từ hôm nay mà phòng giả lập là đã có khách. Dựng giao diện ngày kín trên lịch. */
+export const mockBookedNightOffsets = [4, 5, 11] as const;

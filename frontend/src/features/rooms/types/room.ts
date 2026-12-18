@@ -43,3 +43,22 @@ export type RoomStay =
 
 /** Một dòng trong danh sách phòng; `stay` là null khi khách chưa chọn ngày. */
 export type RoomListItem = RoomSummary & { stay: RoomStay | null };
+
+/** Giá một đêm theo nhóm ngày trong tuần, số nguyên đồng. */
+export type PriceTier = { label: string; price: number };
+
+/** Trang chi tiết phòng. `bookedNights` là các đêm đã có khách (YYYY-MM-DD), API tính. */
+export type RoomDetail = Omit<RoomSummary, "branch"> & {
+  branch: Branch;
+  floor: number;
+  description: string;
+  images: RoomImage[];
+  /** Mọi tiện ích trong phòng, đủ hơn `amenities` (nhãn nổi bật dùng để lọc). */
+  features: string[];
+  checkInTime: string;
+  checkOutTime: string;
+  priceTiers: PriceTier[];
+  rules: string[];
+  cancellationSummary: string;
+  bookedNights: string[];
+};

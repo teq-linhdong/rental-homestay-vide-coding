@@ -83,3 +83,21 @@ test("chọn cơ sở thì chỉ thấy phòng của cơ sở đó; cơ sở l�
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("Tất cả phòng");
   await expect(page.getByRole("link", { name: "Phòng Ban Công" })).toBeVisible();
 });
+
+test("chi tiết phòng giữ ngày từ URL, hiện tổng tiền và dẫn sang form đặt phòng", async ({
+  page,
+}) => {
+  await page.goto("/phong/phong-ban-cong?nhan=2099-12-20&tra=2099-12-22&khach=2");
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Phòng Ban Công");
+
+  // Máy tính: nút ở khung giá; điện thoại: nút ở thanh cuối màn hình.
+  await expect(page.locator('a[href^="/dat-phong?phong="]:visible')).toHaveAttribute(
+    "href",
+    "/dat-phong?phong=phong-ban-cong&nhan=2099-12-20&tra=2099-12-22&khach=2",
+  );
+});
+
+test("slug không có thì báo không tìm thấy", async ({ page }) => {
+  await page.goto("/phong/khong-co");
+  await expect(page.getByRole("heading", { name: "Không tìm thấy trang" })).toBeVisible();
+});

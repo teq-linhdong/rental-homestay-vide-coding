@@ -1,0 +1,13 @@
+import { PageContainer } from "@/components/layouts/page-container";
+
+export default function Loading() {
+  return (
+    <PageContainer className="items-stretch">
+      <div role="status" className="flex flex-col gap-4">
+        <span className="sr-only">Đang tải phòng</span>
+        <div aria-hidden="true" className="h-72 animate-pulse rounded-xl bg-muted" />
+        <div aria-hidden="true" className="h-40 animate-pulse rounded-xl bg-muted" />
+      </div>
+    </PageContainer>
+  );
+}

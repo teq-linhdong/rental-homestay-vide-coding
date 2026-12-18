@@ -37,6 +37,7 @@ Nhãn **[GĐ]** là giả định chưa được chốt, xem [bảng giả đị
 
 - [ ] **2.6 Chi tiết phòng** **[GĐ]**: thư viện ảnh, tiện nghi, nội quy, cơ sở và bản đồ của cơ sở, lịch chọn ngày, khung giá.
   *Xong khi:* ngày kín không chọn được; khách mới nhận phòng được đúng ngày khách cũ trả.
+  *Hiện tại:* đã xong trên nhánh `feat/ui-design-and-shell` với dữ liệu mock, chờ PR merge. Có thư viện ảnh (chỗ giữ ảnh), lịch inline làm mờ và gạch ngang ngày kín, khung giá dính bên phải (máy tính), thanh đặt phòng cuối màn hình (điện thoại), phòng khác; ngày và số khách trên URL được giữ làm giá trị ban đầu. Mock: ba đêm kể từ hôm nay luôn kín (trừ phòng "đã kín"), tổng tiền là giá thấp nhất × số đêm, bảng giá theo ngày chỉ là ví dụ. Nút đặt dẫn tới `/dat-phong`, còn 404 cho tới 2.7. Bản đồ chưa có, đang là chỗ giữ.
 
 - [ ] **2.7 Form đặt phòng** **[GĐ]**: thông tin khách, xem lại đơn, trang xác nhận có mã đơn. Dùng React Hook Form và Zod.
   *Xong khi:* lỗi nhập hiện ngay cạnh ô; xử lý được trường hợp "phòng vừa có người đặt"; bấm hai lần không gửi hai đơn.

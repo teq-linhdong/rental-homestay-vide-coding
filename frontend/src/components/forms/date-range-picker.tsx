@@ -17,6 +17,7 @@ import {
 import { Field, FieldError, FieldLabel } from "@/components/ui/field";
 import { Popover, PopoverAnchor, PopoverContent } from "@/components/ui/popover";
 import { useMediaQuery } from "@/hooks/use-media-query";
+import { isDayDisabled, isRangeFree } from "@/utils/availability";
 import { cn } from "@/utils/cn";
 import { countNights, toCalendarDate, toIsoDate } from "@/utils/date";
 import { selectRangeDate, type DateRange, type DateRangeField } from "@/utils/date-range";
@@ -31,6 +32,8 @@ type DateRangePickerProps = {
   defaultValue?: DateRange;
   /** Ngày sớm nhất chọn được, dạng YYYY-MM-DD. */
   minDate?: string | undefined;
+  /** Các đêm đã kín (YYYY-MM-DD): làm mờ, gạch ngang, và không cho chọn khoảng chứa chúng. */
+  bookedNights?: readonly string[];
   errors?: Partial<Record<DateRangeField, string | undefined>>;
   onChange?: (range: DateRange) => void;
   className?: string;
@@ -51,6 +54,7 @@ export function DateRangePicker({
   toLabel,
   defaultValue = emptyRange,
   minDate,
+  bookedNights,
   errors = {},
   onChange,
   className,
@@ -67,6 +71,8 @@ export function DateRangePicker({
   });
   const id = useId();
 
+  const booked = new Set(bookedNights);
+
   function updateRange(next: DateRange) {
     setRange(next);
     onChange?.(next);
@@ -79,10 +85,13 @@ export function DateRangePicker({
 
   function handleDayPick(date: Date) {
     const step = selectRangeDate(range, toIsoDate(date), activeField);
-    updateRange(step.range);
+    // Chọn lại ngày nhận có thể làm ngày trả cũ nằm sau một đêm đã kín: bỏ ngày trả.
+    const { from, to } = step.range;
+    const isStale = from !== undefined && to !== undefined && !isRangeFree(from, to, booked);
+    updateRange(isStale ? { from, to: undefined } : step.range);
     setActiveField(step.nextField);
     // Trên điện thoại giữ bảng mở để khách xem lại rồi bấm "Xong".
-    if (step.isComplete && isDesktop && !isInline) setIsOpen(false);
+    if (step.isComplete && !isStale && isDesktop && !isInline) setIsOpen(false);
   }
 
   function handleClear() {
@@ -116,7 +125,17 @@ export function DateRangePicker({
       defaultMonth={toCalendarDate(range.from ?? minDate) ?? new Date()}
       selected={{ from: toCalendarDate(range.from), to: toCalendarDate(range.to) }}
       onSelect={(_, triggerDate) => handleDayPick(triggerDate)}
-      disabled={minDate ? { before: toCalendarDate(minDate) ?? new Date() } : undefined}
+      disabled={(date) =>
+        isDayDisabled({
+          day: toIsoDate(date),
+          field: activeField,
+          from: range.from,
+          booked,
+          minDate,
+        })
+      }
+      modifiers={{ booked: (date) => booked.has(toIsoDate(date)) }}
+      modifiersClassNames={{ booked: "line-through" }}
       className="mx-auto"
     />
   );
