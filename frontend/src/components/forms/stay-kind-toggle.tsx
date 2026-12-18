@@ -33,7 +33,7 @@ export function StayKindToggle<T extends string>({
           aria-pressed={value === option.value}
           onClick={() => onChange(option.value)}
           className={cn(
-            "min-h-9 flex-1 rounded-md px-4 text-sm font-semibold text-muted-foreground transition-colors focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none",
+            "min-h-9 flex-1 rounded-md px-4 text-sm font-semibold whitespace-nowrap text-muted-foreground transition-colors focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none",
             value === option.value && "bg-card text-primary-deep shadow-xs",
           )}
         >
