@@ -118,7 +118,7 @@ Phiên bản được tra ngày 2026-12-17 và đã ghim trong repo.
 |---|---|---|
 | Runtime | Go 1.27, Node 24 | Bản còn được hỗ trợ dài |
 | **pnpm** | **11, chưa dùng 12** | pnpm 10 cài sẵn trên máy không tự chuyển lên 12 được, nhưng chuyển lên 11 được |
-| Web | Next.js 16, React 19, Tailwind 4, shadcn/ui | App Router; component nằm trong repo nên dễ sửa |
+| Web | Next.js 16, React 19, Tailwind 4, shadcn/ui (CLI 4.24) | App Router; UI dựng bằng Tailwind và component shadcn/ui, xem mục 11 |
 | Dữ liệu ở client | TanStack Query 5, Zod 4 | Cache dữ liệu API; kiểm tra env và form |
 | **TypeScript** | **5.9, chưa dùng 7.0** | `openapi-typescript` cần `5.x`, `typescript-eslint` cần `<6.1` |
 | **ESLint** | **9, chưa dùng 10** | `import`, `react` và `jsx-a11y` chưa khai báo hỗ trợ bản 10 |
@@ -241,6 +241,19 @@ Chủ dự án chọn theo tông màu Lahomes: xanh lá, xanh rừng và nền k
 - Mọi cặp chữ và nền đạt độ tương phản AA: chữ trắng trên `primary` 4,6:1, `primary-deep` trên nền kem 8,7:1, chữ phụ trên nền kem 5,1:1. Chữ màu (liên kết, mục đang chọn) dùng `primary-deep`; `primary` trên nền kem chỉ đạt 4,2:1 nên chỉ dùng làm nền nút.
 - **Font Be Vietnam Pro**, tải bằng `next/font` để có đủ dấu tiếng Việt và không gọi Google lúc khách mở trang. Bước build cần mạng để tải font.
 - Bo góc 10px cho nút và ô nhập, 14–16px cho thẻ. Vùng bấm tối thiểu 44px. Ô nhập cỡ chữ 16px để iPhone không tự phóng to.
+
+### Thư viện giao diện (chốt ngày 2026-12-18)
+
+Chủ dự án chọn **Tailwind CSS 4 và shadcn/ui** để dựng toàn bộ giao diện.
+
+- **Tailwind 4** cấu hình bằng CSS trong `frontend/src/app/globals.css` (`@theme inline`), không có `tailwind.config`. Chỉ dùng class sinh từ biến theme, không viết mã màu.
+- **shadcn/ui** không phải gói npm: CLI chép mã nguồn component vào `frontend/src/components/ui/`, nên component thuộc về repo và sửa được. Cấu hình CLI ở `frontend/components.json` (kiểu `new-york`, RSC, đường dẫn `@/components/ui`, hàm `cn` ở `@/utils/cn`).
+- **Thêm component:** chạy trong `frontend/` lệnh `pnpm dlx shadcn@4.24.1 add <tên>` (ghim phiên bản CLI). Chỉ thêm khi có chỗ dùng thật. Mỗi component có thể kéo theo thư viện Radix; ghi lý do trong PR như mọi thư viện mới.
+- **Không chạy lại `shadcn init`**, vì lệnh này ghi đè `globals.css` và theme đã duyệt. Sau mỗi lần `add`, xem diff của `globals.css` và bỏ các biến màu CLI tự thêm nếu trùng theme.
+- **Sau khi thêm, chỉnh cho khớp dự án:** named export, chữ tiếng Việt, vùng bấm tối thiểu 44px, ô nhập cỡ chữ 16px, chỉ dùng màu theme. Component shadcn không phải code sinh tự động theo nghĩa của `make generate`, nên được sửa tay; khi sửa nhiều so với bản gốc thì ghi chú ngắn đầu file.
+- **Khác biệt về tên màu cần để ý:** shadcn dùng `accent` làm nền khi trỏ chuột (nút `ghost`, menu, lịch), còn ở dự án này `accent` là xanh non nổi bật. Component mới dùng `hover:bg-accent` thì đổi sang `hover:bg-muted` hoặc `hover:bg-secondary`. Component cần biến chưa có như `popover` thì thêm biến vào theme, chọn từ bảng màu ở trên.
+- **Component hiện có** trong `components/ui/` (Button, Input, Select, Textarea, Label, Badge, Card, FieldError, ImagePlaceholder) được viết theo khuôn shadcn ở việc 2.3. Khi cần biến thể hay hành vi mà bản shadcn có sẵn, thay bằng bản từ CLI rồi chỉnh lại như trên. `ImagePlaceholder` và `FieldError` là component riêng của dự án.
+- **Ưu tiên theo thứ tự:** component đã có trong `components/ui/` → thêm từ shadcn/ui → tự viết bằng Tailwind khi shadcn không có. Thẻ HTML gốc như `<select>`, `<details>`, `<input type="date">` vẫn được dùng khi đủ nhu cầu, vì điện thoại hiện bảng chọn của máy và không tốn thêm JavaScript.
 
 ### Dữ liệu mock hardcode (giai đoạn 2, chốt ngày 2026-12-18)
 

@@ -10,7 +10,7 @@ Lý do của các quyết định nằm ở `docs/design.md`. Nếu yêu cầu m
 ## Chất lượng
 - Chạy `make check` trước khi báo hoàn thành. Nếu không chạy được hoặc có lỗi, nói rõ.
 - Không tắt rule lint, bỏ qua test hay dùng `--no-verify` để qua kiểm tra. Nếu thật sự cần tắt một rule, chỉ tắt đúng dòng đó và ghi lý do.
-- Không sửa tay code sinh tự động. Sửa nguồn rồi chạy `make generate`.
+- Không sửa tay code sinh tự động. Sửa nguồn rồi chạy `make generate`. Component shadcn/ui trong `frontend/src/components/ui/` không thuộc loại này, được sửa tay.
 
 ## Dữ liệu
 - Tiền VND: số nguyên, đơn vị đồng. Không dùng số thực.

@@ -49,5 +49,6 @@ Import một chiều: phần dùng chung → `features` → `app`.
 - Thiết kế cho điện thoại trước.
 - Dùng đúng thẻ HTML, có nhãn cho ô nhập, dùng được bằng bàn phím.
 - Ảnh dùng `next/image` và có `alt`.
-- Dùng component trong `components/ui` trước khi tự viết mới.
+- Dựng giao diện bằng Tailwind CSS 4 và shadcn/ui. Thứ tự ưu tiên: component có sẵn trong `components/ui` → thêm từ shadcn bằng `pnpm dlx shadcn@4.24.1 add <tên>` (chạy trong `frontend/`) → tự viết bằng Tailwind khi shadcn không có.
+- Không chạy `shadcn init`. Sau khi `add`, xem diff `app/globals.css`, đổi sang named export, chữ tiếng Việt, chỉ dùng màu theme. `accent` của dự án là màu nhấn, không dùng làm nền hover như mặc định của shadcn. Chi tiết ở `docs/design.md` mục 11, "Thư viện giao diện".
 - Chỉ dùng màu từ theme, như `bg-primary`. Không viết mã màu hay màu có sẵn của Tailwind như `bg-red-500`. Cần màu mới thì thêm biến vào `app/globals.css`.
