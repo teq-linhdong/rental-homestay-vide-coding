@@ -100,8 +100,8 @@ export default defineConfig([
           patterns: [
             { group: ["../*"], message: "Dùng đường dẫn tuyệt đối @/." },
             {
-              regex: "^dayjs(/.*)?$",
-              message: "Import dayjs từ @/lib/dayjs để plugin luôn được nạp.",
+              regex: "^(dayjs|date-fns)(/.*)?$",
+              message: "Ngày tháng dùng dayjs, import từ @/lib/dayjs để plugin luôn được nạp.",
             },
           ],
         },

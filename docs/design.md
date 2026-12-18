@@ -118,7 +118,7 @@ Phiên bản được tra ngày 2026-12-17 và đã ghim trong repo.
 |---|---|---|
 | Runtime | Go 1.27, Node 24 | Bản còn được hỗ trợ dài |
 | **pnpm** | **11, chưa dùng 12** | pnpm 10 cài sẵn trên máy không tự chuyển lên 12 được, nhưng chuyển lên 11 được |
-| Web | Next.js 16, React 19, Tailwind 4, shadcn/ui (CLI 4.24), radix-ui 1.9, lucide-react | App Router; UI dựng bằng Tailwind và component shadcn/ui, xem mục 11. radix-ui và lucide-react là thư viện mà component shadcn cần |
+| Web | Next.js 16, React 19, Tailwind 4, shadcn/ui (CLI 4.24), radix-ui 1.9, lucide-react, react-day-picker 10, vaul 1.1, tw-animate-css | App Router; UI dựng bằng Tailwind và component shadcn/ui, xem mục 11. Các thư viện sau shadcn/ui là thứ mà component của nó cần: Radix, icon, lịch (Calendar), bảng trượt (Drawer), hiệu ứng mở và đóng |
 | Ngày tháng | dayjs 1.11 với plugin `customParseFormat`, `utc`, `timezone` | Chủ dự án chọn ngày 2026-12-18. Nhỏ, API dễ đọc; đọc `YYYY-MM-DD` kiểu chặt và đổi sang giờ `Asia/Ho_Chi_Minh` |
 | Dữ liệu ở client | TanStack Query 5, Zod 4 | Cache dữ liệu API; kiểm tra env và form |
 | **TypeScript** | **5.9, chưa dùng 7.0** | `openapi-typescript` cần `5.x`, `typescript-eslint` cần `<6.1` |
@@ -254,9 +254,11 @@ Chủ dự án chọn **Tailwind CSS 4 và shadcn/ui** để dựng toàn bộ g
 - **Không chạy lại `shadcn init`**, vì lệnh này ghi đè `globals.css` và theme đã duyệt. Sau mỗi lần `add`, xem diff của `globals.css` và bỏ các biến màu CLI tự thêm nếu trùng theme. `globals.css` đã có sẵn quy tắc `* { border-border }` mà component shadcn cần, vì chúng viết `border` không kèm màu.
 - **Sau khi thêm, chỉnh cho khớp dự án:** named export, chữ tiếng Việt, vùng bấm tối thiểu 44px, ô nhập cỡ chữ 16px, chỉ dùng màu theme. Component shadcn không phải code sinh tự động theo nghĩa của `make generate`, nên được sửa tay; khi sửa nhiều so với bản gốc thì ghi chú ngắn đầu file.
 - **Khác biệt về tên màu cần để ý:** shadcn dùng `accent` làm nền khi trỏ chuột (nút `ghost`, menu, lịch), còn ở dự án này `accent` là xanh non nổi bật. Component mới dùng `hover:bg-accent` thì đổi sang `hover:bg-muted` hoặc `hover:bg-secondary`. Component cần biến chưa có như `popover` thì thêm biến vào theme, chọn từ bảng màu ở trên.
-- **Component hiện có** trong `components/ui/` đều lấy từ CLI (ngày 2026-12-18, thay bản tự viết ở việc 2.3): Button, Input, Textarea, Label, Badge, Card, NativeSelect, Field, Separator. Phần đã chỉnh so với bản gốc ghi ở dòng đầu mỗi file. Button có thêm biến thể `accent`, cỡ mặc định cao 44px. `ImagePlaceholder` là component riêng của dự án.
-- **Ô chọn dùng `NativeSelect`**, không dùng `Select` của Radix, vì điện thoại hiện bảng chọn của máy. Lỗi của ô nhập dùng `Field`, `FieldLabel`, `FieldError`.
-- **Ưu tiên theo thứ tự:** component đã có trong `components/ui/` → thêm từ shadcn/ui → tự viết bằng Tailwind khi shadcn không có. Thẻ HTML gốc như `<select>`, `<details>`, `<input type="date">` vẫn được dùng khi đủ nhu cầu, vì điện thoại hiện bảng chọn của máy và không tốn thêm JavaScript.
+- **Component hiện có** trong `components/ui/` đều lấy từ CLI (ngày 2026-12-18, thay bản tự viết ở việc 2.3): Button, Input, Textarea, Label, Badge, Card, Select, Field, Separator, Calendar, Popover, Drawer. Phần đã chỉnh so với bản gốc ghi ở dòng đầu mỗi file. Button có thêm biến thể `accent`, cỡ mặc định cao 44px. `ImagePlaceholder` là component riêng của dự án.
+- **Ô chọn và chọn ngày dùng component custom** (chủ dự án chốt ngày 2026-12-18, thay quyết định dùng `<select>` và `<input type="date">` gốc): giao diện đồng nhất trên mọi máy theo theme, và lịch phải làm mờ được ngày đã kín cho việc 2.6, ô ngày gốc không làm được. Đổi lại tốn thêm JavaScript và cần tự lo truy cập; Radix và react-day-picker đã có sẵn bàn phím và ARIA.
+  - Ô chọn: `Select` (Radix). Lỗi của ô nhập: `Field`, `FieldLabel`, `FieldError`.
+  - Chọn ngày: `DateRangePicker` ở `components/forms/`, ghép `Calendar` với `Popover` và `Drawer`. Một lịch chọn liền ngày nhận và ngày trả. Máy tính mở lịch hai tháng ngay dưới ô và tự đóng khi chọn đủ; điện thoại mở bảng trượt từ dưới lên một tháng, giữ mở để khách xem lại rồi bấm "Xong". Giá trị gửi kèm form qua ô ẩn dạng `YYYY-MM-DD`.
+- **Ưu tiên theo thứ tự:** component đã có trong `components/ui/` → thêm từ shadcn/ui → tự viết bằng Tailwind khi shadcn không có. Thẻ HTML gốc như `<details>` vẫn được dùng khi đủ nhu cầu và không cần giao diện riêng.
 
 ### Ngày tháng ở frontend (chốt ngày 2026-12-18)
 
@@ -264,6 +266,7 @@ Chủ dự án chọn **Tailwind CSS 4 và shadcn/ui** để dựng toàn bộ g
 - Ngày nhận và trả phòng là chuỗi `YYYY-MM-DD`. Đọc bằng `parseIsoDate` trong `@/utils/date` (kiểu chặt, ngày không tồn tại như 30/02 trả `null`) và so sánh theo đơn vị `"day"`. Không đổi sang `Date` hay timestamp, để không bị lệch ngày theo múi giờ của máy khách.
 - "Hôm nay" lấy theo giờ Việt Nam bằng `todayInVietnam()`. Mốc thời gian hệ thống (`timestamptz`) hiển thị bằng `dayjs(value).tz(VIETNAM_TIME_ZONE)`.
 - Định dạng hiển thị đặt trong `@/utils/format`, như `formatDate` ra `05/12/2026`.
+- **Chỗ nối với lịch:** react-day-picker làm việc với `Date` và tự dùng date-fns bên trong. Code của dự án không import date-fns (ESLint chặn); chỉ đổi qua lại ở ranh giới bằng `toCalendarDate` và `toIsoDate` trong `@/utils/date`.
 
 ### Dữ liệu mock hardcode (giai đoạn 2, chốt ngày 2026-12-18)
 

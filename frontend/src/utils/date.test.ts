@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { parseIsoDate, todayInVietnam } from "./date";
+import { countNights, parseIsoDate, toCalendarDate, toIsoDate, todayInVietnam } from "./date";
 
 describe("todayInVietnam", () => {
   it("lấy ngày theo giờ Việt Nam, kể cả khi giờ UTC còn ở ngày hôm trước", () => {
@@ -22,4 +22,20 @@ describe("parseIsoDate", () => {
       expect(parseIsoDate(value)).toBeNull();
     },
   );
+});
+
+describe("chuyển giữa chuỗi ngày và Date của lịch", () => {
+  it("giữ nguyên ngày khi đổi qua lại", () => {
+    const date = toCalendarDate("2027-01-01");
+    expect(date).toBeInstanceOf(Date);
+    expect(toIsoDate(date ?? new Date(Number.NaN))).toBe("2027-01-01");
+    expect(toCalendarDate("2027-02-30")).toBeUndefined();
+    expect(toCalendarDate(undefined)).toBeUndefined();
+  });
+
+  it("đếm số đêm, kể cả qua tháng hai năm nhuận", () => {
+    expect(countNights("2028-02-28", "2028-03-01")).toBe(2);
+    expect(countNights("2026-12-31", "2027-01-01")).toBe(1);
+    expect(countNights("sai", "2027-01-01")).toBeNull();
+  });
 });

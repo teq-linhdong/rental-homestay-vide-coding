@@ -30,7 +30,7 @@ Import một chiều: phần dùng chung → `features` → `app`.
 - Giai đoạn 2 chưa có API: dữ liệu mock hardcode nằm ở `features/*/mocks/`, chỉ được đọc qua hàm `async` trong `features/*/api/`; kiểu tạm ở `features/*/types/`. Chi tiết ở `docs/design.md` mục 11, "Dữ liệu mock hardcode".
 - Nội dung cần SEO lấy ở server. TanStack Query chỉ dùng cho phần tương tác ở client.
 - Bộ lọc, ngày và phân trang lưu trên URL.
-- Logic ngày tháng dùng dayjs, import từ `@/lib/dayjs`, không import thẳng `dayjs`. Ngày `YYYY-MM-DD` đọc bằng `parseIsoDate`, so sánh theo `"day"`, không đổi sang `Date`. Hôm nay lấy bằng `todayInVietnam()`.
+- Logic ngày tháng dùng dayjs, import từ `@/lib/dayjs`, không import thẳng `dayjs` hay `date-fns`. Chọn ngày dùng `components/forms/date-range-picker`; đổi giữa `Date` của lịch và chuỗi ngày bằng `toCalendarDate`, `toIsoDate`. Ngày `YYYY-MM-DD` đọc bằng `parseIsoDate`, so sánh theo `"day"`, không đổi sang `Date`. Hôm nay lấy bằng `todayInVietnam()`.
 - Đọc biến môi trường qua `config/env`, không dùng `process.env` ở nơi khác.
 - Giá, lịch trống và quyền do API quyết định. Frontend chỉ hiển thị, không tự tính lại.
 - Giá trị tính được từ props hoặc state khác thì tính khi render, không lưu vào state.

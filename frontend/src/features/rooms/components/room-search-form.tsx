@@ -4,10 +4,16 @@ import { SearchIcon } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useState, type FormEvent } from "react";
 
+import { DateRangePicker } from "@/components/forms/date-range-picker";
 import { Button } from "@/components/ui/button";
-import { Field, FieldError, FieldLabel } from "@/components/ui/field";
-import { Input } from "@/components/ui/input";
-import { NativeSelect, NativeSelectOption } from "@/components/ui/native-select";
+import { Field, FieldLabel } from "@/components/ui/field";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 import { paths } from "@/config/paths";
 import {
   DEFAULT_GUESTS,
@@ -28,11 +34,13 @@ function readField(form: FormData, name: string): string {
 
 /**
  * Ô tìm phòng theo ngày và số khách, dẫn sang danh sách phòng với bộ lọc trên URL.
- * Khi JavaScript chưa chạy, form vẫn gửi GET tới trang danh sách nhờ action và tên ô.
+ * Ô ngày và số khách gửi giá trị qua ô ẩn, nên form vẫn có action và method GET làm dự phòng.
  */
 export function RoomSearchForm({ id, className }: { id?: string; className?: string }) {
   const router = useRouter();
   const [errors, setErrors] = useState<RoomSearchErrors>({});
+  // Tính khi render: ngày sớm nhất chọn được trên lịch, theo giờ Việt Nam.
+  const today = todayInVietnam();
 
   function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -43,7 +51,7 @@ export function RoomSearchForm({ id, className }: { id?: string; className?: str
         checkOut: readField(form, "tra"),
         guests: readField(form, "khach"),
       },
-      todayInVietnam(),
+      today,
     );
 
     if (!result.isValid) {
@@ -69,49 +77,35 @@ export function RoomSearchForm({ id, className }: { id?: string; className?: str
         className,
       )}
     >
-      <DateField name="nhan" label="Nhận phòng" error={errors.checkIn} />
-      <DateField name="tra" label="Trả phòng" error={errors.checkOut} />
+      <DateRangePicker
+        fromName="nhan"
+        toName="tra"
+        fromLabel="Nhận phòng"
+        toLabel="Trả phòng"
+        minDate={today}
+        errors={{ from: errors.checkIn, to: errors.checkOut }}
+        onChange={() => setErrors({})}
+        className="md:col-span-2"
+      />
       <Field className="col-span-2 gap-1.5 md:col-span-1">
         <FieldLabel htmlFor="tim-khach">Số khách</FieldLabel>
-        <NativeSelect id="tim-khach" name="khach" defaultValue={DEFAULT_GUESTS}>
-          {guestOptions.map((count) => (
-            <NativeSelectOption key={count} value={count}>
-              {count} khách
-            </NativeSelectOption>
-          ))}
-        </NativeSelect>
+        <Select name="khach" defaultValue={String(DEFAULT_GUESTS)}>
+          <SelectTrigger id="tim-khach">
+            <SelectValue />
+          </SelectTrigger>
+          <SelectContent>
+            {guestOptions.map((count) => (
+              <SelectItem key={count} value={String(count)}>
+                {count} khách
+              </SelectItem>
+            ))}
+          </SelectContent>
+        </Select>
       </Field>
       <Button type="submit" size="lg" className="col-span-2 md:col-span-1 md:mt-6.5 md:h-12">
         <SearchIcon aria-hidden="true" className="size-4.5" />
         Tìm phòng trống
       </Button>
     </form>
-  );
-}
-
-function DateField({
-  name,
-  label,
-  error,
-}: {
-  name: string;
-  label: string;
-  error: string | undefined;
-}) {
-  const inputId = `tim-${name}`;
-  const errorId = `${inputId}-loi`;
-
-  return (
-    <Field data-invalid={error ? true : undefined} className="min-w-0 gap-1.5">
-      <FieldLabel htmlFor={inputId}>{label}</FieldLabel>
-      <Input
-        id={inputId}
-        name={name}
-        type="date"
-        aria-invalid={error ? true : undefined}
-        aria-describedby={error ? errorId : undefined}
-      />
-      {error && <FieldError id={errorId}>{error}</FieldError>}
-    </Field>
   );
 }

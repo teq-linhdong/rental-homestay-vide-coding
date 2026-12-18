@@ -1,6 +1,8 @@
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { beforeEach, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, expect, it, vi } from "vitest";
+
+import { setDesktopViewport } from "@/testing/browser-apis";
 
 import { RoomSearchForm } from "./room-search-form";
 
@@ -9,55 +11,58 @@ vi.mock("next/navigation", () => ({ useRouter: () => ({ push }) }));
 
 beforeEach(() => {
   push.mockClear();
+  // Cố định "hôm nay" là 18/12/2026 theo giờ Việt Nam để lịch mở đúng tháng.
+  vi.useFakeTimers({ shouldAdvanceTime: true, now: new Date("2026-12-18T03:00:00Z") });
+  setDesktopViewport(true);
 });
 
-async function fillDates(checkIn: string, checkOut: string) {
-  const user = userEvent.setup();
-  if (checkIn) await user.type(screen.getByLabelText("Nhận phòng"), checkIn);
-  if (checkOut) await user.type(screen.getByLabelText("Trả phòng"), checkOut);
-  return user;
-}
+afterEach(() => {
+  vi.useRealTimers();
+});
+
+const setupUser = () => userEvent.setup({ advanceTimers: vi.advanceTimersByTime });
+const search = () => screen.getByRole("button", { name: "Tìm phòng trống" });
 
 it("dẫn sang danh sách phòng với ngày và số khách trên URL", async () => {
+  const user = setupUser();
   render(<RoomSearchForm />);
-  const user = await fillDates("2099-12-31", "2100-01-02");
-  await user.selectOptions(screen.getByLabelText("Số khách"), "3");
 
-  await user.click(screen.getByRole("button", { name: "Tìm phòng trống" }));
+  await user.click(screen.getByRole("button", { name: /Nhận phòng/ }));
+  await user.click(await screen.findByRole("button", { name: /ngày 31 tháng 12 năm 2026/ }));
+  await user.click(screen.getByRole("button", { name: /ngày 2 tháng 01 năm 2027/ }));
+  await user.click(screen.getByRole("combobox", { name: "Số khách" }));
+  await user.click(await screen.findByRole("option", { name: "3 khách" }));
+  await user.click(search());
 
-  expect(push).toHaveBeenCalledWith("/phong?nhan=2099-12-31&tra=2100-01-02&khach=3");
+  expect(push).toHaveBeenCalledWith("/phong?nhan=2026-12-31&tra=2027-01-02&khach=3");
 });
 
 it("không chọn ngày thì vẫn tìm với số khách mặc định", async () => {
-  const user = userEvent.setup();
+  const user = setupUser();
   render(<RoomSearchForm />);
 
-  await user.click(screen.getByRole("button", { name: "Tìm phòng trống" }));
+  await user.click(search());
 
   expect(push).toHaveBeenCalledWith("/phong?khach=2");
 });
 
-it("báo lỗi ngay cạnh ô khi ngày trả không sau ngày nhận và không chuyển trang", async () => {
+it("chỉ chọn ngày nhận thì báo lỗi cạnh ô ngày trả, chọn tiếp thì lỗi biến mất", async () => {
+  const user = setupUser();
   render(<RoomSearchForm />);
-  const user = await fillDates("2099-12-20", "2099-12-20");
 
-  await user.click(screen.getByRole("button", { name: "Tìm phòng trống" }));
+  await user.click(screen.getByRole("button", { name: /Nhận phòng/ }));
+  await user.click(await screen.findByRole("button", { name: /ngày 20 tháng 12 năm 2026/ }));
+  await user.keyboard("{Escape}");
+  await user.click(search());
 
-  const checkOut = screen.getByLabelText("Trả phòng");
-  expect(checkOut).toHaveAttribute("aria-invalid", "true");
-  expect(checkOut).toHaveAccessibleDescription("Ngày trả phòng phải sau ngày nhận phòng");
+  const checkOut = screen.getByRole("button", { name: /Trả phòng/ });
+  expect(checkOut).toHaveAccessibleDescription("Chọn ngày trả phòng");
   expect(push).not.toHaveBeenCalled();
-});
 
-it("xóa lỗi sau khi sửa lại và gửi thành công", async () => {
-  render(<RoomSearchForm />);
-  const user = await fillDates("2099-12-20", "");
-  await user.click(screen.getByRole("button", { name: "Tìm phòng trống" }));
-  expect(screen.getByText("Chọn ngày trả phòng")).toBeInTheDocument();
-
-  await user.type(screen.getByLabelText("Trả phòng"), "2099-12-21");
-  await user.click(screen.getByRole("button", { name: "Tìm phòng trống" }));
+  await user.click(checkOut);
+  await user.click(await screen.findByRole("button", { name: /ngày 21 tháng 12 năm 2026/ }));
 
   expect(screen.queryByText("Chọn ngày trả phòng")).not.toBeInTheDocument();
-  expect(push).toHaveBeenCalledWith("/phong?nhan=2099-12-20&tra=2099-12-21&khach=2");
+  await user.click(search());
+  expect(push).toHaveBeenCalledWith("/phong?nhan=2026-12-20&tra=2026-12-21&khach=2");
 });
