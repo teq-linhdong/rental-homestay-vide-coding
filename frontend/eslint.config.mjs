@@ -33,6 +33,27 @@ const unidirectionalZones = [
   },
 ];
 
+// Next.js chỉ nhận các file này qua default export.
+const nextDefaultExportFiles = [
+  "page",
+  "layout",
+  "template",
+  "default",
+  "loading",
+  "error",
+  "global-error",
+  "not-found",
+  "forbidden",
+  "unauthorized",
+  "sitemap",
+  "robots",
+  "manifest",
+  "icon",
+  "apple-icon",
+  "opengraph-image",
+  "twitter-image",
+].map((name) => `src/app/**/${name}.{ts,tsx}`);
+
 export default defineConfig([
   globalIgnores([
     ".next/**",
@@ -50,6 +71,7 @@ export default defineConfig([
     rules: {
       "@typescript-eslint/no-explicit-any": "error",
       "@typescript-eslint/consistent-type-imports": "error",
+      "@typescript-eslint/consistent-type-definitions": ["error", "type"],
       "@typescript-eslint/switch-exhaustiveness-check": "error",
     },
   },
@@ -98,6 +120,16 @@ export default defineConfig([
         { object: "process", property: "env", message: "Đọc biến môi trường qua @/config/env." },
       ],
     },
+  },
+  {
+    files: ["src/**/*.{ts,tsx}"],
+    ignores: nextDefaultExportFiles,
+    rules: { "import/no-default-export": "error" },
+  },
+  {
+    // Mở rộng kiểu của thư viện bắt buộc dùng interface.
+    files: ["**/*.d.ts"],
+    rules: { "@typescript-eslint/consistent-type-definitions": "off" },
   },
   prettier,
 ]);

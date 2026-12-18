@@ -1,0 +1,84 @@
+# Giai đoạn 3. Tính năng với BE và DB
+
+[← Giai đoạn 2](phase-2-static-frontend.md) · [Tổng quan](README.md) · [Giai đoạn 4 →](phase-4-launch.md)
+
+Nhãn **[GĐ]** là giả định chưa được chốt, xem [bảng giả định](README.md#giả-định-đang-dùng).
+
+**Mục tiêu:** khách đặt được phòng thật, admin quản lý được.
+**Cách làm:** mỗi tính năng làm trọn từ database đến giao diện, theo skill `add-feature`.
+
+**Chốt trước khi bắt đầu:** quy tắc giá, cọc và hủy; thời gian giữ chỗ; có bán trên Airbnb, Booking không.
+
+- [ ] **3.1 Phần dùng chung của backend**
+  - Kiểm tra dữ liệu đầu vào theo ràng buộc trong `openapi.yaml`
+  - Đổi lỗi nghiệp vụ sang mã HTTP ở một chỗ
+  - Transaction dùng chung cho nhiều repository
+  - Đồng hồ truyền vào được, để test theo thời gian
+
+  *Xong khi:* mỗi phần có test. Làm chung PR với 3.2 nếu nhỏ, để có chỗ dùng thật.
+
+- [ ] **3.2 Phòng** *(cần 3.1)*
+  - Bảng `rooms`, `room_images`, `amenities`, `room_amenities`; dữ liệu mẫu cho máy phát triển
+  - API danh sách và chi tiết; trang danh sách và chi tiết chuyển sang dữ liệu thật
+
+  *Xong khi:* lọc đúng với Postgres thật; phòng đang ẩn không lộ ra API.
+
+- [ ] **3.3 Lịch trống** **[GĐ]** *(cần 3.2)*
+  - Một bảng `room_occupancies` cho cả đơn đặt và ngày khóa, có exclusion constraint
+  - API ngày kín; lọc danh sách theo ngày
+
+  *Xong khi:* test chứng minh hai yêu cầu cùng lúc chỉ một cái thành công; đúng ở ca nối tiếp, qua tháng, qua năm.
+
+- [ ] **3.4 Giá** **[GĐ]** *(cần 3.2)*
+  - Bảng `price_rules`: giá thường, cuối tuần, lễ, mùa cao điểm; phụ thu thêm khách
+  - API báo giá theo từng đêm
+
+  *Xong khi:* độ phủ test từ 80%; có quy tắc rõ khi nhiều mức giá trùng ngày; giá chỉ tính ở backend.
+
+- [ ] **3.5 Đặt phòng** **[GĐ]** *(cần 3.3, 3.4)*
+  - Bảng `bookings`, lưu giá tại lúc đặt
+
+  ```text
+  chờ duyệt ─┬─> đã xác nhận ─┬─> hoàn thành
+             ├─> từ chối      └─> đã hủy
+             ├─> đã hủy
+             └─> hết hạn
+  ```
+
+  - Đơn quá hạn giữ chỗ tự nhả lịch
+  - Gửi lại cùng yêu cầu không tạo đơn thứ hai
+  - Giới hạn số lần gửi để chống spam
+  - Khách tra cứu đơn bằng mã đơn và số điện thoại
+
+  *Xong khi:* độ phủ test từ 80%; chuyển trạng thái sai bị từ chối; log không chứa thông tin khách. Chưa mở cho khách thật đến khi xong 3.7 và 3.9.
+
+- [ ] **3.6 Đăng nhập admin** *(cần 3.1)*
+  - Tài khoản tạo bằng lệnh, không có trang đăng ký
+  - Mật khẩu được băm; phiên đăng nhập lưu ở cookie `HttpOnly`; chống CSRF; giới hạn số lần thử
+  - Quyền khai báo trong `openapi.yaml`
+
+  *Xong khi:* có test duyệt qua mọi endpoint admin và xác nhận đều từ chối khi chưa đăng nhập.
+
+- [ ] **3.7 Admin: đơn và lịch** *(cần 3.5, 3.6)*
+  - Danh sách đơn, lọc theo trạng thái; xác nhận, từ chối, hủy
+  - Xem lịch theo phòng; khóa và mở ngày; tạo đơn cho khách gọi điện
+
+  *Xong khi:* mỗi thay đổi ghi lại ai làm, lúc nào; dùng được trên điện thoại.
+
+- [ ] **3.8 Admin: phòng và giá** *(cần 3.6)*
+  - Thêm, sửa, ẩn phòng; tải và sắp xếp ảnh; sửa giá
+  - Cần chọn nơi lưu ảnh trước khi làm
+
+  *Xong khi:* đổi giá không làm thay đổi đơn cũ; chỉ nhận đúng loại và dung lượng ảnh cho phép.
+
+- [ ] **3.9 Thông báo** *(cần 3.5)*
+  - Email cho admin khi có đơn mới, cho khách khi trạng thái đổi
+  - Thông báo được ghi cùng lúc với đơn rồi gửi sau, nên dịch vụ email lỗi không làm mất đơn
+  - Zalo làm sau, vì cần tài khoản Official Account
+
+  *Xong khi:* tắt dịch vụ email thì đơn vẫn lưu, bật lại thì email được gửi.
+
+- [ ] **3.10 Đồng bộ lịch Airbnb, Booking** *(chỉ làm nếu có bán ở đó, cần 3.3)*
+  - Nhập và xuất lịch iCal. Lịch iCal có độ trễ, nên vẫn có thể trùng đơn giữa các kênh.
+
+  *Xong khi:* ngày bán ở kênh khác tự khóa, trùng đơn thì admin được cảnh báo.
