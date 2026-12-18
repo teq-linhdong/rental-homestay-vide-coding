@@ -1,9 +1,23 @@
 import type { ReactNode } from "react";
 
-export function PageContainer({ children }: { children: ReactNode }) {
+import { cn } from "@/utils/cn";
+
+/** Khung nội dung rộng tối đa 1200px, lề 16px ở điện thoại và 24px ở máy tính. */
+export function PageContainer({
+  children,
+  className,
+}: {
+  children: ReactNode;
+  className?: string;
+}) {
   return (
-    <main className="mx-auto flex min-h-dvh w-full max-w-3xl flex-col items-start justify-center gap-6 px-6 py-16">
+    <div
+      className={cn(
+        "mx-auto flex w-full max-w-[1200px] flex-col items-start gap-6 px-4 py-10 md:px-6 md:py-16",
+        className,
+      )}
+    >
       {children}
-    </main>
+    </div>
   );
 }
