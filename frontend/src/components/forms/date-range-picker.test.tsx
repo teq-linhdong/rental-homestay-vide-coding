@@ -105,3 +105,15 @@ it("hiện lỗi ngay dưới ô và gắn vào ô bằng aria-describedby", () 
   expect(checkOut).toHaveAttribute("aria-invalid", "true");
   expect(checkOut).toHaveAccessibleDescription("Chọn ngày trả phòng");
 });
+
+describe("lịch nằm sẵn trong trang", () => {
+  it("không cướp focus khi tắt shouldAutoFocus, kẻo trang tự cuộn tới lịch", () => {
+    renderPicker({ isInline: true, shouldAutoFocus: false });
+    expect(document.body).toHaveFocus();
+  });
+
+  it("đưa focus vào lịch theo mặc định, như khi mở trong bảng trượt", () => {
+    renderPicker({ isInline: true });
+    expect(document.body).not.toHaveFocus();
+  });
+});

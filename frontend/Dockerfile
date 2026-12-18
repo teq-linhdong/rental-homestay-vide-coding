@@ -8,6 +8,10 @@ COPY . .
 # Đích của rewrite được cố định lúc build.
 ARG API_INTERNAL_URL=http://api:8080
 ENV API_INTERNAL_URL=$API_INTERNAL_URL
+# Metadata của các trang tĩnh được cố định lúc build.
+ARG SITE_URL=http://localhost:3000
+ARG ALLOW_INDEXING=false
+ENV SITE_URL=$SITE_URL ALLOW_INDEXING=$ALLOW_INDEXING
 RUN pnpm build
 
 FROM node:24-alpine

@@ -1,6 +1,8 @@
 import { Suspense } from "react";
 
 import { PageContainer } from "@/components/layouts/page-container";
+import { JsonLd } from "@/components/seo/json-ld";
+import { env } from "@/config/env";
 import { FaqList } from "@/features/content/components/faq-list";
 import { faqItems } from "@/features/content/utils/faq-items";
 import { BookingSteps } from "@/features/home/components/booking-steps";
@@ -24,6 +26,15 @@ export default async function HomePage() {
 
   return (
     <>
+      <JsonLd
+        data={{
+          "@context": "https://schema.org",
+          "@type": "LodgingBusiness",
+          name: "Happy Home",
+          url: env.SITE_URL,
+          areaServed: "Hà Nội",
+        }}
+      />
       <HomeHero search={<RoomSearchForm id={SEARCH_ID} branches={branches} />} />
       <PageContainer className="items-stretch gap-14 md:gap-20">
         <section aria-labelledby="phong-noi-bat" className="flex flex-col gap-5 md:gap-6">

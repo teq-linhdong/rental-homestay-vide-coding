@@ -38,3 +38,29 @@ test("trang chủ dẫn sang trang câu hỏi thường gặp đầy đủ", asy
   await expect(page).toHaveURL(/\/cau-hoi-thuong-gap$/);
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("Câu hỏi thường gặp");
 });
+
+test("robots.txt chặn lập chỉ mục khi chưa ra mắt", async ({ request }) => {
+  const response = await request.get("/robots.txt");
+  expect(await response.text()).toContain("Disallow: /");
+});
+
+test("sitemap liệt kê trang tĩnh và từng phòng", async ({ request }) => {
+  const body = await (await request.get("/sitemap.xml")).text();
+  expect(body).toContain("/phong/phong-ban-cong");
+  expect(body).toContain("/lien-he");
+  expect(body).not.toContain("/dat-phong");
+});
+
+test("chi tiết phòng có canonical không kèm ngày và dữ liệu có cấu trúc", async ({ page }) => {
+  await page.goto("/phong/phong-ban-cong?nhan=2099-12-20&tra=2099-12-22&khach=2");
+  await expect(page.locator('link[rel="canonical"]')).toHaveAttribute(
+    "href",
+    /\/phong\/phong-ban-cong$/,
+  );
+  const json = await page.locator('script[type="application/ld+json"]').textContent();
+  const data: unknown = JSON.parse(json ?? "{}");
+  expect(data).toMatchObject({
+    "@graph": expect.arrayContaining([expect.objectContaining({ "@type": "HotelRoom" })]),
+  });
+  await expect(page.locator('meta[name="robots"]')).toHaveAttribute("content", /noindex/);
+});

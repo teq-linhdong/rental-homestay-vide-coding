@@ -21,6 +21,7 @@ import {
 
 export const metadata: Metadata = {
   title: "Danh sách phòng",
+  alternates: { canonical: paths.rooms },
   description: "Xem các phòng còn trống theo cơ sở, ngày, số khách, giá và tiện nghi.",
 };
 

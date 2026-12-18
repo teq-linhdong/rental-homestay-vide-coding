@@ -12,6 +12,7 @@ export function RoomAvailability() {
     <div className="flex flex-col gap-3">
       <DateRangePicker
         isInline
+        shouldAutoFocus={false}
         fromName="nhan"
         toName="tra"
         fromLabel="Nhận phòng"

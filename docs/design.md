@@ -292,6 +292,8 @@ Giai đoạn 2 dựng giao diện trước, chưa có hợp đồng API. Để k
 - Đầu mỗi file mock ghi `// MOCK: thay bằng API ở việc 3.x` để tìm lại bằng `grep -r "MOCK:"`.
 - Mock không giả lập logic như lọc, sắp xếp hay tính lịch trống. Riêng các trường trả lời theo truy vấn được điền bằng phép tính đơn giản để giao diện có số liệu hợp lý: danh sách phòng có tổng tiền bằng giá đêm × số đêm, và một phòng luôn "đã kín" khi khách chọn ngày. Ngoại lệ duy nhất về lọc: danh sách phòng lọc theo cơ sở (thêm ngày 2026-12-18), vì tiêu đề ghi tên cơ sở mà danh sách hiện phòng nơi khác thì khó duyệt. Các bộ lọc khác vẫn không lọc. Trang chi tiết phòng có lịch với vài đêm kín giả lập (tính từ hôm nay); quy tắc chọn ngày không đè lên đêm kín (`utils/availability.ts`) là logic thật để dựng giao diện, API sẽ vẫn là nơi quyết định phòng còn trống. Giai đoạn này duyệt giao diện, chưa duyệt logic.
 
+- **SEO (việc 2.9):** `SITE_URL` là địa chỉ công khai dùng cho canonical, sitemap và ảnh chia sẻ; `ALLOW_INDEXING` mặc định `false` để bản thử không lọt vào Google, chỉ đặt `true` khi ra mắt. Cả hai được cố định lúc build với trang tĩnh (xem `ARG` trong `frontend/Dockerfile`). `tsconfig.json` loại `.next/dev` khỏi kiểm tra kiểu vì file `validator.ts` do Next sinh cho chế độ dev có import thừa khi app có route metadata (robots, sitemap, ảnh).
+
 ## 12. Câu hỏi còn mở
 
 | Câu hỏi | Cần trước | Đề xuất |

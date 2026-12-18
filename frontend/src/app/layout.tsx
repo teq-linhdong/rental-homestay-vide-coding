@@ -5,6 +5,7 @@ import type { ReactNode } from "react";
 import { MobileTabBar } from "@/components/layouts/mobile-tab-bar";
 import { SiteFooter } from "@/components/layouts/site-footer";
 import { SiteHeader } from "@/components/layouts/site-header";
+import { env } from "@/config/env";
 
 import { AppProvider } from "./provider";
 
@@ -17,9 +18,16 @@ const beVietnamPro = Be_Vietnam_Pro({
   variable: "--font-be-vietnam-pro",
 });
 
+const description = "Giới thiệu và cho thuê phòng homestay.";
+
 export const metadata: Metadata = {
+  metadataBase: new URL(env.SITE_URL),
   title: { default: "Happy Home", template: "%s | Happy Home" },
-  description: "Giới thiệu và cho thuê phòng homestay.",
+  description,
+  // Bản thử mặc định không cho lập chỉ mục; ALLOW_INDEXING=true khi ra mắt.
+  robots: env.ALLOW_INDEXING ? { index: true, follow: true } : { index: false, follow: false },
+  openGraph: { siteName: "Happy Home", locale: "vi_VN", type: "website", description },
+  twitter: { card: "summary_large_image" },
 };
 
 export default function RootLayout({ children }: { children: ReactNode }) {

@@ -39,6 +39,8 @@ type DateRangePickerProps = {
   className?: string;
   /** Hiện thẳng lịch một tháng (trong bảng trượt có sẵn), không có hai ô bấm mở lịch. */
   isInline?: boolean;
+  /** Đưa focus vào lịch khi mở. Tắt khi lịch nằm sẵn trong trang, kẻo trang tự cuộn tới lịch. */
+  shouldAutoFocus?: boolean;
 };
 
 const emptyRange: DateRange = { from: undefined, to: undefined };
@@ -59,6 +61,7 @@ export function DateRangePicker({
   onChange,
   className,
   isInline = false,
+  shouldAutoFocus = true,
 }: DateRangePickerProps) {
   const isDesktop = useMediaQuery("(min-width: 768px)");
   const [range, setRange] = useState<DateRange>(defaultValue);
@@ -119,7 +122,7 @@ export function DateRangePicker({
       locale={vi}
       // Lịch mở trong hộp thoại do khách bấm, nên đưa focus vào ngày đang chọn là đúng.
       // eslint-disable-next-line jsx-a11y/no-autofocus -- focus nằm trong hộp thoại vừa mở.
-      autoFocus
+      autoFocus={shouldAutoFocus}
       numberOfMonths={isDesktop && !isInline ? 2 : 1}
       showOutsideDays={false}
       defaultMonth={toCalendarDate(range.from ?? minDate) ?? new Date()}
