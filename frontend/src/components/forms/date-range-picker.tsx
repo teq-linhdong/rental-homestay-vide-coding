@@ -34,6 +34,8 @@ type DateRangePickerProps = {
   errors?: Partial<Record<DateRangeField, string | undefined>>;
   onChange?: (range: DateRange) => void;
   className?: string;
+  /** Hiện thẳng lịch một tháng (trong bảng trượt có sẵn), không có hai ô bấm mở lịch. */
+  isInline?: boolean;
 };
 
 const emptyRange: DateRange = { from: undefined, to: undefined };
@@ -52,6 +54,7 @@ export function DateRangePicker({
   errors = {},
   onChange,
   className,
+  isInline = false,
 }: DateRangePickerProps) {
   const isDesktop = useMediaQuery("(min-width: 768px)");
   const [range, setRange] = useState<DateRange>(defaultValue);
@@ -79,7 +82,7 @@ export function DateRangePicker({
     updateRange(step.range);
     setActiveField(step.nextField);
     // Trên điện thoại giữ bảng mở để khách xem lại rồi bấm "Xong".
-    if (step.isComplete && isDesktop) setIsOpen(false);
+    if (step.isComplete && isDesktop && !isInline) setIsOpen(false);
   }
 
   function handleClear() {
@@ -108,7 +111,7 @@ export function DateRangePicker({
       // Lịch mở trong hộp thoại do khách bấm, nên đưa focus vào ngày đang chọn là đúng.
       // eslint-disable-next-line jsx-a11y/no-autofocus -- focus nằm trong hộp thoại vừa mở.
       autoFocus
-      numberOfMonths={isDesktop ? 2 : 1}
+      numberOfMonths={isDesktop && !isInline ? 2 : 1}
       showOutsideDays={false}
       defaultMonth={toCalendarDate(range.from ?? minDate) ?? new Date()}
       selected={{ from: toCalendarDate(range.from), to: toCalendarDate(range.to) }}
@@ -165,6 +168,32 @@ export function DateRangePicker({
       })}
     </div>
   );
+
+  if (isInline) {
+    const errorId = `${id}-loi`;
+    const error = errors.from ?? errors.to;
+    return (
+      <div
+        role="group"
+        aria-label={`${fromLabel} và ${toLabel}`}
+        aria-describedby={error ? errorId : undefined}
+        className={cn("flex flex-col gap-2", className)}
+      >
+        <div className="flex items-center justify-between gap-3">
+          <p aria-live="polite" className="text-sm font-semibold">
+            {summary}
+          </p>
+          <Button type="button" variant="ghost" size="sm" onClick={handleClear}>
+            Xóa ngày
+          </Button>
+        </div>
+        {calendar}
+        <input type="hidden" name={fromName} value={range.from ?? ""} />
+        <input type="hidden" name={toName} value={range.to ?? ""} />
+        {error && <FieldError id={errorId}>{error}</FieldError>}
+      </div>
+    );
+  }
 
   if (isDesktop) {
     return (

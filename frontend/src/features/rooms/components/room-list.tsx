@@ -1,0 +1,100 @@
+import Link from "next/link";
+
+import { buttonVariants } from "@/components/ui/button";
+import { Card } from "@/components/ui/card";
+import { paths } from "@/config/paths";
+import { getRooms } from "@/features/rooms/api/get-rooms";
+import { RoomCard } from "@/features/rooms/components/room-card";
+import type { RoomListItem } from "@/features/rooms/types/room";
+import { DEFAULT_GUESTS, type RoomListSearch } from "@/features/rooms/utils/room-search";
+import { countNights } from "@/utils/date";
+import { formatDate } from "@/utils/format";
+
+/** Danh sách phòng theo bộ lọc. Lỗi khi lấy dữ liệu được error.tsx của trang xử lý. */
+export async function RoomList({ search }: { search: RoomListSearch }) {
+  const rooms = await getRooms(search);
+  const hasDates = Boolean(search.checkIn && search.checkOut);
+  const availableCount = hasDates
+    ? rooms.filter((room) => room.stay?.isAvailable === true).length
+    : rooms.length;
+
+  if (availableCount === 0) {
+    return <RoomListEmpty search={search} />;
+  }
+
+  return (
+    <div className="flex flex-col gap-4">
+      <p role="status" className="text-muted-foreground">
+        {describeResult(search, availableCount)}
+      </p>
+      <ul className="grid gap-4 sm:grid-cols-2 md:gap-6 lg:grid-cols-3">
+        {sortForDisplay(rooms).map((room) => (
+          <li key={room.slug}>
+            <RoomCard room={room} stay={room.stay} />
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
+}
+
+/** Phòng đã kín xếp cuối để khách thấy phòng còn trống trước. Thứ tự còn lại giữ như API trả. */
+function sortForDisplay(rooms: RoomListItem[]): RoomListItem[] {
+  return [...rooms].sort(
+    (a, b) => Number(a.stay?.isAvailable === false) - Number(b.stay?.isAvailable === false),
+  );
+}
+
+function describeResult(search: RoomListSearch, count: number): string {
+  const parts: string[] = [];
+  if (search.checkIn && search.checkOut) {
+    parts.push(`${countNights(search.checkIn, search.checkOut)} đêm`);
+  }
+  parts.push(`${search.guests ?? DEFAULT_GUESTS} khách`);
+  parts.push(`${count} phòng ${search.checkIn ? "còn trống" : "phù hợp"}`);
+  return parts.join(" · ");
+}
+
+export function RoomListEmpty({ search }: { search: RoomListSearch }) {
+  const range =
+    search.checkIn && search.checkOut
+      ? ` từ ${formatDate(search.checkIn).slice(0, 5)} đến ${formatDate(search.checkOut).slice(0, 5)}`
+      : "";
+
+  return (
+    <Card role="status" className="max-w-xl gap-3 p-6 shadow-none">
+      <h2 className="text-lg font-semibold">Không còn phòng trống</h2>
+      <p className="text-muted-foreground">
+        Không có phòng phù hợp{range} cho {search.guests ?? DEFAULT_GUESTS} khách. Thử đổi ngày hoặc
+        bỏ bớt tiện nghi.
+      </p>
+      <Link
+        href={paths.rooms}
+        className={buttonVariants({ variant: "outline", className: "w-fit" })}
+      >
+        Xóa bộ lọc
+      </Link>
+    </Card>
+  );
+}
+
+export function RoomListSkeleton() {
+  return (
+    <div role="status" className="flex flex-col gap-4">
+      <span className="sr-only">Đang tải danh sách phòng</span>
+      <div aria-hidden="true" className="h-6 w-56 animate-pulse rounded-md bg-muted" />
+      <div aria-hidden="true" className="grid gap-4 sm:grid-cols-2 md:gap-6 lg:grid-cols-3">
+        {[0, 1, 2].map((key) => (
+          <div key={key} className="overflow-hidden rounded-xl border bg-card">
+            <div className="aspect-[4/3] animate-pulse bg-muted" />
+            <div className="flex flex-col gap-3 p-4">
+              <div className="h-4 w-1/3 animate-pulse rounded bg-muted" />
+              <div className="h-5 w-2/3 animate-pulse rounded bg-muted" />
+              <div className="h-4 w-1/2 animate-pulse rounded bg-muted" />
+            </div>
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}

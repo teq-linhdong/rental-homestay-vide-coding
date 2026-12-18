@@ -3,15 +3,28 @@
 
 export type RoomImage = { url: string; alt: string };
 
+/** Tiện nghi dùng để lọc; `slug` nằm trên URL, `label` để hiển thị. */
+export type Amenity = { slug: string; label: string };
+
 export type RoomSummary = {
   slug: string;
+  /** Mã phòng hiển thị, như "P.201". */
+  code: string;
   name: string;
   maxGuests: number;
   /** Diện tích m², null khi chưa có số liệu. */
   areaM2: number | null;
-  /** Nhãn tiện nghi nổi bật như ban công, bồn tắm. */
-  tags: string[];
+  /** Tiện nghi nổi bật như ban công, bồn tắm. */
+  amenities: Amenity[];
   /** Giá thấp nhất một đêm, số nguyên đồng. */
   nightlyPriceFrom: number;
   coverImage: RoomImage | null;
 };
+
+/** Tình trạng phòng trong khoảng ngày khách chọn. API tính, frontend chỉ hiển thị. */
+export type RoomStay =
+  | { isAvailable: true; nights: number; totalPrice: number }
+  | { isAvailable: false; nights: number };
+
+/** Một dòng trong danh sách phòng; `stay` là null khi khách chưa chọn ngày. */
+export type RoomListItem = RoomSummary & { stay: RoomStay | null };

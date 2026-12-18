@@ -212,7 +212,7 @@ Bản vẽ cho máy tính và điện thoại lưu trong repo ở [docs/ui/](ui/
 | Trang | Đường dẫn | Việc |
 |---|---|---|
 | Trang chủ | `/` | 2.4 |
-| Danh sách phòng | `/phong?nhan=&tra=&khach=` | 2.5 |
+| Danh sách phòng | `/phong?nhan=&tra=&khach=&gia=&tien-nghi=&xep=` | 2.5 |
 | Chi tiết phòng | `/phong/[slug]` | 2.6 |
 | Đặt phòng, bước 1–2 | `/dat-phong?phong=&nhan=&tra=&khach=` | 2.7 |
 | Đã gửi, bước 3 | `/dat-phong/da-gui/[ma]` | 2.7 |
@@ -221,6 +221,8 @@ Bản vẽ cho máy tính và điện thoại lưu trong repo ở [docs/ui/](ui/
 
 - **Đường dẫn tiếng Việt không dấu** vì khách tìm bằng tiếng Việt. API vẫn giữ tên tiếng Anh như `/api/v1/rooms`.
 - **Điện thoại:** ô tìm kiếm thu gọn thành một nút, chạm vào mở bảng chọn ngày từ dưới lên.
+- **Bộ lọc danh sách phòng nằm trên URL** (việc 2.5): `nhan`, `tra` dạng `YYYY-MM-DD`; `khach` 1–6; `gia` là `duoi-500`, `500-800` hoặc `tren-800`; `tien-nghi` là các slug cách nhau bằng dấu phẩy; `xep` là `gia-tang` (mặc định, không ghi lên URL), `gia-giam` hoặc `rong-nhat`. Giá trị sai bị bỏ qua thay vì báo lỗi, để link cũ hay gõ tay vẫn mở được; hai ngày chỉ giữ khi đủ cả hai và ngày trả sau ngày nhận. Đổi nhãn tiện nghi hay cách sắp xếp thì đổi URL ngay, không cuộn lên đầu; ngày, số khách và giá đổi khi bấm "Cập nhật".
+- **Khác bản vẽ ở danh sách phòng trên điện thoại:** không có nút "Lọc" riêng; ô giá nằm trong bảng trượt tìm kiếm cùng ngày và số khách.
 - **Thanh điều hướng dưới trên điện thoại:** Trang chủ, Phòng, Tìm phòng (nút nổi ở giữa), Câu hỏi, Liên hệ. Ẩn ở chi tiết phòng và đặt phòng, nơi thanh giá và nút đặt nằm cuối màn hình thay chỗ. Không có mục "Đơn của tôi" như Lahomes vì chưa có tài khoản khách.
 - **Đặt phòng 3 bước:** thông tin khách, xem lại, đã gửi kèm mã đơn. Lỗi "phòng vừa có người đặt" giữ nguyên thông tin đã nhập.
 
@@ -276,7 +278,7 @@ Giai đoạn 2 dựng giao diện trước, chưa có hợp đồng API. Để k
 - Trang lấy dữ liệu qua hàm trong `features/<tính năng>/api/`, khai báo `async` như lời gọi API thật. Giai đoạn 2 hàm này trả dữ liệu mock; khi có API thì thay ruột hàm bằng lời gọi qua `lib/api-client`, giữ nguyên chữ ký.
 - Kiểu dữ liệu tạm viết tay ở `features/<tính năng>/types/`, đặt tên trường theo dự kiến của API (tiếng Anh, tiền là số nguyên đồng, ngày `YYYY-MM-DD`). Khi có kiểu sinh từ hợp đồng thì xóa kiểu tạm, lỗi biên dịch sẽ chỉ ra chỗ lệch.
 - Đầu mỗi file mock ghi `// MOCK: thay bằng API ở việc 3.x` để tìm lại bằng `grep -r "MOCK:"`.
-- Mock không giả lập logic như lọc, tính giá hay lịch trống. Giai đoạn này duyệt giao diện, chưa duyệt logic.
+- Mock không giả lập logic như lọc, sắp xếp hay tính lịch trống. Riêng các trường trả lời theo truy vấn được điền bằng phép tính đơn giản để giao diện có số liệu hợp lý: danh sách phòng có tổng tiền bằng giá đêm × số đêm, và một phòng luôn "đã kín" khi khách chọn ngày. Giai đoạn này duyệt giao diện, chưa duyệt logic.
 
 ## 12. Câu hỏi còn mở
 

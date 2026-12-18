@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { toRoomSearchQuery, validateRoomSearch } from "./room-search";
+import { parseRoomListSearch, toRoomListQuery, validateRoomSearch } from "./room-search";
 
 const today = "2026-12-18";
 
@@ -76,15 +76,84 @@ describe("validateRoomSearch", () => {
   });
 });
 
-describe("toRoomSearchQuery", () => {
+describe("toRoomListQuery", () => {
   it("dùng tên tham số tiếng Việt trên URL", () => {
-    expect(toRoomSearchQuery({ checkIn: "2026-12-20", checkOut: "2026-12-22", guests: 2 })).toBe(
-      "nhan=2026-12-20&tra=2026-12-22&khach=2",
+    expect(
+      toRoomListQuery({
+        checkIn: "2026-12-20",
+        checkOut: "2026-12-22",
+        guests: 2,
+        price: "500-800",
+        amenities: ["ban-cong", "bon-tam"],
+        sort: "gia-giam",
+      }),
+    ).toBe(
+      "nhan=2026-12-20&tra=2026-12-22&khach=2&gia=500-800&tien-nghi=ban-cong,bon-tam&xep=gia-giam",
     );
   });
 
-  it("bỏ tham số không có giá trị", () => {
-    expect(toRoomSearchQuery({ guests: 2 })).toBe("khach=2");
-    expect(toRoomSearchQuery({})).toBe("");
+  it("bỏ tham số không có giá trị hay đang là mặc định", () => {
+    expect(toRoomListQuery({ guests: 2, amenities: [], sort: "gia-tang" })).toBe("khach=2");
+    expect(toRoomListQuery({})).toBe("");
+  });
+});
+
+describe("parseRoomListSearch", () => {
+  it("đọc đủ bộ lọc từ URL, và ghi lại ra đúng URL ban đầu", () => {
+    const url =
+      "nhan=2026-12-31&tra=2027-01-02&khach=3&gia=tren-800&tien-nghi=ban-cong,bep&xep=rong-nhat";
+    const search = parseRoomListSearch(Object.fromEntries(new URLSearchParams(url)));
+
+    expect(search).toEqual({
+      checkIn: "2026-12-31",
+      checkOut: "2027-01-02",
+      guests: 3,
+      price: "tren-800",
+      amenities: ["ban-cong", "bep"],
+      sort: "rong-nhat",
+    });
+    expect(toRoomListQuery(search)).toBe(url);
+  });
+
+  it("URL trống thì không lọc và sắp xếp mặc định", () => {
+    expect(parseRoomListSearch({})).toEqual({
+      checkIn: undefined,
+      checkOut: undefined,
+      guests: undefined,
+      price: undefined,
+      amenities: [],
+      sort: "gia-tang",
+    });
+  });
+
+  it("bỏ qua giá trị sai thay vì báo lỗi", () => {
+    expect(
+      parseRoomListSearch({
+        khach: "99",
+        gia: "re-nhat",
+        "tien-nghi": "ban-cong,,BEP,ban-cong,<script>",
+        xep: "ngau-nhien",
+      }),
+    ).toMatchObject({
+      guests: undefined,
+      price: undefined,
+      amenities: ["ban-cong"],
+      sort: "gia-tang",
+    });
+  });
+
+  it("bỏ cả hai ngày khi thiếu một ngày, ngày không tồn tại hoặc ngày trả không sau ngày nhận", () => {
+    const dates = (nhan: string, tra?: string) => {
+      const search = parseRoomListSearch(tra === undefined ? { nhan } : { nhan, tra });
+      return [search.checkIn, search.checkOut];
+    };
+    expect(dates("2026-12-20")).toEqual([undefined, undefined]);
+    expect(dates("2027-02-30", "2027-03-02")).toEqual([undefined, undefined]);
+    expect(dates("2026-12-20", "2026-12-20")).toEqual([undefined, undefined]);
+    expect(dates("2026-12-20", "2026-12-21")).toEqual(["2026-12-20", "2026-12-21"]);
+  });
+
+  it("lấy giá trị đầu khi một tham số lặp lại", () => {
+    expect(parseRoomListSearch({ khach: ["4", "2"] }).guests).toBe(4);
   });
 });

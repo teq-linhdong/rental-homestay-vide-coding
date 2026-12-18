@@ -24,7 +24,7 @@ const tabs: Tab[] = [
     icon: <BedDoubleIcon aria-hidden="true" className={iconClassName} />,
   },
   {
-    // Giai đoạn 2.5 sẽ mở bảng chọn ngày; trước mắt dẫn sang danh sách phòng.
+    // Dẫn sang danh sách phòng; ở đó ô tìm kiếm mở bảng chọn ngày từ dưới lên.
     label: "Tìm phòng",
     href: paths.rooms,
     isMain: true,
