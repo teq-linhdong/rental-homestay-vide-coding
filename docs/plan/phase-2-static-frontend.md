@@ -28,6 +28,7 @@ Nhãn **[GĐ]** là giả định chưa được chốt, xem [bảng giả đị
   - Màu, kiểu chữ, khoảng cách, đưa vào theme trong `globals.css`
 
   *Xong khi:* bạn duyệt bố cục **trước** khi viết trang.
+  *Hiện tại:* bố cục và theme đã duyệt ngày 2026-12-18, xem [design.md mục 11](../design.md#11-giao-diện). Đánh dấu xong khi PR được merge.
 
 ## Các trang
 

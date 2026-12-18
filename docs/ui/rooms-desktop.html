@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<title>Danh sách phòng, máy tính</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#F7F3EA}
+a{color:#1F4D3A}a:hover{color:#1D2A22}
+</style>
+</head>
+<body>
+<div style="font-family: 'Be Vietnam Pro', system-ui, sans-serif; color: #1D2A22; background: #F7F3EA; min-height: 100%">
+
+<header style="background: #FFFFFF; border-bottom: 1px solid #E3DDD0">
+<div style="max-width: 1200px; margin: 0 auto; padding: 0 24px; height: 72px; display: flex; align-items: center; gap: 32px">
+<a href="home-desktop.html" style="display: flex; align-items: center; gap: 10px; text-decoration: none; color: #1D2A22; font-weight: 700; font-size: 20px"><span style="width: 36px; height: 36px; border-radius: 10px; background: #E4EFE7; display: flex; align-items: center; justify-content: center; font-size: 10px; color: #1F4D3A">Logo</span>Happy Home</a>
+<nav aria-label="Chính" style="display: flex; gap: 28px; flex-wrap: wrap; flex: 1">
+<a href="home-desktop.html" style="text-decoration: none; color: #1D2A22">Trang chủ</a>
+<a href="rooms-desktop.html" style="text-decoration: none; font-weight: 600; color: #1F4D3A">Phòng</a>
+<a href="#" style="text-decoration: none; color: #1D2A22">Giới thiệu</a>
+<a href="#" style="text-decoration: none; color: #1D2A22">Câu hỏi</a>
+<a href="#" style="text-decoration: none; color: #1D2A22">Liên hệ</a>
+</nav>
+<a href="rooms-desktop.html" style="background: #388534; color: #FFFFFF; text-decoration: none; font-weight: 600; padding: 12px 20px; border-radius: 10px">Đặt phòng</a>
+</div>
+</header>
+
+<div style="background: #FFFFFF; border-bottom: 1px solid #E3DDD0; position: sticky; top: 0; z-index: 1">
+<form aria-label="Lọc phòng" style="max-width: 1200px; margin: 0 auto; padding: 16px 24px; display: flex; gap: 12px; align-items: end; flex-wrap: wrap">
+<label style="display: flex; flex-direction: column; gap: 6px; font-size: 13px; font-weight: 600; color: #5E6A62; flex: 1 1 160px">Nhận phòng<input type="text" value="20/12/2026" readonly style="height: 44px; border: 1px solid #E3DDD0; border-radius: 10px; padding: 0 12px; font: inherit; font-weight: 400; font-size: 15px; color: #1D2A22"></label>
+<label style="display: flex; flex-direction: column; gap: 6px; font-size: 13px; font-weight: 600; color: #5E6A62; flex: 1 1 160px">Trả phòng<input type="text" value="22/12/2026" readonly style="height: 44px; border: 1px solid #E3DDD0; border-radius: 10px; padding: 0 12px; font: inherit; font-weight: 400; font-size: 15px; color: #1D2A22"></label>
+<label style="display: flex; flex-direction: column; gap: 6px; font-size: 13px; font-weight: 600; color: #5E6A62; flex: 1 1 120px">Số khách<select style="height: 44px; border: 1px solid #E3DDD0; border-radius: 10px; padding: 0 12px; font: inherit; font-weight: 400; font-size: 15px; color: #1D2A22; background: #FFFFFF"><option>2 khách</option></select></label>
+<label style="display: flex; flex-direction: column; gap: 6px; font-size: 13px; font-weight: 600; color: #5E6A62; flex: 1 1 160px">Giá mỗi đêm<select style="height: 44px; border: 1px solid #E3DDD0; border-radius: 10px; padding: 0 12px; font: inherit; font-weight: 400; font-size: 15px; color: #1D2A22; background: #FFFFFF"><option>Mọi mức giá</option></select></label>
+<button type="button" style="height: 44px; padding: 0 20px; border: 0; background: #388534; color: #FFFFFF; border-radius: 10px; font: inherit; font-weight: 600">Cập nhật</button>
+</form>
+</div>
+
+<main style="max-width: 1200px; margin: 0 auto; padding: 32px 24px 72px; display: flex; flex-direction: column; gap: 20px">
+<nav aria-label="Vị trí trang" style="font-size: 14px; color: #5E6A62"><a href="home-desktop.html">Trang chủ</a> / Phòng</nav>
+<div style="display: flex; justify-content: space-between; align-items: end; gap: 16px; flex-wrap: wrap">
+<div><h1 style="margin: 0 0 6px; font-size: 32px">Phòng trống 20/12 – 22/12</h1><p style="margin: 0; color: #5E6A62">2 đêm · 2 khách · 4 phòng phù hợp</p></div>
+<label style="display: flex; align-items: center; gap: 8px; font-size: 14px; color: #5E6A62">Sắp xếp<select style="height: 40px; border: 1px solid #E3DDD0; border-radius: 10px; padding: 0 10px; font: inherit; color: #1D2A22; background: #FFFFFF"><option>Giá thấp trước</option></select></label>
+</div>
+
+<div role="group" aria-label="Tiện nghi" style="display: flex; gap: 8px; flex-wrap: wrap">
+<button type="button" aria-pressed="true" style="height: 40px; padding: 0 16px; border-radius: 999px; border: 1px solid #388534; background: #388534; color: #FFFFFF; font: inherit; font-size: 14px">Tất cả</button>
+<button type="button" aria-pressed="false" style="height: 40px; padding: 0 16px; border-radius: 999px; border: 1px solid #E3DDD0; background: #FFFFFF; color: #1D2A22; font: inherit; font-size: 14px">Ban công</button>
+<button type="button" aria-pressed="false" style="height: 40px; padding: 0 16px; border-radius: 999px; border: 1px solid #E3DDD0; background: #FFFFFF; color: #1D2A22; font: inherit; font-size: 14px">Bồn tắm</button>
+<button type="button" aria-pressed="false" style="height: 40px; padding: 0 16px; border-radius: 999px; border: 1px solid #E3DDD0; background: #FFFFFF; color: #1D2A22; font: inherit; font-size: 14px">Bếp</button>
+<button type="button" aria-pressed="false" style="height: 40px; padding: 0 16px; border-radius: 999px; border: 1px solid #E3DDD0; background: #FFFFFF; color: #1D2A22; font: inherit; font-size: 14px">2 giường</button>
+<button type="button" aria-pressed="false" style="height: 40px; padding: 0 16px; border-radius: 999px; border: 1px solid #E3DDD0; background: #FFFFFF; color: #1D2A22; font: inherit; font-size: 14px">Máy chiếu</button>
+</div>
+
+<div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px">
+<article style="background: #FFFFFF; border: 1px solid #E3DDD0; border-radius: 14px; overflow: hidden; display: flex; flex-direction: column">
+<div data-picture-slot style="width: 100%; aspect-ratio: 4 / 3; background: #D6E7DA; display: flex; align-items: center; justify-content: center; font-size: 13px">Ảnh phòng</div>
+<div style="padding: 16px; display: flex; flex-direction: column; gap: 8px; flex: 1">
+<span style="font-size: 12px; font-weight: 600; color: #5E6A62; letter-spacing: 0.04em">P.201</span>
+<h2 style="margin: 0; font-size: 18px">[Tên phòng]</h2>
+<div style="font-size: 14px; color: #5E6A62">Tối đa 2 khách · [diện tích] m²</div>
+<div style="display: flex; gap: 6px; flex-wrap: wrap"><span style="background: #E4EFE7; color: #1F4D3A; border-radius: 999px; padding: 4px 10px; font-size: 13px">Ban công</span><span style="background: #E4EFE7; color: #1F4D3A; border-radius: 999px; padding: 4px 10px; font-size: 13px">Bếp</span></div>
+<div style="margin-top: auto; padding-top: 12px; border-top: 1px solid #E3DDD0; display: flex; justify-content: space-between; align-items: center; gap: 8px">
+<div style="font-size: 13px; color: #5E6A62"><strong style="font-size: 18px; color: #1D2A22">[tổng]đ</strong><br>cho 2 đêm</div>
+<a href="room-desktop.html" style="background: #388534; color: #FFFFFF; text-decoration: none; font-weight: 600; padding: 10px 16px; border-radius: 10px">Xem phòng</a>
+</div></div></article>
+<article style="background: #FFFFFF; border: 1px solid #E3DDD0; border-radius: 14px; overflow: hidden; display: flex; flex-direction: column">
+<div data-picture-slot style="width: 100%; aspect-ratio: 4 / 3; background: #D6E7DA; display: flex; align-items: center; justify-content: center; font-size: 13px">Ảnh phòng</div>
+<div style="padding: 16px; display: flex; flex-direction: column; gap: 8px; flex: 1">
+<span style="font-size: 12px; font-weight: 600; color: #5E6A62; letter-spacing: 0.04em">P.301</span>
+<h2 style="margin: 0; font-size: 18px">[Tên phòng]</h2>
+<div style="font-size: 14px; color: #5E6A62">Tối đa 3 khách · [diện tích] m²</div>
+<div style="display: flex; gap: 6px; flex-wrap: wrap"><span style="background: #E4EFE7; color: #1F4D3A; border-radius: 999px; padding: 4px 10px; font-size: 13px">Bồn tắm</span></div>
+<div style="margin-top: auto; padding-top: 12px; border-top: 1px solid #E3DDD0; display: flex; justify-content: space-between; align-items: center; gap: 8px">
+<div style="font-size: 13px; color: #5E6A62"><strong style="font-size: 18px; color: #1D2A22">[tổng]đ</strong><br>cho 2 đêm</div>
+<a href="room-desktop.html" style="background: #388534; color: #FFFFFF; text-decoration: none; font-weight: 600; padding: 10px 16px; border-radius: 10px">Xem phòng</a>
+</div></div></article>
+<article style="background: #FFFFFF; border: 1px solid #E3DDD0; border-radius: 14px; overflow: hidden; display: flex; flex-direction: column">
+<div data-picture-slot style="width: 100%; aspect-ratio: 4 / 3; background: #D6E7DA; display: flex; align-items: center; justify-content: center; font-size: 13px">Ảnh phòng</div>
+<div style="padding: 16px; display: flex; flex-direction: column; gap: 8px; flex: 1">
+<span style="font-size: 12px; font-weight: 600; color: #5E6A62; letter-spacing: 0.04em">P.401</span>
+<h2 style="margin: 0; font-size: 18px">[Tên phòng]</h2>
+<div style="font-size: 14px; color: #5E6A62">Tối đa 4 khách · [diện tích] m²</div>
+<div style="display: flex; gap: 6px; flex-wrap: wrap"><span style="background: #E4EFE7; color: #1F4D3A; border-radius: 999px; padding: 4px 10px; font-size: 13px">2 giường</span></div>
+<div style="margin-top: auto; padding-top: 12px; border-top: 1px solid #E3DDD0; display: flex; justify-content: space-between; align-items: center; gap: 8px">
+<div style="font-size: 13px; color: #5E6A62"><strong style="font-size: 18px; color: #1D2A22">[tổng]đ</strong><br>cho 2 đêm</div>
+<a href="room-desktop.html" style="background: #388534; color: #FFFFFF; text-decoration: none; font-weight: 600; padding: 10px 16px; border-radius: 10px">Xem phòng</a>
+</div></div></article>
+<article style="background: #FFFFFF; border: 1px solid #E3DDD0; border-radius: 14px; overflow: hidden; display: flex; flex-direction: column">
+<div data-picture-slot style="width: 100%; aspect-ratio: 4 / 3; background: #E3DDD0; display: flex; align-items: center; justify-content: center; font-size: 13px">Ảnh phòng</div>
+<div style="padding: 16px; display: flex; flex-direction: column; gap: 8px; flex: 1">
+<span style="font-size: 12px; font-weight: 600; color: #5E6A62; letter-spacing: 0.04em">P.202</span>
+<h2 style="margin: 0; font-size: 18px">[Tên phòng]</h2>
+<div style="font-size: 14px; color: #5E6A62">Tối đa 2 khách · [diện tích] m²</div>
+<div style="margin-top: auto; padding-top: 12px; border-top: 1px solid #E3DDD0; display: flex; justify-content: space-between; align-items: center; gap: 8px">
+<span style="font-size: 14px; font-weight: 600; color: #8A3B12">Đã kín trong ngày bạn chọn</span>
+<a href="room-desktop.html" style="color: #1F4D3A; font-weight: 600">Xem lịch</a>
+</div></div></article>
+</div>
+
+<h2 style="margin: 32px 0 0; font-size: 20px">Các trạng thái khác của danh sách</h2>
+<div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px">
+<div aria-label="Đang tải" style="background: #FFFFFF; border: 1px solid #E3DDD0; border-radius: 14px; overflow: hidden">
+<div style="aspect-ratio: 4 / 3; background: #EFEADD"></div>
+<div style="padding: 16px; display: flex; flex-direction: column; gap: 10px"><div style="height: 14px; width: 40%; background: #EFEADD; border-radius: 6px"></div><div style="height: 18px; width: 75%; background: #EFEADD; border-radius: 6px"></div><div style="height: 14px; width: 55%; background: #EFEADD; border-radius: 6px"></div></div>
+<p style="margin: 0; padding: 0 16px 16px; font-size: 13px; color: #5E6A62">Đang tải: khung xám thay cho thẻ</p>
+</div>
+<div style="background: #FFFFFF; border: 1px solid #E3DDD0; border-radius: 14px; padding: 32px 24px; display: flex; flex-direction: column; gap: 12px; align-items: flex-start">
+<strong style="font-size: 18px">Không còn phòng trống</strong>
+<span style="color: #5E6A62; line-height: 1.5">Không có phòng phù hợp từ 20/12 đến 22/12 cho 2 khách. Thử đổi ngày hoặc bỏ bớt tiện nghi.</span>
+<button type="button" style="height: 44px; padding: 0 16px; border-radius: 10px; border: 1px solid #388534; background: #FFFFFF; color: #1F4D3A; font: inherit; font-weight: 600">Xóa bộ lọc</button>
+</div>
+<div role="alert" style="background: #FCEDEB; border: 1px solid #F0C7C2; border-radius: 14px; padding: 32px 24px; display: flex; flex-direction: column; gap: 12px; align-items: flex-start">
+<strong style="font-size: 18px; color: #8C1D18">Không tải được danh sách phòng</strong>
+<span style="color: #5B2A26; line-height: 1.5">Có lỗi khi kết nối. Bạn thử lại sau ít phút.</span>
+<button type="button" style="height: 44px; padding: 0 16px; border-radius: 10px; border: 0; background: #388534; color: #FFFFFF; font: inherit; font-weight: 600">Thử lại</button>
+</div>
+</div>
+</main>
+</div>
+</body>
+</html>

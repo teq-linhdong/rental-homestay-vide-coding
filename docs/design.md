@@ -187,7 +187,61 @@ Phần này chỉ để giai đoạn 1 không đi sai hướng, sẽ thiết k�
 - **Ngày bị khóa:** constraint chỉ có tác dụng trong một bảng. Đơn đặt và ngày khóa nên cùng ghi vào một bảng chiếm chỗ, nếu không vẫn có thể trùng.
 - **Giá được lưu lại tại lúc đặt**, để đổi giá sau này không làm sai đơn cũ.
 
-## 11. Câu hỏi còn mở
+## 11. Giao diện
+
+**Trang mẫu: [lahomes.vn](https://lahomes.vn/)** (chủ dự án chọn ngày 2026-12-18). Các trang cùng kiểu đã xem: lagomhouse.vn, xanha.vn, bachlinh.com.vn, hanopalais.com.
+
+Chỉ học bố cục và cách sắp xếp thông tin. Không chép logo, ảnh hay câu chữ của Lahomes. Riêng tông màu, chủ dự án chọn theo Lahomes (xem mục Theme bên dưới).
+
+Những phần lấy theo:
+
+- **Trang chủ:** ảnh lớn có ô tìm kiếm nổi đè lên ảnh, thẻ phòng nổi bật, khối giải thích cách thuê và giá, các bước đặt phòng, lời mời đặt phòng.
+- **Danh sách phòng:** thẻ có mã phòng, tên, số khách, diện tích, nhãn tiện nghi và giá từng đêm; lọc nhanh theo nhãn như ban công, bồn tắm.
+- **Chi tiết phòng:** thư viện ảnh, nhãn tiện nghi, bảng giá theo ngày trong tuần, tiện ích trong phòng, chính sách tóm tắt, phòng khác. Trên máy tính có khung giá và nút đặt dính bên phải.
+- **Đặt phòng:** các bước có đánh số, tổng tiền luôn hiện.
+- Câu hỏi thường gặp ngay trên trang. Đánh giá của khách để sau ra mắt, theo [plan/](plan/README.md#sau-ra-mắt).
+
+**Không theo Lahomes ở những điểm còn là giả định** (xem bảng ở [plan/](plan/README.md#giả-định-đang-dùng)): thuê theo giờ, theo tháng, nhiều cơ sở và thanh toán bằng QR. Nếu muốn có, cần chốt lại câu hỏi tương ứng trước.
+
+### Bố cục (việc 2.2, duyệt ngày 2026-12-18)
+
+Bản vẽ cho máy tính và điện thoại lưu trong repo ở [docs/ui/](ui/README.md): HTML mở thẳng bằng trình duyệt, kèm ảnh chụp. Bản gốc để chỉnh sửa là [canvas thiết kế](https://claude.ai/artifact/4AEMN85Gn4EqtG6KvfhfNt); sửa canvas xong thì xuất lại vào `docs/ui/`. Chữ trong ngoặc vuông như `[giá]` là chỗ chờ nội dung thật.
+
+| Trang | Đường dẫn | Việc |
+|---|---|---|
+| Trang chủ | `/` | 2.4 |
+| Danh sách phòng | `/phong?nhan=&tra=&khach=` | 2.5 |
+| Chi tiết phòng | `/phong/[slug]` | 2.6 |
+| Đặt phòng, bước 1–2 | `/dat-phong?phong=&nhan=&tra=&khach=` | 2.7 |
+| Đã gửi, bước 3 | `/dat-phong/da-gui/[ma]` | 2.7 |
+| Giới thiệu, liên hệ, câu hỏi | `/gioi-thieu`, `/lien-he`, `/cau-hoi-thuong-gap` | 2.8 |
+| Chính sách | `/chinh-sach/huy-phong`, `/chinh-sach/bao-mat` | 2.8 |
+
+- **Đường dẫn tiếng Việt không dấu** vì khách tìm bằng tiếng Việt. API vẫn giữ tên tiếng Anh như `/api/v1/rooms`.
+- **Điện thoại:** ô tìm kiếm thu gọn thành một nút, chạm vào mở bảng chọn ngày từ dưới lên.
+- **Thanh điều hướng dưới trên điện thoại:** Trang chủ, Phòng, Tìm phòng (nút nổi ở giữa), Câu hỏi, Liên hệ. Ẩn ở chi tiết phòng và đặt phòng, nơi thanh giá và nút đặt nằm cuối màn hình thay chỗ. Không có mục "Đơn của tôi" như Lahomes vì chưa có tài khoản khách.
+- **Đặt phòng 3 bước:** thông tin khách, xem lại, đã gửi kèm mã đơn. Lỗi "phòng vừa có người đặt" giữ nguyên thông tin đã nhập.
+
+### Theme (duyệt ngày 2026-12-18, đổi theo tông Lahomes cùng ngày)
+
+Chủ dự án chọn theo tông màu Lahomes: xanh lá, xanh rừng và nền kem. Thay cho quyết định trước đó là không dùng màu nhận diện của Lahomes. Màu lấy từ trang lahomes.vn, chỉnh nhẹ những màu chưa đạt độ tương phản AA. Đã đưa vào `frontend/src/app/globals.css`.
+
+| Biến | Màu | Dùng cho | So với Lahomes |
+|---|---|---|---|
+| `primary` | `#388534` xanh lá | Nút chính, ngày đang chọn | Đậm hơn `#3F8F3A` một chút để chữ trắng đạt AA |
+| `primary-deep` | `#1F4D3A` xanh rừng | Liên kết, mục đang chọn, nút khi trỏ chuột, nền footer | Giống |
+| `accent` | `#7DBB4F` xanh non | Điểm nhấn nhỏ, luôn đi với chữ tối | Giống |
+| `secondary` | `#E4EFE7`, chữ `#1F4D3A` | Nhãn tiện nghi | Giống |
+| `background`, `card` | `#F7F3EA` kem, `#FFFFFF` | Nền trang, thẻ và form | Giống |
+| `foreground`, `muted-foreground` | `#1D2A22`, `#5E6A62` | Chữ chính, chữ phụ | Chữ phụ đậm hơn `#7A857D`, vì màu đó chỉ đạt 3,5:1 |
+| `border` | `#E3DDD0` | Viền | Giống |
+| `destructive`, `success` | `#B3261E`, `#2E7D4F` | Lỗi, thành công | |
+
+- Mọi cặp chữ và nền đạt độ tương phản AA: chữ trắng trên `primary` 4,6:1, `primary-deep` trên nền kem 8,7:1, chữ phụ trên nền kem 5,1:1. Chữ màu (liên kết, mục đang chọn) dùng `primary-deep`; `primary` trên nền kem chỉ đạt 4,2:1 nên chỉ dùng làm nền nút.
+- **Font Be Vietnam Pro**, tải bằng `next/font` để có đủ dấu tiếng Việt và không gọi Google lúc khách mở trang. Bước build cần mạng để tải font.
+- Bo góc 10px cho nút và ô nhập, 14–16px cho thẻ. Vùng bấm tối thiểu 44px. Ô nhập cỡ chữ 16px để iPhone không tự phóng to.
+
+## 12. Câu hỏi còn mở
 
 | Câu hỏi | Cần trước | Đề xuất |
 |---|---|---|
@@ -195,10 +249,12 @@ Phần này chỉ để giai đoạn 1 không đi sai hướng, sẽ thiết k�
 | Thuê theo đêm, giờ hay tháng? | Giai đoạn 2 | Theo đêm |
 | Admin duyệt hay thanh toán online? | Giai đoạn 2 | Admin duyệt |
 | Có song ngữ không? | Giai đoạn 2 | Chưa có đề xuất, tùy tệp khách |
-| Phong cách thiết kế, trang mẫu? | Giai đoạn 2 | Chưa có |
+| Logo, ảnh phòng thật? | Giai đoạn 2 | Chưa có; màu và font đã chốt ở mục 11 |
 | Đơn chờ duyệt giữ chỗ bao lâu? | Giai đoạn 3 | 12 giờ |
 | Quy tắc giá, cọc, hủy? | Giai đoạn 3 | Chưa có |
 | Có bán trên Airbnb, Booking không? | Giai đoạn 3 | Nếu có, làm đồng bộ lịch sớm |
+| Lưu ảnh phòng ở đâu? | Việc 3.8 | Chưa có |
+| Deploy ở đâu, ngân sách hằng tháng? | Giai đoạn 4 | Chưa có |
 
 ## 12. Rủi ro
 

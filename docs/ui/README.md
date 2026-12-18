@@ -1,0 +1,19 @@
+# Bản thiết kế giao diện
+
+Bản lưu của việc 2.2, đã duyệt ngày 2026-12-18. Lý do các quyết định nằm ở [design.md mục 11](../design.md#11-giao-diện).
+
+Mỗi trang là một file HTML tĩnh, mở thẳng bằng trình duyệt, không cần cài gì. Các trang liên kết với nhau như trang thật. Ảnh chụp trong `screenshots/` để xem nhanh trên GitHub.
+
+| Trang | Máy tính | Điện thoại |
+|---|---|---|
+| Trang chủ | [HTML](home-desktop.html) · [ảnh](screenshots/home-desktop.png) | [HTML](home-mobile.html) · [ảnh](screenshots/home-mobile.png) |
+| Danh sách phòng | [HTML](rooms-desktop.html) · [ảnh](screenshots/rooms-desktop.png) | [HTML](rooms-mobile.html) · [ảnh](screenshots/rooms-mobile.png) |
+| Chi tiết phòng | [HTML](room-desktop.html) · [ảnh](screenshots/room-desktop.png) | [HTML](room-mobile.html) · [ảnh](screenshots/room-mobile.png) |
+| Đặt phòng | [HTML](booking-desktop.html) · [ảnh](screenshots/booking-desktop.png) | [HTML](booking-mobile.html) · [ảnh](screenshots/booking-mobile.png) |
+| Sơ đồ trang và theme | [HTML](foundations.html) · [ảnh](screenshots/foundations.png) | |
+
+## Lưu ý
+
+- Đây là bản vẽ, không phải code chạy thật. Chữ trong `[ngoặc vuông]` là chỗ chờ nội dung thật. Ô xám là chỗ cho ảnh.
+- Màu trong bản vẽ viết thẳng mã hex. Code dùng biến theme trong `frontend/src/app/globals.css`. Khi đổi màu, sửa cả hai nơi và bảng màu ở design.md.
+- Bản gốc để chỉnh sửa trực quan là canvas trên Claude (link ở design.md mục 11). Sau khi sửa canvas, xuất lại các file ở đây và chụp lại ảnh.
