@@ -33,7 +33,7 @@ Nhãn **[GĐ]** là giả định chưa được chốt, xem [bảng giả đị
 
 - [ ] **2.5 Danh sách phòng:** thẻ phòng, bộ lọc (có cơ sở), sắp xếp; trạng thái đang tải, trống, lỗi.
   *Xong khi:* bộ lọc nằm trên URL, tải lại hay chia sẻ link vẫn giữ nguyên.
-  *Hiện tại:* đã xong trên nhánh `feat/ui-design-and-shell` với dữ liệu mock, chờ PR merge. Bố cục đã đổi theo trang tham khảo: thanh tìm kiếm dính đầu trang, cột bộ lọc giá và tiện nghi (máy tính), nút mở bảng trượt Tiện nghi / Giá / Sắp xếp (điện thoại), thẻ phòng nằm ngang có cơ sở, tổng tiền hoặc "đã kín"; lọc theo cơ sở trong ô tìm kiếm; trạng thái đang tải, trống, lỗi. E2E kiểm tra tải lại vẫn giữ bộ lọc. Mock chưa lọc hay sắp xếp thật. `/phong/[slug]` còn trả 404 cho tới 2.6.
+  *Hiện tại:* đã xong trên nhánh `feat/ui-design-and-shell` với dữ liệu mock, chờ PR merge. Bố cục đã đổi theo trang tham khảo: thanh tìm kiếm dính đầu trang, cột bộ lọc giá và tiện nghi (máy tính), nút mở bảng trượt Tiện nghi / Giá / Sắp xếp (điện thoại), thẻ phòng nằm ngang có cơ sở, tổng tiền hoặc "đã kín"; lọc theo cơ sở trong ô tìm kiếm; trạng thái đang tải, trống, lỗi. E2E kiểm tra tải lại vẫn giữ bộ lọc. Mock chỉ lọc theo cơ sở, chưa lọc theo bộ lọc khác hay sắp xếp thật. `/phong/[slug]` còn trả 404 cho tới 2.6.
 
 - [ ] **2.6 Chi tiết phòng** **[GĐ]**: thư viện ảnh, tiện nghi, nội quy, cơ sở và bản đồ của cơ sở, lịch chọn ngày, khung giá.
   *Xong khi:* ngày kín không chọn được; khách mới nhận phòng được đúng ngày khách cũ trả.

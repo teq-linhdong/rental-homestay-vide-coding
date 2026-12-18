@@ -180,3 +180,11 @@ export function toRoomListQuery(search: RoomListQueryInput): string {
 export function findBranch<T extends { slug: string }>(branches: T[], slug: string | undefined) {
   return slug === undefined ? undefined : branches.find((branch) => branch.slug === slug);
 }
+
+/** Bỏ cơ sở khỏi bộ lọc khi slug không còn trong danh sách, để trang hiện mọi cơ sở thay vì danh sách trống. */
+export function withKnownBranch(
+  search: RoomListSearch,
+  branches: { slug: string }[],
+): RoomListSearch {
+  return { ...search, branch: findBranch(branches, search.branch)?.slug };
+}

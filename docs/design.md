@@ -290,7 +290,7 @@ Giai đoạn 2 dựng giao diện trước, chưa có hợp đồng API. Để k
 - Trang lấy dữ liệu qua hàm trong `features/<tính năng>/api/`, khai báo `async` như lời gọi API thật. Giai đoạn 2 hàm này trả dữ liệu mock; khi có API thì thay ruột hàm bằng lời gọi qua `lib/api-client`, giữ nguyên chữ ký.
 - Kiểu dữ liệu tạm viết tay ở `features/<tính năng>/types/`, đặt tên trường theo dự kiến của API (tiếng Anh, tiền là số nguyên đồng, ngày `YYYY-MM-DD`). Khi có kiểu sinh từ hợp đồng thì xóa kiểu tạm, lỗi biên dịch sẽ chỉ ra chỗ lệch.
 - Đầu mỗi file mock ghi `// MOCK: thay bằng API ở việc 3.x` để tìm lại bằng `grep -r "MOCK:"`.
-- Mock không giả lập logic như lọc, sắp xếp hay tính lịch trống. Riêng các trường trả lời theo truy vấn được điền bằng phép tính đơn giản để giao diện có số liệu hợp lý: danh sách phòng có tổng tiền bằng giá đêm × số đêm, và một phòng luôn "đã kín" khi khách chọn ngày. Chọn một cơ sở vẫn thấy phòng của mọi cơ sở, vì mock không lọc. Giai đoạn này duyệt giao diện, chưa duyệt logic.
+- Mock không giả lập logic như lọc, sắp xếp hay tính lịch trống. Riêng các trường trả lời theo truy vấn được điền bằng phép tính đơn giản để giao diện có số liệu hợp lý: danh sách phòng có tổng tiền bằng giá đêm × số đêm, và một phòng luôn "đã kín" khi khách chọn ngày. Ngoại lệ duy nhất về lọc: danh sách phòng lọc theo cơ sở (thêm ngày 2026-12-18), vì tiêu đề ghi tên cơ sở mà danh sách hiện phòng nơi khác thì khó duyệt. Các bộ lọc khác vẫn không lọc. Giai đoạn này duyệt giao diện, chưa duyệt logic.
 
 ## 12. Câu hỏi còn mở
 

@@ -5,6 +5,7 @@ import {
   parseRoomListSearch,
   toRoomListQuery,
   validateRoomSearch,
+  withKnownBranch,
 } from "./room-search";
 
 const today = "2026-12-18";
@@ -184,5 +185,18 @@ describe("findBranch", () => {
     expect(findBranch(branches, "cau-giay")).toEqual({ slug: "cau-giay" });
     expect(findBranch(branches, "da-dong-cua")).toBeUndefined();
     expect(findBranch(branches, undefined)).toBeUndefined();
+  });
+});
+
+describe("withKnownBranch", () => {
+  const branches = [{ slug: "ho-tay" }];
+  const search = parseRoomListSearch({ "co-so": "ho-tay", khach: "2" });
+
+  it("giữ cơ sở có thật, bỏ cơ sở không còn và giữ nguyên bộ lọc khác", () => {
+    expect(withKnownBranch(search, branches)).toEqual(search);
+    expect(withKnownBranch({ ...search, branch: "da-dong-cua" }, branches)).toEqual({
+      ...search,
+      branch: undefined,
+    });
   });
 });

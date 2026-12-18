@@ -16,6 +16,7 @@ import {
   findBranch,
   parseRoomListSearch,
   toRoomListQuery,
+  withKnownBranch,
 } from "@/features/rooms/utils/room-search";
 
 export const metadata: Metadata = {
@@ -24,8 +25,8 @@ export const metadata: Metadata = {
 };
 
 export default async function RoomsPage({ searchParams }: PageProps<"/phong">) {
-  const search = parseRoomListSearch(await searchParams);
   const [amenities, branches] = await Promise.all([getAmenities(), getBranches()]);
+  const search = withKnownBranch(parseRoomListSearch(await searchParams), branches);
   // Đổi bộ lọc thì dựng lại các ô theo URL mới và hiện khung chờ cho danh sách.
   const query = toRoomListQuery(search);
 
