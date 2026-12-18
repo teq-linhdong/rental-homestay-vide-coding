@@ -51,6 +51,10 @@
 }
 
 @layer base {
+  /* Component shadcn/ui viết `border` không kèm màu và dựa vào quy tắc này. */
+  * {
+    @apply border-border outline-ring/50;
+  }
   body {
     @apply bg-background font-sans text-foreground antialiased;
   }

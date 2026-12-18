@@ -30,6 +30,7 @@ Import một chiều: phần dùng chung → `features` → `app`.
 - Giai đoạn 2 chưa có API: dữ liệu mock hardcode nằm ở `features/*/mocks/`, chỉ được đọc qua hàm `async` trong `features/*/api/`; kiểu tạm ở `features/*/types/`. Chi tiết ở `docs/design.md` mục 11, "Dữ liệu mock hardcode".
 - Nội dung cần SEO lấy ở server. TanStack Query chỉ dùng cho phần tương tác ở client.
 - Bộ lọc, ngày và phân trang lưu trên URL.
+- Logic ngày tháng dùng dayjs, import từ `@/lib/dayjs`, không import thẳng `dayjs`. Ngày `YYYY-MM-DD` đọc bằng `parseIsoDate`, so sánh theo `"day"`, không đổi sang `Date`. Hôm nay lấy bằng `todayInVietnam()`.
 - Đọc biến môi trường qua `config/env`, không dùng `process.env` ở nơi khác.
 - Giá, lịch trống và quyền do API quyết định. Frontend chỉ hiển thị, không tự tính lại.
 - Giá trị tính được từ props hoặc state khác thì tính khi render, không lưu vào state.
@@ -50,5 +51,5 @@ Import một chiều: phần dùng chung → `features` → `app`.
 - Dùng đúng thẻ HTML, có nhãn cho ô nhập, dùng được bằng bàn phím.
 - Ảnh dùng `next/image` và có `alt`.
 - Dựng giao diện bằng Tailwind CSS 4 và shadcn/ui. Thứ tự ưu tiên: component có sẵn trong `components/ui` → thêm từ shadcn bằng `pnpm dlx shadcn@4.24.1 add <tên>` (chạy trong `frontend/`) → tự viết bằng Tailwind khi shadcn không có.
-- Không chạy `shadcn init`. Sau khi `add`, xem diff `app/globals.css`, đổi sang named export, chữ tiếng Việt, chỉ dùng màu theme. `accent` của dự án là màu nhấn, không dùng làm nền hover như mặc định của shadcn. Chi tiết ở `docs/design.md` mục 11, "Thư viện giao diện".
+- Không chạy `shadcn init`. Sau khi `add`: chạy `pnpm eslint src --fix` và `pnpm format`, đổi `from "cn"` thành `@/utils/cn` và gỡ gói `cn`, ghim phiên bản thư viện mới, xem diff `app/globals.css`, chữ tiếng Việt, chỉ dùng màu theme. Ghi phần đã chỉnh ở dòng đầu file. Icon dùng `lucide-react`. `accent` của dự án là màu nhấn, không dùng làm nền hover như mặc định của shadcn. Chi tiết ở `docs/design.md` mục 11, "Thư viện giao diện".
 - Chỉ dùng màu từ theme, như `bg-primary`. Không viết mã màu hay màu có sẵn của Tailwind như `bg-red-500`. Cần màu mới thì thêm biến vào `app/globals.css`.

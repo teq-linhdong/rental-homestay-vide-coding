@@ -118,7 +118,8 @@ Phiên bản được tra ngày 2026-12-17 và đã ghim trong repo.
 |---|---|---|
 | Runtime | Go 1.27, Node 24 | Bản còn được hỗ trợ dài |
 | **pnpm** | **11, chưa dùng 12** | pnpm 10 cài sẵn trên máy không tự chuyển lên 12 được, nhưng chuyển lên 11 được |
-| Web | Next.js 16, React 19, Tailwind 4, shadcn/ui (CLI 4.24) | App Router; UI dựng bằng Tailwind và component shadcn/ui, xem mục 11 |
+| Web | Next.js 16, React 19, Tailwind 4, shadcn/ui (CLI 4.24), radix-ui 1.9, lucide-react | App Router; UI dựng bằng Tailwind và component shadcn/ui, xem mục 11. radix-ui và lucide-react là thư viện mà component shadcn cần |
+| Ngày tháng | dayjs 1.11 với plugin `customParseFormat`, `utc`, `timezone` | Chủ dự án chọn ngày 2026-12-18. Nhỏ, API dễ đọc; đọc `YYYY-MM-DD` kiểu chặt và đổi sang giờ `Asia/Ho_Chi_Minh` |
 | Dữ liệu ở client | TanStack Query 5, Zod 4 | Cache dữ liệu API; kiểm tra env và form |
 | **TypeScript** | **5.9, chưa dùng 7.0** | `openapi-typescript` cần `5.x`, `typescript-eslint` cần `<6.1` |
 | **ESLint** | **9, chưa dùng 10** | `import`, `react` và `jsx-a11y` chưa khai báo hỗ trợ bản 10 |
@@ -248,12 +249,21 @@ Chủ dự án chọn **Tailwind CSS 4 và shadcn/ui** để dựng toàn bộ g
 
 - **Tailwind 4** cấu hình bằng CSS trong `frontend/src/app/globals.css` (`@theme inline`), không có `tailwind.config`. Chỉ dùng class sinh từ biến theme, không viết mã màu.
 - **shadcn/ui** không phải gói npm: CLI chép mã nguồn component vào `frontend/src/components/ui/`, nên component thuộc về repo và sửa được. Cấu hình CLI ở `frontend/components.json` (kiểu `new-york`, RSC, đường dẫn `@/components/ui`, hàm `cn` ở `@/utils/cn`).
-- **Thêm component:** chạy trong `frontend/` lệnh `pnpm dlx shadcn@4.24.1 add <tên>` (ghim phiên bản CLI). Chỉ thêm khi có chỗ dùng thật. Mỗi component có thể kéo theo thư viện Radix; ghi lý do trong PR như mọi thư viện mới.
-- **Không chạy lại `shadcn init`**, vì lệnh này ghi đè `globals.css` và theme đã duyệt. Sau mỗi lần `add`, xem diff của `globals.css` và bỏ các biến màu CLI tự thêm nếu trùng theme.
+- **Thêm component:** chạy trong `frontend/` lệnh `pnpm dlx shadcn@4.24.1 add <tên>` (ghim phiên bản CLI), rồi `pnpm eslint src --fix` và `pnpm format` để theo quy ước import và format của repo. Chỉ thêm khi có chỗ dùng thật.
+- **CLI 4.24 import `cn` từ gói npm `cn`** và tự cài gói đó, cùng `radix-ui` với dấu `^`. Repo giữ hàm `cn` ở `@/utils/cn` (clsx và tailwind-merge): đổi import sang `@/utils/cn`, gỡ gói `cn`, và ghim phiên bản chính xác cho thư viện mới. Icon dùng `lucide-react` theo `iconLibrary` trong `components.json`.
+- **Không chạy lại `shadcn init`**, vì lệnh này ghi đè `globals.css` và theme đã duyệt. Sau mỗi lần `add`, xem diff của `globals.css` và bỏ các biến màu CLI tự thêm nếu trùng theme. `globals.css` đã có sẵn quy tắc `* { border-border }` mà component shadcn cần, vì chúng viết `border` không kèm màu.
 - **Sau khi thêm, chỉnh cho khớp dự án:** named export, chữ tiếng Việt, vùng bấm tối thiểu 44px, ô nhập cỡ chữ 16px, chỉ dùng màu theme. Component shadcn không phải code sinh tự động theo nghĩa của `make generate`, nên được sửa tay; khi sửa nhiều so với bản gốc thì ghi chú ngắn đầu file.
 - **Khác biệt về tên màu cần để ý:** shadcn dùng `accent` làm nền khi trỏ chuột (nút `ghost`, menu, lịch), còn ở dự án này `accent` là xanh non nổi bật. Component mới dùng `hover:bg-accent` thì đổi sang `hover:bg-muted` hoặc `hover:bg-secondary`. Component cần biến chưa có như `popover` thì thêm biến vào theme, chọn từ bảng màu ở trên.
-- **Component hiện có** trong `components/ui/` (Button, Input, Select, Textarea, Label, Badge, Card, FieldError, ImagePlaceholder) được viết theo khuôn shadcn ở việc 2.3. Khi cần biến thể hay hành vi mà bản shadcn có sẵn, thay bằng bản từ CLI rồi chỉnh lại như trên. `ImagePlaceholder` và `FieldError` là component riêng của dự án.
+- **Component hiện có** trong `components/ui/` đều lấy từ CLI (ngày 2026-12-18, thay bản tự viết ở việc 2.3): Button, Input, Textarea, Label, Badge, Card, NativeSelect, Field, Separator. Phần đã chỉnh so với bản gốc ghi ở dòng đầu mỗi file. Button có thêm biến thể `accent`, cỡ mặc định cao 44px. `ImagePlaceholder` là component riêng của dự án.
+- **Ô chọn dùng `NativeSelect`**, không dùng `Select` của Radix, vì điện thoại hiện bảng chọn của máy. Lỗi của ô nhập dùng `Field`, `FieldLabel`, `FieldError`.
 - **Ưu tiên theo thứ tự:** component đã có trong `components/ui/` → thêm từ shadcn/ui → tự viết bằng Tailwind khi shadcn không có. Thẻ HTML gốc như `<select>`, `<details>`, `<input type="date">` vẫn được dùng khi đủ nhu cầu, vì điện thoại hiện bảng chọn của máy và không tốn thêm JavaScript.
+
+### Ngày tháng ở frontend (chốt ngày 2026-12-18)
+
+- Mọi logic ngày tháng ở frontend dùng **dayjs**, import từ `@/lib/dayjs` để plugin luôn được nạp. ESLint chặn import thẳng gói `dayjs`.
+- Ngày nhận và trả phòng là chuỗi `YYYY-MM-DD`. Đọc bằng `parseIsoDate` trong `@/utils/date` (kiểu chặt, ngày không tồn tại như 30/02 trả `null`) và so sánh theo đơn vị `"day"`. Không đổi sang `Date` hay timestamp, để không bị lệch ngày theo múi giờ của máy khách.
+- "Hôm nay" lấy theo giờ Việt Nam bằng `todayInVietnam()`. Mốc thời gian hệ thống (`timestamptz`) hiển thị bằng `dayjs(value).tz(VIETNAM_TIME_ZONE)`.
+- Định dạng hiển thị đặt trong `@/utils/format`, như `formatDate` ra `05/12/2026`.
 
 ### Dữ liệu mock hardcode (giai đoạn 2, chốt ngày 2026-12-18)
 

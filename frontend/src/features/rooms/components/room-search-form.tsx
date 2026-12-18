@@ -1,13 +1,13 @@
 "use client";
 
+import { SearchIcon } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useState, type FormEvent } from "react";
 
 import { Button } from "@/components/ui/button";
-import { FieldError } from "@/components/ui/field-error";
+import { Field, FieldError, FieldLabel } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
-import { Select } from "@/components/ui/select";
+import { NativeSelect, NativeSelectOption } from "@/components/ui/native-select";
 import { paths } from "@/config/paths";
 import {
   DEFAULT_GUESTS,
@@ -71,29 +71,18 @@ export function RoomSearchForm({ id, className }: { id?: string; className?: str
     >
       <DateField name="nhan" label="Nhận phòng" error={errors.checkIn} />
       <DateField name="tra" label="Trả phòng" error={errors.checkOut} />
-      <div className="col-span-2 flex flex-col gap-1.5 md:col-span-1">
-        <Label htmlFor="tim-khach">Số khách</Label>
-        <Select id="tim-khach" name="khach" defaultValue={DEFAULT_GUESTS}>
+      <Field className="col-span-2 gap-1.5 md:col-span-1">
+        <FieldLabel htmlFor="tim-khach">Số khách</FieldLabel>
+        <NativeSelect id="tim-khach" name="khach" defaultValue={DEFAULT_GUESTS}>
           {guestOptions.map((count) => (
-            <option key={count} value={count}>
+            <NativeSelectOption key={count} value={count}>
               {count} khách
-            </option>
+            </NativeSelectOption>
           ))}
-        </Select>
-      </div>
+        </NativeSelect>
+      </Field>
       <Button type="submit" size="lg" className="col-span-2 md:col-span-1 md:mt-6.5 md:h-12">
-        <svg
-          aria-hidden="true"
-          width="18"
-          height="18"
-          viewBox="0 0 24 24"
-          fill="none"
-          stroke="currentColor"
-          strokeWidth="2"
-        >
-          <circle cx="11" cy="11" r="7" />
-          <path d="m20 20-3.5-3.5" />
-        </svg>
+        <SearchIcon aria-hidden="true" className="size-4.5" />
         Tìm phòng trống
       </Button>
     </form>
@@ -113,8 +102,8 @@ function DateField({
   const errorId = `${inputId}-loi`;
 
   return (
-    <div className="flex min-w-0 flex-col gap-1.5">
-      <Label htmlFor={inputId}>{label}</Label>
+    <Field data-invalid={error ? true : undefined} className="min-w-0 gap-1.5">
+      <FieldLabel htmlFor={inputId}>{label}</FieldLabel>
       <Input
         id={inputId}
         name={name}
@@ -123,6 +112,6 @@ function DateField({
         aria-describedby={error ? errorId : undefined}
       />
       {error && <FieldError id={errorId}>{error}</FieldError>}
-    </div>
+    </Field>
   );
 }

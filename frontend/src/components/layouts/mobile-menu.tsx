@@ -1,5 +1,6 @@
 "use client";
 
+import { MenuIcon, XIcon } from "lucide-react";
 import Link from "next/link";
 import { useEffect, useId, useRef, useState } from "react";
 
@@ -30,27 +31,22 @@ export function MobileMenu({ items }: { items: NavItem[] }) {
 
   return (
     <div className="md:hidden">
-      <button
+      <Button
         ref={toggleRef}
         type="button"
+        variant="ghost"
+        size="icon"
         aria-expanded={isOpen}
         aria-controls={panelId}
         aria-label="Menu"
         onClick={() => setIsOpen((open) => !open)}
-        className="flex size-11 items-center justify-center rounded-md focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
       >
-        <svg
-          aria-hidden="true"
-          width="24"
-          height="24"
-          viewBox="0 0 24 24"
-          fill="none"
-          stroke="currentColor"
-          strokeWidth="2"
-        >
-          {isOpen ? <path d="M6 6l12 12M18 6 6 18" /> : <path d="M4 7h16M4 12h16M4 17h16" />}
-        </svg>
-      </button>
+        {isOpen ? (
+          <XIcon aria-hidden="true" className="size-6" />
+        ) : (
+          <MenuIcon aria-hidden="true" className="size-6" />
+        )}
+      </Button>
       <nav
         id={panelId}
         aria-label="Menu điện thoại"

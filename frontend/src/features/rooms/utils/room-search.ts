@@ -1,9 +1,9 @@
 import { z } from "zod";
 
+import { parseIsoDate } from "@/utils/date";
+
 export const MAX_GUESTS = 6;
 export const DEFAULT_GUESTS = 2;
-
-const isoDate = z.iso.date();
 
 /** Tham số tìm phòng trên URL: /phong?nhan=YYYY-MM-DD&tra=YYYY-MM-DD&khach=2 */
 export type RoomSearch = {
@@ -23,26 +23,28 @@ export type RoomSearchResult =
 /**
  * Kiểm tra form tìm phòng. Có thể bỏ trống cả hai ngày để xem mọi phòng,
  * nhưng đã chọn một ngày thì phải chọn đủ cả hai.
- * Ngày dạng YYYY-MM-DD nên so sánh chuỗi đúng thứ tự thời gian.
  */
 export function validateRoomSearch(input: RoomSearchInput, today: string): RoomSearchResult {
   const errors: RoomSearchErrors = {};
   const checkIn = input.checkIn === "" ? undefined : input.checkIn;
   const checkOut = input.checkOut === "" ? undefined : input.checkOut;
 
-  if (checkIn !== undefined && !isoDate.safeParse(checkIn).success) {
+  const checkInDate = checkIn === undefined ? undefined : parseIsoDate(checkIn);
+  const checkOutDate = checkOut === undefined ? undefined : parseIsoDate(checkOut);
+
+  if (checkInDate === null) {
     errors.checkIn = "Ngày nhận phòng không hợp lệ";
-  } else if (checkIn !== undefined && checkIn < today) {
+  } else if (checkInDate?.isBefore(parseIsoDate(today), "day")) {
     errors.checkIn = "Ngày nhận phòng đã qua";
-  } else if (checkIn === undefined && checkOut !== undefined) {
+  } else if (checkInDate === undefined && checkOutDate !== undefined) {
     errors.checkIn = "Chọn ngày nhận phòng";
   }
 
-  if (checkOut !== undefined && !isoDate.safeParse(checkOut).success) {
+  if (checkOutDate === null) {
     errors.checkOut = "Ngày trả phòng không hợp lệ";
-  } else if (checkOut === undefined && checkIn !== undefined) {
+  } else if (checkOutDate === undefined && checkInDate !== undefined) {
     errors.checkOut = "Chọn ngày trả phòng";
-  } else if (checkIn !== undefined && checkOut !== undefined && checkOut <= checkIn) {
+  } else if (checkInDate && checkOutDate && !checkOutDate.isAfter(checkInDate, "day")) {
     errors.checkOut = "Ngày trả phòng phải sau ngày nhận phòng";
   }
 

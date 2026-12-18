@@ -13,7 +13,7 @@ export function RoomCard({ room }: { room: RoomSummary }) {
   if (room.areaM2 !== null) details.push(`${room.areaM2} m²`);
 
   return (
-    <Card className="group relative overflow-hidden transition-shadow focus-within:ring-2 focus-within:ring-ring hover:shadow-md">
+    <Card className="group relative gap-0 overflow-hidden py-0 shadow-none transition-shadow focus-within:ring-2 focus-within:ring-ring hover:shadow-md">
       <div className="relative aspect-[4/3]">
         {room.coverImage ? (
           <Image
@@ -42,7 +42,7 @@ export function RoomCard({ room }: { room: RoomSummary }) {
           <ul aria-label="Tiện nghi" className="flex flex-wrap gap-2">
             {room.tags.map((tag) => (
               <li key={tag}>
-                <Badge>{tag}</Badge>
+                <Badge variant="secondary">{tag}</Badge>
               </li>
             ))}
           </ul>
