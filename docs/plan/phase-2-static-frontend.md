@@ -25,9 +25,11 @@ Nhãn **[GĐ]** là giả định chưa được chốt, xem [bảng giả đị
 
 - [ ] **2.3 Khung chung:** header, footer, menu điện thoại, component cơ bản, định dạng tiền và ngày.
   *Xong khi:* mọi trang dùng chung khung, dùng được bằng bàn phím.
+  *Hiện tại:* đã xong trên nhánh `feat/ui-design-and-shell`, chờ PR merge. Component cơ bản sau đó được thay bằng bản shadcn/ui, xem [design.md mục 11](../design.md#thư-viện-giao-diện-chốt-ngày-2026-12-18).
 
 - [ ] **2.4 Trang chủ:** ảnh giới thiệu, ô tìm theo ngày và số khách, phòng nổi bật, vị trí, lời mời đặt phòng.
   *Xong khi:* tìm kiếm dẫn sang danh sách với đúng bộ lọc.
+  *Hiện tại:* đã xong trên nhánh `feat/ui-design-and-shell` với dữ liệu mock, chờ PR merge. Ô tìm dùng Select và bộ chọn khoảng ngày custom; E2E đi hết luồng tìm phòng. `/phong` còn trả 404 cho tới 2.5.
 
 - [ ] **2.5 Danh sách phòng:** thẻ phòng, bộ lọc, sắp xếp; trạng thái đang tải, trống, lỗi.
   *Xong khi:* bộ lọc nằm trên URL, tải lại hay chia sẻ link vẫn giữ nguyên.

@@ -16,7 +16,7 @@ Thư mục này ghi **việc cần làm và thứ tự**, mỗi giai đoạn m�
 
 ## Cách dùng
 
-- Mỗi mã việc (như `2.4`) tương ứng khoảng một PR. Đánh dấu `[x]` khi PR được merge.
+- Mỗi mã việc (như `2.4`) tương ứng khoảng một PR. Xong việc thì commit ngay, kèm dòng *Hiện tại* ghi trạng thái; đánh dấu `[x]` khi PR được merge.
 - Mỗi việc chỉ xong khi đạt tiêu chí ghi kèm **và** `make check` đạt.
 - **Giai đoạn 2 dựng khung và giao diện tĩnh trước**, dữ liệu dùng mock hardcode (chốt ngày 2026-12-18). Hợp đồng API và dữ liệu thật làm từ giai đoạn 3. Quy ước mock ở [design.md mục 11](../design.md#dữ-liệu-mock-hardcode-giai-đoạn-2-chốt-ngày-2026-12-18).
 - **[GĐ]** là giả định: plan đang theo đề xuất trong design doc vì bạn chưa chốt. Đổi câu trả lời thì sửa các việc có nhãn này.
