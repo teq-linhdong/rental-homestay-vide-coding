@@ -1,0 +1,57 @@
+# Happy Home: Plan triển khai
+
+- **Cập nhật:** 2026-12-18
+- **Trạng thái:** bản nháp, chờ duyệt
+
+Thư mục này ghi **việc cần làm và thứ tự**, mỗi giai đoạn một file. Lý do của các quyết định nằm ở [design.md](../design.md).
+
+## Các giai đoạn
+
+| Giai đoạn | Kết quả | Chờ |
+|---|---|---|
+| [1. Nền tảng](phase-1-foundation.md) | Source sạch, lỗi bị chặn tự động | Push lên GitHub |
+| [2. Frontend tĩnh](phase-2-static-frontend.md) | Khách xem được toàn bộ giao diện với API giả | Chốt giả định, logo và màu |
+| [3. Tính năng với BE và DB](phase-3-features.md) | Khách đặt được phòng thật, admin quản lý được | Giai đoạn 2, quy tắc giá và hủy |
+| [4. Ra mắt](phase-4-launch.md) | Trang chạy thật | Giai đoạn 3, nơi deploy và tên miền |
+
+## Cách dùng
+
+- Mỗi mã việc (như `2.4`) tương ứng khoảng một PR. Đánh dấu `[x]` khi PR được merge.
+- Mỗi việc chỉ xong khi đạt tiêu chí ghi kèm **và** `make check` đạt.
+- **[GĐ]** là giả định: plan đang theo đề xuất trong design doc vì bạn chưa chốt. Đổi câu trả lời thì sửa các việc có nhãn này.
+
+### Giả định đang dùng
+
+| Giả định | Nếu đổi thì ảnh hưởng |
+|---|---|
+| Thuê theo đêm | Theo giờ: đổi cách lưu lịch, tính giá và bộ chọn ngày (2.1, 2.6, 2.7, 3.3, 3.4) |
+| Khách gửi yêu cầu, admin duyệt | Thanh toán online: thêm cổng thanh toán, hoàn tiền và tài khoản merchant (2.7, 3.5) |
+| Một cơ sở | Nhiều cơ sở: thêm bảng, trang và bộ lọc (2.1, 2.5, 3.2) |
+| Chỉ tiếng Việt | Song ngữ: nên làm từ 2.3, vì thêm sau phải sửa mọi trang |
+| Đơn chờ duyệt giữ chỗ 12 giờ | Chỉ đổi một cấu hình (3.5) |
+
+### Thứ tự tổng thể
+
+```text
+1 Nền tảng ─> 2.0 Chốt ─> 2.1 Hợp đồng ─> 2.2 Thiết kế ─> 2.3…2.9 Các trang ─> 2.10 Duyệt
+                                                                                  │
+   ┌──────────────────────────────────────────────────────────────────────────────┘
+   └─> 3.1 Phần chung ─> 3.2 Phòng ─> 3.3 Lịch ─> 3.4 Giá ─> 3.5 Đặt phòng ─┐
+                    └──> 3.6 Đăng nhập admin ─> 3.7 Duyệt đơn <─────────────┘
+                                                    ├─> 3.8 Quản lý phòng, giá
+                                                    └─> 3.9 Thông báo ─> 4 Ra mắt
+```
+
+## Sau ra mắt
+
+Chưa lên plan chi tiết, chọn theo nhu cầu thật: thanh toán và đặt cọc online, tài khoản khách, đánh giá, song ngữ, mã giảm giá, báo cáo doanh thu.
+
+## Rủi ro chính
+
+| Rủi ro | Giảm thiểu ở |
+|---|---|
+| Giao diện làm xong phải sửa vì nghiệp vụ đổi | 2.0 chốt trước, 2.2 duyệt bố cục trước khi viết |
+| Trùng lịch | 3.3 chặn ở database, test yêu cầu cùng lúc |
+| Trùng đơn với Airbnb, Booking | 3.10, hoặc khóa ngày bằng tay ở 3.7 |
+| Mất đơn do không ai biết có đơn mới | 3.9 làm trước khi mở cho khách |
+| Mất dữ liệu | 4.2 khôi phục thử |

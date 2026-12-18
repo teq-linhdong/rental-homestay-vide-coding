@@ -2,7 +2,7 @@
 
 Trang web giới thiệu và cho thuê phòng homestay. Frontend dùng Next.js, backend dùng Go, database dùng Postgres.
 
-Quyết định thiết kế và lộ trình nằm ở [docs/design.md](docs/design.md).
+Quyết định thiết kế nằm ở [docs/design.md](docs/design.md), việc cần làm nằm ở [docs/plan](docs/plan/README.md).
 
 ## Cần có sẵn
 

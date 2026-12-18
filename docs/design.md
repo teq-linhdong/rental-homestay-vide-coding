@@ -1,6 +1,6 @@
 # Happy Home: Design Doc
 
-- **Cập nhật:** 2026-12-17
+- **Cập nhật:** 2026-12-18
 - **Trạng thái:** giai đoạn 1 đã dựng xong ở máy, CI chưa chạy trên GitHub
 - **Phạm vi chi tiết:** giai đoạn 1. Các giai đoạn sau mới ở mức định hướng.
 
@@ -16,14 +16,14 @@ Giai đoạn 1 tạo một source base sạch, có lint, type và test chặn l�
 
 ## 2. Lộ trình
 
+Việc cụ thể của từng giai đoạn nằm ở [plan/](plan/README.md).
+
 | Giai đoạn | Nội dung | Xong khi |
 |---|---|---|
 | 1. Nền tảng | Cấu trúc source, lint, type, test, CI | Đạt mục 9 |
 | 2. Frontend tĩnh | Các trang phía khách, chạy với API giả | Giao diện được duyệt trên điện thoại và máy tính; có bản deploy thử |
 | 3. Tính năng | Làm trọn từng tính năng từ DB, API đến giao diện | Từng tính năng chạy với dữ liệu thật và có test |
 | 4. Ra mắt (đề xuất thêm) | Tên miền, sao lưu, theo dõi lỗi, rà soát bảo mật | Trang chạy thật |
-
-Thứ tự trong giai đoạn 3: danh sách và chi tiết phòng → lịch trống và giá → đặt phòng → quản trị → thông báo.
 
 ## 3. Kiến trúc
 
