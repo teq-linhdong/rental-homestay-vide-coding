@@ -1,6 +1,6 @@
 # Happy Home: Plan triển khai
 
-- **Cập nhật:** 2026-12-18
+- **Cập nhật:** 2026-12-21
 - **Trạng thái:** bản nháp, chờ duyệt
 
 Thư mục này ghi **việc cần làm và thứ tự**, mỗi giai đoạn một file. Lý do của các quyết định nằm ở [design.md](../design.md).
@@ -33,7 +33,7 @@ Thư mục này ghi **việc cần làm và thứ tự**, mỗi giai đoạn m�
 ### Thứ tự tổng thể
 
 ```text
-1 Nền tảng ─> 2.0 Chốt ─> 2.2 Thiết kế ─> 2.3…2.9 Các trang (mock) ─> 2.10 Duyệt
+1 Nền tảng ─> 2.0 Chốt ─> 2.2 Thiết kế ─> 2.3…2.9a Các trang (mock) ─> 2.10…2.19 Chi tiết UI từng trang ─> 2.20 Duyệt
                                                                           │
    ┌──────────────────────────────────────────────────────────────────────┘
    └─> 3.0 Hợp đồng ─> 3.1 Phần chung ─> 3.2 Phòng ─> 3.3 Lịch ─> 3.4 Giá ─> 3.5 Đặt phòng ─┐
