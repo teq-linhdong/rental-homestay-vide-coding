@@ -31,3 +31,13 @@ export function formatDateWithWeekday(value: string): string {
   const date = parseOrThrow(value);
   return `${weekdays[date.day()]}, ${date.format("DD/MM/YYYY")}`;
 }
+
+/** 14 → "14:00". */
+export function formatHour(hour: number): string {
+  return `${String(hour).padStart(2, "0")}:00`;
+}
+
+/** Bắt đầu 14 giờ, thuê 3 giờ → "14:00 – 17:00". */
+export function formatHourRange(startHour: number, hours: number): string {
+  return `${formatHour(startHour)} – ${formatHour(startHour + hours)}`;
+}

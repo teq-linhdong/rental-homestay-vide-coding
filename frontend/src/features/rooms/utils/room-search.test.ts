@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import {
+  describeStay,
   findBranch,
   parseRoomListSearch,
   toRoomListQuery,
@@ -198,5 +199,80 @@ describe("withKnownBranch", () => {
       ...search,
       branch: undefined,
     });
+  });
+});
+
+describe("tìm theo giờ", () => {
+  const hourInput = { kind: "hour", checkIn: "", checkOut: "", guests: "2" } as const;
+
+  it("cho phép bỏ trống ngày để xem mọi phòng", () => {
+    expect(validateRoomSearch({ ...hourInput, date: "" }, today)).toEqual({
+      isValid: true,
+      search: { kind: "hour", hourly: undefined, guests: 2 },
+    });
+  });
+
+  it("nhận ngày, giờ bắt đầu và số giờ hợp lệ, kể cả kết thúc đúng giờ đóng cửa", () => {
+    const result = validateRoomSearch(
+      { ...hourInput, date: "2026-12-20", startHour: "20", hours: "2" },
+      today,
+    );
+    expect(result).toMatchObject({
+      isValid: true,
+      search: { kind: "hour", hourly: { date: "2026-12-20", startHour: 20, hours: 2 } },
+    });
+  });
+
+  it.each([
+    ["ngày đã qua", { date: "2026-12-17", startHour: "14", hours: "2" }, "date"],
+    ["ngày không tồn tại", { date: "2027-02-30", startHour: "14", hours: "2" }, "date"],
+    ["ít hơn số giờ tối thiểu", { date: "2026-12-20", startHour: "14", hours: "1" }, "slot"],
+    ["kết thúc sau giờ đóng cửa", { date: "2026-12-20", startHour: "21", hours: "2" }, "slot"],
+    ["bắt đầu trước giờ mở cửa", { date: "2026-12-20", startHour: "7", hours: "2" }, "slot"],
+  ])("báo lỗi khi %s", (_, fields, key) => {
+    const result = validateRoomSearch({ ...hourInput, ...fields }, today);
+    expect(result.isValid).toBe(false);
+    if (!result.isValid) expect(Object.keys(result.errors)).toEqual([key]);
+  });
+
+  it("ghi lên URL và đọc lại ra cùng khung giờ", () => {
+    const query = toRoomListQuery({
+      kind: "hour",
+      hourly: { date: "2026-12-20", startHour: 14, hours: 3 },
+      guests: 2,
+    });
+    expect(query).toBe("kieu=gio&ngay=2026-12-20&tu=14&so-gio=3&khach=2");
+    expect(parseRoomListSearch(Object.fromEntries(new URLSearchParams(query)))).toMatchObject({
+      kind: "hour",
+      hourly: { date: "2026-12-20", startHour: 14, hours: 3 },
+      checkIn: undefined,
+    });
+  });
+
+  it("theo giờ thì bỏ qua nhan và tra, theo đêm thì bỏ qua ngay, tu, so-gio", () => {
+    const hour = parseRoomListSearch({ kieu: "gio", nhan: "2026-12-20", tra: "2026-12-22" });
+    expect(hour).toMatchObject({ kind: "hour", checkIn: undefined, hourly: undefined });
+    const night = parseRoomListSearch({ ngay: "2026-12-20", tu: "14", "so-gio": "2" });
+    expect(night).toMatchObject({ kind: undefined, hourly: undefined });
+  });
+
+  it.each([
+    { tu: "7", "so-gio": "2" },
+    { tu: "21", "so-gio": "2" },
+    { tu: "14", "so-gio": "1" },
+    { tu: "abc", "so-gio": "2" },
+    { tu: "14" },
+  ])("bỏ khung giờ sai trên URL: %j", (fields) => {
+    const search = parseRoomListSearch({ kieu: "gio", ngay: "2026-12-20", ...fields });
+    expect(search.kind).toBe("hour");
+    expect(search.hourly).toBeUndefined();
+  });
+
+  it("mô tả thời gian đã chọn", () => {
+    expect(describeStay({ checkIn: "2026-12-20", checkOut: "2026-12-22" })).toBe("20/12 – 22/12");
+    expect(
+      describeStay({ kind: "hour", hourly: { date: "2026-12-20", startHour: 14, hours: 3 } }),
+    ).toBe("20/12 · 14:00 – 17:00");
+    expect(describeStay({ kind: "hour" })).toBeUndefined();
   });
 });

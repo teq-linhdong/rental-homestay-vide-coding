@@ -1,15 +1,10 @@
 import { MapPinIcon } from "lucide-react";
 
 import type { Branch } from "@/features/rooms/types/room";
-import type { RoomListSearch } from "@/features/rooms/utils/room-search";
-import { formatDate } from "@/utils/format";
+import { describeStay, type RoomListSearch } from "@/features/rooms/utils/room-search";
 
 function describeTitle(search: RoomListSearch, branch: Branch | undefined): string {
-  const short = (value: string) => formatDate(value).slice(0, 5);
-  const dates =
-    search.checkIn && search.checkOut
-      ? `${short(search.checkIn)} – ${short(search.checkOut)}`
-      : undefined;
+  const dates = describeStay(search);
   if (branch && dates) return `Phòng trống tại ${branch.name}, ${dates}`;
   if (branch) return `Phòng tại cơ sở ${branch.name}`;
   if (dates) return `Phòng trống ${dates}`;

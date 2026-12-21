@@ -1,6 +1,17 @@
 @import "tailwindcss";
 @import "tw-animate-css";
 
+/* Chiều cao thanh điều hướng ghim (h-15 / md:h-18 cộng viền 1px); phần tử ghim khác đặt `top` từ đây. */
+:root {
+  --header-height: calc(3.75rem + 1px);
+}
+
+@media (min-width: 48rem) {
+  :root {
+    --header-height: calc(4.5rem + 1px);
+  }
+}
+
 /* Theme duyệt ở việc 2.2. Bảng màu và lý do: docs/design.md mục 11. */
 :root {
   --background: oklch(0.965 0.013 86.8);

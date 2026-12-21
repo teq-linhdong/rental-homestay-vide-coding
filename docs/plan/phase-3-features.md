@@ -13,9 +13,9 @@ Nhãn **[GĐ]** là giả định chưa được chốt, xem [bảng giả đị
   - `GET /api/v1/branches`: danh sách cơ sở, địa chỉ, bản đồ
   - `GET /api/v1/rooms`: danh sách, lọc theo cơ sở, ngày, số khách, giá, tiện nghi
   - `GET /api/v1/rooms/{slug}`: chi tiết, ảnh, tiện nghi, nội quy
-  - `GET /api/v1/rooms/{slug}/availability`: các ngày đã kín
-  - `GET /api/v1/rooms/{slug}/quote`: giá theo từng đêm và tổng tiền
-  - `POST /api/v1/bookings`: gửi yêu cầu đặt phòng
+  - `GET /api/v1/rooms/{slug}/availability`: các ngày đã kín và các giờ đã kín theo ngày (đã gồm giờ bị đơn đêm chiếm)
+  - `GET /api/v1/rooms/{slug}/quote`: giá và tổng tiền cho đơn đêm (theo từng đêm) hoặc đơn giờ (ngày, giờ bắt đầu, số giờ)
+  - `POST /api/v1/bookings`: gửi yêu cầu đặt phòng; thời gian thuê là `night` (`check_in`, `check_out`) hoặc `hour` (`date`, `start_hour`, `hours`)
   - Mỗi response có ví dụ thực tế cho Prism, gồm cả trường hợp lỗi
   - Lấy hình dạng dữ liệu từ kiểu tạm ở `frontend/src/features/*/types/` làm điểm xuất phát, rồi thay kiểu tạm bằng kiểu sinh từ hợp đồng
   - Backend phải có handler cho mọi endpoint mới thì mới build được. Tạm trả `501` qua một file riêng, các việc sau gỡ dần từng cái.
@@ -37,14 +37,14 @@ Nhãn **[GĐ]** là giả định chưa được chốt, xem [bảng giả đị
   *Xong khi:* lọc đúng với Postgres thật; phòng đang ẩn không lộ ra API.
 
 - [ ] **3.3 Lịch trống** **[GĐ]** *(cần 3.2)*
-  - Một bảng `room_occupancies` cho cả đơn đặt và ngày khóa, có exclusion constraint
+  - Một bảng `room_occupancies` cho cả đơn đặt và ngày khóa, có exclusion constraint trên `tstzrange(start_at, end_at)` để đơn đêm và đơn giờ không đè nhau
   - API ngày kín; lọc danh sách theo ngày
 
-  *Xong khi:* test chứng minh hai yêu cầu cùng lúc chỉ một cái thành công; đúng ở ca nối tiếp, qua tháng, qua năm.
+  *Xong khi:* test chứng minh hai yêu cầu cùng lúc chỉ một cái thành công; đúng ở ca nối tiếp, qua tháng, qua năm; đơn giờ liền sau giờ trả phòng được nhận, đơn giờ đè đêm bị từ chối và ngược lại.
 
 - [ ] **3.4 Giá** **[GĐ]** *(cần 3.2)*
   - Bảng `price_rules`: giá thường, cuối tuần, lễ, mùa cao điểm; phụ thu thêm khách
-  - API báo giá theo từng đêm
+  - API báo giá theo từng đêm và theo giờ (giờ đầu + giờ tiếp theo, tối thiểu 2 giờ, không vượt giá một đêm)
 
   *Xong khi:* độ phủ test từ 80%; có quy tắc rõ khi nhiều mức giá trùng ngày; giá chỉ tính ở backend.
 

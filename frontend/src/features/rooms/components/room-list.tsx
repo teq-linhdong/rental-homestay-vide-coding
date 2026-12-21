@@ -6,14 +6,17 @@ import { paths } from "@/config/paths";
 import { getRooms } from "@/features/rooms/api/get-rooms";
 import { RoomCard } from "@/features/rooms/components/room-card";
 import type { RoomListItem } from "@/features/rooms/types/room";
-import { DEFAULT_GUESTS, type RoomListSearch } from "@/features/rooms/utils/room-search";
+import {
+  DEFAULT_GUESTS,
+  describeStay,
+  type RoomListSearch,
+} from "@/features/rooms/utils/room-search";
 import { countNights } from "@/utils/date";
-import { formatDate } from "@/utils/format";
 
 /** Danh sách phòng theo bộ lọc. Lỗi khi lấy dữ liệu được error.tsx của trang xử lý. */
 export async function RoomList({ search }: { search: RoomListSearch }) {
   const rooms = await getRooms(search);
-  const hasDates = Boolean(search.checkIn && search.checkOut);
+  const hasDates = describeStay(search) !== undefined;
   const availableCount = hasDates
     ? rooms.filter((room) => room.stay?.isAvailable === true).length
     : rooms.length;
@@ -30,7 +33,12 @@ export async function RoomList({ search }: { search: RoomListSearch }) {
       <ul className="flex flex-col gap-4 md:gap-5">
         {sortForDisplay(rooms).map((room) => (
           <li key={room.slug}>
-            <RoomCard room={room} stay={room.stay} orientation="horizontal" />
+            <RoomCard
+              room={room}
+              stay={room.stay}
+              kind={search.kind ?? "night"}
+              orientation="horizontal"
+            />
           </li>
         ))}
       </ul>
@@ -47,21 +55,21 @@ function sortForDisplay(rooms: RoomListItem[]): RoomListItem[] {
 
 function describeResult(search: RoomListSearch, count: number): string {
   const parts: string[] = [];
-  if (search.checkIn && search.checkOut) {
+  if (search.kind === "hour") {
+    if (search.hourly) parts.push(`${search.hourly.hours} giờ`);
+  } else if (search.checkIn && search.checkOut) {
     parts.push(`${countNights(search.checkIn, search.checkOut)} đêm`);
   }
   parts.push(`${search.guests ?? DEFAULT_GUESTS} khách`);
-  parts.push(`${count} phòng ${search.checkIn ? "còn trống" : "phù hợp"}`);
+  parts.push(`${count} phòng ${describeStay(search) ? "còn trống" : "phù hợp"}`);
   return parts.join(" · ");
 }
 
 export function RoomListEmpty({ search }: { search: RoomListSearch }) {
   // Chỉ dùng slug để biết có lọc cơ sở hay không; tên cơ sở đã hiện ở tiêu đề.
   const place = search.branch ? " ở cơ sở này" : "";
-  const range =
-    search.checkIn && search.checkOut
-      ? ` từ ${formatDate(search.checkIn).slice(0, 5)} đến ${formatDate(search.checkOut).slice(0, 5)}`
-      : "";
+  const when = describeStay(search);
+  const range = when ? ` vào ${when}` : "";
 
   return (
     <Card role="status" className="gap-3 p-6 shadow-none">

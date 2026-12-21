@@ -4,7 +4,9 @@ import { SearchIcon } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useState, type FormEvent } from "react";
 
+import { DatePicker } from "@/components/forms/date-picker";
 import { DateRangePicker } from "@/components/forms/date-range-picker";
+import { StayKindToggle } from "@/components/forms/stay-kind-toggle";
 import { Button } from "@/components/ui/button";
 import { Field, FieldLabel } from "@/components/ui/field";
 import {
@@ -15,18 +17,27 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { paths } from "@/config/paths";
+import { HourlySlotFields } from "@/features/rooms/components/hourly-slot-fields";
 import {
   DEFAULT_GUESTS,
+  DEFAULT_HOURLY_WINDOW,
+  DEFAULT_START_HOUR,
   MAX_GUESTS,
   toRoomListQuery,
   validateRoomSearch,
   type RoomListSearch,
   type RoomSearchErrors,
+  type StayKind,
 } from "@/features/rooms/utils/room-search";
 import { cn } from "@/utils/cn";
-import { todayInVietnam } from "@/utils/date";
+import { hourInVietnam, todayInVietnam } from "@/utils/date";
 
 const guestOptions = Array.from({ length: MAX_GUESTS }, (_, index) => index + 1);
+const stayKindOptions = [
+  { value: "night", label: "Theo đêm" },
+  { value: "hour", label: "Theo giờ" },
+] as const satisfies readonly { value: StayKind; label: string }[];
+
 /** Giá trị của lựa chọn "Tất cả cơ sở"; không ghi lên URL. */
 const ALL_BRANCHES = "tat-ca";
 
@@ -67,6 +78,14 @@ export function RoomSearchForm({
   const [errors, setErrors] = useState<RoomSearchErrors>({});
   // Tính khi render: ngày sớm nhất chọn được trên lịch, theo giờ Việt Nam.
   const today = todayInVietnam();
+  const [kind, setKind] = useState<StayKind>(defaultSearch?.kind ?? "night");
+  const [date, setDate] = useState(defaultSearch?.hourly?.date);
+  const [slot, setSlot] = useState({
+    startHour: defaultSearch?.hourly?.startHour ?? DEFAULT_START_HOUR,
+    hours: defaultSearch?.hourly?.hours ?? DEFAULT_HOURLY_WINDOW.minHours,
+  });
+  // Hôm nay chỉ chọn được giờ sau giờ hiện tại.
+  const earliestHour = date === today ? hourInVietnam() + 1 : undefined;
 
   function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -75,6 +94,10 @@ export function RoomSearchForm({
     const result = validateRoomSearch(
       {
         branch: branch === ALL_BRANCHES ? "" : branch,
+        kind,
+        date: readField(form, "ngay"),
+        startHour: readField(form, "tu"),
+        hours: readField(form, "so-gio"),
         checkIn: readField(form, "nhan"),
         checkOut: readField(form, "tra"),
         guests: readField(form, "khach"),
@@ -129,6 +152,58 @@ export function RoomSearchForm({
     </Field>
   );
 
+  const stayFields =
+    kind === "hour" ? (
+      <div
+        className={cn(
+          "col-span-2 grid grid-cols-2 items-start gap-3",
+          layout !== "sheet" && "md:grid-cols-[1.4fr_1fr_0.8fr]",
+        )}
+      >
+        <DatePicker
+          label="Ngày thuê"
+          name="ngay"
+          value={date}
+          onChange={setDate}
+          minDate={today}
+          error={errors.date}
+          isInline={layout === "sheet"}
+          className={cn("col-span-2", layout !== "sheet" && "md:col-span-1")}
+        />
+        {(date !== undefined || layout !== "sheet") && (
+          <HourlySlotFields
+            idPrefix={`${id ?? layout}-gio`}
+            window={DEFAULT_HOURLY_WINDOW}
+            date={date}
+            earliestHour={earliestHour}
+            value={slot}
+            onChange={setSlot}
+            startName="tu"
+            hoursName="so-gio"
+            className="min-w-0 gap-1.5"
+          />
+        )}
+        {errors.slot && (
+          <p role="alert" className="col-span-full text-sm text-destructive">
+            {errors.slot}
+          </p>
+        )}
+      </div>
+    ) : (
+      <DateRangePicker
+        fromName="nhan"
+        toName="tra"
+        fromLabel="Nhận phòng"
+        toLabel="Trả phòng"
+        minDate={today}
+        defaultValue={{ from: defaultSearch?.checkIn, to: defaultSearch?.checkOut }}
+        errors={{ from: errors.checkIn, to: errors.checkOut }}
+        onChange={() => setErrors({})}
+        isInline={layout === "sheet"}
+        className="col-span-2"
+      />
+    );
+
   const guests = (
     <Field className={cn("gap-1.5", layout === "hero" && "col-span-2 lg:col-span-1")}>
       <FieldLabel htmlFor={`${id ?? layout}-khach`}>Số khách</FieldLabel>
@@ -165,19 +240,19 @@ export function RoomSearchForm({
         className,
       )}
     >
-      {branchField}
-      <DateRangePicker
-        fromName="nhan"
-        toName="tra"
-        fromLabel="Nhận phòng"
-        toLabel="Trả phòng"
-        minDate={today}
-        defaultValue={{ from: defaultSearch?.checkIn, to: defaultSearch?.checkOut }}
-        errors={{ from: errors.checkIn, to: errors.checkOut }}
-        onChange={() => setErrors({})}
-        isInline={layout === "sheet"}
-        className="col-span-2"
+      <StayKindToggle
+        label="Kiểu thuê"
+        value={kind}
+        options={stayKindOptions}
+        onChange={(next) => {
+          setKind(next);
+          setErrors({});
+        }}
+        className="col-span-full w-full sm:w-fit"
       />
+      {kind === "hour" && <input type="hidden" name="kieu" value="gio" />}
+      {branchField}
+      {stayFields}
       {guests}
       <Button
         type="submit"

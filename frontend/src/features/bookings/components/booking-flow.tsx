@@ -74,8 +74,7 @@ export function BookingFlow({
     try {
       const result = await createBooking({
         roomSlug,
-        checkIn: summary.checkIn,
-        checkOut: summary.checkOut,
+        stay: summary.stay,
         guests: summary.guests,
         guest: {
           name: values.name,
@@ -120,11 +119,16 @@ export function BookingFlow({
                 Phòng vừa có người đặt
               </p>
               <p className="text-sm text-muted-foreground">
-                Một vài đêm bạn chọn không còn trống. Thông tin bạn nhập vẫn được giữ.
+                {summary.stay.kind === "hour"
+                  ? "Khung giờ bạn chọn không còn trống."
+                  : "Một vài đêm bạn chọn không còn trống."}{" "}
+                Thông tin bạn nhập vẫn được giữ.
               </p>
               <div className="flex flex-wrap gap-3">
                 <Button asChild>
-                  <Link href={changeDatesHref}>Chọn ngày khác</Link>
+                  <Link href={changeDatesHref}>
+                    {summary.stay.kind === "hour" ? "Chọn giờ khác" : "Chọn ngày khác"}
+                  </Link>
                 </Button>
                 <Button asChild variant="outline">
                   <Link href={otherRoomsHref}>Xem phòng khác còn trống</Link>
@@ -260,13 +264,15 @@ export function BookingFlow({
                     <ReviewRow label="Ghi chú" value={values.notes} onEdit={() => setStep(1)} />
                   )}
                   <div className="flex items-center justify-between gap-3 px-4 py-3">
-                    <dt className="text-sm text-muted-foreground">Ngày ở</dt>
+                    <dt className="text-sm text-muted-foreground">
+                      {summary.stay.kind === "hour" ? "Ngày giờ thuê" : "Ngày ở"}
+                    </dt>
                     <dd>
                       <Link
                         href={changeDatesHref}
                         className="font-semibold text-primary-deep underline"
                       >
-                        Đổi ngày
+                        {summary.stay.kind === "hour" ? "Đổi ngày giờ" : "Đổi ngày"}
                       </Link>
                     </dd>
                   </div>

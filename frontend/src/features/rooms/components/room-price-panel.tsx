@@ -13,32 +13,65 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { useRoomBooking } from "@/features/rooms/components/room-booking-provider";
-import { formatDate, formatVnd } from "@/utils/format";
+import { RoomStayKindToggle } from "@/features/rooms/components/room-stay-kind-toggle";
+import { formatDate, formatHourRange, formatVnd } from "@/utils/format";
 
 /** Khung giá dính bên phải trên máy tính. Điện thoại dùng `RoomMobileBookingBar`. */
 export function RoomPricePanel() {
-  const { range, nights, guests, onGuestsChange, maxGuests, nightlyPriceFrom, bookingHref } =
-    useRoomBooking();
+  const {
+    kind,
+    range,
+    slot,
+    total,
+    quantityLabel,
+    guests,
+    onGuestsChange,
+    maxGuests,
+    nightlyPriceFrom,
+    hourlyPriceFrom,
+    hourly,
+    bookingHref,
+  } = useRoomBooking();
   const guestOptions = Array.from({ length: maxGuests }, (_, index) => index + 1);
 
   return (
     <Card className="gap-4 p-5">
+      <RoomStayKindToggle className="w-full" />
       <p className="text-sm text-muted-foreground">
         Từ{" "}
         <strong className="text-2xl font-bold text-foreground">
-          {formatVnd(nightlyPriceFrom)}
+          {formatVnd(kind === "hour" ? hourlyPriceFrom : nightlyPriceFrom)}
         </strong>{" "}
-        / đêm
+        / {kind === "hour" ? `${hourly.minHours} giờ` : "đêm"}
       </p>
       <dl className="grid grid-cols-2 gap-3 text-sm">
-        <div>
-          <dt className="text-xs font-semibold text-muted-foreground">NHẬN PHÒNG</dt>
-          <dd className="font-medium">{range.from ? formatDate(range.from) : "Chọn trên lịch"}</dd>
-        </div>
-        <div>
-          <dt className="text-xs font-semibold text-muted-foreground">TRẢ PHÒNG</dt>
-          <dd className="font-medium">{range.to ? formatDate(range.to) : "Chọn trên lịch"}</dd>
-        </div>
+        {kind === "hour" ? (
+          <>
+            <div>
+              <dt className="text-xs font-semibold text-muted-foreground">NGÀY</dt>
+              <dd className="font-medium">{slot ? formatDate(slot.date) : "Chọn trên lịch"}</dd>
+            </div>
+            <div>
+              <dt className="text-xs font-semibold text-muted-foreground">GIỜ</dt>
+              <dd className="font-medium">
+                {slot ? formatHourRange(slot.startHour, slot.hours) : "Chọn trên lịch"}
+              </dd>
+            </div>
+          </>
+        ) : (
+          <>
+            <div>
+              <dt className="text-xs font-semibold text-muted-foreground">NHẬN PHÒNG</dt>
+              <dd className="font-medium">
+                {range.from ? formatDate(range.from) : "Chọn trên lịch"}
+              </dd>
+            </div>
+            <div>
+              <dt className="text-xs font-semibold text-muted-foreground">TRẢ PHÒNG</dt>
+              <dd className="font-medium">{range.to ? formatDate(range.to) : "Chọn trên lịch"}</dd>
+            </div>
+          </>
+        )}
       </dl>
       <Field className="gap-1.5">
         <FieldLabel htmlFor="chi-tiet-khach">Số khách</FieldLabel>
@@ -55,15 +88,15 @@ export function RoomPricePanel() {
           </SelectContent>
         </Select>
       </Field>
-      {nights !== null && (
+      {total !== null && quantityLabel !== null && (
         <p role="status" className="flex items-baseline justify-between gap-3 border-t pt-4">
-          <span className="font-semibold">Tổng {nights} đêm</span>
-          <strong className="text-xl font-bold">{formatVnd(nightlyPriceFrom * nights)}</strong>
+          <span className="font-semibold">Tổng {quantityLabel}</span>
+          <strong className="text-xl font-bold">{formatVnd(total)}</strong>
         </p>
       )}
-      {nights === null ? (
+      {total === null ? (
         <Button size="lg" disabled>
-          Chọn ngày để đặt phòng
+          {kind === "hour" ? "Chọn ngày và giờ để đặt phòng" : "Chọn ngày để đặt phòng"}
         </Button>
       ) : (
         <Button size="lg" asChild>
