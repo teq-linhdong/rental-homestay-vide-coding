@@ -212,7 +212,7 @@ export async function RoomDetail({ room, search }: { room: RoomDetailData; searc
           </div>
 
           <aside aria-label="Đặt phòng" className="hidden lg:block">
-            <div className="sticky top-24">
+            <div className="sticky top-[calc(var(--header-height)+1.5rem)]">
               <RoomPricePanel />
             </div>
           </aside>
