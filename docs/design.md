@@ -239,6 +239,7 @@ Bản vẽ cho máy tính và điện thoại lưu trong repo ở [docs/ui/](ui/
   - Máy tính (từ `lg`): cột "Bộ lọc" bên trái gồm giá mỗi đêm (chọn một) và tiện nghi (chọn nhiều). Chọn đến đâu URL đổi đến đó. Ô sắp xếp nằm bên phải tiêu đề.
   - Dưới `lg`: hàng ba nút "Tiện nghi", "Giá", "Sắp xếp", mỗi nút mở một bảng trượt. Lựa chọn chỉ áp dụng khi bấm "Áp dụng". Nút hiện số bộ lọc đang chọn.
   - Danh sách một cột. Từ `md`, thẻ nằm ngang với ảnh bên trái. Trên ảnh có nhãn "Còn phòng" hoặc "Đã kín" khi khách đã chọn ngày. Thẻ có mã, tên, ô sức chứa và diện tích kèm icon, nhãn tiện nghi, giá và nút "Xem phòng".
+  - Dưới danh sách là thanh phân trang: nút trước/sau, số trang (trang đầu, trang cuối và các trang kề trang hiện tại, chỗ hở là "…") và dòng "Trang N / M · tổng số phòng". Tối đa 8 phòng mỗi trang, giống nhau ở điện thoại và máy tính; nút cao 44px trên điện thoại. Bản vẽ cập nhật ngày 2026-12-21.
   - Giá lọc theo ba khoảng có sẵn thay vì thanh kéo, vì ba khoảng ghi lên URL gọn hơn và dễ chia sẻ hơn.
   - Không có đánh giá sao hay nút yêu thích, vì nằm ngoài phạm vi.
 - **Nhiều cơ sở trên giao diện (chốt ngày 2026-12-18):**

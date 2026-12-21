@@ -14,6 +14,7 @@ Mỗi trang là một file HTML tĩnh, mở thẳng bằng trình duyệt, khôn
 
 ## Lưu ý
 
+- Danh sách phòng có thanh phân trang (cập nhật 2026-12-21): tối đa 8 phòng mỗi trang trên mọi thiết bị. Bản vẽ chỉ minh họa vài thẻ phòng và thanh phân trang ở trang 2/4, không vẽ đủ 8 thẻ.
 - Đây là bản vẽ, không phải code chạy thật. Chữ trong `[ngoặc vuông]` là chỗ chờ nội dung thật. Ô xám là chỗ cho ảnh.
 - Màu trong bản vẽ viết thẳng mã hex. Code dùng biến theme trong `frontend/src/app/globals.css`. Khi đổi màu, sửa cả hai nơi và bảng màu ở design.md.
 - Bản gốc để chỉnh sửa trực quan là canvas trên Claude (link ở design.md mục 11). Sau khi sửa canvas, xuất lại các file ở đây và chụp lại ảnh.
