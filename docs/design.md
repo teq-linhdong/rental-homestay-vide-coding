@@ -184,7 +184,7 @@ Luồng này có unit test, integration test và một E2E, dùng làm khuôn ch
 
 Phần này chỉ để giai đoạn 1 không đi sai hướng, sẽ thiết kế kỹ trước giai đoạn 3.
 
-- **Chống trùng lịch bằng database:** exclusion constraint trên `daterange(check_in, check_out, '[)')`. Khách mới nhận phòng được đúng ngày khách cũ trả.
+- **Chống trùng lịch bằng database:** exclusion constraint trên khoảng thời gian `tstzrange(start_at, end_at, '[)')` của từng phòng, dùng chung cho đơn theo đêm và theo giờ (xem "Thuê theo đêm và theo giờ" ở mục 11). Đơn đêm có `start_at` là giờ nhận phòng của ngày nhận và `end_at` là giờ trả phòng của ngày trả, nên khách mới nhận được đúng ngày khách cũ trả và đơn giờ không đè được giờ đang có khách ở qua đêm. Chưa thêm `btree_gist` hay chọn kiểu cột cụ thể, việc đó thuộc 3.3.
 - **Đơn chờ duyệt hết hạn:** constraint không tự biết thời gian trôi qua, nên phải chuyển trạng thái đơn hết hạn trước khi nhận đơn mới.
 - **Ngày bị khóa:** constraint chỉ có tác dụng trong một bảng. Đơn đặt và ngày khóa nên cùng ghi vào một bảng chiếm chỗ, nếu không vẫn có thể trùng.
 - **Giá được lưu lại tại lúc đặt**, để đổi giá sau này không làm sai đơn cũ.
@@ -203,7 +203,19 @@ Những phần lấy theo:
 - **Đặt phòng:** các bước có đánh số, tổng tiền luôn hiện.
 - Câu hỏi thường gặp ngay trên trang. Đánh giá của khách để sau ra mắt, theo [plan/](plan/README.md#sau-ra-mắt).
 
-**Không theo Lahomes ở những điểm còn là giả định** (xem bảng ở [plan/](plan/README.md#giả-định-đang-dùng)): thuê theo giờ, theo tháng và thanh toán bằng QR. Nếu muốn có, cần chốt lại câu hỏi tương ứng trước.
+**Không theo Lahomes ở những điểm còn là giả định** (xem bảng ở [plan/](plan/README.md#giả-định-đang-dùng)): thuê theo tháng và thanh toán bằng QR. Thuê theo giờ đã được chốt ngày 2026-12-18, xem "Thuê theo đêm và theo giờ". Nếu muốn có, cần chốt lại câu hỏi tương ứng trước.
+
+### Thuê theo đêm và theo giờ (chốt ngày 2026-12-18)
+
+Phòng cho thuê theo đêm (mặc định, như cũ) và thêm thuê theo giờ. Hai kiểu **chung một lịch phòng**: đã kín theo đêm thì không thuê giờ được và ngược lại.
+
+- **Thuê theo giờ:** trong một ngày, giờ tròn, tối thiểu 2 giờ, trong khung giờ cho thuê theo giờ của phòng (giả định 08:00–22:00; đơn phải kết thúc không muộn hơn giờ đóng cửa). Không thuê qua đêm bằng đơn giờ; qua đêm là đơn đêm.
+- **Chung lịch:** đêm ngày D chiếm từ giờ nhận phòng ngày D tới giờ trả phòng ngày D+1 (giả định 14:00 và 12:00). Khoảng đó không thuê giờ được. Khách đặt giờ liền sau giờ khách trước kết thúc, giống quy tắc "nhận đúng ngày khách cũ trả" của đơn đêm. API trả cả giờ đã kín (đã gồm phần đơn đêm đè sang) để giao diện làm mờ; API vẫn là nơi quyết định phòng còn trống.
+- **Giá theo giờ:** giờ đầu một mức, mỗi giờ tiếp theo một mức, tổng không vượt giá một đêm (trần). Số liệu giả định, chờ quy tắc giá ở giai đoạn 3. Danh sách phòng hiện "Từ X / 2 giờ" khi khách chọn theo giờ.
+- **Giao diện:** nút "Theo đêm / Theo giờ" ở ô tìm kiếm (trang chủ, thanh đầu danh sách, bảng trượt điện thoại) và ở trang chi tiết phòng (lịch và khung giá). Theo giờ chọn một ngày (`DatePicker`), giờ nhận và số giờ (`HourlySlotFields`); giờ kín và ngày không còn chỗ không chọn được, hôm nay chỉ chọn giờ sau giờ hiện tại.
+- **URL:** `kieu=gio` (theo đêm là mặc định, không ghi lên URL), `ngay=YYYY-MM-DD`, `tu=14` (giờ bắt đầu, 0–23), `so-gio=3`. Theo giờ thì bỏ qua `nhan`/`tra`, theo đêm thì bỏ qua `ngay`/`tu`/`so-gio`; giá trị sai bị bỏ qua như các bộ lọc khác. Form đặt phòng dùng cùng tham số: `/dat-phong?phong=&kieu=gio&ngay=&tu=&so-gio=&khach=`.
+- **Dữ liệu:** `RoomSummary.hourlyPriceFrom` (giá thấp nhất cho số giờ tối thiểu); `RoomDetail.hourly` (khung giờ, số giờ tối thiểu, giá giờ đầu và giờ tiếp theo) và `bookedHours` (ngày → các giờ 0–23 đã kín). Đơn gửi đi mang `stay` là `night` hoặc `hour` thay cho `checkIn`/`checkOut`. Logic khung giờ ở `utils/hourly.ts`.
+- **Chưa làm / hạn chế ở giai đoạn 2:** lịch đêm chưa làm mờ ngày bị một đơn giờ chiếm (API sẽ từ chối khi gửi đơn); bộ lọc giá `gia` vẫn là giá một đêm, chưa có khoảng giá riêng cho giờ; bản vẽ trong `docs/ui/` chưa có nút "Theo giờ" (cập nhật canvas rồi xuất lại).
 
 ### Bố cục (việc 2.2, duyệt ngày 2026-12-18)
 
@@ -233,6 +245,7 @@ Bản vẽ cho máy tính và điện thoại lưu trong repo ở [docs/ui/](ui/
   - Ô tìm kiếm ở trang chủ và trang danh sách có ô "Cơ sở" đứng đầu, chọn một cơ sở hoặc "Tất cả cơ sở". Chọn một vì khách thường đã biết muốn ở khu nào; muốn so sánh thì để "Tất cả cơ sở".
   - Thẻ phòng hiện tên cơ sở và quận. Phòng vẫn có đường dẫn riêng `/phong/[slug]`, slug là duy nhất trên mọi cơ sở. Mã phòng như "P.201" chỉ duy nhất trong một cơ sở.
   - Trang chủ thay khối "Vị trí" một địa chỉ bằng khối "Các cơ sở": mỗi cơ sở có địa chỉ, nút mở bản đồ và liên kết sang `/phong?co-so=`.
+  - Bản đồ từng cơ sở (thêm ngày 2026-12-21): iframe Google Maps nhúng (`components/maps/google-map-embed.tsx`), ghim theo toạ độ `Branch.location`, nằm trong thẻ cơ sở ở trang chủ và trang Liên hệ. Chọn iframe vì không cần API key, thư viện hay tài khoản thanh toán; đổi lại mỗi iframe chỉ ghim một điểm, không có một bản đồ chung nhiều ghim. Nếu sau này cần bản đồ chung thì dùng Maps JavaScript API (cần key, bật thanh toán, giới hạn key theo tên miền). Đã thử Leaflet/OpenStreetMap rồi bỏ. Iframe tải từ google.com ở trình duyệt khách. Toạ độ trong mock hiện là toạ độ tạm theo quận.
   - Footer bỏ dòng địa chỉ chung, chỉ giữ số điện thoại chung. Địa chỉ từng cơ sở nằm ở khối "Các cơ sở" và trang liên hệ.
   - Chưa có trang riêng cho từng cơ sở; khi cần thì thêm `/co-so/[slug]`.
 - **Thanh điều hướng dưới trên điện thoại:** Trang chủ, Phòng, Tìm phòng (nút nổi ở giữa), Câu hỏi, Liên hệ. Ẩn ở chi tiết phòng và đặt phòng, nơi thanh giá và nút đặt nằm cuối màn hình thay chỗ. Không có mục "Đơn của tôi" như Lahomes vì chưa có tài khoản khách.
@@ -290,6 +303,7 @@ Giai đoạn 2 dựng giao diện trước, chưa có hợp đồng API. Để k
 - Trang lấy dữ liệu qua hàm trong `features/<tính năng>/api/`, khai báo `async` như lời gọi API thật. Giai đoạn 2 hàm này trả dữ liệu mock; khi có API thì thay ruột hàm bằng lời gọi qua `lib/api-client`, giữ nguyên chữ ký.
 - Kiểu dữ liệu tạm viết tay ở `features/<tính năng>/types/`, đặt tên trường theo dự kiến của API (tiếng Anh, tiền là số nguyên đồng, ngày `YYYY-MM-DD`). Khi có kiểu sinh từ hợp đồng thì xóa kiểu tạm, lỗi biên dịch sẽ chỉ ra chỗ lệch.
 - Đầu mỗi file mock ghi `// MOCK: thay bằng API ở việc 3.x` để tìm lại bằng `grep -r "MOCK:"`.
+- Thuê theo giờ: đơn giá giờ suy từ `hourlyPriceFrom` (giờ tiếp theo bằng 40% giá đơn tối thiểu), nhận 14:00 và trả 12:00, mỗi phòng có khung 08:00–22:00; hai ngày giờ kín giả lập: đơn giờ 10:00–13:00 sau hôm nay hai ngày, và giờ bị đơn đêm kín chiếm (14:00 hôm đó tới 12:00 hôm sau).
 - Mock không giả lập logic như lọc, sắp xếp hay tính lịch trống. Riêng các trường trả lời theo truy vấn được điền bằng phép tính đơn giản để giao diện có số liệu hợp lý: danh sách phòng có tổng tiền bằng giá đêm × số đêm, và một phòng luôn "đã kín" khi khách chọn ngày. Ngoại lệ duy nhất về lọc: danh sách phòng lọc theo cơ sở (thêm ngày 2026-12-18), vì tiêu đề ghi tên cơ sở mà danh sách hiện phòng nơi khác thì khó duyệt. Các bộ lọc khác vẫn không lọc. Trang chi tiết phòng có lịch với vài đêm kín giả lập (tính từ hôm nay); quy tắc chọn ngày không đè lên đêm kín (`utils/availability.ts`) là logic thật để dựng giao diện, API sẽ vẫn là nơi quyết định phòng còn trống. Giai đoạn này duyệt giao diện, chưa duyệt logic.
 
 - **SEO (việc 2.9):** `SITE_URL` là địa chỉ công khai dùng cho canonical, sitemap và ảnh chia sẻ; `ALLOW_INDEXING` mặc định `false` để bản thử không lọt vào Google, chỉ đặt `true` khi ra mắt. Cả hai được cố định lúc build với trang tĩnh (xem `ARG` trong `frontend/Dockerfile`). `tsconfig.json` loại `.next/dev` khỏi kiểm tra kiểu vì file `validator.ts` do Next sinh cho chế độ dev có import thừa khi app có route metadata (robots, sitemap, ảnh).
@@ -298,7 +312,10 @@ Giai đoạn 2 dựng giao diện trước, chưa có hợp đồng API. Để k
 
 | Câu hỏi | Cần trước | Đề xuất |
 |---|---|---|
-| Thuê theo đêm, giờ hay tháng? | Giai đoạn 2 | Theo đêm |
+| Thuê theo đêm, giờ hay tháng? | Giai đoạn 2 | Đã chốt 2026-12-18: theo đêm và theo giờ; theo tháng chưa làm |
+| Khung giờ cho thuê theo giờ, giờ nhận/trả phòng đêm, giá giờ đầu/giờ tiếp theo | Giai đoạn 3 | 08:00–22:00; 14:00/12:00; số liệu mock |
+| Cần thời gian dọn phòng giữa hai đơn (cả đơn giờ) không? | Việc 3.3 | Chưa có; hiện đơn sau được bắt đầu ngay khi đơn trước kết thúc |
+| Khoảng giá lọc khi thuê theo giờ? | Giai đoạn 3 | Chưa có |
 | Admin duyệt hay thanh toán online? | Giai đoạn 2 | Admin duyệt |
 | Có song ngữ không? | Giai đoạn 2 | Chưa có đề xuất, tùy tệp khách |
 | Logo, ảnh phòng thật? | Giai đoạn 2 | Chưa có; màu và font đã chốt ở mục 11 |

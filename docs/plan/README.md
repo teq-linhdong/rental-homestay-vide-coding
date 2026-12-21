@@ -1,6 +1,6 @@
 # Happy Home: Plan triển khai
 
-- **Cập nhật:** 2026-12-18
+- **Cập nhật:** 2026-12-21
 - **Trạng thái:** bản nháp, chờ duyệt
 
 Thư mục này ghi **việc cần làm và thứ tự**, mỗi giai đoạn một file. Lý do của các quyết định nằm ở [design.md](../design.md).
@@ -11,6 +11,7 @@ Thư mục này ghi **việc cần làm và thứ tự**, mỗi giai đoạn m�
 |---|---|---|
 | [1. Nền tảng](phase-1-foundation.md) | Source sạch, lỗi bị chặn tự động | Push lên GitHub |
 | [2. Frontend tĩnh](phase-2-static-frontend.md) | Khách xem được toàn bộ giao diện, dữ liệu hardcode tạm | Chốt giả định, logo và màu |
+| [2 (tiếp). Chi tiết giao diện từng trang](phase-2-page-ui.md) | Mỗi trang đã dựng được chỉnh giao diện chi tiết, duyệt riêng (2.10 đến 2.19) | Giai đoạn 2 đến 2.9a |
 | [3. Tính năng với BE và DB](phase-3-features.md) | Khách đặt được phòng thật, admin quản lý được | Giai đoạn 2, quy tắc giá và hủy |
 | [4. Ra mắt](phase-4-launch.md) | Trang chạy thật | Giai đoạn 3, nơi deploy và tên miền |
 
@@ -25,7 +26,7 @@ Thư mục này ghi **việc cần làm và thứ tự**, mỗi giai đoạn m�
 
 | Giả định | Nếu đổi thì ảnh hưởng |
 |---|---|
-| Thuê theo đêm | Theo giờ: đổi cách lưu lịch, tính giá và bộ chọn ngày (2.6, 2.7, 3.0, 3.3, 3.4) |
+| Thuê theo đêm **và theo giờ** (chốt ngày 2026-12-18; theo giờ: một ngày, giờ tròn, tối thiểu 2 giờ, giá giờ đầu + giờ tiếp theo có trần là giá một đêm, chung lịch với đơn đêm) | Theo tháng: thêm kiểu thuê, giá và lịch riêng. Khung giờ 08:00–22:00, giờ nhận/trả 14:00/12:00 và các mức giá giờ là số mock, chờ chốt (3.3, 3.4) |
 | Khách gửi yêu cầu, admin duyệt | Thanh toán online: thêm cổng thanh toán, hoàn tiền và tài khoản merchant (2.7, 3.0, 3.5) |
 | Chỉ tiếng Việt | Song ngữ: nên làm từ 2.3, vì thêm sau phải sửa mọi trang |
 | Đơn chờ duyệt giữ chỗ 12 giờ | Chỉ đổi một cấu hình (3.5) |
@@ -33,7 +34,7 @@ Thư mục này ghi **việc cần làm và thứ tự**, mỗi giai đoạn m�
 ### Thứ tự tổng thể
 
 ```text
-1 Nền tảng ─> 2.0 Chốt ─> 2.2 Thiết kế ─> 2.3…2.9 Các trang (mock) ─> 2.10 Duyệt
+1 Nền tảng ─> 2.0 Chốt ─> 2.2 Thiết kế ─> 2.3…2.9a Các trang (mock) ─> 2.10…2.19 Chi tiết UI từng trang ─> 2.20 Duyệt
                                                                           │
    ┌──────────────────────────────────────────────────────────────────────┘
    └─> 3.0 Hợp đồng ─> 3.1 Phần chung ─> 3.2 Phòng ─> 3.3 Lịch ─> 3.4 Giá ─> 3.5 Đặt phòng ─┐

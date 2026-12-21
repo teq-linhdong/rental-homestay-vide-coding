@@ -1,6 +1,12 @@
 import { describe, expect, it } from "vitest";
 
-import { formatDate, formatDateWithWeekday, formatVnd } from "./format";
+import {
+  formatDate,
+  formatDateWithWeekday,
+  formatHour,
+  formatHourRange,
+  formatVnd,
+} from "./format";
 
 describe("formatVnd", () => {
   it.each([
@@ -39,5 +45,20 @@ describe("formatDateWithWeekday", () => {
     ["2028-02-29", "T3, 29/02/2028"],
   ])("hiển thị %s thành %s", (value, expected) => {
     expect(formatDateWithWeekday(value)).toBe(expected);
+  });
+});
+
+describe("formatHour", () => {
+  it.each([
+    [8, "08:00"],
+    [14, "14:00"],
+    [24, "24:00"],
+  ])("hiển thị %i giờ thành %s", (hour, expected) => {
+    expect(formatHour(hour)).toBe(expected);
+  });
+
+  it("hiển thị khoảng giờ theo giờ bắt đầu và số giờ", () => {
+    expect(formatHourRange(14, 3)).toBe("14:00 – 17:00");
+    expect(formatHourRange(20, 2)).toBe("20:00 – 22:00");
   });
 });

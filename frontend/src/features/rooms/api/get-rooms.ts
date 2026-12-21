@@ -2,6 +2,7 @@ import "server-only";
 
 import {
   mockAmenities,
+  mockBookedHourSlots,
   mockBookedNightOffsets,
   mockBookedRoomSlugs,
   mockBranches,
@@ -15,31 +16,42 @@ import type {
   RoomListItem,
   RoomSummary,
 } from "@/features/rooms/types/room";
-import type { RoomListSearch } from "@/features/rooms/utils/room-search";
+import { estimateHourlyTotal, mockHourlyRule } from "@/features/rooms/utils/hourly-price";
+import { DEFAULT_HOURLY_WINDOW, type RoomListSearch } from "@/features/rooms/utils/room-search";
 import { ISO_DATE_FORMAT } from "@/lib/dayjs";
 import { countNights, parseIsoDate, todayInVietnam } from "@/utils/date";
+import { slotHours } from "@/utils/hourly";
 
 /**
  * Danh sách phòng theo bộ lọc. Giai đoạn 2 trả dữ liệu mock: chỉ lọc theo cơ sở (để tiêu đề và
  * danh sách khớp nhau khi duyệt giao diện), chưa lọc theo bộ lọc khác, chưa sắp xếp; tình trạng và
- * tổng tiền là số giả theo số đêm. Việc 3.2 đổi sang gọi API.
+ * tổng tiền là số giả theo số đêm hoặc số giờ. Việc 3.2 đổi sang gọi API.
  */
 export async function getRooms(search: RoomListSearch): Promise<RoomListItem[]> {
   const nights =
-    search.checkIn && search.checkOut ? countNights(search.checkIn, search.checkOut) : null;
+    search.kind !== "hour" && search.checkIn && search.checkOut
+      ? countNights(search.checkIn, search.checkOut)
+      : null;
+  const slot = search.kind === "hour" ? search.hourly : undefined;
+
+  function toStay(room: RoomSummary): RoomListItem["stay"] {
+    const isBooked = mockBookedRoomSlugs.has(room.slug);
+    if (slot) {
+      const { hours } = slot;
+      if (isBooked) return { kind: "hour", isAvailable: false, hours };
+      const rule = mockHourlyRule(room.hourlyPriceFrom, DEFAULT_HOURLY_WINDOW.minHours);
+      const totalPrice = estimateHourlyTotal(rule, hours, room.nightlyPriceFrom);
+      return { kind: "hour", isAvailable: true, hours, totalPrice };
+    }
+    if (nights === null) return null;
+    if (isBooked) return { kind: "night", isAvailable: false, nights };
+    return { kind: "night", isAvailable: true, nights, totalPrice: room.nightlyPriceFrom * nights };
+  }
 
   return Promise.resolve(
     mockRooms
       .filter((room) => search.branch === undefined || room.branch.slug === search.branch)
-      .map((room) => ({
-        ...room,
-        stay:
-          nights === null
-            ? null
-            : mockBookedRoomSlugs.has(room.slug)
-              ? { isAvailable: false, nights }
-              : { isAvailable: true, nights, totalPrice: room.nightlyPriceFrom * nights },
-      })),
+      .map((room) => ({ ...room, stay: toStay(room) })),
   );
 }
 
@@ -78,9 +90,30 @@ export async function getRoom(slug: string): Promise<RoomDetail | null> {
         (offset) => today?.add(offset, "day").format(ISO_DATE_FORMAT) ?? [],
       );
 
+  const bookedHours: Record<string, number[]> = {};
+  const addHours = (day: string, hours: number[]) => {
+    bookedHours[day] = [...(bookedHours[day] ?? []), ...hours];
+  };
+  if (!mockBookedRoomSlugs.has(slug)) {
+    const checkInHour = Number.parseInt(mockRoomDetailContent.checkInTime, 10);
+    const checkOutHour = Number.parseInt(mockRoomDetailContent.checkOutTime, 10);
+    for (const night of bookedNights) {
+      // Đêm D: ở từ giờ nhận phòng ngày D tới giờ trả phòng ngày D+1.
+      const next = parseIsoDate(night)?.add(1, "day").format(ISO_DATE_FORMAT);
+      addHours(night, slotHours(checkInHour, 24 - checkInHour));
+      if (next) addHours(next, slotHours(0, checkOutHour));
+    }
+    for (const { dayOffset, startHour, hours } of mockBookedHourSlots) {
+      const day = today?.add(dayOffset, "day").format(ISO_DATE_FORMAT);
+      if (day) addHours(day, slotHours(startHour, hours));
+    }
+  }
+
   return Promise.resolve({
     ...room,
     ...mockRoomDetailContent,
+    hourly: mockHourlyRule(room.hourlyPriceFrom, DEFAULT_HOURLY_WINDOW.minHours),
+    bookedHours,
     features: [...mockRoomDetailContent.features],
     rules: [...mockRoomDetailContent.rules],
     branch,

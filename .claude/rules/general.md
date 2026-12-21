@@ -17,6 +17,7 @@ Lý do của các quyết định nằm ở `docs/design.md`. Nếu yêu cầu m
 - Ngày nhận và trả phòng: kiểu `date`, dạng `YYYY-MM-DD`, không kèm giờ hay múi giờ.
 - Mốc thời gian hệ thống: `timestamptz`, lưu UTC, hiển thị theo `Asia/Ho_Chi_Minh`.
 - Khoảng ngày ở không tính ngày trả phòng: `[check_in, check_out)`.
+- Thuê theo giờ: một ngày, giờ tròn, tối thiểu 2 giờ, `[start, start + hours)`; chung lịch với đơn đêm (đêm chiếm từ giờ nhận phòng tới giờ trả phòng hôm sau). Chi tiết ở `docs/design.md` mục 11.
 - Một chủ có nhiều cơ sở, mỗi cơ sở nhiều phòng. Cơ sở trong code, database và API gọi là `branch`, trên URL là `co-so`.
 
 ## Bảo mật

@@ -14,7 +14,8 @@ import { RoomPricePanel } from "@/features/rooms/components/room-price-panel";
 import type { RoomDetail as RoomDetailData } from "@/features/rooms/types/room";
 import { DEFAULT_GUESTS, type RoomSearch } from "@/features/rooms/utils/room-search";
 import { isRangeFree } from "@/utils/availability";
-import { formatVnd } from "@/utils/format";
+import { formatHour, formatVnd } from "@/utils/format";
+import { isSlotAllowed } from "@/utils/hourly";
 
 function Section({
   id,
@@ -44,15 +45,23 @@ export async function RoomDetail({ room, search }: { room: RoomDetailData; searc
   const otherRooms = await getOtherRooms(room.slug);
   const booked = new Set(room.bookedNights);
   const hasValidDates =
+    search.kind !== "hour" &&
     search.checkIn !== undefined &&
     search.checkOut !== undefined &&
     isRangeFree(search.checkIn, search.checkOut, booked);
+  const hasValidSlot =
+    search.hourly !== undefined && isSlotAllowed(search.hourly, room.hourly, room.bookedHours);
   const defaultGuests = Math.min(search.guests ?? DEFAULT_GUESTS, room.maxGuests);
 
   return (
     <RoomBookingProvider
       roomSlug={room.slug}
       nightlyPriceFrom={room.nightlyPriceFrom}
+      hourlyPriceFrom={room.hourlyPriceFrom}
+      hourly={room.hourly}
+      bookedHours={room.bookedHours}
+      defaultKind={search.kind ?? "night"}
+      defaultSlot={hasValidSlot ? search.hourly : undefined}
       maxGuests={room.maxGuests}
       bookedNights={room.bookedNights}
       defaultRange={
@@ -111,6 +120,9 @@ export async function RoomDetail({ room, search }: { room: RoomDetailData; searc
                 <li className="rounded-md bg-muted px-2.5 py-1">
                   Nhận {room.checkInTime} · Trả {room.checkOutTime}
                 </li>
+                <li className="rounded-md bg-muted px-2.5 py-1">
+                  Theo giờ {formatHour(room.hourly.openHour)}–{formatHour(room.hourly.closeHour)}
+                </li>
               </ul>
               {room.amenities.length > 0 && (
                 <ul aria-label="Tiện nghi nổi bật" className="flex flex-wrap gap-2">
@@ -156,6 +168,23 @@ export async function RoomDetail({ room, search }: { room: RoomDetailData; searc
               </p>
             </Section>
 
+            <Section title="Giá theo giờ">
+              <dl className="divide-y rounded-xl border bg-card">
+                <div className="flex justify-between gap-3 px-4 py-3">
+                  <dt>Giờ đầu</dt>
+                  <dd className="font-semibold">{formatVnd(room.hourly.firstHourPrice)}</dd>
+                </div>
+                <div className="flex justify-between gap-3 px-4 py-3">
+                  <dt>Mỗi giờ tiếp theo</dt>
+                  <dd className="font-semibold">{formatVnd(room.hourly.nextHourPrice)}</dd>
+                </div>
+              </dl>
+              <p className="text-sm text-muted-foreground">
+                Tối thiểu {room.hourly.minHours} giờ, tổng không vượt giá một đêm. Số liệu là ví dụ,
+                chờ chốt quy tắc giá.
+              </p>
+            </Section>
+
             <Section title="Nội quy và hủy phòng">
               <ul className="flex list-disc flex-col gap-1 pl-5 text-muted-foreground">
                 {room.rules.map((rule) => (
@@ -183,7 +212,7 @@ export async function RoomDetail({ room, search }: { room: RoomDetailData; searc
           </div>
 
           <aside aria-label="Đặt phòng" className="hidden lg:block">
-            <div className="sticky top-24">
+            <div className="sticky top-[calc(var(--header-height)+1.5rem)]">
               <RoomPricePanel />
             </div>
           </aside>

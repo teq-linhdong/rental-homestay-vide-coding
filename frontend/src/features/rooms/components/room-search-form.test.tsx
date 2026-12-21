@@ -95,3 +95,28 @@ it("cơ sở trên URL không còn tồn tại thì ô hiện tất cả cơ s�
 
   expect(screen.getByRole("combobox", { name: "Cơ sở" })).toHaveTextContent("Tất cả cơ sở");
 });
+
+it("chọn Theo giờ thì tìm theo ngày, giờ nhận và số giờ", async () => {
+  const user = setupUser();
+  render(<RoomSearchForm branches={branches} />);
+
+  await user.click(screen.getByRole("button", { name: "Theo giờ" }));
+  expect(screen.queryByRole("button", { name: /Trả phòng/ })).not.toBeInTheDocument();
+  await user.click(screen.getByRole("button", { name: /Ngày thuê/ }));
+  await user.click(await screen.findByRole("button", { name: /ngày 20 tháng 12 năm 2026/ }));
+  await user.click(screen.getByRole("combobox", { name: "Số giờ" }));
+  await user.click(await screen.findByRole("option", { name: "3 giờ" }));
+  await user.click(search());
+
+  expect(push).toHaveBeenCalledWith("/phong?kieu=gio&ngay=2026-12-20&tu=14&so-gio=3&khach=2");
+});
+
+it("theo giờ không chọn ngày thì vẫn tìm, giữ kiểu thuê trên URL", async () => {
+  const user = setupUser();
+  render(<RoomSearchForm branches={branches} />);
+
+  await user.click(screen.getByRole("button", { name: "Theo giờ" }));
+  await user.click(search());
+
+  expect(push).toHaveBeenCalledWith("/phong?kieu=gio&khach=2");
+});

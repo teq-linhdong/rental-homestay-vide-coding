@@ -33,7 +33,7 @@ export default async function RoomsPage({ searchParams }: PageProps<"/phong">) {
 
   return (
     <>
-      <div className="sticky top-0 z-10 border-b bg-background/95 backdrop-blur">
+      <div className="sticky top-(--header-height) z-10 border-b bg-background/95 backdrop-blur">
         <div className="mx-auto flex max-w-[1200px] flex-col gap-2 px-4 py-3 md:px-6">
           <div className="md:hidden">
             <RoomSearchSheet key={query} search={search} branches={branches} />
@@ -54,7 +54,8 @@ export default async function RoomsPage({ searchParams }: PageProps<"/phong">) {
       </div>
       <PageContainer className="items-stretch gap-6 pt-4 md:pt-6 lg:grid lg:grid-cols-[260px_1fr] lg:gap-8">
         <div className="hidden lg:block">
-          <div className="sticky top-32">
+          {/* Dưới thanh điều hướng và thanh tìm kiếm ghim (cao khoảng 181px ở máy tính) cộng khoảng cách. */}
+          <div className="sticky top-[calc(var(--header-height)+12.5rem)]">
             <RoomFilterSidebar amenities={amenities} search={search} />
           </div>
         </div>

@@ -8,6 +8,7 @@ import { Card } from "@/components/ui/card";
 import { ImagePlaceholder } from "@/components/ui/image-placeholder";
 import { paths } from "@/config/paths";
 import type { RoomStay, RoomSummary } from "@/features/rooms/types/room";
+import { DEFAULT_HOURLY_WINDOW, type StayKind } from "@/features/rooms/utils/room-search";
 import { cn } from "@/utils/cn";
 import { formatVnd } from "@/utils/format";
 
@@ -15,12 +16,19 @@ type RoomCardProps = {
   room: RoomSummary;
   /** Có khi khách đã chọn ngày: hiện tổng tiền và nhãn còn phòng, hoặc báo đã kín. */
   stay?: RoomStay | null;
+  /** Kiểu thuê đang xem; quyết định giá "từ" khi chưa chọn ngày. Mặc định theo đêm. */
+  kind?: StayKind;
   /** `horizontal`: ảnh bên trái từ màn hình md, dùng cho danh sách phòng. */
   orientation?: "vertical" | "horizontal";
 };
 
 /** Thẻ phòng. Cả thẻ là một liên kết tới chi tiết phòng (lớp phủ của tên phòng). */
-export function RoomCard({ room, stay = null, orientation = "vertical" }: RoomCardProps) {
+export function RoomCard({
+  room,
+  stay = null,
+  kind = "night",
+  orientation = "vertical",
+}: RoomCardProps) {
   const isHorizontal = orientation === "horizontal";
   const isBooked = stay?.isAvailable === false;
 
@@ -109,7 +117,7 @@ export function RoomCard({ room, stay = null, orientation = "vertical" }: RoomCa
           </ul>
         )}
         <div className="mt-auto flex items-end justify-between gap-3 border-t pt-3">
-          <RoomPrice room={room} stay={stay} />
+          <RoomPrice room={room} stay={stay} kind={kind} />
           {/* Chỉ để nhìn: liên kết thật là tên phòng phủ cả thẻ. */}
           <span
             aria-hidden="true"
@@ -135,15 +143,23 @@ export function RoomCard({ room, stay = null, orientation = "vertical" }: RoomCa
   );
 }
 
-function RoomPrice({ room, stay }: { room: RoomSummary; stay: RoomStay | null }) {
+function RoomPrice({
+  room,
+  stay,
+  kind,
+}: {
+  room: RoomSummary;
+  stay: RoomStay | null;
+  kind: StayKind;
+}) {
   if (stay === null) {
     return (
       <p className="text-sm text-muted-foreground">
         Từ{" "}
         <strong className="text-xl font-bold text-foreground">
-          {formatVnd(room.nightlyPriceFrom)}
+          {formatVnd(kind === "hour" ? room.hourlyPriceFrom : room.nightlyPriceFrom)}
         </strong>{" "}
-        / đêm
+        / {kind === "hour" ? `${DEFAULT_HOURLY_WINDOW.minHours} giờ` : "đêm"}
       </p>
     );
   }
@@ -153,7 +169,7 @@ function RoomPrice({ room, stay }: { room: RoomSummary; stay: RoomStay | null })
   return (
     <p className="flex flex-col text-sm text-muted-foreground">
       <strong className="text-xl font-bold text-foreground">{formatVnd(stay.totalPrice)}</strong>
-      cho {stay.nights} đêm
+      cho {stay.kind === "hour" ? `${stay.hours} giờ` : `${stay.nights} đêm`}
     </p>
   );
 }

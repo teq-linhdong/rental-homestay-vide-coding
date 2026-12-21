@@ -1,6 +1,6 @@
 # Giai đoạn 2. Frontend tĩnh
 
-[← Giai đoạn 1](phase-1-foundation.md) · [Tổng quan](README.md) · [Giai đoạn 3 →](phase-3-features.md)
+[← Giai đoạn 1](phase-1-foundation.md) · [Tổng quan](README.md) · [Chi tiết giao diện từng trang →](phase-2-page-ui.md) · [Giai đoạn 3 →](phase-3-features.md)
 
 Nhãn **[GĐ]** là giả định chưa được chốt, xem [bảng giả định](README.md#giả-định-đang-dùng).
 
@@ -53,7 +53,17 @@ Nhãn **[GĐ]** là giả định chưa được chốt, xem [bảng giả đị
   *Xong khi:* Lighthouse trên điện thoại đạt từ 90 ở cả bốn mục cho trang chủ và chi tiết phòng.
   *Hiện tại:* đã làm trên nhánh `feat/ui-design-and-shell`, chờ PR merge. Có `robots.txt`, `sitemap.xml` (trang tĩnh và từng phòng, không có `/dat-phong`), ảnh chia sẻ và icon sinh bằng `next/og`, `metadataBase`, canonical cho `/phong` và `/phong/[slug]` (bỏ ngày và số khách trên URL), JSON-LD `LodgingBusiness` ở trang chủ và `HotelRoom` kèm breadcrumb ở chi tiết phòng. Biến mới `SITE_URL` và `ALLOW_INDEXING` (mặc định `false`: robots chặn toàn bộ và thẻ `noindex`, đặt `true` khi ra mắt thật). Chưa có FAQPage vì câu trả lời còn là chỗ giữ. Lighthouse trên điện thoại (bản build, `ALLOW_INDEXING=true`): trang chủ 100 ở cả bốn mục ba lần đo liên tiếp; chi tiết phòng Truy cập, Thực hành tốt và SEO đều 100, Hiệu năng 87–100 tùy lần đo vì máy đo đang quá tải (load average hơn 20), cần đo lại trên máy rảnh hoặc CI. Đã sửa hai lỗi tìm thấy khi đo: lịch trên trang phòng tự cướp focus làm trang cuộn xuống, và chân trang bị đẩy xuống khi khung chờ được thay bằng nội dung (CLS 0,26 về 0).
 
-- [ ] **2.10 Deploy thử và duyệt:** đưa lên một địa chỉ thử, chặn Google lập chỉ mục.
+- [x] **2.9a Thuê theo giờ** *(yêu cầu thêm ngày 2026-12-18)*: bổ sung đặt theo giờ bên cạnh đặt theo đêm, chung lịch phòng. Quy tắc ở `docs/design.md` mục 11, "Thuê theo đêm và theo giờ".
+
+  *Hiện tại:* đã xong trên nhánh `feat/ui-design-and-shell` với dữ liệu mock. Có nút Theo đêm / Theo giờ ở ô tìm kiếm và trang chi tiết phòng, chọn ngày + giờ nhận + số giờ, danh sách và thẻ phòng hiện giá theo giờ, form đặt phòng và tóm tắt đơn theo giờ. Logic khung giờ ở `utils/hourly.ts` có test; đơn giá giờ và giờ kín là mock. Chưa làm mờ lịch đêm theo đơn giờ, chưa có khoảng giá lọc riêng cho giờ, bản vẽ `docs/ui/` chưa cập nhật.
+
+## Chi tiết giao diện từng trang
+
+Việc 2.10 đến 2.19 (mỗi trang một việc) nằm ở [phase-2-page-ui.md](phase-2-page-ui.md), mỗi việc một file riêng. Làm sau 2.9a, trước 2.20.
+
+## Duyệt
+
+- [ ] **2.20 Deploy thử và duyệt:** đưa lên một địa chỉ thử, chặn Google lập chỉ mục.
   *Xong khi:* bạn duyệt trên điện thoại thật và máy tính; E2E đi hết luồng xem phòng đến gửi yêu cầu (với dữ liệu mock).
 
 **Giới hạn của dữ liệu mock:** dữ liệu hardcode không đổi theo bộ lọc hay ngày, nên lọc phòng, lịch trống và giá chưa thay đổi thật. Giai đoạn này duyệt giao diện, chưa duyệt logic. Các trường hợp lỗi như "phòng vừa có người đặt" được giả lập bằng mock để dựng giao diện.

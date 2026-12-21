@@ -14,19 +14,17 @@ import { RoomSearchForm } from "@/features/rooms/components/room-search-form";
 import type { Branch } from "@/features/rooms/types/room";
 import {
   DEFAULT_GUESTS,
+  describeStay,
   findBranch,
   type RoomListSearch,
 } from "@/features/rooms/utils/room-search";
-import { formatDate } from "@/utils/format";
 
 type BranchOption = Pick<Branch, "slug" | "name">;
 
 function describeSearch(search: RoomListSearch): string {
   const guests = `${search.guests ?? DEFAULT_GUESTS} khách`;
-  if (!search.checkIn || !search.checkOut) return `Chọn ngày · ${guests}`;
-  // "20/12/2026" → "20/12" cho gọn trên điện thoại.
-  const short = (value: string) => formatDate(value).slice(0, 5);
-  return `${short(search.checkIn)} – ${short(search.checkOut)} · ${guests}`;
+  const stay = describeStay(search);
+  return `${stay ?? (search.kind === "hour" ? "Chọn ngày và giờ" : "Chọn ngày")} · ${guests}`;
 }
 
 /** Điện thoại: ô tìm kiếm thu gọn thành một nút, chạm vào mở bảng trượt chọn ngày và số khách. */

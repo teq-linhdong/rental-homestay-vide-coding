@@ -3,7 +3,7 @@ import userEvent from "@testing-library/user-event";
 import { describe, expect, it, vi } from "vitest";
 
 import { BookingFlow } from "@/features/bookings/components/booking-flow";
-import type { BookingResult } from "@/features/bookings/types/booking";
+import type { BookingResult, BookingStay } from "@/features/bookings/types/booking";
 
 const push = vi.fn();
 vi.mock("next/navigation", () => ({ useRouter: () => ({ push }) }));
@@ -14,7 +14,10 @@ vi.mock("@/features/bookings/api/create-booking", () => ({
   createBooking: () => createBooking(),
 }));
 
-async function renderAtReview() {
+const nightStay: BookingStay = { kind: "night", checkIn: "2099-12-20", checkOut: "2099-12-22" };
+const hourStay: BookingStay = { kind: "hour", date: "2099-12-20", startHour: 14, hours: 3 };
+
+async function renderAtReview(stay: BookingStay = nightStay) {
   const user = userEvent.setup();
   render(
     <BookingFlow
@@ -22,11 +25,10 @@ async function renderAtReview() {
       roomName="Phòng Ban Công"
       roomCode="P.201"
       branchName="Hồ Tây"
-      checkIn="2099-12-20"
-      checkOut="2099-12-22"
-      nights={2}
+      stay={stay}
       guests={2}
-      nightlyPrice={450_000}
+      priceLabel="450.000đ × 2 đêm"
+      total={900_000}
       changeDatesHref="/phong/phong-ban-cong"
       otherRoomsHref="/phong"
     />,
@@ -68,5 +70,18 @@ describe("BookingFlow", () => {
     expect(await screen.findByText("Phòng vừa có người đặt")).toBeVisible();
     expect(screen.getByRole("button", { name: "Gửi yêu cầu" })).toBeEnabled();
     expect(screen.getByText("Nguyễn Văn A")).toBeVisible();
+  });
+
+  it("theo giờ: tóm tắt hiện giờ nhận, giờ trả và báo khung giờ không còn trống", async () => {
+    createBooking.mockResolvedValue({ status: "room-unavailable" });
+    const user = await renderAtReview(hourStay);
+
+    expect(screen.getByText("14:00")).toBeVisible();
+    expect(screen.getByText("17:00")).toBeVisible();
+
+    await user.click(await screen.findByRole("button", { name: "Gửi yêu cầu" }));
+
+    expect(await screen.findByText(/Khung giờ bạn chọn không còn trống/)).toBeVisible();
+    expect(screen.getByRole("link", { name: "Chọn giờ khác" })).toBeVisible();
   });
 });

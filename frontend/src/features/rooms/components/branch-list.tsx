@@ -1,6 +1,7 @@
 import { MapPinIcon } from "lucide-react";
 import Link from "next/link";
 
+import { GoogleMapEmbed } from "@/components/maps/google-map-embed";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { ImagePlaceholder } from "@/components/ui/image-placeholder";
@@ -26,7 +27,16 @@ export async function BranchList({ headingId }: { headingId: string }) {
         {branches.map((branch) => (
           <li key={branch.slug}>
             <Card className="h-full gap-0 overflow-hidden py-0 shadow-none">
-              <ImagePlaceholder label="Ảnh cơ sở" className="aspect-[16/9]" />
+              {branch.location ? (
+                <GoogleMapEmbed
+                  lat={branch.location.lat}
+                  lng={branch.location.lng}
+                  title={`Bản đồ cơ sở ${branch.name}`}
+                  className="aspect-[16/9]"
+                />
+              ) : (
+                <ImagePlaceholder label="Bản đồ" className="aspect-[16/9]" />
+              )}
               <div className="flex flex-1 flex-col gap-3 p-4">
                 <h3 className="text-lg font-semibold">Cơ sở {branch.name}</h3>
                 <p className="flex gap-1.5 text-sm text-muted-foreground">

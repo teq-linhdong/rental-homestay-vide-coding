@@ -5,9 +5,11 @@ import { paths } from "@/config/paths";
 import { BookingFlow } from "@/features/bookings/components/booking-flow";
 import { BookingInvalid } from "@/features/bookings/components/booking-invalid";
 import { getRoom } from "@/features/rooms/api/get-rooms";
+import { estimateHourlyTotal } from "@/features/rooms/utils/hourly-price";
 import { toRoomListQuery } from "@/features/rooms/utils/room-search";
 import { isBookingAllowed, parseBookingQuery } from "@/features/rooms/utils/room-stay";
-import { countNights, todayInVietnam } from "@/utils/date";
+import { countNights, hourInVietnam, todayInVietnam } from "@/utils/date";
+import { formatVnd } from "@/utils/format";
 
 export const metadata: Metadata = {
   title: "Gửi yêu cầu đặt phòng",
@@ -17,9 +19,8 @@ export const metadata: Metadata = {
 export default async function BookingPage({ searchParams }: PageProps<"/dat-phong">) {
   const query = parseBookingQuery(await searchParams);
   const room = query ? await getRoom(query.roomSlug) : null;
-  const nights = query ? countNights(query.checkIn, query.checkOut) : null;
 
-  if (!query || !room || nights === null || !isBookingAllowed(query, room, todayInVietnam())) {
+  if (!query || !room || !isBookingAllowed(query, room, todayInVietnam(), hourInVietnam())) {
     return (
       <PageContainer>
         <BookingInvalid />
@@ -27,8 +28,24 @@ export default async function BookingPage({ searchParams }: PageProps<"/dat-phon
     );
   }
 
-  const stay = { checkIn: query.checkIn, checkOut: query.checkOut, guests: query.guests };
-  const stayQuery = toRoomListQuery(stay);
+  const { stay } = query;
+  // Giai đoạn 2: tổng tiền tạm tính để dựng giao diện; giá thật do API quyết định (việc 3.5).
+  const nights = stay.kind === "night" ? (countNights(stay.checkIn, stay.checkOut) ?? 0) : 0;
+  const price =
+    stay.kind === "hour"
+      ? {
+          total: estimateHourlyTotal(room.hourly, stay.hours, room.nightlyPriceFrom),
+          label: `${stay.hours} giờ`,
+        }
+      : {
+          total: room.nightlyPriceFrom * nights,
+          label: `${formatVnd(room.nightlyPriceFrom)} × ${nights} đêm`,
+        };
+  const searchStay =
+    stay.kind === "hour"
+      ? { kind: "hour" as const, hourly: stay }
+      : { checkIn: stay.checkIn, checkOut: stay.checkOut };
+  const stayQuery = toRoomListQuery({ ...searchStay, guests: query.guests });
 
   return (
     <PageContainer className="items-stretch py-6 md:py-10">
@@ -37,9 +54,10 @@ export default async function BookingPage({ searchParams }: PageProps<"/dat-phon
         roomName={room.name}
         roomCode={room.code}
         branchName={room.branch.name}
-        nightlyPrice={room.nightlyPriceFrom}
-        nights={nights}
-        {...stay}
+        stay={stay}
+        guests={query.guests}
+        priceLabel={price.label}
+        total={price.total}
         changeDatesHref={`${paths.room(room.slug)}?${stayQuery}`}
         otherRoomsHref={`${paths.rooms}?${stayQuery}`}
       />
