@@ -93,7 +93,7 @@ const baseRooms: RoomSummary[] = [
 ];
 
 /**
- * Thêm phòng để duyệt phân trang (tổng 26 phòng, 5 trang với 6 phòng mỗi trang). Mỗi dòng:
+ * Thêm phòng để duyệt phân trang (tổng 26 phòng, 4 trang với 8 phòng mỗi trang). Mỗi dòng:
  * slug, tên, cơ sở, số khách, diện tích, tiện nghi nổi bật, giá đêm thấp nhất, giá giờ thấp nhất.
  */
 const extraRoomRows = [
@@ -151,7 +151,7 @@ const extraRooms: RoomSummary[] = extraRoomRows.map(
 export const mockRooms: RoomSummary[] = [...baseRooms, ...extraRooms];
 
 /** Số phòng mỗi trang của API giả. API thật quyết định số này; frontend đọc từ `pageSize` trả về. */
-export const MOCK_ROOMS_PAGE_SIZE = 6;
+export const MOCK_ROOMS_PAGE_SIZE = 8;
 
 /**
  * Phòng giả lập là đã kín khi khách chọn ngày, để dựng giao diện "Đã kín": nhiều phòng, rải ở cả
