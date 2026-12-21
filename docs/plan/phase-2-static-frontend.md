@@ -59,7 +59,7 @@ Nhãn **[GĐ]** là giả định chưa được chốt, xem [bảng giả đị
 
 ## Chi tiết giao diện từng trang
 
-Việc 2.10 đến 2.19 (mỗi trang một việc) nằm ở file riêng: [phase-2-page-ui.md](phase-2-page-ui.md). Làm sau 2.9a, trước 2.20.
+Việc 2.10 đến 2.19 (mỗi trang một việc) nằm ở [phase-2-page-ui.md](phase-2-page-ui.md), mỗi việc một file riêng. Làm sau 2.9a, trước 2.20.
 
 ## Duyệt
 

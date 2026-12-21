@@ -12,34 +12,17 @@ Làm **sau khi xong các việc 2.0 đến 2.9a**, trước khi deploy thử. M�
 - Truy cập: dùng được bằng bàn phím, tương phản đạt, có nhãn cho trình đọc màn hình.
 - Chụp lại ảnh ở `docs/ui/screenshots/` nếu bản vẽ đổi; cập nhật E2E nếu luồng đổi.
 
-**Chi tiết cụ thể từng trang** (các điểm cần chỉnh) do bạn bổ sung vào dòng *Hiện tại* của việc đó trước khi bắt đầu; phần dưới chỉ liệt kê phạm vi.
+Mỗi việc có một file riêng trong [phase-2-pages/](phase-2-pages/), gồm phạm vi, các điểm cần chỉnh (bạn bổ sung trước khi bắt đầu), tiêu chí xong và dòng *Hiện tại*. Đánh dấu `[x]` ở file của việc khi PR được merge.
 
-- [ ] **2.10 Trang chủ** (`/`): Ô tìm (cơ sở, ngày, số khách, theo đêm/giờ), phòng nổi bật, khối "Các cơ sở", câu hỏi thường gặp, lời mời đặt phòng.
-  *Xong khi:* bạn duyệt trang ở điện thoại và máy tính, đúng bản vẽ `home-*.html`; mọi trạng thái hiển thị đúng; `make check` đạt.
-
-- [ ] **2.11 Danh sách phòng** (`/phong`): Thanh tìm kiếm dính, bộ lọc giá và tiện nghi, sắp xếp, thẻ phòng, bảng trượt trên điện thoại, trạng thái đang tải, trống, lỗi.
-  *Xong khi:* bạn duyệt trang ở điện thoại và máy tính, đúng bản vẽ `rooms-*.html`; mọi trạng thái hiển thị đúng; `make check` đạt.
-
-- [ ] **2.12 Chi tiết phòng** (`/phong/[slug]`): Thư viện ảnh, tiện nghi, nội quy, bản đồ cơ sở, lịch chọn ngày, khung giá và thanh đặt phòng trên điện thoại, phòng khác.
-  *Xong khi:* bạn duyệt trang ở điện thoại và máy tính, đúng bản vẽ `room-*.html`; mọi trạng thái hiển thị đúng; `make check` đạt.
-
-- [ ] **2.13 Form đặt phòng** (`/dat-phong`): Bước 1 thông tin khách, bước 2 xem lại đơn, thông báo lỗi và trạng thái gửi.
-  *Xong khi:* bạn duyệt trang ở điện thoại và máy tính, đúng bản vẽ `booking-*.html`; mọi trạng thái hiển thị đúng; `make check` đạt.
-
-- [ ] **2.14 Trang đã gửi yêu cầu** (`/dat-phong/da-gui/[ma]`): Mã đơn và nút sao chép, tóm tắt đơn, bước tiếp theo cho khách.
-  *Xong khi:* bạn duyệt trang ở điện thoại và máy tính, đúng chưa có bản vẽ, vẽ bổ sung trong `docs/ui/`; mọi trạng thái hiển thị đúng; `make check` đạt.
-
-- [ ] **2.15 Giới thiệu** (`/gioi-thieu`): Câu chuyện, cơ sở, điểm khác biệt, lời mời đặt phòng.
-  *Xong khi:* bạn duyệt trang ở điện thoại và máy tính, đúng chưa có bản vẽ, vẽ bổ sung trong `docs/ui/`; mọi trạng thái hiển thị đúng; `make check` đạt.
-
-- [ ] **2.16 Liên hệ** (`/lien-he`): Số điện thoại chung, địa chỉ và bản đồ từng cơ sở, cách liên hệ.
-  *Xong khi:* bạn duyệt trang ở điện thoại và máy tính, đúng chưa có bản vẽ, vẽ bổ sung trong `docs/ui/`; mọi trạng thái hiển thị đúng; `make check` đạt.
-
-- [ ] **2.17 Câu hỏi thường gặp** (`/cau-hoi-thuong-gap`): Danh sách câu hỏi, cách nhóm và mở/đóng, liên kết sang liên hệ.
-  *Xong khi:* bạn duyệt trang ở điện thoại và máy tính, đúng chưa có bản vẽ, vẽ bổ sung trong `docs/ui/`; mọi trạng thái hiển thị đúng; `make check` đạt.
-
-- [ ] **2.18 Chính sách hủy phòng** (`/chinh-sach/huy-phong`): Bố cục đọc dài, bảng mốc hủy, ghi chú bản nháp.
-  *Xong khi:* bạn duyệt trang ở điện thoại và máy tính, đúng chưa có bản vẽ, vẽ bổ sung trong `docs/ui/`; mọi trạng thái hiển thị đúng; `make check` đạt.
-
-- [ ] **2.19 Chính sách bảo mật** (`/chinh-sach/bao-mat`): Bố cục đọc dài, mục lục, ghi chú bản nháp.
-  *Xong khi:* bạn duyệt trang ở điện thoại và máy tính, đúng chưa có bản vẽ, vẽ bổ sung trong `docs/ui/`; mọi trạng thái hiển thị đúng; `make check` đạt.
+| Việc | Trang | Đường dẫn |
+|---|---|---|
+| [2.10](phase-2-pages/2.10-trang-chu.md) | Trang chủ | `/` |
+| [2.11](phase-2-pages/2.11-danh-sach-phong.md) | Danh sách phòng | `/phong` |
+| [2.12](phase-2-pages/2.12-chi-tiet-phong.md) | Chi tiết phòng | `/phong/[slug]` |
+| [2.13](phase-2-pages/2.13-form-dat-phong.md) | Form đặt phòng | `/dat-phong` |
+| [2.14](phase-2-pages/2.14-da-gui.md) | Trang đã gửi yêu cầu | `/dat-phong/da-gui/[ma]` |
+| [2.15](phase-2-pages/2.15-gioi-thieu.md) | Giới thiệu | `/gioi-thieu` |
+| [2.16](phase-2-pages/2.16-lien-he.md) | Liên hệ | `/lien-he` |
+| [2.17](phase-2-pages/2.17-cau-hoi-thuong-gap.md) | Câu hỏi thường gặp | `/cau-hoi-thuong-gap` |
+| [2.18](phase-2-pages/2.18-chinh-sach-huy-phong.md) | Chính sách hủy phòng | `/chinh-sach/huy-phong` |
+| [2.19](phase-2-pages/2.19-chinh-sach-bao-mat.md) | Chính sách bảo mật | `/chinh-sach/bao-mat` |
