@@ -5,7 +5,7 @@ import { Card } from "@/components/ui/card";
 import { paths } from "@/config/paths";
 import { getRooms } from "@/features/rooms/api/get-rooms";
 import { RoomCard } from "@/features/rooms/components/room-card";
-import type { RoomListItem } from "@/features/rooms/types/room";
+import { RoomPagination } from "@/features/rooms/components/room-pagination";
 import {
   DEFAULT_GUESTS,
   describeStay,
@@ -13,25 +13,22 @@ import {
 } from "@/features/rooms/utils/room-search";
 import { countNights } from "@/utils/date";
 
-/** Danh sách phòng theo bộ lọc. Lỗi khi lấy dữ liệu được error.tsx của trang xử lý. */
+/** Một trang danh sách phòng theo bộ lọc. Lỗi khi lấy dữ liệu được error.tsx của trang xử lý. */
 export async function RoomList({ search }: { search: RoomListSearch }) {
-  const rooms = await getRooms(search);
-  const hasDates = describeStay(search) !== undefined;
-  const availableCount = hasDates
-    ? rooms.filter((room) => room.stay?.isAvailable === true).length
-    : rooms.length;
+  const { items, page, pageSize, total, availableTotal } = await getRooms(search);
+  const matchedCount = availableTotal ?? total;
 
-  if (availableCount === 0) {
+  if (matchedCount === 0) {
     return <RoomListEmpty search={search} />;
   }
 
   return (
     <div className="flex flex-col gap-4">
       <p role="status" className="text-muted-foreground">
-        {describeResult(search, availableCount)}
+        {describeResult(search, matchedCount)}
       </p>
       <ul className="flex flex-col gap-4 md:gap-5">
-        {sortForDisplay(rooms).map((room) => (
+        {items.map((room) => (
           <li key={room.slug}>
             <RoomCard
               room={room}
@@ -42,14 +39,8 @@ export async function RoomList({ search }: { search: RoomListSearch }) {
           </li>
         ))}
       </ul>
+      <RoomPagination search={search} page={page} pageSize={pageSize} total={total} />
     </div>
-  );
-}
-
-/** Phòng đã kín xếp cuối để khách thấy phòng còn trống trước. Thứ tự còn lại giữ như API trả. */
-function sortForDisplay(rooms: RoomListItem[]): RoomListItem[] {
-  return [...rooms].sort(
-    (a, b) => Number(a.stay?.isAvailable === false) - Number(b.stay?.isAvailable === false),
   );
 }
 

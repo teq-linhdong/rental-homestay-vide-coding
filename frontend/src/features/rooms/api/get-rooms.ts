@@ -5,6 +5,7 @@ import {
   mockBookedHourSlots,
   mockBookedNightOffsets,
   mockBookedRoomSlugs,
+  MOCK_ROOMS_PAGE_SIZE,
   mockBranches,
   mockRoomDetailContent,
   mockRooms,
@@ -14,6 +15,7 @@ import type {
   Branch,
   RoomDetail,
   RoomListItem,
+  RoomListPage,
   RoomSummary,
 } from "@/features/rooms/types/room";
 import { estimateHourlyTotal, mockHourlyRule } from "@/features/rooms/utils/hourly-price";
@@ -23,11 +25,12 @@ import { countNights, parseIsoDate, todayInVietnam } from "@/utils/date";
 import { slotHours } from "@/utils/hourly";
 
 /**
- * Danh sách phòng theo bộ lọc. Giai đoạn 2 trả dữ liệu mock: chỉ lọc theo cơ sở (để tiêu đề và
- * danh sách khớp nhau khi duyệt giao diện), chưa lọc theo bộ lọc khác, chưa sắp xếp; tình trạng và
- * tổng tiền là số giả theo số đêm hoặc số giờ. Việc 3.2 đổi sang gọi API.
+ * Một trang danh sách phòng theo bộ lọc. Giai đoạn 2 trả dữ liệu mock: chỉ lọc theo cơ sở (để tiêu
+ * đề và danh sách khớp nhau khi duyệt giao diện), chưa lọc theo bộ lọc khác, chưa sắp xếp theo giá;
+ * tình trạng và tổng tiền là số giả theo số đêm hoặc số giờ. Phân trang giả lập đúng như API sẽ làm:
+ * phòng đã kín xếp cuối, rồi cắt trang. Việc 3.2 đổi sang gọi API (`page` gửi lên, `pageSize` trả về).
  */
-export async function getRooms(search: RoomListSearch): Promise<RoomListItem[]> {
+export async function getRooms(search: RoomListSearch): Promise<RoomListPage> {
   const nights =
     search.kind !== "hour" && search.checkIn && search.checkOut
       ? countNights(search.checkIn, search.checkOut)
@@ -48,11 +51,33 @@ export async function getRooms(search: RoomListSearch): Promise<RoomListItem[]> 
     return { kind: "night", isAvailable: true, nights, totalPrice: room.nightlyPriceFrom * nights };
   }
 
-  return Promise.resolve(
-    mockRooms
-      .filter((room) => search.branch === undefined || room.branch.slug === search.branch)
-      .map((room) => ({ ...room, stay: toStay(room) })),
+  const matched: RoomListItem[] = mockRooms
+    .filter((room) => search.branch === undefined || room.branch.slug === search.branch)
+    .map((room) => ({ ...room, stay: toStay(room) }));
+  // Phòng còn trống trước, phòng đã kín sau; sort ổn định nên thứ tự còn lại giữ nguyên.
+  const sorted = matched.toSorted(
+    (a, b) => Number(a.stay?.isAvailable === false) - Number(b.stay?.isAvailable === false),
   );
+
+  const pageSize = MOCK_ROOMS_PAGE_SIZE;
+  const lastPage = Math.max(1, Math.ceil(sorted.length / pageSize));
+  const page = Math.min(Math.max(search.page ?? 1, 1), lastPage);
+  const hasStay = matched.some((room) => room.stay !== null);
+
+  return Promise.resolve({
+    items: sorted.slice((page - 1) * pageSize, page * pageSize),
+    page,
+    pageSize,
+    total: sorted.length,
+    availableTotal: hasStay
+      ? matched.filter((room) => room.stay?.isAvailable === true).length
+      : null,
+  });
+}
+
+/** Slug mọi phòng, cho sitemap. Việc 3.2 đổi sang gọi API (đi qua từng trang hoặc endpoint riêng). */
+export async function getAllRoomSlugs(): Promise<string[]> {
+  return Promise.resolve(mockRooms.map((room) => room.slug));
 }
 
 /** Tiện nghi để lọc nhanh. Việc 3.2 đổi sang gọi API. */

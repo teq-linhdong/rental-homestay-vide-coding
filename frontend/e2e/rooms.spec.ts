@@ -101,3 +101,19 @@ test("slug không có thì báo không tìm thấy", async ({ page }) => {
   await page.goto("/phong/khong-co");
   await expect(page.getByRole("heading", { name: "Không tìm thấy trang" })).toBeVisible();
 });
+
+test("danh sách nhiều phòng được phân trang, mỗi trang tối đa 10 phòng", async ({ page }) => {
+  await page.goto("/phong?nhan=2099-12-20&tra=2099-12-22&khach=2");
+  const cards = page.getByRole("list").filter({ has: page.getByRole("heading", { level: 3 }) });
+  await expect(cards.getByRole("heading", { level: 3 })).toHaveCount(10);
+  await expect(page.getByText("Trang 1 / 3")).toBeVisible();
+
+  await page.getByRole("link", { name: "Trang sau" }).click();
+  await expect(page).toHaveURL(/nhan=2099-12-20&tra=2099-12-22&khach=2&trang=2$/);
+  await expect(page.getByText("Trang 2 / 3")).toBeVisible();
+  await expect(page.getByRole("link", { name: "Trang 2" })).toHaveAttribute("aria-current", "page");
+
+  await page.getByRole("link", { name: "Trang 3" }).click();
+  await expect(cards.getByRole("heading", { level: 3 })).toHaveCount(6);
+  await expect(page.getByText("Đã kín").first()).toBeVisible();
+});

@@ -162,14 +162,19 @@ export type RoomSort = (typeof SORT_OPTIONS)[number]["value"];
 
 export const DEFAULT_SORT: RoomSort = "gia-tang";
 
+/** Chặn số trang gõ tay quá lớn; trang vượt số trang thật do API đưa về trang cuối. */
+const MAX_PAGE = 10_000;
+
 /**
  * Bộ lọc của trang danh sách phòng, đọc từ URL:
- * /phong?co-so=&nhan=&tra=&khach=&gia=&tien-nghi=ban-cong,bon-tam&xep=
+ * /phong?co-so=&nhan=&tra=&khach=&gia=&tien-nghi=ban-cong,bon-tam&xep=&trang=2
  */
 export type RoomListSearch = RoomSearch & {
   price?: PriceRange | undefined;
   amenities: string[];
   sort: RoomSort;
+  /** Trang thứ mấy, từ 1; không có là trang đầu. Trên URL là `trang`. */
+  page?: number | undefined;
 };
 
 export type SearchParams = Record<string, string | string[] | undefined>;
@@ -216,6 +221,10 @@ const urlSchema = z.object({
     firstValue,
     z.enum(SORT_OPTIONS.map((option) => option.value)).catch(DEFAULT_SORT),
   ),
+  trang: z.preprocess(
+    firstValue,
+    z.coerce.number().int().min(2).max(MAX_PAGE).optional().catch(undefined),
+  ),
 });
 
 /**
@@ -250,6 +259,7 @@ export function parseRoomListSearch(params: SearchParams): RoomListSearch {
     price: data.gia,
     amenities: data["tien-nghi"],
     sort: data.xep,
+    page: data.trang,
   };
 }
 
@@ -258,6 +268,7 @@ type RoomListQueryInput = RoomSearch & {
   price?: PriceRange | undefined;
   amenities?: string[] | undefined;
   sort?: RoomSort | undefined;
+  page?: number | undefined;
 };
 
 export function toRoomListQuery(search: RoomListQueryInput): string {
@@ -280,6 +291,7 @@ export function toRoomListQuery(search: RoomListQueryInput): string {
     params.set("tien-nghi", search.amenities.join(","));
   }
   if (search.sort && search.sort !== DEFAULT_SORT) params.set("xep", search.sort);
+  if (search.page !== undefined && search.page > 1) params.set("trang", String(search.page));
   // Giữ dấu phẩy dễ đọc trên URL.
   return params.toString().replaceAll("%2C", ",");
 }

@@ -115,6 +115,20 @@ describe("toRoomListQuery", () => {
   });
 });
 
+describe("phân trang trên URL", () => {
+  it("ghi và đọc trang từ 2 trở đi, trang đầu không ghi lên URL", () => {
+    expect(toRoomListQuery({ page: 3 })).toBe("trang=3");
+    expect(toRoomListQuery({ guests: 2, page: 1 })).toBe("khach=2");
+    expect(parseRoomListSearch({ trang: "3" }).page).toBe(3);
+  });
+
+  it("bỏ qua số trang sai để link gõ tay vẫn mở được", () => {
+    for (const trang of ["0", "1", "-2", "abc", "2.5"]) {
+      expect(parseRoomListSearch({ trang }).page).toBeUndefined();
+    }
+  });
+});
+
 describe("parseRoomListSearch", () => {
   it("đọc đủ bộ lọc từ URL, và ghi lại ra đúng URL ban đầu", () => {
     const url =
