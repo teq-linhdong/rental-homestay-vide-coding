@@ -11,7 +11,7 @@ Nhãn **[GĐ]** là giả định chưa được chốt, xem [bảng giả đị
 
 - [ ] **3.0 Hợp đồng API cho phía khách** **[GĐ]** *(dời từ 2.1)*
   - `GET /api/v1/branches`: danh sách cơ sở, địa chỉ, bản đồ
-  - `GET /api/v1/rooms`: danh sách, lọc theo cơ sở, ngày, số khách, giá, tiện nghi
+  - `GET /api/v1/rooms`: danh sách, lọc theo cơ sở, ngày, số khách, giá, tiện nghi; sắp xếp (`xep`); phân trang (`trang` gửi lên, trả `page`, `pageSize`, `total`, `availableTotal`), phòng đã kín xếp cuối khi có ngày
   - `GET /api/v1/rooms/{slug}`: chi tiết, ảnh, tiện nghi, nội quy
   - `GET /api/v1/rooms/{slug}/availability`: các ngày đã kín và các giờ đã kín theo ngày (đã gồm giờ bị đơn đêm chiếm)
   - `GET /api/v1/rooms/{slug}/quote`: giá và tổng tiền cho đơn đêm (theo từng đêm) hoặc đơn giờ (ngày, giờ bắt đầu, số giờ)
@@ -34,11 +34,12 @@ Nhãn **[GĐ]** là giả định chưa được chốt, xem [bảng giả đị
   - Bảng `branches` (cơ sở), `rooms` (có `branch_id`; `slug` duy nhất toàn hệ thống, mã phòng duy nhất trong một cơ sở), `room_images`, `amenities`, `room_amenities`; dữ liệu mẫu cho máy phát triển
   - API cơ sở, danh sách và chi tiết phòng; trang chủ, danh sách và chi tiết bỏ mock, chuyển sang dữ liệu thật
 
-  *Xong khi:* lọc đúng với Postgres thật; phòng đang ẩn không lộ ra API.
+  *Xong khi:* lọc, sắp xếp và phân trang đúng với Postgres thật (các bộ lọc giá, tiện nghi, sắp xếp đang chưa có tác dụng với mock); phòng đang ẩn không lộ ra API.
 
 - [ ] **3.3 Lịch trống** **[GĐ]** *(cần 3.2)*
   - Một bảng `room_occupancies` cho cả đơn đặt và ngày khóa, có exclusion constraint trên `tstzrange(start_at, end_at)` để đơn đêm và đơn giờ không đè nhau
   - API ngày kín; lọc danh sách theo ngày
+  - API từ chối đơn đặt phòng đã kín hoặc đè lịch; giao diện chặn chọn ngày và đặt ở phòng đã được đặt (chốt 2026-12-21)
 
   *Xong khi:* test chứng minh hai yêu cầu cùng lúc chỉ một cái thành công; đúng ở ca nối tiếp, qua tháng, qua năm; đơn giờ liền sau giờ trả phòng được nhận, đơn giờ đè đêm bị từ chối và ngược lại.
 
