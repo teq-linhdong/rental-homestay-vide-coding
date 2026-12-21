@@ -11,6 +11,7 @@ Thư mục này ghi **việc cần làm và thứ tự**, mỗi giai đoạn m�
 |---|---|---|
 | [1. Nền tảng](phase-1-foundation.md) | Source sạch, lỗi bị chặn tự động | Push lên GitHub |
 | [2. Frontend tĩnh](phase-2-static-frontend.md) | Khách xem được toàn bộ giao diện, dữ liệu hardcode tạm | Chốt giả định, logo và màu |
+| [2 (tiếp). Chi tiết giao diện từng trang](phase-2-page-ui.md) | Mỗi trang đã dựng được chỉnh giao diện chi tiết, duyệt riêng (2.10 đến 2.19) | Giai đoạn 2 đến 2.9a |
 | [3. Tính năng với BE và DB](phase-3-features.md) | Khách đặt được phòng thật, admin quản lý được | Giai đoạn 2, quy tắc giá và hủy |
 | [4. Ra mắt](phase-4-launch.md) | Trang chạy thật | Giai đoạn 3, nơi deploy và tên miền |
 
