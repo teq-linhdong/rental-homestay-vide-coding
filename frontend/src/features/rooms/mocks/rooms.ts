@@ -41,7 +41,7 @@ export const mockAmenities = [
 
 const [balcony, bathtub, kitchen, twoBeds, projector] = mockAmenities;
 
-export const mockRooms: RoomSummary[] = [
+const baseRooms: RoomSummary[] = [
   {
     slug: "phong-ban-cong",
     code: "P.201",
@@ -92,8 +92,84 @@ export const mockRooms: RoomSummary[] = [
   },
 ];
 
-/** Phòng giả lập là đã kín khi khách chọn ngày, để dựng giao diện "Đã kín". */
-export const mockBookedRoomSlugs = new Set(["phong-cua-so"]);
+/**
+ * Thêm phòng để duyệt phân trang (tổng 26 phòng, 4 trang với 8 phòng mỗi trang). Mỗi dòng:
+ * slug, tên, cơ sở, số khách, diện tích, tiện nghi nổi bật, giá đêm thấp nhất, giá giờ thấp nhất.
+ */
+const extraRoomRows = [
+  ["phong-goc-pho", "Phòng Góc Phố", hoanKiem, 2, 24, [balcony], 480_000, 170_000],
+  ["phong-vuon-xanh", "Phòng Vườn Xanh", hoTay, 3, 28, [balcony, bathtub], 620_000, 210_000],
+  ["phong-anh-sang", "Phòng Ánh Sáng", cauGiay, 2, 23, [], 420_000, 150_000],
+  ["phong-bep-nho", "Phòng Bếp Nhỏ", cauGiay, 2, 26, [kitchen], 500_000, 175_000],
+  ["phong-huong-ho", "Phòng Hướng Hồ", hoTay, 2, 27, [balcony], 680_000, 230_000],
+  ["phong-hai-giuong", "Phòng Hai Giường", hoanKiem, 4, 35, [twoBeds], 700_000, 240_000],
+  ["phong-chieu-phim", "Phòng Chiếu Phim", cauGiay, 3, 30, [projector], 580_000, 200_000],
+  ["phong-co-dien", "Phòng Cổ Điển", hoanKiem, 2, 25, [bathtub], 520_000, 180_000],
+  ["phong-xanh-la", "Phòng Xanh Lá", hoTay, 2, 21, [], 390_000, 135_000],
+  ["phong-hoang-hon", "Phòng Hoàng Hôn", hoTay, 3, 32, [balcony, kitchen], 650_000, 220_000],
+  ["phong-doc-lap", "Phòng Độc Lập", cauGiay, 2, 24, [kitchen], 450_000, 160_000],
+  ["phong-sum-hop", "Phòng Sum Họp", hoanKiem, 5, 45, [twoBeds, kitchen], 850_000, 280_000],
+  ["phong-yen-tinh", "Phòng Yên Tĩnh", hoTay, 2, 22, [], 410_000, 145_000],
+  ["phong-gac-lung", "Phòng Gác Lửng", hoanKiem, 3, 29, [balcony], 560_000, 195_000],
+  ["phong-thu-gian", "Phòng Thư Giãn", cauGiay, 2, 26, [bathtub], 530_000, 185_000],
+  ["phong-nang-som", "Phòng Nắng Sớm", hoTay, 2, 23, [balcony], 470_000, 165_000],
+  ["phong-ban-be", "Phòng Bạn Bè", cauGiay, 4, 38, [twoBeds, projector], 780_000, 260_000],
+  ["phong-khu-pho-co", "Phòng Khu Phố Cổ", hoanKiem, 2, 20, [], 430_000, 150_000],
+  ["phong-ngam-mua", "Phòng Ngắm Mưa", hoTay, 2, 25, [balcony, bathtub], 640_000, 215_000],
+  ["phong-tiet-kiem", "Phòng Tiết Kiệm", cauGiay, 2, 18, [], 350_000, 120_000],
+  [
+    "phong-cao-cap",
+    "Phòng Cao Cấp",
+    hoanKiem,
+    3,
+    42,
+    [balcony, bathtub, kitchen],
+    900_000,
+    300_000,
+  ],
+  ["phong-sau-nha", "Phòng Sau Nhà", cauGiay, 2, 22, [], 380_000, 130_000],
+] as const;
+
+const extraRooms: RoomSummary[] = extraRoomRows.map(
+  (
+    [slug, name, branch, maxGuests, areaM2, amenities, nightlyPriceFrom, hourlyPriceFrom],
+    index,
+  ) => ({
+    slug,
+    code: `P.${501 + index}`,
+    branch,
+    name,
+    maxGuests,
+    areaM2,
+    amenities: [...amenities],
+    nightlyPriceFrom,
+    hourlyPriceFrom,
+    coverImage: null,
+  }),
+);
+
+export const mockRooms: RoomSummary[] = [...baseRooms, ...extraRooms];
+
+/** Số phòng mỗi trang của API giả. API thật quyết định số này; frontend đọc từ `pageSize` trả về. */
+export const MOCK_ROOMS_PAGE_SIZE = 8;
+
+/**
+ * Phòng giả lập là đã kín khi khách chọn ngày, để dựng giao diện "Đã kín": nhiều phòng, rải ở cả
+ * các trang để xem cả hai trạng thái.
+ */
+export const mockBookedRoomSlugs = new Set([
+  "phong-cua-so",
+  "phong-bon-tam",
+  "phong-vuon-xanh",
+  "phong-bep-nho",
+  "phong-hai-giuong",
+  "phong-xanh-la",
+  "phong-sum-hop",
+  "phong-gac-lung",
+  "phong-ban-be",
+  "phong-ngam-mua",
+  "phong-cao-cap",
+]);
 
 /** Nội dung riêng của trang chi tiết; chữ trong ngoặc vuông là chỗ chờ nội dung thật. */
 export const mockRoomDetailContent = {

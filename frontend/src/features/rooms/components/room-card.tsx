@@ -1,4 +1,11 @@
-import { ArrowRightIcon, MapPinIcon, MaximizeIcon, UsersIcon } from "lucide-react";
+import {
+  ArrowRightIcon,
+  CalendarXIcon,
+  CircleCheckIcon,
+  MapPinIcon,
+  MaximizeIcon,
+  UsersIcon,
+} from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
 
@@ -44,7 +51,7 @@ export function RoomCard({
         className={cn(
           "relative aspect-[4/3]",
           isHorizontal && "md:m-3 md:aspect-auto md:min-h-48 md:overflow-hidden md:rounded-lg",
-          isBooked && "opacity-70",
+          isBooked && "opacity-70 grayscale",
         )}
       >
         {room.coverImage ? (
@@ -66,10 +73,15 @@ export function RoomCard({
         {stay && (
           <Badge
             className={cn(
-              "absolute top-3 left-3",
-              stay.isAvailable ? "bg-card text-primary-deep" : "bg-card text-destructive",
+              "absolute top-3 left-3 gap-1 bg-card",
+              stay.isAvailable ? "text-primary-deep" : "text-destructive",
             )}
           >
+            {stay.isAvailable ? (
+              <CircleCheckIcon aria-hidden="true" className="size-3.5" />
+            ) : (
+              <CalendarXIcon aria-hidden="true" className="size-3.5" />
+            )}
             {stay.isAvailable ? "Còn phòng" : "Đã kín"}
           </Badge>
         )}
@@ -79,7 +91,13 @@ export function RoomCard({
       >
         <div className="flex flex-col gap-1">
           <p className="text-xs font-semibold tracking-wide text-muted-foreground">{room.code}</p>
-          <h3 className={cn("text-lg leading-snug font-semibold", isHorizontal && "md:text-xl")}>
+          <h3
+            className={cn(
+              "text-lg leading-snug font-semibold",
+              isHorizontal && "md:text-xl",
+              isBooked && "text-muted-foreground",
+            )}
+          >
             <Link
               href={paths.room(room.slug)}
               className="after:absolute after:inset-0 focus-visible:outline-none"

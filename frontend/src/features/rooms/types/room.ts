@@ -52,6 +52,21 @@ export type RoomStay =
 /** Một dòng trong danh sách phòng; `stay` là null khi khách chưa chọn ngày. */
 export type RoomListItem = RoomSummary & { stay: RoomStay | null };
 
+/**
+ * Một trang danh sách phòng. Backend phân trang: cắt trang, sắp xếp (phòng đã kín xếp cuối) và đếm
+ * tổng đều do API làm; frontend chỉ gửi `page` và hiển thị lại. `pageSize` do API quyết định.
+ */
+export type RoomListPage = {
+  items: RoomListItem[];
+  /** Trang đang trả về, bắt đầu từ 1 (API đưa về trang cuối nếu yêu cầu vượt quá). */
+  page: number;
+  pageSize: number;
+  /** Tổng số phòng khớp bộ lọc, mọi trang. */
+  total: number;
+  /** Số phòng còn trống trong ngày khách chọn, mọi trang; null khi chưa chọn ngày. */
+  availableTotal: number | null;
+};
+
 /** Giá một đêm theo nhóm ngày trong tuần, số nguyên đồng. */
 export type PriceTier = { label: string; price: number };
 
