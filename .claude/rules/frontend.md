@@ -25,6 +25,15 @@ Import một chiều: phần dùng chung → `features` → `app`.
 - Truyền dữ liệu bằng props; qua nhiều tầng thì ghép bằng `children`. Chỉ tạo Context cho provider của thư viện hoặc nhóm component luôn đi cùng nhau.
 - Prop nhận sự kiện đặt tên `onXxx`, hàm xử lý đặt tên `handleXxx`.
 
+## Hook (Rules of Hooks)
+Theo https://react.dev/reference/rules/rules-of-hooks; ESLint chặn bằng `react-hooks/rules-of-hooks` và `react-hooks/exhaustive-deps` (đều là `error`).
+- Chỉ gọi hook ở cấp cao nhất của component hoặc custom hook. Không gọi trong điều kiện, vòng lặp, `try/catch/finally`, hàm lồng nhau, callback của `useMemo`/`useEffect`, hay sau `return` sớm.
+- Chỉ gọi hook từ component hàm React hoặc custom hook. Không gọi từ hàm thường, class component hay hàm xử lý sự kiện.
+- Custom hook đặt tên bắt đầu bằng `use`; hàm không gọi hook thì không đặt tên `useXxx`.
+- Không truyền hook như giá trị (không gán vào biến, không truyền làm props hay đối số).
+- Cần gọi theo điều kiện thì tách thành component riêng rồi render có điều kiện, hoặc đưa điều kiện vào bên trong hook.
+- Khai báo đủ dependency của `useEffect`, `useMemo`, `useCallback`; không tắt `exhaustive-deps`. Thiếu dependency thì sửa code (đưa hàm vào trong effect, dùng cập nhật dạng hàm của state), không bỏ khỏi mảng.
+
 ## Dữ liệu và state
 - Mọi lời gọi API đi qua `lib/api-client` và nằm trong `features/*/api/`.
 - Giai đoạn 2 chưa có API: dữ liệu mock hardcode nằm ở `features/*/mocks/`, chỉ được đọc qua hàm `async` trong `features/*/api/`; kiểu tạm ở `features/*/types/`. Chi tiết ở `docs/design.md` mục 11, "Dữ liệu mock hardcode".

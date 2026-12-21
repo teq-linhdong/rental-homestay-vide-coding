@@ -76,6 +76,14 @@ export default defineConfig([
     },
   },
   {
+    // Rules of Hooks (https://react.dev/reference/rules/rules-of-hooks): plugin đã có từ eslint-config-next.
+    files: ["src/**/*.{ts,tsx}"],
+    rules: {
+      "react-hooks/rules-of-hooks": "error",
+      "react-hooks/exhaustive-deps": "error",
+    },
+  },
+  {
     files: ["src/**/*.{ts,tsx}"],
     plugins: { "check-file": checkFile },
     rules: {
