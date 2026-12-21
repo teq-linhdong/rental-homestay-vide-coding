@@ -14,6 +14,8 @@ export type Branch = {
   address: string;
   /** Link Google Maps, null khi chưa có. */
   mapUrl: string | null;
+  /** Toạ độ để ghim lên bản đồ, null khi chưa có. */
+  location: { lat: number; lng: number } | null;
 };
 
 /** Phần thông tin cơ sở đi kèm mỗi phòng. */

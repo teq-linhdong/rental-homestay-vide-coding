@@ -1,4 +1,5 @@
 // MOCK: thay bằng API ở việc 3.2. Cơ sở, tên, số liệu và giá là dữ liệu giả để dựng giao diện.
+// Toạ độ `location` là toạ độ TẠM theo quận, chưa phải vị trí thật của cơ sở.
 import type { Amenity, Branch, RoomSummary } from "@/features/rooms/types/room";
 
 export const mockBranches = [
@@ -8,6 +9,7 @@ export const mockBranches = [
     district: "Tây Hồ",
     address: "[Số nhà, đường], Tây Hồ, Hà Nội",
     mapUrl: null,
+    location: { lat: 21.0583, lng: 105.82 },
   },
   {
     slug: "hoan-kiem",
@@ -15,6 +17,7 @@ export const mockBranches = [
     district: "Hoàn Kiếm",
     address: "[Số nhà, đường], Hoàn Kiếm, Hà Nội",
     mapUrl: null,
+    location: { lat: 21.0285, lng: 105.8522 },
   },
   {
     slug: "cau-giay",
@@ -22,6 +25,7 @@ export const mockBranches = [
     district: "Cầu Giấy",
     address: "[Số nhà, đường], Cầu Giấy, Hà Nội",
     mapUrl: null,
+    location: { lat: 21.0333, lng: 105.794 },
   },
 ] as const satisfies readonly Branch[];
 
