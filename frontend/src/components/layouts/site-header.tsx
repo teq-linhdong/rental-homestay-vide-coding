@@ -8,7 +8,7 @@ import { site } from "@/config/site";
 
 export function SiteHeader() {
   return (
-    <header className="relative z-20 border-b border-border bg-card">
+    <header className="sticky top-0 z-20 border-b border-border bg-card">
       <div className="mx-auto flex h-15 max-w-[1200px] items-center gap-8 px-4 md:h-18 md:px-6">
         <Link
           href={paths.home}
