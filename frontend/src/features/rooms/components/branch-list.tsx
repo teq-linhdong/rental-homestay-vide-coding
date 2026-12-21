@@ -1,7 +1,7 @@
 import { MapPinIcon } from "lucide-react";
 import Link from "next/link";
 
-import { LazyLocationMap } from "@/components/maps/lazy-location-map";
+import { GoogleMapEmbed } from "@/components/maps/google-map-embed";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { ImagePlaceholder } from "@/components/ui/image-placeholder";
@@ -12,9 +12,6 @@ import { toRoomListQuery } from "@/features/rooms/utils/room-search";
 /** Khối "Các cơ sở" ở trang chủ: địa chỉ, bản đồ và liên kết sang phòng của từng cơ sở. */
 export async function BranchList({ headingId }: { headingId: string }) {
   const branches = await getBranches();
-  const markers = branches.flatMap(({ slug, name, address, location }) =>
-    location ? [{ id: slug, name: `Cơ sở ${name}`, address, ...location }] : [],
-  );
 
   return (
     <section aria-labelledby={headingId} className="flex flex-col gap-5 md:gap-6">
@@ -26,18 +23,20 @@ export async function BranchList({ headingId }: { headingId: string }) {
           {branches.length} cơ sở, mỗi nơi nhiều phòng. Chọn nơi gần chỗ bạn cần đến.
         </p>
       </div>
-      {markers.length > 0 && (
-        <LazyLocationMap
-          markers={markers}
-          label="Bản đồ các cơ sở"
-          className="aspect-[4/3] md:aspect-[21/9]"
-        />
-      )}
       <ul className="grid gap-4 sm:grid-cols-2 md:gap-6 lg:grid-cols-3">
         {branches.map((branch) => (
           <li key={branch.slug}>
             <Card className="h-full gap-0 overflow-hidden py-0 shadow-none">
-              <ImagePlaceholder label="Ảnh cơ sở" className="aspect-[16/9]" />
+              {branch.location ? (
+                <GoogleMapEmbed
+                  lat={branch.location.lat}
+                  lng={branch.location.lng}
+                  title={`Bản đồ cơ sở ${branch.name}`}
+                  className="aspect-[16/9]"
+                />
+              ) : (
+                <ImagePlaceholder label="Bản đồ" className="aspect-[16/9]" />
+              )}
               <div className="flex flex-1 flex-col gap-3 p-4">
                 <h3 className="text-lg font-semibold">Cơ sở {branch.name}</h3>
                 <p className="flex gap-1.5 text-sm text-muted-foreground">
