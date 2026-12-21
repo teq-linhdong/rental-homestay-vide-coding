@@ -12,6 +12,14 @@ import { normalizeSlot, type BookedHours, type HourlySlot } from "@/utils/hourly
 
 type HourPreference = { startHour: number; hours: number };
 
+/** Khách vào trang với ngày giờ mà phòng đã kín: không cho chọn lại và đặt phòng này. */
+export type RoomUnavailable = {
+  /** Thời gian khách đã chọn, như "20/12 – 22/12". */
+  stay: string;
+  /** Danh sách phòng với cùng ngày giờ, để khách tìm phòng khác. */
+  alternativesHref: string;
+};
+
 type RoomBooking = {
   roomSlug: string;
   nightlyPriceFrom: number;
@@ -42,6 +50,8 @@ type RoomBooking = {
   /** Số lượng và đơn vị của `total`, như "2 đêm" hay "3 giờ"; null khi chưa chọn đủ. */
   quantityLabel: string | null;
   bookingHref: string;
+  /** Khác null khi phòng đã kín trong ngày giờ khách chọn từ URL: lịch và nút đặt bị khóa. */
+  unavailable: RoomUnavailable | null;
 };
 
 const RoomBookingContext = createContext<RoomBooking | null>(null);
@@ -55,6 +65,7 @@ type ProviderProps = Pick<
   | "bookedNights"
   | "hourly"
   | "bookedHours"
+  | "unavailable"
 > & {
   defaultKind: StayKind;
   defaultRange: DateRange;

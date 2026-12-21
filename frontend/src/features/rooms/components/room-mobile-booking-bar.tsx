@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 
-import { buttonVariants } from "@/components/ui/button";
+import { Button, buttonVariants } from "@/components/ui/button";
 import { useRoomBooking } from "@/features/rooms/components/room-booking-provider";
 import { formatDate, formatHourRange, formatVnd } from "@/utils/format";
 
@@ -19,6 +19,7 @@ export function RoomMobileBookingBar() {
     hourlyPriceFrom,
     hourly,
     bookingHref,
+    unavailable,
   } = useRoomBooking();
   const detail =
     kind === "hour"
@@ -27,7 +28,17 @@ export function RoomMobileBookingBar() {
 
   return (
     <div className="fixed inset-x-0 bottom-0 z-30 flex items-center justify-between gap-3 border-t bg-card/95 px-4 pt-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))] shadow-[0_-4px_16px_rgb(0_0_0/0.06)] backdrop-blur lg:hidden">
-      {detail && total !== null && quantityLabel !== null ? (
+      {unavailable ? (
+        <>
+          <p className="flex flex-col text-sm text-muted-foreground">
+            <strong className="text-lg font-bold text-destructive">Phòng đã kín</strong>
+            {unavailable.stay}
+          </p>
+          <Button size="lg" disabled>
+            Đặt phòng
+          </Button>
+        </>
+      ) : detail && total !== null && quantityLabel !== null ? (
         <>
           <p className="flex flex-col text-sm text-muted-foreground">
             <strong className="text-lg font-bold text-foreground">

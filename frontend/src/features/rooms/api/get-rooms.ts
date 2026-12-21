@@ -4,6 +4,7 @@ import {
   mockAmenities,
   mockBookedHourSlots,
   mockBookedNightOffsets,
+  mockFullyBookedNightOffsets,
   mockBookedRoomSlugs,
   MOCK_ROOMS_PAGE_SIZE,
   mockBranches,
@@ -109,17 +110,19 @@ export async function getRoom(slug: string): Promise<RoomDetail | null> {
   if (!room || !branch) return Promise.resolve(null);
 
   const today = parseIsoDate(todayInVietnam());
-  const bookedNights = mockBookedRoomSlugs.has(slug)
-    ? []
-    : mockBookedNightOffsets.flatMap(
-        (offset) => today?.add(offset, "day").format(ISO_DATE_FORMAT) ?? [],
-      );
+  // Phòng giả lập "đã kín" thì kín mọi đêm sắp tới, để chặn đặt phòng dù khách chọn ngày nào.
+  const isFullyBooked = mockBookedRoomSlugs.has(slug);
+  const bookedNights = (
+    isFullyBooked ? mockFullyBookedNightOffsets : mockBookedNightOffsets
+  ).flatMap((offset) => today?.add(offset, "day").format(ISO_DATE_FORMAT) ?? []);
 
   const bookedHours: Record<string, number[]> = {};
   const addHours = (day: string, hours: number[]) => {
     bookedHours[day] = [...(bookedHours[day] ?? []), ...hours];
   };
-  if (!mockBookedRoomSlugs.has(slug)) {
+  if (isFullyBooked) {
+    for (const night of bookedNights) addHours(night, slotHours(0, 24));
+  } else {
     const checkInHour = Number.parseInt(mockRoomDetailContent.checkInTime, 10);
     const checkOutHour = Number.parseInt(mockRoomDetailContent.checkOutTime, 10);
     for (const night of bookedNights) {
