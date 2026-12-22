@@ -7,6 +7,7 @@ import { Button, buttonVariants } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { ImagePlaceholder } from "@/components/ui/image-placeholder";
 import { paths } from "@/config/paths";
+import { toTelHref } from "@/features/content/utils/tel-href";
 
 type ContactBranch = {
   slug: string;
@@ -47,7 +48,7 @@ export function ContactPhone({ phone }: { phone: string | null }) {
       </div>
       {phone && (
         <a
-          href={`tel:${phone}`}
+          href={toTelHref(phone)}
           className={buttonVariants({
             size: "lg",
             className: "h-12 w-full rounded-[10px] px-4 text-base md:w-auto md:px-6",
