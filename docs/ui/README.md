@@ -12,6 +12,7 @@ Mỗi trang là một file HTML tĩnh, mở thẳng bằng trình duyệt, khôn
 | Đặt phòng | [HTML](booking-desktop.html) · [ảnh](screenshots/booking-desktop.png) | [HTML](booking-mobile.html) · [ảnh](screenshots/booking-mobile.png) |
 | Giới thiệu | [HTML](about-desktop.html) · [ảnh](screenshots/about-desktop.png) | [HTML](about-mobile.html) · [ảnh](screenshots/about-mobile.png) |
 | Liên hệ | [HTML](contact-desktop.html) | [HTML](contact-mobile.html) |
+| Câu hỏi thường gặp | [HTML](faq-desktop.html) | [HTML](faq-mobile.html) |
 | Sơ đồ trang và theme | [HTML](foundations.html) · [ảnh](screenshots/foundations.png) | |
 
 ## Lưu ý
