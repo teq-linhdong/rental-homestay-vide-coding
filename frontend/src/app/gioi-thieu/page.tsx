@@ -16,8 +16,8 @@ export const metadata: Metadata = {
   description: "Happy Home: phòng riêng sạch sẽ, đủ tiện nghi cho chuyến đi ngắn ngày.",
 };
 
-/** Năm thành lập do chủ nhà cung cấp; chưa có thì hiện chỗ chờ. */
-const FOUNDED_YEAR = "[Năm]";
+/** Năm thành lập do chủ nhà cung cấp. */
+const FOUNDED_YEAR = "2026";
 
 export default async function AboutPage() {
   const [branches, roomSlugs] = await Promise.all([getBranches(), getAllRoomSlugs()]);
