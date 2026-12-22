@@ -1,7 +1,6 @@
 import { expect, test } from "@playwright/test";
 
 const pages = [
-  { path: "/gioi-thieu", heading: "Giới thiệu" },
   { path: "/lien-he", heading: "Liên hệ" },
   { path: "/cau-hoi-thuong-gap", heading: "Câu hỏi thường gặp" },
   { path: "/chinh-sach/huy-phong", heading: "Chính sách hủy phòng" },
@@ -15,6 +14,13 @@ for (const { path, heading } of pages) {
     await expect(page.getByRole("note")).toContainText("Bản nháp");
   });
 }
+
+test("trang /gioi-thieu có tiêu đề hero và các khối chính", async ({ page }) => {
+  await page.goto("/gioi-thieu");
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Happy Home");
+  await expect(page.getByRole("heading", { name: "Điều chúng tôi chú trọng" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Các cơ sở" })).toBeVisible();
+});
 
 test("liên hệ hiện địa chỉ từng cơ sở", async ({ page }) => {
   await page.goto("/lien-he");
