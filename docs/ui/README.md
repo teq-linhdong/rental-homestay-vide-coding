@@ -13,6 +13,7 @@ Mỗi trang là một file HTML tĩnh, mở thẳng bằng trình duyệt, khôn
 | Giới thiệu | [HTML](about-desktop.html) · [ảnh](screenshots/about-desktop.png) | [HTML](about-mobile.html) · [ảnh](screenshots/about-mobile.png) |
 | Liên hệ | [HTML](contact-desktop.html) | [HTML](contact-mobile.html) |
 | Câu hỏi thường gặp | [HTML](faq-desktop.html) | [HTML](faq-mobile.html) |
+| Chính sách hủy phòng (bản nháp, chờ duyệt bố cục) | [HTML](refund-policy-desktop.html) | [HTML](refund-policy-mobile.html) |
 | Sơ đồ trang và theme | [HTML](foundations.html) · [ảnh](screenshots/foundations.png) | |
 
 ## Lưu ý
