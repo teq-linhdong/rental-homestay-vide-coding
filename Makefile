@@ -121,7 +121,16 @@ generate-check: ## Báo lỗi nếu code sinh ra không khớp với nguồn
 ## --- Kiểm tra ---
 
 .PHONY: check
-check: generate-check check-backend check-frontend ## Chạy mọi kiểm tra trước khi mở PR
+check: generate-check lint typecheck check-backend check-frontend ## Chạy mọi kiểm tra trước khi mở PR
+
+.PHONY: lint
+lint: check-node ## Prettier và ESLint frontend
+	$(PNPM) format:check
+	$(PNPM) lint
+
+.PHONY: typecheck
+typecheck: check-node ## tsc --noEmit frontend
+	$(PNPM) typecheck
 
 .PHONY: check-backend
 check-backend: go-tools ## Lint, build, test backend
@@ -131,10 +140,7 @@ check-backend: go-tools ## Lint, build, test backend
 	cd backend && go test -race ./...
 
 .PHONY: check-frontend
-check-frontend: check-node ## Format, lint, type, test, build frontend
-	$(PNPM) format:check
-	$(PNPM) lint
-	$(PNPM) typecheck
+check-frontend: check-node ## Test và build frontend
 	$(PNPM) test
 	$(PNPM) build
 

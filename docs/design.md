@@ -161,7 +161,7 @@ Cả repo có thêm quét lộ secret và Dependabot.
 2. **Ở máy:** `make check` chạy lint, type, test, build và kiểm tra code sinh ra.
 3. **Trên PR:** GitHub Actions chạy các bước trên, thêm E2E và bảo mật.
 
-CI chỉ chạy phần bị ảnh hưởng; đổi `openapi.yaml` thì chạy cả hai. Một job tổng kết luôn chạy và là job bắt buộc duy nhất, để job bị bỏ qua không làm PR kẹt.
+CI chỉ chạy phần bị ảnh hưởng; đổi `openapi.yaml` thì chạy cả hai. Lint và type check frontend là hai job riêng, nên lỗi hiện ngay trên PR. Một job tổng kết luôn chạy và là job bắt buộc duy nhất, để job bị bỏ qua không làm PR kẹt.
 
 Chưa đặt ngưỡng coverage ở giai đoạn 1 vì gần như chưa có logic. Giai đoạn 3 đặt 80% cho phần giá và đặt phòng.
 
