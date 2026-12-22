@@ -219,7 +219,7 @@ Phòng cho thuê theo đêm (mặc định, như cũ) và thêm thuê theo giờ
 
 ### Bố cục (việc 2.2, duyệt ngày 2026-12-18)
 
-Bản vẽ cho máy tính và điện thoại lưu trong repo ở [docs/ui/](ui/README.md): HTML mở thẳng bằng trình duyệt, kèm ảnh chụp. Bản gốc để chỉnh sửa là [canvas thiết kế](https://claude.ai/artifact/4AEMN85Gn4EqtG6KvfhfNt); sửa canvas xong thì xuất lại vào `docs/ui/`. Chữ trong ngoặc vuông như `[giá]` là chỗ chờ nội dung thật.
+Bản vẽ cho máy tính và điện thoại lưu trong repo ở [docs/ui/](ui/README.md): HTML mở thẳng bằng trình duyệt, kèm ảnh chụp. Bản gốc để chỉnh sửa là [canvas thiết kế](https://claude.ai/artifact/4AEMN85Gn4EqtG6KvfhfNt); sửa canvas xong thì xuất lại vào `docs/ui/`. Chữ trong ngoặc vuông như `[giá]` là chỗ chờ nội dung thật. Mỗi lần đổi giao diện, canvas được cập nhật cùng lúc với bản trong repo.
 
 | Trang | Đường dẫn | Việc |
 |---|---|---|
@@ -249,6 +249,7 @@ Bản vẽ cho máy tính và điện thoại lưu trong repo ở [docs/ui/](ui/
   - Bản đồ từng cơ sở (thêm ngày 2026-12-21): iframe Google Maps nhúng (`components/maps/google-map-embed.tsx`), ghim theo toạ độ `Branch.location`, nằm trong thẻ cơ sở ở trang chủ và trang Liên hệ. Chọn iframe vì không cần API key, thư viện hay tài khoản thanh toán; đổi lại mỗi iframe chỉ ghim một điểm, không có một bản đồ chung nhiều ghim. Nếu sau này cần bản đồ chung thì dùng Maps JavaScript API (cần key, bật thanh toán, giới hạn key theo tên miền). Đã thử Leaflet/OpenStreetMap rồi bỏ. Iframe tải từ google.com ở trình duyệt khách. Toạ độ trong mock hiện là toạ độ tạm theo quận.
   - Footer bỏ dòng địa chỉ chung, chỉ giữ số điện thoại chung. Địa chỉ từng cơ sở nằm ở khối "Các cơ sở" và trang liên hệ.
   - Trang Liên hệ (chốt bố cục 2026-12-22): khối số điện thoại chung nền xanh, ba thẻ cơ sở (bản đồ, địa chỉ, "Mở bản đồ", "Xem phòng ở …"), lời mời đặt phòng. Chưa có nút Zalo vì dữ liệu chưa có số Zalo; thêm khi có số. Đường dẫn "Xem phòng ở" do trang `app` tính, vì feature `content` không import `rooms` (quy tắc ở `.claude/rules/frontend.md`).
+  - Trang Câu hỏi thường gặp (chốt bố cục 2026-12-22, làm ở việc 2.17): câu hỏi chia ba nhóm (Đặt phòng và thanh toán; Nhận và trả phòng; Trong thời gian ở), trường `group` nằm ở mock. Máy tính có cột nhóm dính bên trái; điện thoại có dải nút nhóm cuộn ngang. Câu hỏi đầu tiên của trang mở sẵn, các câu còn lại đóng. Cuối trang là khối "Chưa thấy câu trả lời?" dẫn sang trang Liên hệ. Trang chủ vẫn hiện danh sách phẳng ba câu đầu.
   - Chưa có trang riêng cho từng cơ sở; khi cần thì thêm `/co-so/[slug]`.
 - **Thanh điều hướng dưới trên điện thoại:** Trang chủ, Phòng, Tìm phòng (nút nổi ở giữa), Câu hỏi, Liên hệ. Ẩn ở chi tiết phòng và đặt phòng, nơi thanh giá và nút đặt nằm cuối màn hình thay chỗ. Không có mục "Đơn của tôi" như Lahomes vì chưa có tài khoản khách.
 - **Đặt phòng 3 bước:** thông tin khách, xem lại, đã gửi kèm mã đơn. Lỗi "phòng vừa có người đặt" giữ nguyên thông tin đã nhập.
