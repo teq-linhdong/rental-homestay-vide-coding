@@ -22,7 +22,9 @@ export function AboutHero() {
         <h1 id="gt-tieu-de" className="mb-2 text-4xl leading-tight font-bold md:mb-3 md:text-5xl">
           Happy Home
         </h1>
-        <p className="text-base md:text-xl">[Khẩu hiệu một câu: homestay ở đâu, hợp với ai]</p>
+        <p className="text-base md:text-xl">
+          Phòng riêng ấm cúng ở Hà Nội, cho những chuyến đi ngắn ngày của bạn
+        </p>
       </div>
       <ChevronDownIcon
         aria-hidden="true"
@@ -47,13 +49,16 @@ export function AboutStory() {
           id="gt-cau-chuyen"
           className="text-2xl leading-tight font-bold md:text-4xl md:leading-tight"
         >
-          [Câu nói tinh thần của Happy Home]
+          Một nơi để dừng lại, nghỉ ngơi và thấy như ở nhà
         </h2>
         <p className="leading-7 text-muted-foreground md:text-[17px] md:leading-[1.7]">
-          [Câu chuyện: ai làm, bắt đầu từ khi nào, vì sao mở homestay]
+          Happy Home bắt đầu từ mong muốn đơn giản: có một chỗ nghỉ sạch sẽ, đủ đầy, giá rõ ràng mà
+          khách đặt trực tiếp được với chủ nhà. Từ những căn phòng đầu tiên ở Hà Nội, chúng tôi mở
+          thêm nhiều cơ sở, mỗi nơi mang một nét riêng nhưng cùng một cách chăm chút.
         </p>
         <p className="leading-7 text-muted-foreground md:text-[17px] md:leading-[1.7]">
-          [Một đoạn nữa về cách chủ nhà đón khách]
+          Với chúng tôi, mỗi vị khách là một người được đón tiếp tử tế: phòng dọn kỹ trước khi bạn
+          đến, thông tin nhận phòng gửi sẵn, và chủ nhà luôn ở đó khi bạn cần giúp đỡ.
         </p>
       </Reveal>
     </section>
@@ -95,9 +100,18 @@ export function AboutStats({
 }
 
 const values = [
-  { title: "Sạch sẽ", text: "[Cách giữ phòng sạch]" },
-  { title: "Đủ tiện nghi", text: "[Mỗi phòng có gì]" },
-  { title: "Hỗ trợ", text: "[Giờ chủ nhà trả lời]" },
+  {
+    title: "Sạch sẽ",
+    text: "Phòng được dọn và thay đồ vải sau mỗi lượt khách, kiểm tra lại trước khi đón người tiếp theo.",
+  },
+  {
+    title: "Đủ tiện nghi",
+    text: "Giường êm, điều hòa, wifi, phòng tắm riêng và những tiện nghi cần thiết, ghi rõ trên trang từng phòng.",
+  },
+  {
+    title: "Hỗ trợ",
+    text: "Chủ nhà trả lời nhanh qua điện thoại và Zalo, trước và trong suốt thời gian bạn ở.",
+  },
 ];
 
 export function AboutValues() {
@@ -144,9 +158,12 @@ export function AboutCta() {
       >
         <div className="flex max-w-[620px] flex-col gap-2">
           <h2 id="gt-moi" className="text-[22px] font-bold text-white md:text-3xl">
-            [Lời mời đặt phòng]
+            Sẵn sàng cho chuyến đi tiếp theo?
           </h2>
-          <p className="leading-relaxed">[Một câu nhắc khách chọn phòng và ngày ở]</p>
+          <p className="leading-relaxed">
+            Chọn cơ sở, chọn ngày và xem phòng còn trống. Đặt trực tiếp với chủ nhà, không qua trung
+            gian.
+          </p>
         </div>
         <Link
           href={paths.rooms}
