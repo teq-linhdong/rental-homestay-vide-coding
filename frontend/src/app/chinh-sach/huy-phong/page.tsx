@@ -87,7 +87,8 @@ export default function CancellationPolicyPage() {
               </table>
             </div>
             <p className="text-sm text-muted-foreground">
-              Đơn theo giờ: [mốc quy đổi theo giờ nhận phòng, chờ chốt].
+              Đơn theo giờ tính theo số giờ trước giờ nhận phòng: hủy trước 72 giờ hoàn 100%; từ 24
+              đến 72 giờ hoàn 50%; dưới 24 giờ không hoàn.
             </p>
           </section>
 
@@ -103,8 +104,8 @@ export default function CancellationPolicyPage() {
           <div id="muc-cho">
             <ContentSection title="Đơn chờ xác nhận">
               <p>
-                Đơn chưa được chủ nhà xác nhận có thể hủy miễn phí. [Thời gian giữ chỗ và cách hủy
-                chờ chốt.]
+                Đơn chưa được chủ nhà xác nhận có thể hủy miễn phí cho đến khi chủ nhà xác nhận.
+                Chúng tôi không thu tiền cọc, nên hủy không mất tiền cọc.
               </p>
             </ContentSection>
           </div>
