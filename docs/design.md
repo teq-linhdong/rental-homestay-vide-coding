@@ -251,6 +251,8 @@ Bản vẽ cho máy tính và điện thoại lưu trong repo ở [docs/ui/](ui/
   - Chưa có trang riêng cho từng cơ sở; khi cần thì thêm `/co-so/[slug]`.
 - **Thanh điều hướng dưới trên điện thoại:** Trang chủ, Phòng, Tìm phòng (nút nổi ở giữa), Câu hỏi, Liên hệ. Ẩn ở chi tiết phòng và đặt phòng, nơi thanh giá và nút đặt nằm cuối màn hình thay chỗ. Không có mục "Đơn của tôi" như Lahomes vì chưa có tài khoản khách.
 - **Đặt phòng 3 bước:** thông tin khách, xem lại, đã gửi kèm mã đơn. Lỗi "phòng vừa có người đặt" giữ nguyên thông tin đã nhập.
+  - Quyết định ngày 2026-12-22: **email bắt buộc** (kênh gửi xác nhận và đổi trạng thái đơn, xem việc 3.9; khách chưa có tài khoản nên không tra cứu đơn được ở nơi khác). Trang đã gửi ghi chủ nhà gọi xác nhận trong **1 giờ**; con số này khác với thời gian giữ chỗ đơn chờ duyệt (câu hỏi mở, đề xuất 12 giờ). Khi gửi lỗi, thông báo hiện hotline `site.contact.phone` để khách gọi trực tiếp (số thật chưa có, hiện "đang cập nhật").
+  - Chưa quyết, làm sau: nội dung chính sách cọc, hủy và hiển thị trên trang đã gửi; cách khách biết đơn bị từ chối hoặc hết hạn; có trang tra cứu đơn bằng mã hay không. Chưa làm: cuộn tới ô lỗi đầu tiên khi bấm tiếp tục; xử lý link `/dat-phong` cũ hết hiệu lực.
 
 ### Theme (duyệt ngày 2026-12-18, đổi theo tông Lahomes cùng ngày)
 
