@@ -18,7 +18,7 @@ export function BookingSent({ code }: { code: string }) {
         <p className="text-3xl font-bold tracking-wider">{code}</p>
         <CopyCodeButton code={code} />
         <p className="text-muted-foreground">
-          Chủ nhà sẽ gọi xác nhận trong [thời gian]. Lưu mã này để hỏi về đơn.
+          Chủ nhà sẽ gọi xác nhận trong 1 giờ. Lưu mã này để hỏi về đơn.
         </p>
       </div>
       <Link href={paths.home} className={buttonVariants({ variant: "outline", size: "lg" })}>

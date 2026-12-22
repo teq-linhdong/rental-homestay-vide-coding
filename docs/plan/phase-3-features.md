@@ -86,7 +86,7 @@ Nhãn **[GĐ]** là giả định chưa được chốt, xem [bảng giả đị
   *Xong khi:* đổi giá không làm thay đổi đơn cũ; chỉ nhận đúng loại và dung lượng ảnh cho phép.
 
 - [ ] **3.9 Thông báo** *(cần 3.5)*
-  - Email cho admin khi có đơn mới, cho khách khi trạng thái đổi
+  - Email cho admin khi có đơn mới, cho khách khi trạng thái đổi (email của khách là bắt buộc từ 2026-12-22, nên đây là kênh chính; cần quyết thêm cách báo đơn bị từ chối hoặc hết hạn)
   - Thông báo được ghi cùng lúc với đơn rồi gửi sau, nên dịch vụ email lỗi không làm mất đơn
   - Zalo làm sau, vì cần tài khoản Official Account
 

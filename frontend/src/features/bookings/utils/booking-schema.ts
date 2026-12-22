@@ -13,7 +13,15 @@ export const bookingFormSchema = z.object({
     .string()
     .transform((value) => value.replace(/[\s.-]/g, ""))
     .pipe(z.string().regex(PHONE_PATTERN, "Số điện thoại cần đủ 10 chữ số, bắt đầu bằng 0")),
-  email: z.union([z.literal(""), z.email("Email chưa đúng định dạng")]),
+  email: z
+    .string()
+    .trim()
+    .pipe(
+      z.email({
+        error: (issue) =>
+          issue.input === "" ? "Nhập email để nhận xác nhận đơn" : "Email chưa đúng định dạng",
+      }),
+    ),
   notes: z.string().trim().max(500, "Ghi chú tối đa 500 ký tự"),
   hasAcceptedPolicy: z
     .boolean()

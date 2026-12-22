@@ -13,6 +13,7 @@ import { Field, FieldError, FieldLabel } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { paths } from "@/config/paths";
+import { site } from "@/config/site";
 import { createBooking } from "@/features/bookings/api/create-booking";
 import { BookingStepper } from "@/features/bookings/components/booking-stepper";
 import {
@@ -44,6 +45,7 @@ export function BookingFlow({
   ...summary
 }: BookingFlowProps) {
   const router = useRouter();
+  const hotline = site.contact.phone;
   const [values, setValues] = useState<BookingFormValues | null>(null);
   const [step, setStep] = useState<1 | 2>(1);
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -79,7 +81,7 @@ export function BookingFlow({
         guest: {
           name: values.name,
           phone: values.phone,
-          email: values.email === "" ? null : values.email,
+          email: values.email,
           notes: values.notes === "" ? null : values.notes,
         },
         idempotencyKey,
@@ -141,7 +143,15 @@ export function BookingFlow({
               role="alert"
               className="rounded-xl border border-destructive/40 bg-card p-4 text-destructive"
             >
-              Chưa gửi được yêu cầu. Vui lòng thử lại sau ít phút.
+              Chưa gửi được yêu cầu. Vui lòng thử lại sau ít phút hoặc liên hệ hotline{" "}
+              {hotline ? (
+                <a href={`tel:${hotline}`} className="font-semibold underline">
+                  {hotline}
+                </a>
+              ) : (
+                "(đang cập nhật)"
+              )}
+              .
             </p>
           )}
 
@@ -180,7 +190,7 @@ export function BookingFlow({
                 )}
               </Field>
               <Field data-invalid={errors.email ? true : undefined} className="gap-1.5">
-                <FieldLabel htmlFor="dat-phong-email">Email (không bắt buộc)</FieldLabel>
+                <FieldLabel htmlFor="dat-phong-email">Email</FieldLabel>
                 <Input
                   id="dat-phong-email"
                   type="email"
@@ -257,9 +267,7 @@ export function BookingFlow({
                 <dl className="divide-y rounded-xl border bg-card">
                   <ReviewRow label="Họ và tên" value={values.name} onEdit={() => setStep(1)} />
                   <ReviewRow label="Số điện thoại" value={values.phone} onEdit={() => setStep(1)} />
-                  {values.email !== "" && (
-                    <ReviewRow label="Email" value={values.email} onEdit={() => setStep(1)} />
-                  )}
+                  <ReviewRow label="Email" value={values.email} onEdit={() => setStep(1)} />
                   {values.notes !== "" && (
                     <ReviewRow label="Ghi chú" value={values.notes} onEdit={() => setStep(1)} />
                   )}

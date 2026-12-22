@@ -35,6 +35,7 @@ async function renderAtReview(stay: BookingStay = nightStay) {
   );
   await user.type(screen.getByLabelText("Họ và tên"), "Nguyễn Văn A");
   await user.type(screen.getByLabelText("Số điện thoại"), "0912345678");
+  await user.type(screen.getByLabelText("Email"), "khach@example.com");
   await user.click(screen.getByRole("checkbox", { name: /Tôi đã đọc nội quy/ }));
   await user.click(screen.getByRole("button", { name: "Tiếp tục: xem lại" }));
   return user;
