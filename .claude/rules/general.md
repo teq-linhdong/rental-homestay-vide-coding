@@ -28,4 +28,5 @@ Lý do của các quyết định nằm ở `docs/design.md`. Nếu yêu cầu m
 - Commit theo Conventional Commits: `feat(booking): ...`, `fix(room): ...`.
 - Xong mỗi bước (một mã việc trong `docs/plan/`, hoặc một yêu cầu thay đổi riêng) thì tạo ngay một commit, sau khi `make check` đạt. Không gộp nhiều bước vào một commit, không để dồn thay đổi chưa commit sang bước sau.
 - Cùng commit đó cập nhật docs liên quan: trạng thái việc trong `docs/plan/`, quyết định mới trong `docs/design.md`, và `.claude/rules/` hay skill nếu quy ước đổi.
+- Mỗi lần đổi giao diện (bản vẽ trong `docs/ui/` hoặc code trang) thì cập nhật cả `docs/ui/README.md` và mục 11 của `docs/design.md` trong cùng commit, để hai nơi nói cùng một điều.
 - Không push thẳng lên `main`.
