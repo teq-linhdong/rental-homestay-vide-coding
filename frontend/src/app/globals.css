@@ -75,3 +75,75 @@
     @apply bg-background font-sans text-foreground antialiased;
   }
 }
+
+/* Chuyển động trang Giới thiệu (việc 2.15). Tắt hết khi khách bật giảm chuyển động. */
+@keyframes kenburns {
+  from {
+    transform: scale(1);
+  }
+  to {
+    transform: scale(1.08);
+  }
+}
+
+@keyframes rise-in {
+  from {
+    opacity: 0;
+    transform: translateY(24px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes bob {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(6px);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .animate-kenburns {
+    animation: kenburns 14s ease-out forwards;
+  }
+  .animate-rise-in {
+    animation: rise-in 0.9s cubic-bezier(0.2, 0.7, 0.2, 1) 0.15s both;
+  }
+  .animate-bob {
+    animation: bob 1.8s ease-in-out infinite;
+  }
+
+  [data-reveal] {
+    transition:
+      opacity 0.7s cubic-bezier(0.2, 0.7, 0.2, 1),
+      transform 0.7s cubic-bezier(0.2, 0.7, 0.2, 1);
+  }
+  [data-reveal="hidden"] {
+    opacity: 0;
+    transform: translateY(28px);
+  }
+  [data-reveal="hidden"][data-reveal-from="left"] {
+    transform: translateX(-40px);
+  }
+  [data-reveal="hidden"][data-reveal-from="right"] {
+    transform: translateX(40px);
+  }
+  [data-reveal="hidden"][data-reveal-from="zoom"] {
+    transform: scale(0.96);
+  }
+  [data-reveal="shown"] {
+    opacity: 1;
+    transform: none;
+  }
+  [data-reveal] .reveal-line {
+    transition: transform 0.6s ease 0.35s;
+  }
+  [data-reveal="hidden"] .reveal-line {
+    transform: scaleX(0);
+  }
+}

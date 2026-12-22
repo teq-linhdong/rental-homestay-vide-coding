@@ -1,37 +1,41 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 
-import { buttonVariants } from "@/components/ui/button";
-import { paths } from "@/config/paths";
-import { ContentPage, ContentSection } from "@/features/content/components/content-page";
+import { PageContainer } from "@/components/layouts/page-container";
+import {
+  AboutCta,
+  AboutHero,
+  AboutStats,
+  AboutStory,
+  AboutValues,
+} from "@/features/content/components/about-sections";
+import { getAllRoomSlugs, getBranches } from "@/features/rooms/api/get-rooms";
+import { BranchList } from "@/features/rooms/components/branch-list";
 
 export const metadata: Metadata = {
   title: "Giới thiệu",
   description: "Happy Home: phòng riêng sạch sẽ, đủ tiện nghi cho chuyến đi ngắn ngày.",
 };
 
-export default function AboutPage() {
+/** Năm thành lập do chủ nhà cung cấp; chưa có thì hiện chỗ chờ. */
+const FOUNDED_YEAR = "[Năm]";
+
+export default async function AboutPage() {
+  const [branches, roomSlugs] = await Promise.all([getBranches(), getAllRoomSlugs()]);
+
   return (
-    <ContentPage
-      title="Giới thiệu"
-      intro="Happy Home cho thuê phòng riêng sạch sẽ, đủ tiện nghi cho chuyến đi ngắn ngày."
-      isDraft
-    >
-      <ContentSection title="Về chúng tôi">
-        <p>[Câu chuyện của Happy Home: ai làm, bắt đầu từ khi nào, vì sao]</p>
-      </ContentSection>
-      <ContentSection title="Điều chúng tôi chú trọng">
-        <ul className="list-disc pl-5">
-          <li>[Sạch sẽ: cách giữ phòng sạch]</li>
-          <li>[Đủ tiện nghi: có gì trong mỗi phòng]</li>
-          <li>[Hỗ trợ: giờ chủ nhà trả lời]</li>
-        </ul>
-      </ContentSection>
-      <div>
-        <Link href={paths.rooms} className={buttonVariants({ size: "lg" })}>
-          Xem phòng
-        </Link>
-      </div>
-    </ContentPage>
+    <>
+      <AboutHero />
+      <PageContainer className="items-stretch gap-14 pt-10 md:gap-[88px] md:pt-[88px]">
+        <AboutStory />
+        <AboutStats
+          foundedYear={FOUNDED_YEAR}
+          branchCount={branches.length}
+          roomCount={roomSlugs.length}
+        />
+        <AboutValues />
+        <BranchList headingId="gt-co-so" />
+        <AboutCta />
+      </PageContainer>
+    </>
   );
 }
