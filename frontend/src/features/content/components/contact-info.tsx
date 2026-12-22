@@ -23,28 +23,37 @@ export function ContactPhone({ phone }: { phone: string | null }) {
   return (
     <section
       aria-labelledby="lien-he-dien-thoai"
-      className="flex flex-col gap-5 rounded-2xl bg-primary-deep p-6 text-primary-deep-foreground md:flex-row md:items-center md:justify-between md:gap-8 md:p-10"
+      className="flex flex-col gap-4 rounded-2xl bg-primary-deep px-5 py-6 text-primary-deep-foreground md:flex-row md:items-center md:justify-between md:gap-8 md:rounded-[20px] md:px-12 md:py-10"
     >
-      <div className="flex flex-col gap-2">
+      <div className="flex flex-col gap-1.5">
         <h2
           id="lien-he-dien-thoai"
-          className="text-sm font-semibold tracking-wide text-primary-deep-foreground/80 uppercase"
+          className="text-[13px] font-semibold tracking-[0.04em] text-primary-deep-foreground/80 uppercase md:text-base"
         >
           Số điện thoại chung
         </h2>
         {phone ? (
-          <p className="text-3xl font-bold tracking-tight text-white md:text-5xl">{phone}</p>
+          <p className="text-[30px] leading-[1.15] font-bold tracking-tight text-white md:text-[40px] md:leading-[1.1]">
+            {phone}
+          </p>
         ) : (
-          <p className="text-2xl font-bold text-white">Đang cập nhật</p>
+          <p className="text-[30px] leading-[1.15] font-bold tracking-tight text-white md:text-[40px] md:leading-[1.1]">
+            Đang cập nhật
+          </p>
         )}
-        <p className="text-sm text-primary-deep-foreground/80">[Giờ chủ nhà trả lời điện thoại]</p>
+        <p className="text-[13px] text-primary-deep-foreground/85 md:text-[15px]">
+          [Giờ chủ nhà trả lời điện thoại]
+        </p>
       </div>
       {phone && (
         <a
           href={`tel:${phone}`}
-          className={buttonVariants({ size: "lg", className: "self-start md:self-auto md:px-6" })}
+          className={buttonVariants({
+            size: "lg",
+            className: "h-12 w-full rounded-[10px] px-4 text-base md:w-auto md:px-6",
+          })}
         >
-          <PhoneIcon aria-hidden="true" />
+          <PhoneIcon aria-hidden="true" className="size-[18px]" />
           Gọi ngay
         </a>
       )}
