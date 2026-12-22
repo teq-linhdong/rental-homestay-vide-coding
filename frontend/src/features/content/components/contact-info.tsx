@@ -1,9 +1,12 @@
 import { MapPinIcon, PhoneIcon } from "lucide-react";
+import Link from "next/link";
 
 import { GoogleMapEmbed } from "@/components/maps/google-map-embed";
-import { Button } from "@/components/ui/button";
+import { Reveal, RevealLine } from "@/components/motion/reveal";
+import { Button, buttonVariants } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { ImagePlaceholder } from "@/components/ui/image-placeholder";
+import { paths } from "@/config/paths";
 
 type ContactBranch = {
   slug: string;
@@ -11,59 +14,82 @@ type ContactBranch = {
   address: string;
   mapUrl: string | null;
   location: { lat: number; lng: number } | null;
+  /** Đường dẫn sang danh sách phòng của cơ sở, do trang `app` tính sẵn. */
+  roomsHref: string;
 };
 
-/** Số điện thoại chung và địa chỉ, bản đồ từng cơ sở. Thiếu số liệu thì ghi "Đang cập nhật". */
-export function ContactInfo({
-  phone,
-  branches,
-}: {
-  phone: string | null;
-  branches: ContactBranch[];
-}) {
+/** Số điện thoại chung trong một khối nền xanh. Chưa có số thì ghi "Đang cập nhật", không hiện nút gọi. */
+export function ContactPhone({ phone }: { phone: string | null }) {
   return (
-    <div className="flex flex-col gap-8">
-      <section aria-labelledby="lien-he-dien-thoai" className="flex flex-col gap-2">
-        <h2 id="lien-he-dien-thoai" className="text-xl font-bold tracking-tight">
-          Điện thoại
+    <section
+      aria-labelledby="lien-he-dien-thoai"
+      className="flex flex-col gap-5 rounded-2xl bg-primary-deep p-6 text-primary-deep-foreground md:flex-row md:items-center md:justify-between md:gap-8 md:p-10"
+    >
+      <div className="flex flex-col gap-2">
+        <h2
+          id="lien-he-dien-thoai"
+          className="text-sm font-semibold tracking-wide text-primary-deep-foreground/80 uppercase"
+        >
+          Số điện thoại chung
         </h2>
-        <p className="flex items-center gap-2">
-          <PhoneIcon aria-hidden="true" className="size-4 text-primary-deep" />
-          {phone ? (
-            <a href={`tel:${phone}`} className="font-semibold text-primary-deep underline">
-              {phone}
-            </a>
-          ) : (
-            <span className="text-muted-foreground">Đang cập nhật</span>
-          )}
+        {phone ? (
+          <p className="text-3xl font-bold tracking-tight text-white md:text-5xl">{phone}</p>
+        ) : (
+          <p className="text-2xl font-bold text-white">Đang cập nhật</p>
+        )}
+        <p className="text-sm text-primary-deep-foreground/80">[Giờ chủ nhà trả lời điện thoại]</p>
+      </div>
+      {phone && (
+        <a
+          href={`tel:${phone}`}
+          className={buttonVariants({ size: "lg", className: "self-start md:self-auto md:px-6" })}
+        >
+          <PhoneIcon aria-hidden="true" />
+          Gọi ngay
+        </a>
+      )}
+    </section>
+  );
+}
+
+/** Các cơ sở: bản đồ một bên, địa chỉ và nút một bên (máy tính); xếp dọc trên điện thoại. */
+export function ContactBranches({ branches }: { branches: ContactBranch[] }) {
+  return (
+    <section aria-labelledby="lien-he-co-so" className="flex flex-col gap-5 md:gap-6">
+      <div className="flex flex-col gap-3">
+        <RevealLine />
+        <h2 id="lien-he-co-so" className="text-2xl font-bold tracking-tight md:text-3xl">
+          Các cơ sở
+        </h2>
+        <p className="text-muted-foreground">
+          Mỗi cơ sở có bản đồ riêng. Chọn nơi gần chỗ bạn cần đến.
         </p>
-      </section>
-      <section aria-labelledby="lien-he-co-so" className="flex flex-col gap-4">
-        <h2 id="lien-he-co-so" className="text-xl font-bold tracking-tight">
-          Địa chỉ các cơ sở
-        </h2>
-        <ul className="grid gap-4 sm:grid-cols-2">
-          {branches.map((branch) => (
-            <li key={branch.slug}>
-              <Card className="h-full gap-0 overflow-hidden py-0 shadow-none">
+      </div>
+      <ul className="flex flex-col gap-4 md:gap-6">
+        {branches.map((branch, index) => (
+          <Reveal key={branch.slug} as="li" from="left" delay={index * 120}>
+            <Card className="gap-0 overflow-hidden py-0 shadow-none md:grid md:grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)]">
+              <div className="aspect-[16/9] md:aspect-auto md:min-h-72">
                 {branch.location ? (
                   <GoogleMapEmbed
                     lat={branch.location.lat}
                     lng={branch.location.lng}
                     title={`Bản đồ cơ sở ${branch.name}`}
-                    className="aspect-[16/9]"
+                    className="h-full min-h-full"
                   />
                 ) : (
-                  <ImagePlaceholder label="Bản đồ" className="aspect-[16/9]" />
+                  <ImagePlaceholder label="Bản đồ" className="h-full" />
                 )}
-                <div className="flex flex-1 flex-col gap-3 p-4">
-                  <h3 className="text-lg font-semibold">Cơ sở {branch.name}</h3>
-                  <p className="flex gap-1.5 text-sm text-muted-foreground">
-                    <MapPinIcon aria-hidden="true" className="mt-0.5 size-4 shrink-0" />
-                    {branch.address}
-                  </p>
+              </div>
+              <div className="flex flex-col gap-3 p-4 md:justify-center md:gap-4 md:p-8">
+                <h3 className="text-lg font-semibold md:text-2xl">Cơ sở {branch.name}</h3>
+                <p className="flex gap-1.5 text-sm leading-6 text-muted-foreground md:text-base">
+                  <MapPinIcon aria-hidden="true" className="mt-1 size-4 shrink-0" />
+                  {branch.address}
+                </p>
+                <div className="mt-1 flex flex-wrap gap-2 md:mt-2">
                   {branch.mapUrl ? (
-                    <Button asChild size="sm" variant="outline" className="self-start">
+                    <Button asChild size="sm" variant="outline">
                       <a href={branch.mapUrl} target="_blank" rel="noopener noreferrer">
                         Mở bản đồ
                       </a>
@@ -71,12 +97,39 @@ export function ContactInfo({
                   ) : (
                     <p className="text-sm text-muted-foreground">Bản đồ đang cập nhật.</p>
                   )}
+                  <Link href={branch.roomsHref} className={buttonVariants({ size: "sm" })}>
+                    Xem phòng ở {branch.name}
+                  </Link>
                 </div>
-              </Card>
-            </li>
-          ))}
-        </ul>
-      </section>
-    </div>
+              </div>
+            </Card>
+          </Reveal>
+        ))}
+      </ul>
+    </section>
+  );
+}
+
+/** Lời mời đặt phòng ở cuối trang liên hệ. */
+export function ContactCta() {
+  return (
+    <section aria-labelledby="lien-he-moi">
+      <Reveal
+        from="zoom"
+        className="flex flex-col gap-4 rounded-[20px] border border-border bg-card p-6 md:flex-row md:items-center md:justify-between md:gap-8 md:p-10"
+      >
+        <div className="flex max-w-[620px] flex-col gap-2">
+          <h2 id="lien-he-moi" className="text-[22px] font-bold md:text-3xl">
+            Muốn đặt phòng luôn?
+          </h2>
+          <p className="leading-relaxed text-muted-foreground">
+            Chọn phòng và ngày ở, gửi yêu cầu ngay trên web. Chủ nhà sẽ gọi xác nhận.
+          </p>
+        </div>
+        <Link href={paths.rooms} className={buttonVariants({ size: "lg", className: "md:px-6" })}>
+          Xem phòng
+        </Link>
+      </Reveal>
+    </section>
   );
 }
