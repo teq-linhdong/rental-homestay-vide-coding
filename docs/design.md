@@ -219,7 +219,7 @@ Phòng cho thuê theo đêm (mặc định, như cũ) và thêm thuê theo giờ
 
 ### Bố cục (việc 2.2, duyệt ngày 2026-12-18)
 
-Bản vẽ cho máy tính và điện thoại lưu trong repo ở [docs/ui/](ui/README.md): HTML mở thẳng bằng trình duyệt, kèm ảnh chụp. Bản gốc để chỉnh sửa là [canvas thiết kế](https://claude.ai/artifact/4AEMN85Gn4EqtG6KvfhfNt); sửa canvas xong thì xuất lại vào `docs/ui/`. Chữ trong ngoặc vuông như `[giá]` là chỗ chờ nội dung thật.
+Bản vẽ cho máy tính và điện thoại lưu trong repo ở [docs/ui/](ui/README.md): HTML mở thẳng bằng trình duyệt, kèm ảnh chụp. Bản gốc để chỉnh sửa là [canvas thiết kế](https://claude.ai/artifact/4AEMN85Gn4EqtG6KvfhfNt); sửa canvas xong thì xuất lại vào `docs/ui/`. Chữ trong ngoặc vuông như `[giá]` là chỗ chờ nội dung thật. Mỗi lần đổi giao diện, canvas được cập nhật cùng lúc với bản trong repo.
 
 | Trang | Đường dẫn | Việc |
 |---|---|---|
