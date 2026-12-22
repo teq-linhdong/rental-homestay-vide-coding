@@ -190,3 +190,6 @@ export const mockBookedNightOffsets = [4, 5, 11] as const;
  * Đơn đêm kín (`mockBookedNightOffsets`) tự chiếm giờ từ lúc nhận phòng tới lúc trả phòng hôm sau.
  */
 export const mockBookedHourSlots = [{ dayOffset: 2, startHour: 10, hours: 3 }] as const;
+
+/** Phòng giả lập "đã kín": kín từ hôm nay tới hết một năm, nên ngày nào khách chọn cũng không đặt được. */
+export const mockFullyBookedNightOffsets = Array.from({ length: 366 }, (_, offset) => offset);

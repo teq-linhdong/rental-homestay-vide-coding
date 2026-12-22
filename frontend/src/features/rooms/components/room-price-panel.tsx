@@ -14,6 +14,7 @@ import {
 } from "@/components/ui/select";
 import { useRoomBooking } from "@/features/rooms/components/room-booking-provider";
 import { RoomStayKindToggle } from "@/features/rooms/components/room-stay-kind-toggle";
+import { RoomUnavailableNotice } from "@/features/rooms/components/room-unavailable-notice";
 import { formatDate, formatHourRange, formatVnd } from "@/utils/format";
 
 /** Khung giá dính bên phải trên máy tính. Điện thoại dùng `RoomMobileBookingBar`. */
@@ -31,12 +32,14 @@ export function RoomPricePanel() {
     hourlyPriceFrom,
     hourly,
     bookingHref,
+    unavailable,
   } = useRoomBooking();
   const guestOptions = Array.from({ length: maxGuests }, (_, index) => index + 1);
 
   return (
     <Card className="gap-4 p-5">
-      <RoomStayKindToggle className="w-full" />
+      {unavailable && <RoomUnavailableNotice unavailable={unavailable} />}
+      <RoomStayKindToggle className="w-full" disabled={unavailable !== null} />
       <p className="text-sm text-muted-foreground">
         Từ{" "}
         <strong className="text-2xl font-bold text-foreground">
@@ -75,7 +78,11 @@ export function RoomPricePanel() {
       </dl>
       <Field className="gap-1.5">
         <FieldLabel htmlFor="chi-tiet-khach">Số khách</FieldLabel>
-        <Select value={String(guests)} onValueChange={(value) => onGuestsChange(Number(value))}>
+        <Select
+          disabled={unavailable !== null}
+          value={String(guests)}
+          onValueChange={(value) => onGuestsChange(Number(value))}
+        >
           <SelectTrigger id="chi-tiet-khach">
             <SelectValue />
           </SelectTrigger>
@@ -94,7 +101,11 @@ export function RoomPricePanel() {
           <strong className="text-xl font-bold">{formatVnd(total)}</strong>
         </p>
       )}
-      {total === null ? (
+      {unavailable ? (
+        <Button size="lg" disabled>
+          Phòng đã kín trong ngày bạn chọn
+        </Button>
+      ) : total === null ? (
         <Button size="lg" disabled>
           {kind === "hour" ? "Chọn ngày và giờ để đặt phòng" : "Chọn ngày để đặt phòng"}
         </Button>

@@ -12,7 +12,12 @@ import { RoomGallery } from "@/features/rooms/components/room-gallery";
 import { RoomMobileBookingBar } from "@/features/rooms/components/room-mobile-booking-bar";
 import { RoomPricePanel } from "@/features/rooms/components/room-price-panel";
 import type { RoomDetail as RoomDetailData } from "@/features/rooms/types/room";
-import { DEFAULT_GUESTS, type RoomSearch } from "@/features/rooms/utils/room-search";
+import {
+  DEFAULT_GUESTS,
+  describeStay,
+  toRoomListQuery,
+  type RoomSearch,
+} from "@/features/rooms/utils/room-search";
 import { isRangeFree } from "@/utils/availability";
 import { formatHour, formatVnd } from "@/utils/format";
 import { isSlotAllowed } from "@/utils/hourly";
@@ -51,6 +56,20 @@ export async function RoomDetail({ room, search }: { room: RoomDetailData; searc
     isRangeFree(search.checkIn, search.checkOut, booked);
   const hasValidSlot =
     search.hourly !== undefined && isSlotAllowed(search.hourly, room.hourly, room.bookedHours);
+  const isStayBooked =
+    (search.kind !== "hour" &&
+      search.checkIn !== undefined &&
+      search.checkOut !== undefined &&
+      !hasValidDates) ||
+    (search.kind === "hour" && search.hourly !== undefined && !hasValidSlot);
+  const stay = describeStay(search);
+  const unavailable =
+    isStayBooked && stay !== undefined
+      ? {
+          stay,
+          alternativesHref: `${paths.rooms}?${toRoomListQuery({ ...search, branch: undefined })}`,
+        }
+      : null;
   const defaultGuests = Math.min(search.guests ?? DEFAULT_GUESTS, room.maxGuests);
 
   return (
@@ -64,6 +83,7 @@ export async function RoomDetail({ room, search }: { room: RoomDetailData; searc
       defaultSlot={hasValidSlot ? search.hourly : undefined}
       maxGuests={room.maxGuests}
       bookedNights={room.bookedNights}
+      unavailable={unavailable}
       defaultRange={
         hasValidDates
           ? { from: search.checkIn, to: search.checkOut }

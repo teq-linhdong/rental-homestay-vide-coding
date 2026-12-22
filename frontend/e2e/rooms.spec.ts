@@ -97,6 +97,24 @@ test("chi tiết phòng giữ ngày từ URL, hiện tổng tiền và dẫn san
   );
 });
 
+test("phòng đã kín trong ngày khách chọn: báo đã kín, khóa lịch và không cho đặt", async ({
+  page,
+}) => {
+  const day = (offset: number) =>
+    new Date(Date.now() + offset * 86_400_000).toISOString().slice(0, 10);
+  await page.goto(`/phong/phong-cua-so?nhan=${day(10)}&tra=${day(12)}&khach=2`);
+
+  await expect(page.getByText("Phòng đã kín trong ngày bạn chọn").first()).toBeVisible();
+  await expect(page.locator('a[href^="/dat-phong?phong="]')).toHaveCount(0);
+  await expect(
+    page
+      .getByRole("button", { name: "Đặt phòng" })
+      .or(page.getByRole("button", { name: "Phòng đã kín trong ngày bạn chọn" }))
+      .locator("visible=true")
+      .first(),
+  ).toBeDisabled();
+});
+
 test("slug không có thì báo không tìm thấy", async ({ page }) => {
   await page.goto("/phong/khong-co");
   await expect(page.getByRole("heading", { name: "Không tìm thấy trang" })).toBeVisible();

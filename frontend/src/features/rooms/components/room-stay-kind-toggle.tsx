@@ -9,7 +9,13 @@ const options = [
 ] as const;
 
 /** Nút đổi giữa thuê theo đêm và theo giờ ở trang chi tiết phòng. */
-export function RoomStayKindToggle({ className }: { className?: string }) {
+export function RoomStayKindToggle({
+  className,
+  disabled = false,
+}: {
+  className?: string;
+  disabled?: boolean;
+}) {
   const { kind, onKindChange } = useRoomBooking();
   return (
     <StayKindToggle
@@ -17,6 +23,7 @@ export function RoomStayKindToggle({ className }: { className?: string }) {
       value={kind}
       options={options}
       onChange={onKindChange}
+      disabled={disabled}
       {...(className === undefined ? {} : { className })}
     />
   );
