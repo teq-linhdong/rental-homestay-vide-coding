@@ -30,3 +30,4 @@ Lý do của các quyết định nằm ở `docs/design.md`. Nếu yêu cầu m
 - Cùng commit đó cập nhật docs liên quan: trạng thái việc trong `docs/plan/`, quyết định mới trong `docs/design.md`, và `.claude/rules/` hay skill nếu quy ước đổi.
 - Mỗi lần đổi giao diện (bản vẽ trong `docs/ui/` hoặc code trang) thì cập nhật cả `docs/ui/README.md`, mục 11 của `docs/design.md` và canvas thiết kế trên Claude (artifact "Happy Home – bố cục giao diện (2.2)") trong cùng lần làm việc, để các nơi nói cùng một điều. Canvas cập nhật artboard tương ứng, thêm artboard nếu trang mới.
 - Không push thẳng lên `main`.
+- Tên nhánh: bắt đầu bằng một tiền tố `feat`, `fix`, `doc`, `chore`, `update` hoặc `refactor`, rồi `/`, rồi mô tả bằng tiếng Anh viết thường, nối bằng dấu gạch ngang. Ví dụ: `feat/room-list-filter`, `fix/booking-date-range`, `doc/branch-naming-rule`.
