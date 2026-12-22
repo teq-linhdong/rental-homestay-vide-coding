@@ -88,3 +88,34 @@ test("chi tiết phòng có canonical không kèm ngày và dữ liệu có cấ
   });
   await expect(page.locator('meta[name="robots"]')).toHaveAttribute("content", /noindex/);
 });
+
+test.describe("chính sách hủy phòng", () => {
+  test("bảng mốc hoàn tiền ghi đúng ba mức", async ({ page }) => {
+    await page.goto("/chinh-sach/huy-phong");
+    const rows = page.getByRole("table").getByRole("row");
+    await expect(rows).toHaveCount(4);
+    await expect(rows.nth(1)).toContainText("Trước 3 ngày nhận phòng");
+    await expect(rows.nth(1)).toContainText("100%");
+    await expect(rows.nth(2)).toContainText("Từ 1 đến 2 ngày trước khi nhận phòng");
+    await expect(rows.nth(2)).toContainText("50%");
+    await expect(rows.nth(3)).toContainText("Không hoàn");
+  });
+
+  test("mục lục trên máy tính dẫn tới đúng mục", async ({ page }) => {
+    await page.setViewportSize({ width: 1280, height: 900 });
+    await page.goto("/chinh-sach/huy-phong");
+    await page
+      .getByRole("navigation", { name: "Trong trang" })
+      .getByRole("link", { name: "Đổi ngày" })
+      .click();
+    await expect(page).toHaveURL(/#muc-doi$/);
+    await expect(page.getByRole("heading", { name: "Đổi ngày" })).toBeInViewport();
+  });
+
+  test("khối cuối trang dẫn sang trang liên hệ", async ({ page }) => {
+    await page.goto("/chinh-sach/huy-phong");
+    await page.getByRole("link", { name: "Xem liên hệ" }).click();
+    await expect(page).toHaveURL(/\/lien-he$/);
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText("Liên hệ");
+  });
+});
