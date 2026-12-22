@@ -5,6 +5,7 @@ const stay = "nhan=2099-12-20&tra=2099-12-22&khach=2";
 async function fillGuest(page: Page) {
   await page.getByLabel("Họ và tên").fill("Nguyễn Văn A");
   await page.getByLabel("Số điện thoại").fill("0912 345 678");
+  await page.getByLabel("Email").fill("khach@example.com");
   await page.getByRole("checkbox", { name: /Tôi đã đọc nội quy/ }).click();
   await page.getByRole("button", { name: "Tiếp tục: xem lại" }).click();
 }
@@ -29,6 +30,7 @@ test("lỗi nhập hiện cạnh ô và chặn sang bước xem lại", async ({
 
   await expect(page.getByText("Nhập họ và tên (ít nhất 2 ký tự)")).toBeVisible();
   await expect(page.getByText(/Số điện thoại cần đủ 10 chữ số/)).toBeVisible();
+  await expect(page.getByText("Nhập email để nhận xác nhận đơn")).toBeVisible();
   await expect(page.getByText(/Cần đồng ý nội quy/)).toBeVisible();
   await expect(page.getByRole("heading", { name: "Xem lại yêu cầu" })).toHaveCount(0);
 });

@@ -4,8 +4,7 @@
 export type BookingGuest = {
   name: string;
   phone: string;
-  /** null khi khách không nhập. */
-  email: string | null;
+  email: string;
   notes: string | null;
 };
 

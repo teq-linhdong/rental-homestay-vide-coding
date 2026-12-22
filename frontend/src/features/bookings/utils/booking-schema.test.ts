@@ -5,7 +5,7 @@ import { bookingFormSchema, BOOKING_CODE_PATTERN } from "./booking-schema";
 const valid = {
   name: "  Nguyễn Văn A ",
   phone: "0912 345 678",
-  email: "",
+  email: "a@b.vn",
   notes: "",
   hasAcceptedPolicy: true,
 };
@@ -25,10 +25,12 @@ describe("bookingFormSchema", () => {
     },
   );
 
-  it("email để trống thì hợp lệ, nhập sai thì báo lỗi", () => {
-    expect(bookingFormSchema.safeParse({ ...valid, email: "" }).success).toBe(true);
+  it("bắt buộc email, để trống hoặc nhập sai thì báo lỗi", () => {
     expect(bookingFormSchema.safeParse({ ...valid, email: "a@b.vn" }).success).toBe(true);
-    expect(bookingFormSchema.safeParse({ ...valid, email: "abc" }).success).toBe(false);
+    const empty = bookingFormSchema.safeParse({ ...valid, email: " " });
+    expect(empty.error?.issues[0]?.message).toBe("Nhập email để nhận xác nhận đơn");
+    const invalid = bookingFormSchema.safeParse({ ...valid, email: "abc" });
+    expect(invalid.error?.issues[0]?.message).toBe("Email chưa đúng định dạng");
   });
 
   it("bắt buộc họ tên và đồng ý chính sách", () => {
