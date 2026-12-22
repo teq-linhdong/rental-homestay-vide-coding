@@ -1,4 +1,4 @@
-import { CheckIcon, ChevronDownIcon } from "lucide-react";
+import { BedDoubleIcon, ChevronDownIcon, HeadsetIcon, SparklesIcon } from "lucide-react";
 import Link from "next/link";
 
 import { Reveal, RevealLine } from "@/components/motion/reveal";
@@ -65,7 +65,7 @@ export function AboutStory() {
   );
 }
 
-/** Ba con số hiện thẳng, không chạy đếm. Số cơ sở và số phòng do trang truyền từ dữ liệu. */
+/** Ba con số nằm trong một dải, ngăn cách bằng vạch dọc. Con số hiện thẳng, không chạy đếm. */
 export function AboutStats({
   foundedYear,
   branchCount,
@@ -76,22 +76,24 @@ export function AboutStats({
   roomCount: number;
 }) {
   const stats = [
-    { value: foundedYear, label: "Thành lập" },
+    { value: foundedYear, label: "Năm thành lập" },
     { value: String(branchCount), label: "Cơ sở" },
     { value: String(roomCount), label: "Phòng" },
   ];
   return (
     <section aria-label="Happy Home qua các con số">
-      <ul className="grid grid-cols-3 gap-2.5 md:gap-6">
+      <ul className="grid grid-cols-3 divide-x divide-border rounded-2xl bg-primary-deep py-6 text-primary-deep-foreground md:py-10">
         {stats.map((stat, index) => (
           <Reveal
             key={stat.label}
             as="li"
             delay={index * 120}
-            className="flex flex-col items-center gap-0.5 rounded-xl border bg-card px-2 py-3.5 text-center md:items-start md:gap-1.5 md:rounded-[14px] md:p-7 md:text-left"
+            className="flex flex-col items-center gap-1 px-2 text-center md:gap-2"
           >
-            <span className="text-2xl font-bold text-primary-deep md:text-4xl">{stat.value}</span>
-            <span className="text-xs text-muted-foreground md:text-base">{stat.label}</span>
+            <span className="text-3xl font-bold tracking-tight text-white md:text-6xl">
+              {stat.value}
+            </span>
+            <span className="text-xs text-primary-deep-foreground/80 md:text-sm">{stat.label}</span>
           </Reveal>
         ))}
       </ul>
@@ -100,49 +102,47 @@ export function AboutStats({
 }
 
 const values = [
-  {
-    title: "Sạch sẽ",
-    text: "Phòng được dọn và thay đồ vải sau mỗi lượt khách, kiểm tra lại trước khi đón người tiếp theo.",
-  },
-  {
-    title: "Đủ tiện nghi",
-    text: "Giường êm, điều hòa, wifi, phòng tắm riêng và những tiện nghi cần thiết, ghi rõ trên trang từng phòng.",
-  },
-  {
-    title: "Hỗ trợ",
-    text: "Chủ nhà trả lời nhanh qua điện thoại và Zalo, trước và trong suốt thời gian bạn ở.",
-  },
+  { icon: SparklesIcon, title: "Sạch sẽ", text: "[Cách giữ phòng sạch]" },
+  { icon: BedDoubleIcon, title: "Đủ tiện nghi", text: "[Mỗi phòng có gì]" },
+  { icon: HeadsetIcon, title: "Hỗ trợ", text: "[Giờ chủ nhà trả lời]" },
 ];
 
+/** Ba điều chủ trọng xếp thành danh sách có số thứ tự và biểu tượng riêng, không lặp một khung. */
 export function AboutValues() {
   return (
-    <section aria-labelledby="gt-chu-trong" className="flex flex-col gap-4 md:gap-7">
+    <section
+      aria-labelledby="gt-chu-trong"
+      className="grid gap-6 md:grid-cols-[minmax(0,1fr)_minmax(0,1.4fr)] md:gap-16"
+    >
       <Reveal className="flex flex-col gap-2.5 md:gap-3">
         <RevealLine />
         <h2 id="gt-chu-trong" className="text-[22px] font-bold md:text-3xl">
           Điều chúng tôi chú trọng
         </h2>
       </Reveal>
-      <ul className="grid gap-3 md:grid-cols-3 md:gap-6">
-        {values.map((value, index) => (
-          <Reveal
-            key={value.title}
-            as="li"
-            from={index % 2 === 0 ? "left" : "right"}
-            delay={index * 120}
-            className="flex gap-3.5 rounded-xl border bg-card p-4 md:flex-col md:gap-2.5 md:rounded-[14px] md:p-6"
-          >
-            <span className="flex size-9 shrink-0 items-center justify-center rounded-full bg-secondary text-primary-deep md:size-10">
-              <CheckIcon aria-hidden="true" className="size-[18px] md:size-5" />
-            </span>
-            <span className="flex flex-col gap-1">
-              <strong className="font-semibold md:text-lg">{value.title}</strong>
-              <span className="text-sm leading-6 text-muted-foreground md:text-base">
-                {value.text}
+      <ul className="flex flex-col">
+        {values.map((value, index) => {
+          const Icon = value.icon;
+          return (
+            <Reveal
+              key={value.title}
+              as="li"
+              from="left"
+              delay={index * 120}
+              className="flex gap-4 border-t border-border py-5 first:border-t-0 first:pt-0 last:pb-0 md:gap-6 md:py-7"
+            >
+              <span className="flex size-11 shrink-0 items-center justify-center rounded-xl bg-primary text-primary-foreground md:size-14">
+                <Icon aria-hidden="true" className="size-5 md:size-6" />
               </span>
-            </span>
-          </Reveal>
-        ))}
+              <span className="flex flex-col gap-1">
+                <strong className="text-base font-semibold md:text-xl">{value.title}</strong>
+                <span className="leading-6 text-muted-foreground md:text-[17px] md:leading-7">
+                  {value.text}
+                </span>
+              </span>
+            </Reveal>
+          );
+        })}
       </ul>
     </section>
   );
