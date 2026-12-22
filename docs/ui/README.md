@@ -10,11 +10,13 @@ Mỗi trang là một file HTML tĩnh, mở thẳng bằng trình duyệt, khôn
 | Danh sách phòng | [HTML](rooms-desktop.html) · [ảnh](screenshots/rooms-desktop.png) | [HTML](rooms-mobile.html) · [ảnh](screenshots/rooms-mobile.png) |
 | Chi tiết phòng | [HTML](room-desktop.html) · [ảnh](screenshots/room-desktop.png) | [HTML](room-mobile.html) · [ảnh](screenshots/room-mobile.png) |
 | Đặt phòng | [HTML](booking-desktop.html) · [ảnh](screenshots/booking-desktop.png) | [HTML](booking-mobile.html) · [ảnh](screenshots/booking-mobile.png) |
+| Giới thiệu | [HTML](about-desktop.html) · [ảnh](screenshots/about-desktop.png) | [HTML](about-mobile.html) · [ảnh](screenshots/about-mobile.png) |
 | Sơ đồ trang và theme | [HTML](foundations.html) · [ảnh](screenshots/foundations.png) | |
 
 ## Lưu ý
 
 - Danh sách phòng có thanh phân trang (cập nhật 2026-12-21): tối đa 8 phòng mỗi trang trên mọi thiết bị. Bản vẽ chỉ minh họa vài thẻ phòng và thanh phân trang ở trang 2/4, không vẽ đủ 8 thẻ.
+- Trang Giới thiệu (thêm 2026-12-22) có chuyển động giữa các khối, mở file HTML và cuộn để xem: ảnh nền hero phóng chậm, mỗi khối hiện dần khi cuộn tới (trượt từ trái hoặc phải, hiện lên, phóng nhẹ), thẻ cùng hàng hiện lệch nhau 120ms, gạch xanh dưới tiêu đề vẽ dần. Con số hiện thẳng, không chạy đếm. Khách bật giảm chuyển động hoặc không có JS thì mọi khối hiện ngay. Ảnh chụp là trạng thái sau khi đã hiện hết. Khối con số là một dải xanh đậm có vạch ngăn, khối "Điều chúng tôi chú trọng" là danh sách có biểu tượng riêng từng mục (vẽ lại 2026-12-22 cho khớp code). Bố cục tham khảo cấu trúc trang giới thiệu của một homestay khác; chữ là chỗ giữ chỗ của Happy Home.
 - Đây là bản vẽ, không phải code chạy thật. Chữ trong `[ngoặc vuông]` là chỗ chờ nội dung thật. Ô xám là chỗ cho ảnh.
 - Màu trong bản vẽ viết thẳng mã hex. Code dùng biến theme trong `frontend/src/app/globals.css`. Khi đổi màu, sửa cả hai nơi và bảng màu ở design.md.
 - Bản gốc để chỉnh sửa trực quan là canvas trên Claude (link ở design.md mục 11). Sau khi sửa canvas, xuất lại các file ở đây và chụp lại ảnh.

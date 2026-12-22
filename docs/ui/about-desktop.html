@@ -1,0 +1,136 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<title>Giới thiệu, máy tính</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#F7F3EA}
+a{color:#1F4D3A}a:hover{color:#1D2A22}
+/* Chuyển động: mỗi khối hiện dần khi cuộn tới. Không có JS hoặc khi khách giảm chuyển động thì hiện ngay. */
+.js .rv{opacity:0;transform:translateY(28px);transition:opacity .7s cubic-bezier(.2,.7,.2,1) var(--d,0ms),transform .7s cubic-bezier(.2,.7,.2,1) var(--d,0ms)}
+.js .rv-l{transform:translateX(-40px)}
+.js .rv-r{transform:translateX(40px)}
+.js .rv-z{transform:scale(.96)}
+.js .rv.in{opacity:1;transform:none}
+.line{display:block;height:3px;width:56px;background:#388534;border-radius:2px;transform-origin:left}
+.js .rv .line{transform:scaleX(0);transition:transform .6s ease .35s}
+.js .rv.in .line{transform:scaleX(1)}
+@keyframes kb{from{transform:scale(1)}to{transform:scale(1.08)}}
+@keyframes up{from{opacity:0;transform:translateY(24px)}to{opacity:1;transform:none}}
+.kb{animation:kb 14s ease-out forwards}
+.hero-in{animation:up .9s cubic-bezier(.2,.7,.2,1) .15s both}
+@keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(6px)}}
+.bob{animation:bob 1.8s ease-in-out infinite}
+@media (prefers-reduced-motion:reduce){
+.js .rv,.js .rv-l,.js .rv-r,.js .rv-z{opacity:1;transform:none;transition:none}
+.js .rv .line{transform:none;transition:none}
+.kb,.hero-in,.bob{animation:none}
+}
+</style>
+<script>
+document.documentElement.classList.add("js");
+addEventListener("DOMContentLoaded",function(){
+var els=document.querySelectorAll(".rv");
+if(!("IntersectionObserver" in window)){els.forEach(function(e){e.classList.add("in")});return}
+var io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){e.target.classList.add("in");io.unobserve(e.target)}})},{threshold:.18,rootMargin:"0px 0px -6% 0px"});
+els.forEach(function(e){io.observe(e)});
+});
+</script>
+</head>
+<body>
+<div style="font-family: 'Be Vietnam Pro', system-ui, sans-serif; color: #1D2A22; background: #F7F3EA; min-height: 100%; overflow-x: hidden">
+
+<header style="background: #FFFFFF; border-bottom: 1px solid #E3DDD0; position: sticky; top: 0; z-index: 5">
+<div style="max-width: 1200px; margin: 0 auto; padding: 0 24px; height: 72px; display: flex; align-items: center; gap: 32px">
+<a href="home-desktop.html" style="display: flex; align-items: center; gap: 10px; text-decoration: none; color: #1D2A22; font-weight: 700; font-size: 20px">
+<span data-picture-slot="contain" style="width: 36px; height: 36px; border-radius: 10px; background: #E4EFE7; display: flex; align-items: center; justify-content: center; font-size: 10px; color: #1F4D3A">Logo</span>
+Happy Home</a>
+<nav aria-label="Chính" style="display: flex; gap: 28px; flex-wrap: wrap; flex: 1">
+<a href="home-desktop.html" style="text-decoration: none; color: #1D2A22">Trang chủ</a>
+<a href="rooms-desktop.html" style="text-decoration: none; color: #1D2A22">Phòng</a>
+<a href="about-desktop.html" aria-current="page" style="text-decoration: none; font-weight: 600; color: #1F4D3A">Giới thiệu</a>
+<a href="#" style="text-decoration: none; color: #1D2A22">Câu hỏi</a>
+<a href="#" style="text-decoration: none; color: #1D2A22">Liên hệ</a>
+</nav>
+<a href="rooms-desktop.html" style="background: #388534; color: #FFFFFF; text-decoration: none; font-weight: 600; padding: 12px 20px; border-radius: 10px">Đặt phòng</a>
+</div>
+</header>
+
+<section aria-labelledby="gt-tieu-de" style="position: relative; height: 480px; overflow: hidden; display: flex; align-items: center; justify-content: center; text-align: center">
+<div class="kb" data-picture-slot style="position: absolute; inset: 0; background: #BFD8C5; display: flex; align-items: flex-start; justify-content: flex-end; padding: 20px 24px; box-sizing: border-box">Ảnh lớn của homestay</div>
+<div style="position: absolute; inset: 0; background: rgba(29,42,34,0.45)"></div>
+<div class="hero-in" style="position: relative; max-width: 760px; padding: 0 24px; color: #FFFFFF">
+<h1 id="gt-tieu-de" style="margin: 0 0 12px; font-size: 52px; line-height: 1.1; font-weight: 700">Happy Home</h1>
+<p style="margin: 0; font-size: 20px; line-height: 1.5">[Khẩu hiệu một câu: homestay ở đâu, hợp với ai]</p>
+</div>
+<span class="bob" aria-hidden="true" style="position: absolute; bottom: 20px; left: 50%; margin-left: -12px; color: #FFFFFF"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m6 9 6 6 6-6"></path></svg></span>
+</section>
+
+<main>
+<section aria-labelledby="gt-cau-chuyen" style="max-width: 1200px; margin: 0 auto; padding: 88px 24px 0; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 64px; align-items: center">
+<div class="rv rv-l" data-picture-slot style="aspect-ratio: 4 / 3; border-radius: 16px; background: #D6E7DA; display: flex; align-items: center; justify-content: center; font-size: 14px">Ảnh phòng hoặc chủ nhà</div>
+<div class="rv rv-r" style="display: flex; flex-direction: column; gap: 16px; --d: 120ms">
+<span class="line"></span>
+<h2 id="gt-cau-chuyen" style="margin: 0; font-size: 34px; line-height: 1.2">[Câu nói tinh thần của Happy Home]</h2>
+<p style="margin: 0; font-size: 17px; line-height: 1.7; color: #5E6A62">[Câu chuyện: ai làm, bắt đầu từ khi nào, vì sao mở homestay]</p>
+<p style="margin: 0; font-size: 17px; line-height: 1.7; color: #5E6A62">[Một đoạn nữa về cách chủ nhà đón khách]</p>
+</div>
+</section>
+
+<section aria-label="Happy Home qua các con số" style="max-width: 1200px; margin: 0 auto; padding: 88px 24px 0">
+<ul style="list-style: none; margin: 0; padding: 40px 0; display: flex; border-radius: 16px; background: #1F4D3A"><li class="rv" style="--d: 0ms; flex: 1; display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 0 16px; text-align: center; "><span style="font-size: 60px; line-height: 1; font-weight: 700; color: #FFFFFF; letter-spacing: -0.02em">2026</span><span style="font-size: 14px; color: rgba(228,239,231,0.8)">Năm thành lập</span></li><li class="rv" style="--d: 120ms; flex: 1; display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 0 16px; text-align: center; border-left: 1px solid rgba(255,255,255,0.2)"><span style="font-size: 60px; line-height: 1; font-weight: 700; color: #FFFFFF; letter-spacing: -0.02em">3</span><span style="font-size: 14px; color: rgba(228,239,231,0.8)">Cơ sở</span></li><li class="rv" style="--d: 240ms; flex: 1; display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 0 16px; text-align: center; border-left: 1px solid rgba(255,255,255,0.2)"><span style="font-size: 60px; line-height: 1; font-weight: 700; color: #FFFFFF; letter-spacing: -0.02em">26</span><span style="font-size: 14px; color: rgba(228,239,231,0.8)">Phòng</span></li></ul>
+<p class="rv" style="margin: 12px 0 0; font-size: 13px; color: #5E6A62">Số cơ sở và số phòng lấy từ dữ liệu, không gõ cứng. Con số hiện thẳng, không chạy đếm.</p>
+</section>
+
+<section aria-labelledby="gt-chu-trong" style="max-width: 1200px; margin: 0 auto; padding: 88px 24px 0; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr); gap: 64px; align-items: start">
+<div class="rv" style="display: flex; flex-direction: column; gap: 12px"><span class="line"></span><h2 id="gt-chu-trong" style="margin: 0; font-size: 30px">Điều chúng tôi chú trọng</h2></div>
+<ul style="list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column"><li class="rv rv-l" style="--d: 0ms; display: flex; gap: 24px; align-items: flex-start; padding: 28px 0; padding-top: 0"><span style="flex: none; width: 56px; height: 56px; border-radius: 14px; background: #388534; color: #FFFFFF; display: flex; align-items: center; justify-content: center"><svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9.937 15.5A2 2 0 0 0 8.5 14.063l-6.135-1.582a.5.5 0 0 1 0-.962L8.5 9.936A2 2 0 0 0 9.937 8.5l1.582-6.135a.5.5 0 0 1 .963 0L14.063 8.5A2 2 0 0 0 15.5 9.937l6.135 1.581a.5.5 0 0 1 0 .964L15.5 14.063a2 2 0 0 0-1.437 1.437l-1.582 6.135a.5.5 0 0 1-.963 0z"></path><path d="M20 3v4"></path><path d="M22 5h-4"></path><path d="M4 17v2"></path><path d="M5 18H3"></path></svg></span><span style="display: flex; flex-direction: column; gap: 6px"><strong style="font-size: 20px">Sạch sẽ</strong><span style="color: #5E6A62; line-height: 1.7; font-size: 17px">[Cách giữ phòng sạch]</span></span></li><li class="rv rv-l" style="--d: 120ms; display: flex; gap: 24px; align-items: flex-start; padding: 28px 0; border-top: 1px solid #E3DDD0"><span style="flex: none; width: 56px; height: 56px; border-radius: 14px; background: #388534; color: #FFFFFF; display: flex; align-items: center; justify-content: center"><svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 20v-8a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v8"></path><path d="M4 10V6a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v4"></path><path d="M12 4v6"></path><path d="M2 18h20"></path></svg></span><span style="display: flex; flex-direction: column; gap: 6px"><strong style="font-size: 20px">Đủ tiện nghi</strong><span style="color: #5E6A62; line-height: 1.7; font-size: 17px">[Mỗi phòng có gì]</span></span></li><li class="rv rv-l" style="--d: 240ms; display: flex; gap: 24px; align-items: flex-start; padding: 28px 0; border-top: 1px solid #E3DDD0"><span style="flex: none; width: 56px; height: 56px; border-radius: 14px; background: #388534; color: #FFFFFF; display: flex; align-items: center; justify-content: center"><svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 14h3a2 2 0 0 1 2 2v3a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-7a9 9 0 0 1 18 0v7a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3"></path></svg></span><span style="display: flex; flex-direction: column; gap: 6px"><strong style="font-size: 20px">Hỗ trợ</strong><span style="color: #5E6A62; line-height: 1.7; font-size: 17px">[Giờ chủ nhà trả lời]</span></span></li></ul>
+</section>
+
+<section aria-labelledby="gt-co-so" style="max-width: 1200px; margin: 0 auto; padding: 88px 24px 0; display: flex; flex-direction: column; gap: 28px">
+<div class="rv" style="display: flex; flex-direction: column; gap: 12px"><span class="line"></span><h2 id="gt-co-so" style="margin: 0; font-size: 30px">Các cơ sở</h2><p style="margin: 0; color: #5E6A62">3 cơ sở, mỗi nơi nhiều phòng. Dùng chung khối "Các cơ sở" ở trang chủ.</p></div>
+<div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px">
+<article class="rv" style="--d: 0ms; background: #FFFFFF; border: 1px solid #E3DDD0; border-radius: 14px; overflow: hidden; display: flex; flex-direction: column">
+<div data-picture-slot style="width: 100%; aspect-ratio: 16 / 9; background: #D6E7DA; display: flex; align-items: center; justify-content: center; font-size: 13px">Ảnh cơ sở Hồ Tây</div>
+<div style="padding: 16px; display: flex; flex-direction: column; gap: 10px">
+<h3 style="margin: 0; font-size: 18px">Cơ sở Hồ Tây</h3>
+<p style="margin: 0; display: flex; gap: 6px; font-size: 14px; color: #5E6A62"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="flex: none; margin-top: 2px"><path d="M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11z"></path><circle cx="12" cy="10" r="2.5"></circle></svg>[Số nhà, đường], Hồ Tây, [Thành phố]</p>
+<div><a href="rooms-desktop.html" style="display: inline-block; background: #388534; color: #FFFFFF; text-decoration: none; font-weight: 600; font-size: 14px; padding: 10px 14px; border-radius: 10px">Xem phòng ở Hồ Tây</a></div>
+</div></article>
+<article class="rv" style="--d: 120ms; background: #FFFFFF; border: 1px solid #E3DDD0; border-radius: 14px; overflow: hidden; display: flex; flex-direction: column">
+<div data-picture-slot style="width: 100%; aspect-ratio: 16 / 9; background: #D6E7DA; display: flex; align-items: center; justify-content: center; font-size: 13px">Ảnh cơ sở Hoàn Kiếm</div>
+<div style="padding: 16px; display: flex; flex-direction: column; gap: 10px">
+<h3 style="margin: 0; font-size: 18px">Cơ sở Hoàn Kiếm</h3>
+<p style="margin: 0; display: flex; gap: 6px; font-size: 14px; color: #5E6A62"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="flex: none; margin-top: 2px"><path d="M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11z"></path><circle cx="12" cy="10" r="2.5"></circle></svg>[Số nhà, đường], Hoàn Kiếm, [Thành phố]</p>
+<div><a href="rooms-desktop.html" style="display: inline-block; background: #388534; color: #FFFFFF; text-decoration: none; font-weight: 600; font-size: 14px; padding: 10px 14px; border-radius: 10px">Xem phòng ở Hoàn Kiếm</a></div>
+</div></article>
+<article class="rv" style="--d: 240ms; background: #FFFFFF; border: 1px solid #E3DDD0; border-radius: 14px; overflow: hidden; display: flex; flex-direction: column">
+<div data-picture-slot style="width: 100%; aspect-ratio: 16 / 9; background: #D6E7DA; display: flex; align-items: center; justify-content: center; font-size: 13px">Ảnh cơ sở Cầu Giấy</div>
+<div style="padding: 16px; display: flex; flex-direction: column; gap: 10px">
+<h3 style="margin: 0; font-size: 18px">Cơ sở Cầu Giấy</h3>
+<p style="margin: 0; display: flex; gap: 6px; font-size: 14px; color: #5E6A62"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="flex: none; margin-top: 2px"><path d="M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11z"></path><circle cx="12" cy="10" r="2.5"></circle></svg>[Số nhà, đường], Cầu Giấy, [Thành phố]</p>
+<div><a href="rooms-desktop.html" style="display: inline-block; background: #388534; color: #FFFFFF; text-decoration: none; font-weight: 600; font-size: 14px; padding: 10px 14px; border-radius: 10px">Xem phòng ở Cầu Giấy</a></div>
+</div></article>
+</div>
+</section>
+
+<section aria-labelledby="gt-moi" style="max-width: 1200px; margin: 0 auto; padding: 88px 24px 0">
+<div class="rv rv-z" style="background: #1F4D3A; color: #E4EFE7; border-radius: 20px; padding: 48px; display: flex; align-items: center; justify-content: space-between; gap: 32px">
+<div style="display: flex; flex-direction: column; gap: 8px; max-width: 620px"><h2 id="gt-moi" style="margin: 0; font-size: 30px; color: #FFFFFF">[Lời mời đặt phòng]</h2><p style="margin: 0; line-height: 1.6">[Một câu nhắc khách chọn phòng và ngày ở]</p></div>
+<a href="rooms-desktop.html" style="flex: none; background: #388534; color: #FFFFFF; text-decoration: none; font-weight: 600; padding: 14px 24px; border-radius: 10px">Xem phòng</a>
+</div>
+</section>
+</main>
+
+<footer style="margin-top: 72px; background: #1F4D3A; color: #E4EFE7">
+<div style="max-width: 1200px; margin: 0 auto; padding: 48px 24px; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 32px">
+<div style="display: flex; flex-direction: column; gap: 8px"><strong style="font-size: 18px; color: #FFFFFF">Happy Home</strong><span>Hệ thống homestay nhiều cơ sở.</span><span>Hotline: [Số điện thoại] · [Zalo]</span></div>
+<nav aria-label="Thông tin" style="display: flex; flex-direction: column; gap: 8px"><strong style="color: #FFFFFF">Thông tin</strong><a href="about-desktop.html" style="color: #E4EFE7">Giới thiệu</a><a href="#" style="color: #E4EFE7">Câu hỏi thường gặp</a><a href="#" style="color: #E4EFE7">Liên hệ</a></nav>
+<nav aria-label="Chính sách" style="display: flex; flex-direction: column; gap: 8px"><strong style="color: #FFFFFF">Chính sách</strong><a href="#" style="color: #E4EFE7">Chính sách hủy phòng</a><a href="#" style="color: #E4EFE7">Chính sách bảo mật</a></nav>
+</div>
+</footer>
+</div>
+</body>
+</html>
