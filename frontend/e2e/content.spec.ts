@@ -27,6 +27,13 @@ test("liên hệ hiện địa chỉ từng cơ sở", async ({ page }) => {
   await expect(page.getByRole("heading", { name: /^Cơ sở / })).toHaveCount(3);
 });
 
+test("liên hệ dẫn sang danh sách phòng đúng cơ sở", async ({ page }) => {
+  await page.goto("/lien-he");
+  await page.getByRole("link", { name: "Xem phòng ở Hồ Tây" }).click();
+  await expect(page).toHaveURL(/\/phong\?.*co-so=/);
+  await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
+});
+
 test("câu hỏi mở ra bằng bàn phím và hiện câu trả lời", async ({ page }) => {
   await page.goto("/cau-hoi-thuong-gap");
   await page.waitForLoadState("networkidle");
