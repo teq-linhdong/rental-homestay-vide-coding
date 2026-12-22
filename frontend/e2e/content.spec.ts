@@ -45,6 +45,17 @@ test("câu hỏi mở ra bằng bàn phím và hiện câu trả lời", async (
   await expect(item.getByText(/Có hay không, phí/)).toBeVisible();
 });
 
+test("câu hỏi thường gặp chia nhóm và mở sẵn câu đầu tiên", async ({ page }) => {
+  await page.goto("/cau-hoi-thuong-gap");
+  await expect(page.getByRole("heading", { name: "Đặt phòng và thanh toán" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Nhận và trả phòng" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Trong thời gian ở" })).toBeVisible();
+  const first = page.locator("details", { hasText: "Đặt phòng xong có phải trả tiền ngay không?" });
+  await expect(first).toHaveJSProperty("open", true);
+  const second = page.locator("details", { hasText: "Yêu cầu đặt phòng được giữ chỗ bao lâu?" });
+  await expect(second).toHaveJSProperty("open", false);
+});
+
 test("trang chủ dẫn sang trang câu hỏi thường gặp đầy đủ", async ({ page }) => {
   await page.goto("/");
   await page.getByRole("link", { name: "Xem tất cả câu hỏi" }).click();
