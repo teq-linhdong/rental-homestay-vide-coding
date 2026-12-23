@@ -29,7 +29,7 @@ func New(handlers api.StrictServerInterface, logger *slog.Logger) (http.Handler,
 		return nil, fmt.Errorf("set trusted proxies: %w", err)
 	}
 
-	router.Use(middleware.RequestID, middleware.Logger(logger), middleware.Recovery(logger))
+	router.Use(middleware.RequestID, middleware.ClientIP, middleware.Logger(logger), middleware.Recovery(logger))
 	router.NoRoute(func(c *gin.Context) { problem.Write(c, logger, http.StatusNotFound, "") })
 	router.NoMethod(func(c *gin.Context) { problem.Write(c, logger, http.StatusMethodNotAllowed, "") })
 

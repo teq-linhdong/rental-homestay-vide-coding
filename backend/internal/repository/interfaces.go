@@ -33,3 +33,23 @@ type RoomRepository interface {
 	// ListSettings trả các cấu hình hệ thống theo khoá.
 	ListSettings(ctx context.Context) (map[string]string, error)
 }
+
+// BookingRepository lưu đơn đặt phòng. Mọi hàm chạy trong giao dịch của Transact khi được gọi từ đó.
+type BookingRepository interface {
+	// Transact chạy fn trong một giao dịch; fn nhận ctx mang giao dịch.
+	Transact(ctx context.Context, fn func(ctx context.Context) error) error
+	// LockKeys giữ khóa tư vấn đến khi giao dịch kết thúc, để đếm giới hạn gửi đơn lần lượt.
+	LockKeys(ctx context.Context, keys ...string) error
+	// ExpireOverdueHolds chuyển các đơn chờ duyệt quá hạn sang hết hạn và nhả chỗ của chúng.
+	ExpireOverdueHolds(ctx context.Context, now time.Time) error
+	// FindBookingByIdempotencyKey trả models.ErrNotFound khi chưa có đơn nào dùng khóa này.
+	FindBookingByIdempotencyKey(ctx context.Context, key string) (models.Booking, error)
+	// FindBookingByCodeAndPhone trả models.ErrNotFound khi mã và số điện thoại không cùng khớp một đơn.
+	FindBookingByCodeAndPhone(ctx context.Context, code, phone string) (models.Booking, error)
+	CountSubmissionsByIP(ctx context.Context, ipHash string, since time.Time) (int, error)
+	CountSubmissionsByPhone(ctx context.Context, phone string, since time.Time) (int, error)
+	CountPendingBookingsByPhone(ctx context.Context, phone string) (int, error)
+	RecordSubmission(ctx context.Context, ipHash, phone string, at time.Time) error
+	// InsertBooking ghi đơn, giá từng đêm, lịch sử và chỗ chiếm lịch. Trùng lịch trả models.ErrConflict.
+	InsertBooking(ctx context.Context, booking models.Booking, lines []models.QuoteLine) error
+}

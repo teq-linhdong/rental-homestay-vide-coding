@@ -195,9 +195,29 @@ export interface paths {
         put?: never;
         /**
          * Gửi yêu cầu đặt phòng, chờ admin duyệt
-         * @description Gửi cùng `idempotencyKey` thì không tạo thêm đơn. Khoảng đã kín trả 409. Hiện chưa có xử lý thật: endpoint trả 501 cho tới việc 3.5.
+         * @description Gửi cùng `idempotencyKey` thì không tạo thêm đơn: trả lại đơn cũ nếu nội dung giống, trả 409 nếu khác. Khoảng đã kín trả 409. Giới hạn số lần gửi theo IP và theo số điện thoại trả 429.
          */
         post: operations["createBooking"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/bookings/lookup": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Tra cứu đơn bằng mã đơn và số điện thoại
+         * @description Dùng POST để số điện thoại không nằm trên URL, tránh bị ghi vào log truy cập. Mã đơn sai hoặc số điện thoại không khớp đều trả 404, không cho biết mã đơn có tồn tại hay không.
+         */
+        post: operations["lookupBooking"];
         delete?: never;
         options?: never;
         head?: never;
@@ -449,6 +469,24 @@ export interface components {
             /** @description Gửi lại cùng khóa thì không tạo thêm đơn. */
             idempotencyKey: string;
         };
+        BookingLookup: {
+            code: string;
+            phone: string;
+        };
+        BookingDetail: {
+            code: string;
+            /** @enum {string} */
+            status: "pending" | "confirmed" | "rejected" | "cancelled" | "expired" | "completed";
+            roomName: string;
+            stay: components["schemas"]["BookingNightStay"] | components["schemas"]["BookingHourStay"];
+            guests: number;
+            totalPrice: components["schemas"]["Money"];
+            /**
+             * Format: date-time
+             * @description Hạn giữ chỗ, chỉ có khi đơn đang chờ duyệt.
+             */
+            holdExpiresAt: string | null;
+        };
         BookingCreated: {
             /** @description Mã đơn, dùng để tra cứu. */
             code: string;
@@ -537,6 +575,23 @@ export interface components {
                  *       "title": "Conflict",
                  *       "status": 409,
                  *       "detail": "Phòng vừa có người đặt trong khoảng này"
+                 *     }
+                 */
+                "application/problem+json": components["schemas"]["Problem"];
+            };
+        };
+        /** @description Gửi quá nhiều yêu cầu, thử lại sau */
+        TooManyRequests: {
+            headers: {
+                [name: string]: unknown;
+            };
+            content: {
+                /**
+                 * @example {
+                 *       "type": "about:blank",
+                 *       "title": "Too Many Requests",
+                 *       "status": 429,
+                 *       "detail": "Bạn đã gửi quá nhiều yêu cầu, vui lòng thử lại sau"
                  *     }
                  */
                 "application/problem+json": components["schemas"]["Problem"];
@@ -1232,7 +1287,55 @@ export interface operations {
             400: components["responses"]["BadRequest"];
             404: components["responses"]["NotFound"];
             409: components["responses"]["Conflict"];
-            501: components["responses"]["NotImplemented"];
+            429: components["responses"]["TooManyRequests"];
+        };
+    };
+    lookupBooking: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                /**
+                 * @example {
+                 *       "code": "HH-K7P2QM",
+                 *       "phone": "0900000000"
+                 *     }
+                 */
+                "application/json": components["schemas"]["BookingLookup"];
+            };
+        };
+        responses: {
+            /** @description Thông tin đơn */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "code": "HH-K7P2QM",
+                     *       "status": "pending",
+                     *       "roomName": "Phòng Ban Công",
+                     *       "stay": {
+                     *         "kind": "night",
+                     *         "checkIn": "2026-12-24",
+                     *         "checkOut": "2026-12-26"
+                     *       },
+                     *       "guests": 2,
+                     *       "totalPrice": 970000,
+                     *       "holdExpiresAt": "2026-12-23T12:00:00Z"
+                     *     }
+                     */
+                    "application/json": components["schemas"]["BookingDetail"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            404: components["responses"]["NotFound"];
+            429: components["responses"]["TooManyRequests"];
         };
     };
 }

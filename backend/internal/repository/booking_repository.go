@@ -1,0 +1,307 @@
+package repository
+
+import (
+	"context"
+	"errors"
+	"fmt"
+	"math"
+	"time"
+
+	"github.com/jackc/pgx/v5"
+	"github.com/jackc/pgx/v5/pgconn"
+	"github.com/jackc/pgx/v5/pgtype"
+	"github.com/jackc/pgx/v5/pgxpool"
+
+	"happy-home/backend/internal/models"
+	"happy-home/backend/internal/repository/db"
+)
+
+// Mã lỗi Postgres: vi phạm exclusion constraint (trùng lịch) và vi phạm unique (trùng khóa).
+const (
+	pgExclusionViolation = "23P01"
+	pgUniqueViolation    = "23505"
+)
+
+type connKey struct{}
+
+type bookingRepository struct {
+	pool   *pgxpool.Pool
+	runner TxRunner
+}
+
+// NewBookingRepository tạo BookingRepository từ pool.
+func NewBookingRepository(pool *pgxpool.Pool) BookingRepository {
+	return &bookingRepository{pool: pool, runner: NewTxRunner(pool)}
+}
+
+// queries trả truy vấn chạy trên giao dịch hiện tại nếu có, không thì chạy trên pool.
+func (r *bookingRepository) queries(ctx context.Context) *db.Queries {
+	if conn, ok := ctx.Value(connKey{}).(DBTX); ok {
+		return db.New(conn)
+	}
+
+	return db.New(r.pool)
+}
+
+func (r *bookingRepository) Transact(ctx context.Context, fn func(ctx context.Context) error) error {
+	return r.runner.RunInTx(ctx, func(txCtx context.Context, conn DBTX) error {
+		return fn(context.WithValue(txCtx, connKey{}, conn))
+	})
+}
+
+func (r *bookingRepository) LockKeys(ctx context.Context, keys ...string) error {
+	for _, key := range keys {
+		if err := r.queries(ctx).LockBookingKey(ctx, key); err != nil {
+			return fmt.Errorf("lock %s: %w", key, err)
+		}
+	}
+
+	return nil
+}
+
+func (r *bookingRepository) ExpireOverdueHolds(ctx context.Context, now time.Time) error {
+	if err := r.queries(ctx).ExpireOverdueHolds(ctx, pgTime(now)); err != nil {
+		return fmt.Errorf("expire overdue holds: %w", err)
+	}
+
+	return nil
+}
+
+func (r *bookingRepository) FindBookingByIdempotencyKey(ctx context.Context, key string) (models.Booking, error) {
+	row, err := r.queries(ctx).FindBookingByIdempotencyKey(ctx, key)
+	if errors.Is(err, pgx.ErrNoRows) {
+		return models.Booking{}, fmt.Errorf("booking by key: %w", models.ErrNotFound)
+	}
+
+	if err != nil {
+		return models.Booking{}, fmt.Errorf("find booking by key: %w", err)
+	}
+
+	return bookingFromRow(row), nil
+}
+
+func (r *bookingRepository) FindBookingByCodeAndPhone(ctx context.Context, code, phone string) (models.Booking, error) {
+	row, err := r.queries(ctx).FindBookingByCodeAndPhone(ctx, db.FindBookingByCodeAndPhoneParams{Code: code, Phone: phone})
+	if errors.Is(err, pgx.ErrNoRows) {
+		return models.Booking{}, fmt.Errorf("booking %s: %w", code, models.ErrNotFound)
+	}
+
+	if err != nil {
+		return models.Booking{}, fmt.Errorf("find booking: %w", err)
+	}
+
+	return bookingFromRow(db.FindBookingByIdempotencyKeyRow(row)), nil
+}
+
+func (r *bookingRepository) CountSubmissionsByIP(ctx context.Context, ipHash string, since time.Time) (int, error) {
+	count, err := r.queries(ctx).CountSubmissionsByIP(ctx, db.CountSubmissionsByIPParams{
+		IpHash: ipHash, Since: pgTime(since),
+	})
+	if err != nil {
+		return 0, fmt.Errorf("count submissions by ip: %w", err)
+	}
+
+	return int(count), nil
+}
+
+func (r *bookingRepository) CountSubmissionsByPhone(ctx context.Context, phone string, since time.Time) (int, error) {
+	count, err := r.queries(ctx).CountSubmissionsByPhone(ctx, db.CountSubmissionsByPhoneParams{
+		Phone: phone, Since: pgTime(since),
+	})
+	if err != nil {
+		return 0, fmt.Errorf("count submissions by phone: %w", err)
+	}
+
+	return int(count), nil
+}
+
+func (r *bookingRepository) CountPendingBookingsByPhone(ctx context.Context, phone string) (int, error) {
+	count, err := r.queries(ctx).CountPendingBookingsByPhone(ctx, phone)
+	if err != nil {
+		return 0, fmt.Errorf("count pending bookings: %w", err)
+	}
+
+	return int(count), nil
+}
+
+func (r *bookingRepository) RecordSubmission(ctx context.Context, ipHash, phone string, at time.Time) error {
+	err := r.queries(ctx).InsertBookingSubmission(ctx, db.InsertBookingSubmissionParams{
+		IpHash: ipHash, Phone: phone, CreatedAt: pgTime(at),
+	})
+	if err != nil {
+		return fmt.Errorf("record submission: %w", err)
+	}
+
+	return nil
+}
+
+// InsertBooking ghi đơn và chỗ chiếm lịch. Chỗ chiếm lịch bị trùng là lỗi của khách, không phải lỗi hệ thống.
+func (r *bookingRepository) InsertBooking(ctx context.Context, booking models.Booking, lines []models.QuoteLine) error {
+	q := r.queries(ctx)
+
+	params, err := insertParams(booking)
+	if err != nil {
+		return err
+	}
+
+	id, err := q.InsertBooking(ctx, params)
+	if err != nil {
+		if hasPgCode(err, pgUniqueViolation) {
+			return fmt.Errorf("booking key already used: %w", models.ErrConflict)
+		}
+
+		return fmt.Errorf("insert booking: %w", err)
+	}
+
+	for i, line := range lines {
+		lineNo, err := checkedInt16(i + 1)
+		if err != nil {
+			return fmt.Errorf("price line: %w", err)
+		}
+
+		err = q.InsertBookingPriceLine(ctx, db.InsertBookingPriceLineParams{
+			BookingID: id,
+			LineNo:    lineNo,
+			StayDate:  pgDate(line.StayDate),
+			AmountVnd: line.Amount,
+		})
+		if err != nil {
+			return fmt.Errorf("insert price line: %w", err)
+		}
+	}
+
+	if err := q.InsertBookingPendingHistory(ctx, id); err != nil {
+		return fmt.Errorf("insert booking history: %w", err)
+	}
+
+	err = q.InsertBookingOccupancy(ctx, db.InsertBookingOccupancyParams{
+		RoomID:    booking.RoomID,
+		BookingID: pgtype.Int8{Int64: id, Valid: true},
+		StartAt:   pgTime(booking.StartAt),
+		EndAt:     pgTime(booking.EndAt),
+	})
+	if hasPgCode(err, pgExclusionViolation) {
+		return fmt.Errorf("khoảng đã có khách: %w", models.ErrConflict)
+	}
+
+	if err != nil {
+		return fmt.Errorf("insert occupancy: %w", err)
+	}
+
+	return nil
+}
+
+func insertParams(b models.Booking) (db.InsertBookingParams, error) {
+	params := db.InsertBookingParams{
+		Code:           b.Code,
+		RoomID:         b.RoomID,
+		StayKind:       b.StayKind,
+		BookingDate:    pgDate(b.BookingDate),
+		StartAt:        pgTime(b.StartAt),
+		EndAt:          pgTime(b.EndAt),
+		CustomerName:   b.CustomerName,
+		CustomerPhone:  b.CustomerPhone,
+		CustomerEmail:  b.CustomerEmail,
+		Note:           b.Note,
+		TotalVnd:       b.TotalVND,
+		IdempotencyKey: b.IdempotencyKey,
+	}
+
+	if b.HoldExpiresAt != nil {
+		params.HoldExpiresAt = pgTime(*b.HoldExpiresAt)
+	}
+
+	guests, err := checkedInt32(b.Guests)
+	if err != nil {
+		return db.InsertBookingParams{}, fmt.Errorf("guests: %w", err)
+	}
+
+	params.Guests = guests
+
+	if b.StayKind == models.StayNight {
+		params.CheckIn = pgDate(b.CheckIn)
+		params.CheckOut = pgDate(b.CheckOut)
+
+		return params, nil
+	}
+
+	startHour, err := checkedInt16(b.StartHour)
+	if err != nil {
+		return db.InsertBookingParams{}, fmt.Errorf("start hour: %w", err)
+	}
+
+	hours, err := checkedInt16(b.Hours)
+	if err != nil {
+		return db.InsertBookingParams{}, fmt.Errorf("hours: %w", err)
+	}
+
+	params.StartHour = pgtype.Int2{Int16: startHour, Valid: true}
+	params.Hours = pgtype.Int2{Int16: hours, Valid: true}
+
+	return params, nil
+}
+
+// checkedInt32 đổi số nguyên sang int32 và báo lỗi khi vượt phạm vi.
+func checkedInt32(v int) (int32, error) {
+	if v < math.MinInt32 || v > math.MaxInt32 {
+		return 0, fmt.Errorf("%d ngoài phạm vi int32", v)
+	}
+
+	return int32(v), nil
+}
+
+// checkedInt16 đổi số nguyên sang int16 và báo lỗi khi vượt phạm vi, thay vì cắt bớt im lặng.
+func checkedInt16(v int) (int16, error) {
+	if v < math.MinInt16 || v > math.MaxInt16 {
+		return 0, fmt.Errorf("%d ngoài phạm vi int16", v)
+	}
+
+	return int16(v), nil
+}
+
+func bookingFromRow(row db.FindBookingByIdempotencyKeyRow) models.Booking {
+	booking := models.Booking{
+		ID:             row.ID,
+		Code:           row.Code,
+		RoomID:         row.RoomID,
+		RoomName:       row.RoomName,
+		StayKind:       row.StayKind,
+		BookingDate:    row.BookingDate.Time,
+		CheckIn:        row.CheckIn.Time,
+		CheckOut:       row.CheckOut.Time,
+		StartHour:      int(row.StartHour.Int16),
+		Hours:          int(row.Hours.Int16),
+		StartAt:        row.StartAt.Time,
+		EndAt:          row.EndAt.Time,
+		Guests:         int(row.Guests),
+		CustomerName:   row.CustomerName,
+		CustomerPhone:  row.CustomerPhone,
+		CustomerEmail:  row.CustomerEmail,
+		Note:           row.Note,
+		TotalVND:       row.TotalVnd,
+		Status:         row.Status,
+		IdempotencyKey: row.IdempotencyKey,
+	}
+
+	if row.HoldExpiresAt.Valid {
+		t := row.HoldExpiresAt.Time
+		booking.HoldExpiresAt = &t
+	}
+
+	return booking
+}
+
+func pgTime(t time.Time) pgtype.Timestamptz {
+	return pgtype.Timestamptz{Time: t, Valid: true}
+}
+
+func pgDate(t time.Time) pgtype.Date {
+	return pgtype.Date{Time: t, Valid: true}
+}
+
+// hasPgCode cho biết err có phải lỗi Postgres với mã cho trước không.
+func hasPgCode(err error, code string) bool {
+	var pgErr *pgconn.PgError
+
+	return errors.As(err, &pgErr) && pgErr.Code == code
+}

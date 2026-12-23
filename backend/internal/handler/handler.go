@@ -5,5 +5,5 @@ package handler
 type Handlers struct {
 	*HealthHandler
 	*RoomHandler
-	PendingHandler
+	*BookingHandler
 }
