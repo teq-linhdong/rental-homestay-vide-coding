@@ -22,6 +22,8 @@ services:
     environment: &api-environment
       DATABASE_URL: postgres://${POSTGRES_USER:-happyhome}:${POSTGRES_PASSWORD:-happyhome}@postgres:5432/${POSTGRES_DB:-happyhome}?sslmode=disable
       LOG_LEVEL: ${LOG_LEVEL:-info}
+      # Bắt buộc có: lấy từ .env (make setup) hoặc biến môi trường của CI. Không đặt giá trị mặc định.
+      IP_HASH_SECRET: ${IP_HASH_SECRET:?đặt IP_HASH_SECRET trong .env}
     depends_on:
       postgres: { condition: service_healthy }
 
