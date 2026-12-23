@@ -8,7 +8,8 @@ TRUNCATE room_amenities, room_images, price_rules, rooms, amenities, branches RE
 
 INSERT INTO branches (slug, name, district, address, map_url, lat, lng, sort_order) VALUES
     ('ho-tay', 'Hồ Tây', 'Tây Hồ', '12 Nghi Tàm, Tây Hồ, Hà Nội', NULL, 21.0583, 105.82, 1),
-    ('hoan-kiem', 'Hoàn Kiếm', 'Hoàn Kiếm', '45 Hàng Bông, Hoàn Kiếm, Hà Nội', NULL, 21.0285, 105.8522, 2);
+    ('hoan-kiem', 'Hoàn Kiếm', 'Hoàn Kiếm', '45 Hàng Bông, Hoàn Kiếm, Hà Nội', NULL, 21.0285, 105.8522, 2),
+    ('cau-giay', 'Cầu Giấy', 'Cầu Giấy', '[Số nhà, đường], Cầu Giấy, Hà Nội', NULL, 21.0333, 105.794, 3);
 
 INSERT INTO amenities (code, name, sort_order, is_highlight) VALUES
     ('ban-cong', 'Ban công', 1, true),

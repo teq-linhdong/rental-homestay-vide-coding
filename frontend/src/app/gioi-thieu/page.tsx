@@ -19,6 +19,9 @@ export const metadata: Metadata = {
 /** Năm thành lập do chủ nhà cung cấp. */
 const FOUNDED_YEAR = "2026";
 
+// Đọc API ở server lúc có yêu cầu: build Docker không gọi được API.
+export const dynamic = "force-dynamic";
+
 export default async function AboutPage() {
   const [branches, roomSlugs] = await Promise.all([getBranches(), getAllRoomSlugs()]);
 

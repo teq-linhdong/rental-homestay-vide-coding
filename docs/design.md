@@ -139,6 +139,7 @@ Chưa dùng Redis, message queue, Kubernetes, Turborepo, Storybook, Zustand vì 
 - **Code sinh ra được commit.** Docker của frontend không đọc được file ngoài `frontend/`, nên cần có sẵn kiểu. CI sinh lại và báo lỗi nếu có khác biệt.
 - **Prism** dựng API giả từ hợp đồng, chạy bằng `make dev-mock`, dùng khi hợp đồng đã có endpoint (từ việc 3.0). Prism chạy trong Docker vì gói npm của nó kéo theo thư viện có lỗ hổng mức cao. **MSW** chỉ dùng trong test component.
 - **Giai đoạn 2 chưa viết hợp đồng** (chủ dự án chốt ngày 2026-12-18): dựng khung và giao diện tĩnh trước, phần dữ liệu và API làm sau. Chỗ cần dữ liệu từ API dùng dữ liệu mock hardcode, theo quy ước ở mục 11.
+- **Trang đọc API ở server (thêm ngày 2026-12-23, việc 3.6):** trang chủ, danh sách phòng, liên hệ, giới thiệu và sơ đồ trang web có `export const dynamic = "force-dynamic"`, nên render theo yêu cầu, không lấy dữ liệu lúc build. Lý do: build Docker không gọi được API. Chi tiết phòng và đặt phòng đã động sẵn vì đọc tham số URL.
 - API nghiệp vụ nằm dưới `/api/v1`. `/livez` và `/readyz` nằm ngoài và không được rewrite ra trình duyệt.
 - Lỗi trả về theo `application/problem+json` (RFC 9457).
 - **Gọi API từ trình duyệt (thêm ngày 2026-12-23, việc 3.7):** chỉ khi khách tương tác cần dữ liệu mới, hiện là báo giá khi đổi ngày. Dùng `lib/browser-api-client` (cùng tên miền, Next rewrite sang Go), không dùng `lib/api-client` vì file đó chứa `server-only` và địa chỉ API nội bộ. Lời gọi vẫn nằm trong `features/*/api/`, bọc bằng hook TanStack Query. Lịch đầu trang và trang SEO vẫn lấy ở server.

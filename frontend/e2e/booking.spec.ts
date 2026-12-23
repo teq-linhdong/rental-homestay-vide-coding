@@ -10,10 +10,15 @@ async function fillGuest(page: Page) {
   await page.getByRole("button", { name: "Tiếp tục: xem lại" }).click();
 }
 
-test("đặt phòng đi hết ba bước và hiện mã đơn", async ({ page }) => {
-  await page.goto(`/dat-phong?phong=phong-ban-cong&${stay}`);
+test("đặt phòng đi hết ba bước và hiện mã đơn", async ({ page }, testInfo) => {
+  // Đơn thật được ghi vào database, nên mỗi project đặt một phòng và khoảng ngày riêng để không tranh nhau.
+  const isMobile = testInfo.project.name === "mobile";
+  const happyStay = isMobile
+    ? "nhan=2099-11-05&tra=2099-11-07&khach=2"
+    : "nhan=2099-11-01&tra=2099-11-03&khach=2";
+  await page.goto(`/dat-phong?phong=e2e-phong-1&${happyStay}`);
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("Gửi yêu cầu đặt phòng");
-  await expect(page.getByRole("complementary", { name: "Tóm tắt đơn" })).toContainText("900.000đ");
+  await expect(page.getByRole("complementary", { name: "Tóm tắt đơn" })).toContainText("2 đêm");
 
   await fillGuest(page);
   await expect(page.getByRole("heading", { name: "Xem lại yêu cầu" })).toBeVisible();
@@ -35,16 +40,14 @@ test("lỗi nhập hiện cạnh ô và chặn sang bước xem lại", async ({
   await expect(page.getByRole("heading", { name: "Xem lại yêu cầu" })).toHaveCount(0);
 });
 
-test("phòng vừa có người đặt: báo lỗi và giữ thông tin đã nhập", async ({ page }) => {
+test("phòng đã kín trong ngày khách chọn: không hiện form, báo không đặt được và có link chọn phòng khác", async ({
+  page,
+}) => {
   await page.goto(`/dat-phong?phong=e2e-phong-20&${stay}`);
-  await fillGuest(page);
-  await page.getByRole("button", { name: "Gửi yêu cầu" }).click();
 
-  await expect(page.getByRole("alert").filter({ hasText: "Phòng vừa có người đặt" })).toBeVisible();
-  await expect(page.getByRole("link", { name: "Chọn ngày khác" })).toBeVisible();
-
-  await page.getByRole("button", { name: "Sửa họ và tên" }).click();
-  await expect(page.getByLabel("Họ và tên")).toHaveValue("Nguyễn Văn A");
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Chưa thể đặt phòng này");
+  await expect(page.getByRole("button", { name: "Gửi yêu cầu" })).toHaveCount(0);
+  await expect(page.getByRole("link", { name: "Chọn phòng và ngày khác" })).toBeVisible();
 });
 
 test("link đặt phòng thiếu thông tin thì báo chưa thể đặt", async ({ page }) => {

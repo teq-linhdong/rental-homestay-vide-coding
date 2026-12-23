@@ -1,6 +1,5 @@
 import "server-only";
 
-import { mockAmenities, mockBranches, mockRooms } from "@/features/rooms/mocks/rooms";
 import type {
   Amenity,
   Branch,
@@ -47,19 +46,39 @@ export async function getRooms(search: RoomListSearch): Promise<RoomListPage> {
   return data;
 }
 
-/** Slug mọi phòng, cho sitemap. Việc 3.2 đổi sang gọi API (đi qua từng trang hoặc endpoint riêng). */
+/** Slug mọi phòng đang hoạt động, cho sitemap. Đi qua từng trang của danh sách phòng. */
 export async function getAllRoomSlugs(): Promise<string[]> {
-  return Promise.resolve(mockRooms.map((room) => room.slug));
+  const slugs: string[] = [];
+  for (let page = 1; ; page += 1) {
+    const { data, error } = await apiClient.GET("/api/v1/rooms", {
+      params: { query: { trang: page } },
+      cache: "no-store",
+    });
+    if (error || !data) {
+      throw new Error("Không lấy được danh sách phòng");
+    }
+    slugs.push(...data.items.map((room) => room.slug));
+    // Trang rỗng hoặc đã tới trang cuối thì dừng; pageSize 0 không được lặp mãi.
+    if (data.items.length === 0 || page * data.pageSize >= data.total) return slugs;
+  }
 }
 
-/** Tiện nghi để lọc nhanh. Việc 3.2 đổi sang gọi API. */
+/** Tiện nghi để lọc nhanh, lấy từ API. */
 export async function getAmenities(): Promise<Amenity[]> {
-  return Promise.resolve([...mockAmenities]);
+  const { data, error } = await apiClient.GET("/api/v1/amenities");
+  if (error || !data) {
+    throw new Error("Không lấy được danh sách tiện nghi");
+  }
+  return data;
 }
 
-/** Các cơ sở, theo thứ tự hiển thị. Việc 3.2 đổi sang gọi API. */
+/** Các cơ sở, theo thứ tự hiển thị, lấy từ API. */
 export async function getBranches(): Promise<Branch[]> {
-  return Promise.resolve([...mockBranches]);
+  const { data, error } = await apiClient.GET("/api/v1/branches");
+  if (error || !data) {
+    throw new Error("Không lấy được danh sách cơ sở");
+  }
+  return data;
 }
 
 const OTHER_ROOMS_LIMIT = 3;

@@ -14,6 +14,9 @@ const staticPaths = [
   paths.privacyPolicy,
 ];
 
+// Đọc API ở server lúc có yêu cầu: build Docker không gọi được API.
+export const dynamic = "force-dynamic";
+
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const slugs = await getAllRoomSlugs();
   return [...staticPaths, ...slugs.map((slug) => paths.room(slug))].map((path) => ({

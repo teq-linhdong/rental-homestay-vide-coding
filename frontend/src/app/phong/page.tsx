@@ -25,6 +25,9 @@ export const metadata: Metadata = {
   description: "Xem các phòng còn trống theo cơ sở, ngày, số khách, giá và tiện nghi.",
 };
 
+// Đọc API ở server lúc có yêu cầu: build Docker không gọi được API.
+export const dynamic = "force-dynamic";
+
 export default async function RoomsPage({ searchParams }: PageProps<"/phong">) {
   const [amenities, branches] = await Promise.all([getAmenities(), getBranches()]);
   const search = withKnownBranch(parseRoomListSearch(await searchParams), branches);
