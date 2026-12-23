@@ -5,6 +5,7 @@ import (
 	"context"
 	"encoding/json"
 	"errors"
+	"fmt"
 	"log/slog"
 	"net/http"
 	"net/http/httptest"
@@ -13,6 +14,7 @@ import (
 
 	"happy-home/backend/internal/api"
 	"happy-home/backend/internal/logs"
+	"happy-home/backend/internal/models"
 	"happy-home/backend/internal/routes"
 )
 
@@ -126,5 +128,55 @@ func TestHandlerSeesClientDisconnect(t *testing.T) {
 
 	if !errors.Is(got, context.Canceled) {
 		t.Errorf("handler context error = %v, want %v", got, context.Canceled)
+	}
+}
+
+// failingBranches trả lỗi nghiệp vụ cho một endpoint có thật trong hợp đồng.
+type failingBranches struct {
+	api.StrictServerInterface
+
+	err error
+}
+
+func (f failingBranches) ListBranches(
+	context.Context, api.ListBranchesRequestObject,
+) (api.ListBranchesResponseObject, error) {
+	return nil, f.err
+}
+
+func TestRouterMapsBusinessErrors(t *testing.T) {
+	t.Parallel()
+
+	tests := map[string]struct {
+		err  error
+		want int
+	}{
+		"không tìm thấy":           {fmt.Errorf("list branches: %w", models.ErrNotFound), http.StatusNotFound},
+		"trùng lịch":               {fmt.Errorf("insert: %w", models.ErrConflict), http.StatusConflict},
+		"lỗi chưa biết vẫn là 500": {errors.New("secret detail"), http.StatusInternalServerError},
+	}
+
+	for name, test := range tests {
+		t.Run(name, func(t *testing.T) {
+			t.Parallel()
+
+			var output bytes.Buffer
+
+			router, err := routes.New(failingBranches{err: test.err}, logs.New(&output, slog.LevelInfo))
+			if err != nil {
+				t.Fatalf("New() error = %v", err)
+			}
+
+			response := httptest.NewRecorder()
+			router.ServeHTTP(response, httptest.NewRequestWithContext(t.Context(), http.MethodGet, "/api/v1/branches", nil))
+
+			if response.Code != test.want {
+				t.Errorf("status = %d, want %d", response.Code, test.want)
+			}
+
+			if test.want == http.StatusInternalServerError && strings.Contains(response.Body.String(), "secret") {
+				t.Error("body lộ chi tiết lỗi nội bộ")
+			}
+		})
 	}
 }
