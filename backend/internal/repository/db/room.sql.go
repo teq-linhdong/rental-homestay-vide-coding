@@ -39,6 +39,12 @@ WHERE r.is_active
   AND ($5::bigint IS NULL OR (
       SELECT min(p.night_vnd) FROM price_rules p WHERE p.room_id = r.id
   ) < $5::bigint)
+  AND ($6::timestamptz IS NULL OR NOT EXISTS (
+      SELECT 1 FROM room_occupancies o
+      WHERE o.room_id = r.id AND o.active
+        AND o.start_at < $7::timestamptz
+        AND o.end_at > $6::timestamptz
+  ))
 `
 
 type CountRoomsParams struct {
@@ -47,6 +53,8 @@ type CountRoomsParams struct {
 	AmenityCodes []string
 	PriceMin     pgtype.Int8
 	PriceMax     pgtype.Int8
+	FreeFrom     pgtype.Timestamptz
+	FreeTo       pgtype.Timestamptz
 }
 
 func (q *Queries) CountRooms(ctx context.Context, arg CountRoomsParams) (int64, error) {
@@ -56,6 +64,8 @@ func (q *Queries) CountRooms(ctx context.Context, arg CountRoomsParams) (int64, 
 		arg.AmenityCodes,
 		arg.PriceMin,
 		arg.PriceMax,
+		arg.FreeFrom,
+		arg.FreeTo,
 	)
 	var total int64
 	err := row.Scan(&total)
@@ -558,13 +568,19 @@ WHERE r.is_active
   AND ($5::bigint IS NULL OR (
       SELECT min(p.night_vnd) FROM price_rules p WHERE p.room_id = r.id
   ) < $5::bigint)
+  AND ($6::timestamptz IS NULL OR NOT EXISTS (
+      SELECT 1 FROM room_occupancies o
+      WHERE o.room_id = r.id AND o.active
+        AND o.start_at < $7::timestamptz
+        AND o.end_at > $6::timestamptz
+  ))
 ORDER BY
-    CASE WHEN $6::text = 'gia-giam' THEN (SELECT min(p.night_vnd) FROM price_rules p WHERE p.room_id = r.id) END DESC NULLS LAST,
-    CASE WHEN $6::text = 'rong-nhat' THEN r.area_m2 END DESC NULLS LAST,
+    CASE WHEN $8::text = 'gia-giam' THEN (SELECT min(p.night_vnd) FROM price_rules p WHERE p.room_id = r.id) END DESC NULLS LAST,
+    CASE WHEN $8::text = 'rong-nhat' THEN r.area_m2 END DESC NULLS LAST,
     (SELECT min(p.night_vnd) FROM price_rules p WHERE p.room_id = r.id) ASC NULLS LAST,
     r.id ASC
-LIMIT $8::integer
-OFFSET $7::integer
+LIMIT $10::integer
+OFFSET $9::integer
 `
 
 type ListRoomsParams struct {
@@ -573,6 +589,8 @@ type ListRoomsParams struct {
 	AmenityCodes []string
 	PriceMin     pgtype.Int8
 	PriceMax     pgtype.Int8
+	FreeFrom     pgtype.Timestamptz
+	FreeTo       pgtype.Timestamptz
 	Sort         string
 	PageOffset   int32
 	PageSize     int32
@@ -599,6 +617,8 @@ func (q *Queries) ListRooms(ctx context.Context, arg ListRoomsParams) ([]ListRoo
 		arg.AmenityCodes,
 		arg.PriceMin,
 		arg.PriceMax,
+		arg.FreeFrom,
+		arg.FreeTo,
 		arg.Sort,
 		arg.PageOffset,
 		arg.PageSize,

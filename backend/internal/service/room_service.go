@@ -70,6 +70,16 @@ func (s *roomService) ListRooms(ctx context.Context, query models.RoomQuery) (mo
 		return models.RoomPage{}, err
 	}
 
+	if query.Stay != nil {
+		start, end, err := stayWindow(ctx, s.repository, *query.Stay)
+		if err != nil {
+			return models.RoomPage{}, err
+		}
+
+		filter.FreeFrom = &start
+		filter.FreeTo = &end
+	}
+
 	total, err := s.repository.CountRooms(ctx, filter)
 	if err != nil {
 		return models.RoomPage{}, fmt.Errorf("count rooms: %w", err)
@@ -78,9 +88,30 @@ func (s *roomService) ListRooms(ctx context.Context, query models.RoomQuery) (mo
 	page := clampPage(query.Page, total)
 	offset := (page - 1) * roomsPerPage
 
-	items, err := s.repository.ListRooms(ctx, filter, roomsPerPage, offset)
+	rooms, err := s.repository.ListRooms(ctx, filter, roomsPerPage, offset)
 	if err != nil {
 		return models.RoomPage{}, fmt.Errorf("list rooms: %w", err)
+	}
+
+	items := make([]models.RoomListItem, 0, len(rooms))
+	for _, room := range rooms {
+		item := models.RoomListItem{RoomSummary: room}
+
+		if query.Stay != nil {
+			quote, err := priceStay(ctx, s.repository, room.Slug, *query.Stay)
+			if err != nil {
+				return models.RoomPage{}, fmt.Errorf("price room %s: %w", room.Slug, err)
+			}
+
+			item.Stay = &models.StayPrice{
+				Kind:   quote.Quote.Kind,
+				Nights: len(quote.Quote.Lines),
+				Hours:  quote.Quote.Hours,
+				Total:  quote.Quote.Total,
+			}
+		}
+
+		items = append(items, item)
 	}
 
 	return models.RoomPage{Items: items, Page: page, PageSize: roomsPerPage, Total: total}, nil

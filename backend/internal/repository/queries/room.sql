@@ -36,7 +36,13 @@ WHERE r.is_active
   ) >= sqlc.narg('price_min')::bigint)
   AND (sqlc.narg('price_max')::bigint IS NULL OR (
       SELECT min(p.night_vnd) FROM price_rules p WHERE p.room_id = r.id
-  ) < sqlc.narg('price_max')::bigint);
+  ) < sqlc.narg('price_max')::bigint)
+  AND (sqlc.narg('free_from')::timestamptz IS NULL OR NOT EXISTS (
+      SELECT 1 FROM room_occupancies o
+      WHERE o.room_id = r.id AND o.active
+        AND o.start_at < sqlc.narg('free_to')::timestamptz
+        AND o.end_at > sqlc.narg('free_from')::timestamptz
+  ));
 
 -- name: ListRooms :many
 SELECT
@@ -77,6 +83,12 @@ WHERE r.is_active
   AND (sqlc.narg('price_max')::bigint IS NULL OR (
       SELECT min(p.night_vnd) FROM price_rules p WHERE p.room_id = r.id
   ) < sqlc.narg('price_max')::bigint)
+  AND (sqlc.narg('free_from')::timestamptz IS NULL OR NOT EXISTS (
+      SELECT 1 FROM room_occupancies o
+      WHERE o.room_id = r.id AND o.active
+        AND o.start_at < sqlc.narg('free_to')::timestamptz
+        AND o.end_at > sqlc.narg('free_from')::timestamptz
+  ))
 ORDER BY
     CASE WHEN @sort::text = 'gia-giam' THEN (SELECT min(p.night_vnd) FROM price_rules p WHERE p.room_id = r.id) END DESC NULLS LAST,
     CASE WHEN @sort::text = 'rong-nhat' THEN r.area_m2 END DESC NULLS LAST,

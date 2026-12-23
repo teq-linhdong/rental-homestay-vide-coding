@@ -76,6 +76,8 @@ func (r *roomRepository) ListRooms(
 		AmenityCodes: nonNil(filter.AmenitySlugs),
 		PriceMin:     int8Param(filter.PriceMin),
 		PriceMax:     int8Param(filter.PriceMax),
+		FreeFrom:     timestampParam(filter.FreeFrom),
+		FreeTo:       timestampParam(filter.FreeTo),
 		Sort:         filter.Sort,
 		PageSize:     int32(limit),  //nolint:gosec // service giới hạn số phòng mỗi trang
 		PageOffset:   int32(offset), //nolint:gosec // offset do service tính từ số trang đã kiểm tra
@@ -386,7 +388,17 @@ func countParams(filter models.RoomFilter) db.CountRoomsParams {
 		AmenityCodes: nonNil(filter.AmenitySlugs),
 		PriceMin:     int8Param(filter.PriceMin),
 		PriceMax:     int8Param(filter.PriceMax),
+		FreeFrom:     timestampParam(filter.FreeFrom),
+		FreeTo:       timestampParam(filter.FreeTo),
 	}
+}
+
+func timestampParam(t *time.Time) pgtype.Timestamptz {
+	if t == nil {
+		return pgtype.Timestamptz{}
+	}
+
+	return pgtype.Timestamptz{Time: *t, Valid: true}
 }
 
 func branchParam(filter models.RoomFilter) pgtype.Text {

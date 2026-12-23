@@ -114,8 +114,6 @@ paths:
         - $ref: "#/components/parameters/SortQuery"
         - $ref: "#/components/parameters/PageQuery"
       responses:
-        "501":
-          $ref: "#/components/responses/NotImplemented"
         "200":
           description: Một trang danh sách phòng
           content:

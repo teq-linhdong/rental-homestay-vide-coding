@@ -109,9 +109,8 @@ func priceHourStay(
 	ctx context.Context, rooms repository.RoomRepository, roomID int64, rules []models.PriceRule,
 	req models.QuoteRequest, hourly models.HourlyRule,
 ) (stayQuote, error) {
-	if req.Date.IsZero() || req.Hours < hourly.MinHours ||
-		req.StartHour < hourly.OpenHour || req.StartHour+req.Hours > hourly.CloseHour {
-		return stayQuote{}, fmt.Errorf("khung giờ thuê không hợp lệ: %w", models.ErrInvalidInput)
+	if err := validateHourStay(req, hourly); err != nil {
+		return stayQuote{}, err
 	}
 
 	day := dayOf(req.Date)
@@ -134,6 +133,61 @@ func priceHourStay(
 		EndAt:   end,
 		Quote:   models.Quote{Kind: models.StayHour, Date: day, StartHour: req.StartHour, Hours: req.Hours, Total: total},
 	}, nil
+}
+
+// validateHourStay kiểm tra khung giờ thuê nằm trong giờ mở cửa và không ít hơn số giờ tối thiểu.
+func validateHourStay(req models.QuoteRequest, hourly models.HourlyRule) error {
+	if req.Date.IsZero() || req.Hours < hourly.MinHours ||
+		req.StartHour < hourly.OpenHour || req.StartHour+req.Hours > hourly.CloseHour {
+		return fmt.Errorf("khung giờ thuê không hợp lệ: %w", models.ErrInvalidInput)
+	}
+
+	return nil
+}
+
+// stayWindow trả khoảng [start, end) mà đơn chiếm lịch, sau khi kiểm tra đơn hợp lệ.
+// Dùng cho lọc danh sách, để khoảng lọc khớp với khoảng mà priceStay kiểm tra khi báo giá.
+func stayWindow(
+	ctx context.Context, rooms repository.RoomRepository, req models.QuoteRequest,
+) (start, end time.Time, err error) {
+	settings, err := rooms.ListSettings(ctx)
+	if err != nil {
+		return time.Time{}, time.Time{}, fmt.Errorf("get quote settings: %w", err)
+	}
+
+	switch req.Kind {
+	case models.StayNight:
+		checkInHour, err := settingInt(settings, "check_in_hour")
+		if err != nil {
+			return time.Time{}, time.Time{}, err
+		}
+
+		checkOutHour, err := settingInt(settings, "check_out_hour")
+		if err != nil {
+			return time.Time{}, time.Time{}, err
+		}
+
+		if err := validateWindow(req.CheckIn, req.CheckOut); err != nil {
+			return time.Time{}, time.Time{}, err
+		}
+
+		return localHour(dayOf(req.CheckIn), checkInHour), localHour(dayOf(req.CheckOut), checkOutHour), nil
+	case models.StayHour:
+		hourly, err := hourlyRule(settings)
+		if err != nil {
+			return time.Time{}, time.Time{}, err
+		}
+
+		if err := validateHourStay(req, hourly); err != nil {
+			return time.Time{}, time.Time{}, err
+		}
+
+		start := localHour(dayOf(req.Date), req.StartHour)
+
+		return start, start.Add(time.Duration(req.Hours) * time.Hour), nil
+	default:
+		return time.Time{}, time.Time{}, fmt.Errorf("loại đơn %q không hợp lệ: %w", req.Kind, models.ErrInvalidInput)
+	}
 }
 
 // ensureFree trả models.ErrConflict nếu có khoảng chiếm lịch nào giao với [start, end).

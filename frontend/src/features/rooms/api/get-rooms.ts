@@ -25,14 +25,24 @@ import { parseIsoDate, todayInVietnam } from "@/utils/date";
 import { slotHours } from "@/utils/hourly";
 
 /**
- * Một trang danh sách phòng, lấy từ API. Hiện chỉ gửi cơ sở, khách, giá, tiện nghi, sắp xếp và trang;
- * lọc theo ngày và giờ chưa có ở backend (trả 501), nên chưa gửi đi. `no-store` để luôn lấy dữ liệu mới.
+ * Một trang danh sách phòng, lấy từ API. Khi khách chọn ngày hoặc giờ thì API chỉ trả phòng còn trống
+ * trong khoảng đó, kèm giá. `no-store` để luôn lấy dữ liệu mới.
  */
 export async function getRooms(search: RoomListSearch): Promise<RoomListPage> {
   const { data, error } = await apiClient.GET("/api/v1/rooms", {
     params: {
       query: {
         ...(search.branch !== undefined && { "co-so": search.branch }),
+        ...(search.kind === "hour" && search.hourly
+          ? {
+              kieu: "gio" as const,
+              ngay: search.hourly.date,
+              tu: search.hourly.startHour,
+              "so-gio": search.hourly.hours,
+            }
+          : search.kind !== "hour" && search.checkIn && search.checkOut
+            ? { nhan: search.checkIn, tra: search.checkOut }
+            : {}),
         ...(search.guests !== undefined && { khach: search.guests }),
         ...(search.price !== undefined && { gia: search.price }),
         ...(search.amenities.length > 0 && { "tien-nghi": search.amenities.join(",") }),
