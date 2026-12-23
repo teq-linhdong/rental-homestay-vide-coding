@@ -4,7 +4,9 @@ import (
 	"context"
 	"fmt"
 	"strconv"
+	"time"
 
+	"happy-home/backend/internal/clock"
 	"happy-home/backend/internal/models"
 	"happy-home/backend/internal/repository"
 )
@@ -36,11 +38,12 @@ const (
 
 type roomService struct {
 	repository repository.RoomRepository
+	clock      clock.Clock
 }
 
-// NewRoomService tạo RoomService.
-func NewRoomService(roomRepository repository.RoomRepository) RoomService {
-	return &roomService{repository: roomRepository}
+// NewRoomService tạo RoomService. Đồng hồ dùng để tính lịch ban đầu của trang chi tiết.
+func NewRoomService(roomRepository repository.RoomRepository, appClock clock.Clock) RoomService {
+	return &roomService{repository: roomRepository, clock: appClock}
 }
 
 func (s *roomService) ListBranches(ctx context.Context) ([]models.Branch, error) {
@@ -125,7 +128,43 @@ func (s *roomService) GetRoom(ctx context.Context, slug string) (models.RoomDeta
 	room.CheckInTime = clockText(checkIn)
 	room.CheckOutTime = clockText(checkOut)
 
+	today := s.clock.Now()
+	calendarStart := localMidnight(today)
+	calendarEnd := calendarStart.AddDate(0, 0, detailCalendarDays)
+
+	occupancies, err := s.repository.ListActiveOccupancies(ctx, room.ID, calendarStart, calendarEnd)
+	if err != nil {
+		return models.RoomDetail{}, fmt.Errorf("get room occupancies: %w", err)
+	}
+
+	calendar := calendarOf(occupancies, calendarStart, calendarEnd)
+	room.BookedNights = calendar.BookedNights
+	room.BookedHours = calendar.BookedHours
+
 	return room, nil
+}
+
+// GetRoomAvailability trả lịch kín của phòng trong [from, to). Khoảng ngày sai trả models.ErrInvalidInput.
+func (s *roomService) GetRoomAvailability(
+	ctx context.Context, slug string, from, to time.Time,
+) (models.Calendar, error) {
+	if err := validateWindow(from, to); err != nil {
+		return models.Calendar{}, err
+	}
+
+	roomID, err := s.repository.FindPublicRoomID(ctx, slug)
+	if err != nil {
+		return models.Calendar{}, fmt.Errorf("find room: %w", err)
+	}
+
+	start, end := windowOf(from, to)
+
+	occupancies, err := s.repository.ListActiveOccupancies(ctx, roomID, start, end)
+	if err != nil {
+		return models.Calendar{}, fmt.Errorf("list occupancies: %w", err)
+	}
+
+	return calendarOf(occupancies, start, end), nil
 }
 
 // roomFilter đổi tham số của khách sang bộ lọc của repository, và kiểm tra từng giá trị.

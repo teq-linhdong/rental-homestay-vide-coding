@@ -4,6 +4,7 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"time"
 
 	"github.com/jackc/pgx/v5"
 	"github.com/jackc/pgx/v5/pgtype"
@@ -153,6 +154,7 @@ func (r *roomRepository) GetRoom(ctx context.Context, slug string) (models.RoomD
 	images := media.images[row.ID]
 
 	return models.RoomDetail{
+		ID:   row.ID,
 		Slug: row.Slug,
 		Code: row.Code,
 		Branch: models.RoomDetailBranch{
@@ -435,4 +437,37 @@ func coordinates(lat, lng pgtype.Float8) *models.Coordinates {
 	}
 
 	return &models.Coordinates{Lat: lat.Float64, Lng: lng.Float64}
+}
+
+func (r *roomRepository) FindPublicRoomID(ctx context.Context, slug string) (int64, error) {
+	id, err := r.queries.FindPublicRoomID(ctx, slug)
+	if errors.Is(err, pgx.ErrNoRows) {
+		return 0, fmt.Errorf("room %q: %w", slug, models.ErrNotFound)
+	}
+
+	if err != nil {
+		return 0, fmt.Errorf("find room %q: %w", slug, err)
+	}
+
+	return id, nil
+}
+
+func (r *roomRepository) ListActiveOccupancies(
+	ctx context.Context, roomID int64, since, until time.Time,
+) ([]models.Occupancy, error) {
+	rows, err := r.queries.ListActiveOccupancies(ctx, db.ListActiveOccupanciesParams{
+		RoomID:  roomID,
+		SinceAt: pgtype.Timestamptz{Time: since, Valid: true},
+		UntilAt: pgtype.Timestamptz{Time: until, Valid: true},
+	})
+	if err != nil {
+		return nil, fmt.Errorf("list occupancies of room %d: %w", roomID, err)
+	}
+
+	occupancies := make([]models.Occupancy, 0, len(rows))
+	for _, row := range rows {
+		occupancies = append(occupancies, models.Occupancy{Start: row.StartAt.Time, End: row.EndAt.Time})
+	}
+
+	return occupancies, nil
 }

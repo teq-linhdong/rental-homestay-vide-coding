@@ -160,3 +160,24 @@ ORDER BY room_id, priority, id;
 -- name: ListSettings :many
 SELECT key, value
 FROM settings;
+
+-- name: FindPublicRoomID :one
+SELECT r.id
+FROM rooms r
+JOIN branches b ON b.id = r.branch_id
+WHERE r.slug = @slug::text
+  AND r.is_active
+  AND b.is_active
+  AND EXISTS (
+      SELECT 1 FROM price_rules p
+      WHERE p.room_id = r.id AND p.kind = 'base' AND p.hour_first_vnd IS NOT NULL
+  );
+
+-- name: ListActiveOccupancies :many
+SELECT start_at, end_at
+FROM room_occupancies
+WHERE room_id = @room_id::bigint
+  AND active
+  AND start_at < @until_at::timestamptz
+  AND end_at > @since_at::timestamptz
+ORDER BY start_at;

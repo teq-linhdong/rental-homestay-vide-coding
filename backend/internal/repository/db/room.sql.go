@@ -62,6 +62,26 @@ func (q *Queries) CountRooms(ctx context.Context, arg CountRoomsParams) (int64, 
 	return total, err
 }
 
+const findPublicRoomID = `-- name: FindPublicRoomID :one
+SELECT r.id
+FROM rooms r
+JOIN branches b ON b.id = r.branch_id
+WHERE r.slug = $1::text
+  AND r.is_active
+  AND b.is_active
+  AND EXISTS (
+      SELECT 1 FROM price_rules p
+      WHERE p.room_id = r.id AND p.kind = 'base' AND p.hour_first_vnd IS NOT NULL
+  )
+`
+
+func (q *Queries) FindPublicRoomID(ctx context.Context, slug string) (int64, error) {
+	row := q.db.QueryRow(ctx, findPublicRoomID, slug)
+	var id int64
+	err := row.Scan(&id)
+	return id, err
+}
+
 const getRoomBySlug = `-- name: GetRoomBySlug :one
 SELECT
     r.id,
@@ -135,6 +155,47 @@ func (q *Queries) GetRoomBySlug(ctx context.Context, slug string) (GetRoomBySlug
 		&i.BranchLng,
 	)
 	return i, err
+}
+
+const listActiveOccupancies = `-- name: ListActiveOccupancies :many
+SELECT start_at, end_at
+FROM room_occupancies
+WHERE room_id = $1::bigint
+  AND active
+  AND start_at < $2::timestamptz
+  AND end_at > $3::timestamptz
+ORDER BY start_at
+`
+
+type ListActiveOccupanciesParams struct {
+	RoomID  int64
+	UntilAt pgtype.Timestamptz
+	SinceAt pgtype.Timestamptz
+}
+
+type ListActiveOccupanciesRow struct {
+	StartAt pgtype.Timestamptz
+	EndAt   pgtype.Timestamptz
+}
+
+func (q *Queries) ListActiveOccupancies(ctx context.Context, arg ListActiveOccupanciesParams) ([]ListActiveOccupanciesRow, error) {
+	rows, err := q.db.Query(ctx, listActiveOccupancies, arg.RoomID, arg.UntilAt, arg.SinceAt)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	var items []ListActiveOccupanciesRow
+	for rows.Next() {
+		var i ListActiveOccupanciesRow
+		if err := rows.Scan(&i.StartAt, &i.EndAt); err != nil {
+			return nil, err
+		}
+		items = append(items, i)
+	}
+	if err := rows.Err(); err != nil {
+		return nil, err
+	}
+	return items, nil
 }
 
 const listAmenities = `-- name: ListAmenities :many

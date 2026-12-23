@@ -2,8 +2,10 @@ package handler
 
 import (
 	"context"
+	"fmt"
 	"log/slog"
 	"strings"
+	"time"
 
 	openapi_types "github.com/oapi-codegen/runtime/types"
 
@@ -143,7 +145,27 @@ func (h *RoomHandler) ListFeaturedRooms(
 	return out, nil
 }
 
-// GetRoom trả chi tiết một phòng. Lịch đã kín là việc 3.3, nên tạm trả danh sách rỗng.
+// GetRoomAvailability trả lịch kín của phòng trong khoảng ngày khách xem.
+func (h *RoomHandler) GetRoomAvailability(
+	ctx context.Context, request api.GetRoomAvailabilityRequestObject,
+) (api.GetRoomAvailabilityResponseObject, error) {
+	calendar, err := h.service.GetRoomAvailability(ctx, request.Slug, request.Params.TuNgay.Time, request.Params.DenNgay.Time)
+	if err != nil {
+		return nil, err
+	}
+
+	bookedNights, err := parseDates(calendar.BookedNights)
+	if err != nil {
+		return nil, err
+	}
+
+	return api.GetRoomAvailability200JSONResponse{
+		BookedNights: bookedNights,
+		BookedHours:  bookedHours(calendar.BookedHours),
+	}, nil
+}
+
+// GetRoom trả chi tiết một phòng, kèm lịch kín của 60 ngày từ hôm nay.
 func (h *RoomHandler) GetRoom(
 	ctx context.Context, request api.GetRoomRequestObject,
 ) (api.GetRoomResponseObject, error) {
@@ -152,7 +174,12 @@ func (h *RoomHandler) GetRoom(
 		return nil, err
 	}
 
-	return api.GetRoom200JSONResponse(toRoomDetail(room)), nil
+	out, err := toRoomDetail(room)
+	if err != nil {
+		return nil, err
+	}
+
+	return api.GetRoom200JSONResponse(out), nil
 }
 
 // splitList tách tham số dạng "a,b,c", bỏ khoảng trắng, phần rỗng và phần trùng.
@@ -228,7 +255,7 @@ func toRoomSummary(room models.RoomSummary) api.RoomSummary {
 	}
 }
 
-func toRoomDetail(room models.RoomDetail) api.RoomDetail {
+func toRoomDetail(room models.RoomDetail) (api.RoomDetail, error) {
 	images := make([]api.RoomImage, 0, len(room.Images))
 	for _, image := range room.Images {
 		images = append(images, api.RoomImage{Alt: image.Alt, Url: image.URL})
@@ -247,6 +274,11 @@ func toRoomDetail(room models.RoomDetail) api.RoomDetail {
 	rules := room.Rules
 	if rules == nil {
 		rules = []string{}
+	}
+
+	bookedNights, err := parseDates(room.BookedNights)
+	if err != nil {
+		return api.RoomDetail{}, err
 	}
 
 	out := api.RoomDetail{
@@ -268,7 +300,6 @@ func toRoomDetail(room models.RoomDetail) api.RoomDetail {
 		PriceTiers:          tiers,
 		Rules:               rules,
 		CancellationSummary: room.CancellationSummary,
-		BookedNights:        []openapi_types.Date{},
 		Hourly: api.HourlyRule{
 			OpenHour:       room.Hourly.OpenHour,
 			CloseHour:      room.Hourly.CloseHour,
@@ -276,7 +307,6 @@ func toRoomDetail(room models.RoomDetail) api.RoomDetail {
 			FirstHourPrice: int(room.Hourly.FirstHourPrice),
 			NextHourPrice:  int(room.Hourly.NextHourPrice),
 		},
-		BookedHours: api.BookedHours{},
 	}
 
 	out.Branch.Slug = room.Branch.Slug
@@ -290,6 +320,44 @@ func toRoomDetail(room models.RoomDetail) api.RoomDetail {
 			Lat float64 `json:"lat"`
 			Lng float64 `json:"lng"`
 		}{Lat: room.Branch.Location.Lat, Lng: room.Branch.Location.Lng}
+	}
+
+	out.BookedNights = bookedNights
+	out.BookedHours = bookedHours(room.BookedHours)
+
+	return out, nil
+}
+
+// parseDates đổi danh sách ngày YYYY-MM-DD sang kiểu ngày của hợp đồng.
+func parseDates(values []string) ([]openapi_types.Date, error) {
+	out := make([]openapi_types.Date, 0, len(values))
+	for _, value := range values {
+		date, err := parseDate(value)
+		if err != nil {
+			return nil, err
+		}
+
+		out = append(out, date)
+	}
+
+	return out, nil
+}
+
+// parseDate đổi chuỗi YYYY-MM-DD do service tạo sang kiểu ngày của hợp đồng.
+func parseDate(value string) (openapi_types.Date, error) {
+	t, err := time.Parse("2006-01-02", value)
+	if err != nil {
+		return openapi_types.Date{}, fmt.Errorf("parse date %q: %w", value, err)
+	}
+
+	return openapi_types.Date{Time: t}, nil
+}
+
+// bookedHours trả map giờ kín theo ngày; nil được đổi thành map rỗng để JSON là {}.
+func bookedHours(byDay map[string][]int) api.BookedHours {
+	out := make(api.BookedHours, len(byDay))
+	for day, hours := range byDay {
+		out[day] = hours
 	}
 
 	return out
