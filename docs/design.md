@@ -142,7 +142,7 @@ Chưa dùng Redis, message queue, Kubernetes, Turborepo, Storybook, Zustand vì 
 - API nghiệp vụ nằm dưới `/api/v1`. `/livez` và `/readyz` nằm ngoài và không được rewrite ra trình duyệt.
 - Lỗi trả về theo `application/problem+json` (RFC 9457).
 - **Hợp đồng giai đoạn 3 (việc 3.0):** có `GET /api/v1/amenities` (tiện nghi để lọc) và `GET /api/v1/featured-rooms` (trang chủ). Tham số danh sách phòng dùng đúng tên trên URL (`co-so`, `nhan`, `tra`, `kieu`, `ngay`, `tu`, `so-gio`, `gia`, `tien-nghi`, `xep`, `trang`) để giao diện chuyển thẳng sang API. Lịch đã kín theo khoảng nằm ở `GET /api/v1/rooms/{slug}/availability` (`tu-ngay`, `den-ngay`); chi tiết phòng vẫn mang lịch của khoảng ban đầu.
-- Endpoint chưa có xử lý thật trả `501` qua `handler/pending_handler.go`, và response 501 được khai báo trong hợp đồng cho tới khi việc tương ứng xong.
+- Handler `501` tạm (`handler/pending_handler.go`) đã gỡ, vì mọi endpoint trong hợp đồng giai đoạn 3 đã có xử lý thật. Response 501 còn khai báo trong `openapi.yaml` ở sáu endpoint đọc và sẽ xóa ở một việc dọn riêng.
 
 ## 7. Kiểm soát chất lượng
 
@@ -187,7 +187,7 @@ Luồng này có unit test, integration test và một E2E, dùng làm khuôn ch
 
 Phần này chỉ để giai đoạn 1 không đi sai hướng, sẽ thiết kế kỹ trước giai đoạn 3.
 
-- **Chống trùng lịch bằng database:** exclusion constraint trên khoảng thời gian `tstzrange(start_at, end_at, '[)')` của từng phòng, dùng chung cho đơn theo đêm và theo giờ (xem "Thuê theo đêm và theo giờ" ở mục 11). Đơn đêm có `start_at` là giờ nhận phòng của ngày nhận và `end_at` là giờ trả phòng của ngày trả, nên khách mới nhận được đúng ngày khách cũ trả và đơn giờ không đè được giờ đang có khách ở qua đêm. Chưa thêm `btree_gist` hay chọn kiểu cột cụ thể, việc đó thuộc 3.3.
+- **Chống trùng lịch bằng database:** exclusion constraint trên khoảng thời gian `tstzrange(start_at, end_at, '[)')` của từng phòng, dùng chung cho đơn theo đêm và theo giờ (xem "Thuê theo đêm và theo giờ" ở mục 11). Đơn đêm có `start_at` là giờ nhận phòng của ngày nhận và `end_at` là giờ trả phòng của ngày trả, nên khách mới nhận được đúng ngày khách cũ trả và đơn giờ không đè được giờ đang có khách ở qua đêm. Extension `btree_gist` đã bật từ migration đầu tiên; kiểu cột và exclusion constraint làm ở 3.3.
 - **Đơn chờ duyệt hết hạn:** constraint không tự biết thời gian trôi qua, nên phải chuyển trạng thái đơn hết hạn trước khi nhận đơn mới.
 - **Ngày bị khóa:** constraint chỉ có tác dụng trong một bảng. Đơn đặt và ngày khóa nên cùng ghi vào một bảng chiếm chỗ, nếu không vẫn có thể trùng.
 - **Giá được lưu lại tại lúc đặt**, để đổi giá sau này không làm sai đơn cũ.
