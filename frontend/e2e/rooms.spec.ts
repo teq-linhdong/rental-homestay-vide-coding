@@ -75,8 +75,8 @@ test("trang chủ dẫn sang phòng của một cơ sở, tải lại vẫn gi�
 test("chọn cơ sở thì chỉ thấy phòng của cơ sở đó; cơ sở lạ thì thấy mọi phòng", async ({
   page,
 }) => {
-  await page.goto("/phong?co-so=cau-giay");
-  await expect(page.getByRole("link", { name: "Phòng Gia Đình" })).toBeVisible();
+  await page.goto("/phong?co-so=hoan-kiem");
+  await expect(page.getByRole("link", { name: "Phòng Ăn" })).toBeVisible();
   await expect(page.getByRole("link", { name: "Phòng Ban Công" })).toHaveCount(0);
 
   await page.goto("/phong?co-so=khong-co");

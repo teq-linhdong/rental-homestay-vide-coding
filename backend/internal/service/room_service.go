@@ -70,20 +70,83 @@ func (s *roomService) ListRooms(ctx context.Context, query models.RoomQuery) (mo
 		return models.RoomPage{}, err
 	}
 
-	total, err := s.repository.CountRooms(ctx, filter)
+	if query.Stay != nil {
+		start, end, err := stayWindow(ctx, s.repository, *query.Stay)
+		if err != nil {
+			return models.RoomPage{}, err
+		}
+
+		filter.FreeFrom = &start
+		filter.FreeTo = &end
+	}
+
+	// Total đếm mọi phòng khớp bộ lọc, kể cả phòng kín; availableTotal chỉ đếm phòng còn trống.
+	all := filter
+	all.FreeFrom, all.FreeTo = nil, nil
+
+	total, err := s.repository.CountRooms(ctx, all)
 	if err != nil {
 		return models.RoomPage{}, fmt.Errorf("count rooms: %w", err)
+	}
+
+	var availableTotal *int
+	if query.Stay != nil {
+		n, err := s.repository.CountRooms(ctx, filter)
+		if err != nil {
+			return models.RoomPage{}, fmt.Errorf("count available rooms: %w", err)
+		}
+
+		availableTotal = &n
 	}
 
 	page := clampPage(query.Page, total)
 	offset := (page - 1) * roomsPerPage
 
-	items, err := s.repository.ListRooms(ctx, filter, roomsPerPage, offset)
+	rooms, err := s.repository.ListRooms(ctx, filter, roomsPerPage, offset)
 	if err != nil {
 		return models.RoomPage{}, fmt.Errorf("list rooms: %w", err)
 	}
 
-	return models.RoomPage{Items: items, Page: page, PageSize: roomsPerPage, Total: total}, nil
+	items := make([]models.RoomListItem, 0, len(rooms))
+	for _, room := range rooms {
+		item := models.RoomListItem{RoomSummary: room}
+
+		switch {
+		case query.Stay != nil && room.Booked:
+			// Phòng kín không có giá: báo số đêm hoặc số giờ của khoảng khách chọn, không báo giá.
+			item.Stay = bookedStay(*query.Stay)
+		case query.Stay != nil:
+			quote, err := priceStay(ctx, s.repository, room.Slug, *query.Stay)
+			if err != nil {
+				return models.RoomPage{}, fmt.Errorf("price room %s: %w", room.Slug, err)
+			}
+
+			item.Stay = &models.StayPrice{
+				Kind:      quote.Quote.Kind,
+				Available: true,
+				Nights:    len(quote.Quote.Lines),
+				Hours:     quote.Quote.Hours,
+				Total:     quote.Quote.Total,
+			}
+		}
+
+		items = append(items, item)
+	}
+
+	return models.RoomPage{
+		Items: items, Page: page, PageSize: roomsPerPage, Total: total, AvailableTotal: availableTotal,
+	}, nil
+}
+
+// bookedStay mô tả khoảng khách chọn của phòng đã kín: chỉ có số đêm hoặc số giờ, không có giá.
+func bookedStay(req models.QuoteRequest) *models.StayPrice {
+	if req.Kind == models.StayHour {
+		return &models.StayPrice{Kind: models.StayHour, Available: false, Hours: req.Hours}
+	}
+
+	nights := int(req.CheckOut.Sub(req.CheckIn) / (24 * time.Hour))
+
+	return &models.StayPrice{Kind: models.StayNight, Available: false, Nights: nights}
 }
 
 func (s *roomService) ListFeaturedRooms(ctx context.Context) ([]models.RoomSummary, error) {

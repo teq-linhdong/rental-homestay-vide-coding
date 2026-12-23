@@ -2128,22 +2128,6 @@ func (response ListRooms400ApplicationProblemPlusJSONResponse) VisitListRoomsRes
 	return err
 }
 
-type ListRooms501ApplicationProblemPlusJSONResponse struct {
-	NotImplementedApplicationProblemPlusJSONResponse
-}
-
-func (response ListRooms501ApplicationProblemPlusJSONResponse) VisitListRoomsResponse(w http.ResponseWriter) error {
-
-	var buf bytes.Buffer
-	if err := runtime.JSONMarshalWrite(&buf, response.NotImplementedApplicationProblemPlusJSONResponse); err != nil {
-		return err
-	}
-	w.Header().Set("Content-Type", "application/problem+json")
-	w.WriteHeader(501)
-	_, err := buf.WriteTo(w)
-	return err
-}
-
 type GetRoomRequestObject struct {
 	Slug RoomSlugPath `json:"slug"`
 }

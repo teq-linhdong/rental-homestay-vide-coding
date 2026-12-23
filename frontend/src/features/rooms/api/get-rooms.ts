@@ -6,7 +6,6 @@ import {
   mockBookedNightOffsets,
   mockFullyBookedNightOffsets,
   mockBookedRoomSlugs,
-  MOCK_ROOMS_PAGE_SIZE,
   mockBranches,
   mockRoomDetailContent,
   mockRooms,
@@ -15,65 +14,50 @@ import type {
   Amenity,
   Branch,
   RoomDetail,
-  RoomListItem,
   RoomListPage,
   RoomSummary,
 } from "@/features/rooms/types/room";
-import { estimateHourlyTotal, mockHourlyRule } from "@/features/rooms/utils/hourly-price";
+import { mockHourlyRule } from "@/features/rooms/utils/hourly-price";
 import { DEFAULT_HOURLY_WINDOW, type RoomListSearch } from "@/features/rooms/utils/room-search";
+import { apiClient } from "@/lib/api-client";
 import { ISO_DATE_FORMAT } from "@/lib/dayjs";
-import { countNights, parseIsoDate, todayInVietnam } from "@/utils/date";
+import { parseIsoDate, todayInVietnam } from "@/utils/date";
 import { slotHours } from "@/utils/hourly";
 
 /**
- * Một trang danh sách phòng theo bộ lọc. Giai đoạn 2 trả dữ liệu mock: chỉ lọc theo cơ sở (để tiêu
- * đề và danh sách khớp nhau khi duyệt giao diện), chưa lọc theo bộ lọc khác, chưa sắp xếp theo giá;
- * tình trạng và tổng tiền là số giả theo số đêm hoặc số giờ. Phân trang giả lập đúng như API sẽ làm:
- * phòng đã kín xếp cuối, rồi cắt trang. Việc 3.2 đổi sang gọi API (`page` gửi lên, `pageSize` trả về).
+ * Một trang danh sách phòng, lấy từ API. Khi khách chọn ngày hoặc giờ thì API chỉ trả phòng còn trống
+ * trong khoảng đó, kèm giá. `no-store` để luôn lấy dữ liệu mới.
  */
 export async function getRooms(search: RoomListSearch): Promise<RoomListPage> {
-  const nights =
-    search.kind !== "hour" && search.checkIn && search.checkOut
-      ? countNights(search.checkIn, search.checkOut)
-      : null;
-  const slot = search.kind === "hour" ? search.hourly : undefined;
+  const { data, error } = await apiClient.GET("/api/v1/rooms", {
+    params: {
+      query: {
+        ...(search.branch !== undefined && { "co-so": search.branch }),
+        ...(search.kind === "hour" && search.hourly
+          ? {
+              kieu: "gio" as const,
+              ngay: search.hourly.date,
+              tu: search.hourly.startHour,
+              "so-gio": search.hourly.hours,
+            }
+          : search.kind !== "hour" && search.checkIn && search.checkOut
+            ? { nhan: search.checkIn, tra: search.checkOut }
+            : {}),
+        ...(search.guests !== undefined && { khach: search.guests }),
+        ...(search.price !== undefined && { gia: search.price }),
+        ...(search.amenities.length > 0 && { "tien-nghi": search.amenities.join(",") }),
+        xep: search.sort,
+        ...(search.page !== undefined && { trang: search.page }),
+      },
+    },
+    cache: "no-store",
+  });
 
-  function toStay(room: RoomSummary): RoomListItem["stay"] {
-    const isBooked = mockBookedRoomSlugs.has(room.slug);
-    if (slot) {
-      const { hours } = slot;
-      if (isBooked) return { kind: "hour", isAvailable: false, hours };
-      const rule = mockHourlyRule(room.hourlyPriceFrom, DEFAULT_HOURLY_WINDOW.minHours);
-      const totalPrice = estimateHourlyTotal(rule, hours, room.nightlyPriceFrom);
-      return { kind: "hour", isAvailable: true, hours, totalPrice };
-    }
-    if (nights === null) return null;
-    if (isBooked) return { kind: "night", isAvailable: false, nights };
-    return { kind: "night", isAvailable: true, nights, totalPrice: room.nightlyPriceFrom * nights };
+  if (error || !data) {
+    throw new Error("Không lấy được danh sách phòng");
   }
 
-  const matched: RoomListItem[] = mockRooms
-    .filter((room) => search.branch === undefined || room.branch.slug === search.branch)
-    .map((room) => ({ ...room, stay: toStay(room) }));
-  // Phòng còn trống trước, phòng đã kín sau; sort ổn định nên thứ tự còn lại giữ nguyên.
-  const sorted = matched.toSorted(
-    (a, b) => Number(a.stay?.isAvailable === false) - Number(b.stay?.isAvailable === false),
-  );
-
-  const pageSize = MOCK_ROOMS_PAGE_SIZE;
-  const lastPage = Math.max(1, Math.ceil(sorted.length / pageSize));
-  const page = Math.min(Math.max(search.page ?? 1, 1), lastPage);
-  const hasStay = matched.some((room) => room.stay !== null);
-
-  return Promise.resolve({
-    items: sorted.slice((page - 1) * pageSize, page * pageSize),
-    page,
-    pageSize,
-    total: sorted.length,
-    availableTotal: hasStay
-      ? matched.filter((room) => room.stay?.isAvailable === true).length
-      : null,
-  });
+  return data;
 }
 
 /** Slug mọi phòng, cho sitemap. Việc 3.2 đổi sang gọi API (đi qua từng trang hoặc endpoint riêng). */

@@ -59,19 +59,18 @@ func (h *RoomHandler) ListAmenities(
 	return out, nil
 }
 
-// ListRooms trả một trang phòng. Lọc theo ngày và giờ thuộc việc 3.3 và 3.4, đến lúc đó trả 501.
+// ListRooms trả một trang phòng. Khi có ngày hoặc giờ thì chỉ trả phòng còn trống trong khoảng đó.
 func (h *RoomHandler) ListRooms(
 	ctx context.Context, request api.ListRoomsRequestObject,
 ) (api.ListRoomsResponseObject, error) {
 	params := request.Params
-	if params.Nhan != nil || params.Tra != nil || params.Kieu != nil || params.Ngay != nil ||
-		params.Tu != nil || params.SoGio != nil {
-		return api.ListRooms501ApplicationProblemPlusJSONResponse{
-			NotImplementedApplicationProblemPlusJSONResponse: notImplemented(ctx),
-		}, nil
+
+	stay, err := listStay(params)
+	if err != nil {
+		return nil, err
 	}
 
-	query := models.RoomQuery{Page: 1}
+	query := models.RoomQuery{Page: 1, Stay: stay}
 
 	if params.CoSo != nil {
 		query.BranchSlug = *params.CoSo
@@ -103,7 +102,14 @@ func (h *RoomHandler) ListRooms(
 	}
 
 	items := make([]api.RoomListItem, 0, len(page.Items))
-	for _, room := range page.Items {
+	for _, item := range page.Items {
+		room := item.RoomSummary
+
+		stay, err := toListStay(item.Stay)
+		if err != nil {
+			return nil, err
+		}
+
 		items = append(items, api.RoomListItem{
 			Slug:             room.Slug,
 			Code:             room.Code,
@@ -115,7 +121,7 @@ func (h *RoomHandler) ListRooms(
 			NightlyPriceFrom: int(room.NightlyPriceFrom),
 			HourlyPriceFrom:  int(room.HourlyPriceFrom),
 			CoverImage:       toImagePtr(room.CoverImage),
-			Stay:             nil,
+			Stay:             stay,
 		})
 	}
 
@@ -124,8 +130,82 @@ func (h *RoomHandler) ListRooms(
 		Page:           page.Page,
 		PageSize:       page.PageSize,
 		Total:          page.Total,
-		AvailableTotal: nil,
+		AvailableTotal: page.AvailableTotal,
 	}, nil
+}
+
+// listStay đọc khoảng khách chọn từ tham số: theo đêm cần nhan và tra, theo giờ cần ngay, tu và so-gio.
+// Không chọn gì thì trả nil. Chọn thiếu hoặc lẫn hai kiểu thì trả models.ErrInvalidInput.
+func listStay(params api.ListRoomsParams) (*models.QuoteRequest, error) {
+	hasNight := params.Nhan != nil || params.Tra != nil
+	hasHour := params.Ngay != nil || params.Tu != nil || params.SoGio != nil
+	byHour := params.Kieu != nil && string(*params.Kieu) == "gio"
+
+	switch {
+	case byHour && hasNight:
+		return nil, fmt.Errorf("thuê theo giờ không nhận nhan và tra: %w", models.ErrInvalidInput)
+	case byHour:
+		if params.Ngay == nil || params.Tu == nil || params.SoGio == nil {
+			return nil, fmt.Errorf("thuê theo giờ thiếu ngay, tu hoặc so-gio: %w", models.ErrInvalidInput)
+		}
+
+		return &models.QuoteRequest{
+			Kind: models.StayHour, Date: params.Ngay.Time, StartHour: *params.Tu, Hours: *params.SoGio,
+		}, nil
+	case hasHour:
+		return nil, fmt.Errorf("ngay, tu và so-gio chỉ dùng khi kieu là gio: %w", models.ErrInvalidInput)
+	case params.Nhan == nil && params.Tra == nil:
+		return nil, nil
+	case params.Nhan == nil || params.Tra == nil:
+		return nil, fmt.Errorf("thuê theo đêm cần cả nhan và tra: %w", models.ErrInvalidInput)
+	default:
+		return &models.QuoteRequest{Kind: models.StayNight, CheckIn: params.Nhan.Time, CheckOut: params.Tra.Time}, nil
+	}
+}
+
+// toListStay đổi giá của khoảng khách chọn sang phần Stay của phòng trong danh sách.
+func toListStay(price *models.StayPrice) (*api.RoomListItem_Stay, error) {
+	if price == nil {
+		return nil, nil
+	}
+
+	var stay api.RoomListItem_Stay
+	var err error
+
+	switch {
+	case price.Kind == models.StayNight && price.Available:
+		err = stay.FromNightStayAvailable(api.NightStayAvailable{
+			Kind:        api.NightStayAvailableKind(models.StayNight),
+			IsAvailable: api.NightStayAvailableIsAvailable(true),
+			Nights:      price.Nights,
+			TotalPrice:  int(price.Total),
+		})
+	case price.Kind == models.StayNight:
+		err = stay.FromNightStayBooked(api.NightStayBooked{
+			Kind:        api.NightStayBookedKind(models.StayNight),
+			IsAvailable: api.NightStayBookedIsAvailable(false),
+			Nights:      price.Nights,
+		})
+	case price.Available:
+		err = stay.FromHourStayAvailable(api.HourStayAvailable{
+			Kind:        api.HourStayAvailableKind(models.StayHour),
+			IsAvailable: api.HourStayAvailableIsAvailable(true),
+			Hours:       price.Hours,
+			TotalPrice:  int(price.Total),
+		})
+	default:
+		err = stay.FromHourStayBooked(api.HourStayBooked{
+			Kind:        api.HourStayBookedKind(models.StayHour),
+			IsAvailable: api.HourStayBookedIsAvailable(false),
+			Hours:       price.Hours,
+		})
+	}
+
+	if err != nil {
+		return nil, fmt.Errorf("đổi giá khoảng chọn: %w", err)
+	}
+
+	return &stay, nil
 }
 
 // ListFeaturedRooms trả phòng nổi bật trên trang chủ.

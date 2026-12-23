@@ -14,6 +14,7 @@ import (
 // fakeRooms ghi lại bộ lọc service gửi xuống và trả dữ liệu cố định.
 type fakeRooms struct {
 	total     int
+	rooms     []models.RoomSummary
 	lastLimit int
 	lastOff   int
 	lastPrice models.RoomFilter
@@ -41,7 +42,7 @@ func (f *fakeRooms) ListRooms(_ context.Context, filter models.RoomFilter, limit
 	f.lastLimit = limit
 	f.lastOff = offset
 
-	return nil, nil
+	return f.rooms, nil
 }
 
 func (f *fakeRooms) GetRoom(context.Context, string) (models.RoomDetail, error) {
@@ -215,4 +216,40 @@ func deref(v *int64) any {
 
 func testClock() clock.Clock {
 	return clock.NewFixed(time.Date(2026, 12, 23, 9, 0, 0, 0, time.UTC))
+}
+
+// Phòng đã kín trong khoảng khách chọn vẫn được liệt kê nhưng không có giá: ListRooms không báo giá (vì báo giá
+// của phòng kín trả lỗi conflict và làm hỏng cả trang), chỉ báo số đêm và đánh dấu không còn trống.
+func TestListRoomsDoesNotPriceBookedRooms(t *testing.T) {
+	t.Parallel()
+
+	repo := &fakeRooms{
+		total: 26,
+		rooms: []models.RoomSummary{{Slug: "phong-ban-cong", Booked: true}},
+		settings: map[string]string{
+			"hourly_open_hour": "8", "hourly_close_hour": "22", "hourly_min_hours": "2",
+			"check_in_hour": "14", "check_out_hour": "12",
+		},
+	}
+	svc := service.NewRoomService(repo, testClock())
+
+	checkIn := time.Date(2099, time.December, 20, 0, 0, 0, 0, time.UTC)
+	checkOut := checkIn.AddDate(0, 0, 2)
+
+	got, err := svc.ListRooms(t.Context(), models.RoomQuery{
+		Page: 1,
+		Stay: &models.QuoteRequest{Kind: models.StayNight, CheckIn: checkIn, CheckOut: checkOut},
+	})
+	if err != nil {
+		t.Fatalf("ListRooms() error = %v; phòng kín không được làm lỗi cả trang", err)
+	}
+
+	if len(got.Items) != 1 || got.Items[0].Stay == nil {
+		t.Fatalf("items = %+v, want một phòng kín có khoảng chọn", got.Items)
+	}
+
+	stay := got.Items[0].Stay
+	if stay.Available || stay.Nights != 2 || stay.Total != 0 {
+		t.Errorf("stay = %+v, want kín, 2 đêm, không có giá", stay)
+	}
 }

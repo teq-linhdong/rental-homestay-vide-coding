@@ -56,6 +56,8 @@ type RoomSummary struct {
 	NightlyPriceFrom int64
 	HourlyPriceFrom  int64
 	CoverImage       *Image
+	// Booked là phòng đã kín trong khoảng khách chọn. Chỉ có trong danh sách phòng khi khách chọn ngày.
+	Booked bool
 }
 
 // RoomFilter là bộ lọc danh sách phòng. Giá đã đổi sang khoảng số ở tầng service;
@@ -67,14 +69,35 @@ type RoomFilter struct {
 	PriceMin     *int64
 	PriceMax     *int64
 	Sort         string
+	// FreeFrom và FreeTo là khoảng [FreeFrom, FreeTo) mà phòng phải còn trống; nil nghĩa là không lọc theo lịch.
+	FreeFrom *time.Time
+	FreeTo   *time.Time
 }
 
 // RoomPage là một trang danh sách phòng.
 type RoomPage struct {
-	Items    []RoomSummary
+	Items    []RoomListItem
 	Page     int
 	PageSize int
-	Total    int
+	// Total là mọi phòng khớp bộ lọc, kể cả phòng kín trong khoảng khách chọn.
+	Total int
+	// AvailableTotal là số phòng còn trống trong khoảng khách chọn, mọi trang; nil khi chưa chọn ngày.
+	AvailableTotal *int
+}
+
+// RoomListItem là một phòng trong danh sách. Stay là giá của khoảng khách chọn; nil khi chưa chọn ngày hoặc giờ.
+type RoomListItem struct {
+	RoomSummary
+	Stay *StayPrice
+}
+
+// StayPrice là giá của một đơn theo đêm (Nights) hoặc theo giờ (Hours) trong danh sách phòng.
+type StayPrice struct {
+	Kind      string
+	Available bool
+	Nights    int
+	Hours     int
+	Total     int64
 }
 
 // RoomDetail là trang chi tiết phòng. BookedNights và BookedHours là lịch của khoảng ban đầu.
@@ -132,6 +155,8 @@ type RoomQuery struct {
 	PriceRange   string
 	Sort         string
 	Page         int
+	// Stay là khoảng khách chọn để lọc phòng còn trống. nil nghĩa là không chọn ngày.
+	Stay *QuoteRequest
 }
 
 // Occupancy là một khoảng chiếm lịch của phòng, [Start, End). Đơn đêm có Start là giờ nhận phòng
