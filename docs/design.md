@@ -1,6 +1,6 @@
 # Happy Home: Design Doc
 
-- **Cập nhật:** 2026-12-18
+- **Cập nhật:** 2026-12-23
 - **Trạng thái:** giai đoạn 1 đã dựng xong ở máy, CI chưa chạy trên GitHub
 - **Phạm vi chi tiết:** giai đoạn 1. Các giai đoạn sau mới ở mức định hướng.
 
@@ -188,6 +188,159 @@ Phần này chỉ để giai đoạn 1 không đi sai hướng, sẽ thiết k�
 - **Đơn chờ duyệt hết hạn:** constraint không tự biết thời gian trôi qua, nên phải chuyển trạng thái đơn hết hạn trước khi nhận đơn mới.
 - **Ngày bị khóa:** constraint chỉ có tác dụng trong một bảng. Đơn đặt và ngày khóa nên cùng ghi vào một bảng chiếm chỗ, nếu không vẫn có thể trùng.
 - **Giá được lưu lại tại lúc đặt**, để đổi giá sau này không làm sai đơn cũ.
+- **Quy tắc giá (chốt 2026-12-23):** khi nhiều mức giá trùng ngày, dùng `priority`, mức cao hơn thắng. Cách xử lý khi trùng `priority` chưa chốt.
+- **Cấu hình toàn hệ thống (chốt 2026-12-23):** khung giờ, giờ nhận/trả phòng, thời gian giữ chỗ 12 giờ nằm trong bảng `settings`, không theo cơ sở hay phòng.
+- **Đề xuất, chưa chốt:** chỗ chiếm lịch là bảng `room_occupancies` có cột `active`, dùng làm điều kiện `WHERE` của exclusion; đơn bị hủy, từ chối hoặc hết hạn đặt `active = false`. Các bảng khác (`bookings`, `booking_price_lines`, `booking_submissions`, `admin_users`, `notifications`...) xem ở phiên thảo luận 3.0 đến 3.9 và chưa được ghi thành quyết định.
+
+### Sơ đồ quan hệ (đề xuất, chưa chốt)
+
+Sơ đồ chỉ gồm các bảng và cột chính. Kiểu cột và ràng buộc đầy đủ sẽ viết ở migration của từng việc 3.x. Ký hiệu: `PK` khóa chính, `FK` khóa ngoại, `UK` duy nhất.
+
+```mermaid
+erDiagram
+    branches ||--o{ rooms : "có"
+    rooms ||--o{ room_images : "có"
+    rooms ||--o{ room_amenities : "có"
+    amenities ||--o{ room_amenities : "gắn"
+    rooms |o--o{ price_rules : "áp dụng"
+    rooms ||--o{ room_occupancies : "chiếm"
+    rooms ||--o{ bookings : "được đặt"
+    bookings ||--o{ booking_price_lines : "có"
+    bookings ||--o{ booking_status_history : "ghi"
+    bookings |o--o| room_occupancies : "chiếm lịch"
+    bookings ||--o{ notifications : "gửi"
+    admin_users ||--o{ admin_sessions : "có"
+    admin_users |o--o{ booking_status_history : "đổi trạng thái"
+    admin_users |o--o{ audit_events : "thực hiện"
+
+    branches {
+        bigint id PK
+        text slug UK
+        text name
+        text address
+        boolean is_active
+    }
+    rooms {
+        bigint id PK
+        bigint branch_id FK
+        text slug UK
+        text code "UK trong cơ sở"
+        int max_guests
+        boolean is_active
+    }
+    room_images {
+        bigint id PK
+        bigint room_id FK
+        text storage_key "khóa trên R2"
+        int sort_order
+    }
+    amenities {
+        bigint id PK
+        text code UK
+        text name
+    }
+    room_amenities {
+        bigint room_id PK, FK
+        bigint amenity_id PK, FK
+    }
+    price_rules {
+        bigint id PK
+        bigint room_id FK "null là toàn hệ thống"
+        text kind
+        date date_from
+        date date_to
+        bigint amount_vnd
+        int priority
+    }
+    room_occupancies {
+        bigint id PK
+        bigint room_id FK
+        bigint booking_id FK "null nếu là ngày khóa"
+        timestamptz start_at
+        timestamptz end_at
+        boolean active
+    }
+    bookings {
+        bigint id PK
+        text code UK "HH-XXXXXX"
+        bigint room_id FK
+        text stay_kind "night hoặc hour"
+        date booking_date "ngày ở; đơn đêm là ngày nhận"
+        date check_in "chỉ đơn đêm"
+        date check_out "chỉ đơn đêm"
+        int start_hour "chỉ đơn giờ, 0 đến 23"
+        int hours "chỉ đơn giờ"
+        timestamptz start_at "UTC, khớp với room_occupancies"
+        timestamptz end_at "UTC, khớp với room_occupancies"
+        int guests
+        text customer_name
+        text customer_phone "lưu đầy đủ, không ghi log"
+        text customer_email
+        text note
+        bigint total_vnd
+        text status
+        text idempotency_key UK
+        timestamptz hold_expires_at
+    }
+    booking_price_lines {
+        bigint id PK
+        bigint booking_id FK
+        date stay_date
+        bigint amount_vnd
+    }
+    booking_status_history {
+        bigint id PK
+        bigint booking_id FK
+        bigint admin_user_id FK "null nếu khách đổi"
+        text from_status
+        text to_status
+        text reason "có khi từ chối, hết hạn hoặc hủy"
+        timestamptz changed_at
+    }
+    booking_submissions {
+        bigint id PK
+        text ip_hash
+        text phone
+        timestamptz created_at
+    }
+    notifications {
+        bigint id PK
+        bigint booking_id FK
+        text kind
+        text status
+        int attempts
+        timestamptz next_attempt_at
+    }
+    admin_users {
+        bigint id PK
+        text email UK
+        text password_hash
+        text role
+        int failed_attempts
+        timestamptz locked_until
+    }
+    admin_sessions {
+        bigint id PK
+        bigint admin_user_id FK
+        text token_hash UK
+        timestamptz expires_at
+    }
+    audit_events {
+        bigint id PK
+        bigint admin_user_id FK
+        text entity
+        text action
+        jsonb before
+        jsonb after
+        timestamptz created_at
+    }
+    settings {
+        text key PK
+        text value
+    }
+```
+
+`settings` và `booking_submissions` không có quan hệ khóa ngoại với bảng nào: `settings` là cấu hình toàn hệ thống, còn `booking_submissions` đếm lần gửi theo IP băm hoặc số điện thoại.
 
 ## 11. Giao diện
 
@@ -321,16 +474,21 @@ Giai đoạn 2 dựng giao diện trước, chưa có hợp đồng API. Để k
 | Câu hỏi | Cần trước | Đề xuất |
 |---|---|---|
 | Thuê theo đêm, giờ hay tháng? | Giai đoạn 2 | Đã chốt 2026-12-18: theo đêm và theo giờ; theo tháng chưa làm |
-| Khung giờ cho thuê theo giờ, giờ nhận/trả phòng đêm, giá giờ đầu/giờ tiếp theo | Giai đoạn 3 | 08:00–22:00; 14:00/12:00; số liệu mock |
+| Khung giờ cho thuê theo giờ, giờ nhận/trả phòng đêm, giá giờ đầu/giờ tiếp theo | Giai đoạn 3 | Chốt 2026-12-23: cấu hình toàn hệ thống trong bảng `settings`; giá trị hiện tại 08:00–22:00, 14:00/12:00, số liệu mock |
 | Cần thời gian dọn phòng giữa hai đơn (cả đơn giờ) không? | Việc 3.3 | Chưa có; hiện đơn sau được bắt đầu ngay khi đơn trước kết thúc |
 | Khoảng giá lọc khi thuê theo giờ? | Giai đoạn 3 | Chưa có |
 | Admin duyệt hay thanh toán online? | Giai đoạn 2 | Admin duyệt |
 | Có song ngữ không? | Giai đoạn 2 | Chưa có đề xuất, tùy tệp khách |
 | Logo, ảnh phòng thật? | Giai đoạn 2 | Chưa có; màu và font đã chốt ở mục 11 |
-| Đơn chờ duyệt giữ chỗ bao lâu? | Giai đoạn 3 | 12 giờ |
+| Đơn chờ duyệt giữ chỗ bao lâu? | Giai đoạn 3 | Chốt 2026-12-23: 12 giờ, cấu hình trong bảng `settings` |
+| Quy tắc giá khi nhiều mức trùng ngày? | Việc 3.4 | Chốt 2026-12-23: dùng `priority`, mức cao hơn thắng; cách xử lý khi trùng `priority` chưa chốt |
 | Quy tắc giá, cọc, hủy? | Giai đoạn 3 | Chưa có |
 | Có bán trên Airbnb, Booking không? | Giai đoạn 3 | Nếu có, làm đồng bộ lịch sớm |
-| Lưu ảnh phòng ở đâu? | Việc 3.8 | Chưa có |
+| Lưu ảnh phòng ở đâu? | Việc 3.8 | Chốt 2026-12-23: Cloudflare R2 (tương thích S3), MinIO khi chạy dev; gói miễn phí đủ cho quy mô dự kiến. Database chỉ lưu khóa của ảnh |
+| Admin có một hay nhiều tài khoản? | Việc 3.6 | Chốt 2026-12-23: nhiều tài khoản, có vai trò |
+| Phòng và cơ sở xóa cứng hay chỉ ẩn? | Việc 3.8 | Chốt 2026-12-23: chỉ ẩn, không xóa cứng |
+| Số điện thoại khách lưu đầy đủ hay băm? | Việc 3.5 | Chốt 2026-12-23: lưu đầy đủ để tra cứu; không ghi vào log |
+| Giới hạn số lần gửi đơn (theo IP, theo số điện thoại, khoảng thời gian)? | Việc 3.5 | Đề xuất, chưa chốt: đếm trong bảng `booking_submissions` của Postgres; theo IP băm tối đa 10 lần mỗi giờ; theo số điện thoại tối đa 3 đơn đang chờ và 5 lần mỗi 24 giờ |
 | Deploy ở đâu, ngân sách hằng tháng? | Giai đoạn 4 | Chưa có |
 
 ## 12. Rủi ro

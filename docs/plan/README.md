@@ -1,6 +1,6 @@
 # Happy Home: Plan triển khai
 
-- **Cập nhật:** 2026-12-22
+- **Cập nhật:** 2026-12-23
 - **Trạng thái:** bản nháp, chờ duyệt
 
 Thư mục này ghi **việc cần làm và thứ tự**, mỗi giai đoạn một file. Lý do của các quyết định nằm ở [design.md](../design.md).
