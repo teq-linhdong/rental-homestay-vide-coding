@@ -5,3 +5,9 @@ import "errors"
 
 // ErrDatabaseUnavailable báo rằng database không phản hồi.
 var ErrDatabaseUnavailable = errors.New("database unavailable")
+
+// ErrNotFound báo rằng đối tượng không tồn tại hoặc không được phép thấy (ví dụ phòng đang ẩn).
+var ErrNotFound = errors.New("not found")
+
+// ErrConflict báo rằng thao tác trái với dữ liệu hiện có, như đặt trùng lịch.
+var ErrConflict = errors.New("conflict")

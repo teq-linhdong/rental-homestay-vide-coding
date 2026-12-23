@@ -42,9 +42,22 @@ func New(handlers api.StrictServerInterface, logger *slog.Logger) (http.Handler,
 		problem.Write(c, logger, http.StatusInternalServerError, "")
 	}
 
+	// Lỗi nghiệp vụ đã biết đổi sang mã HTTP tương ứng, lỗi còn lại vẫn là 500.
+	handlerError := func(c *gin.Context, err error) {
+		status, detail, ok := problem.StatusFor(err)
+		if !ok {
+			internalError(c, err)
+
+			return
+		}
+
+		logger.InfoContext(c.Request.Context(), "business error", slog.Any("error", err), slog.Int("status", status))
+		problem.Write(c, logger, status, detail)
+	}
+
 	strict := api.NewStrictHandlerWithOptions(handlers, nil, api.StrictGinServerOptions{
 		RequestErrorHandlerFunc:  badRequest,
-		HandlerErrorFunc:         internalError,
+		HandlerErrorFunc:         handlerError,
 		ResponseErrorHandlerFunc: internalError,
 	})
 	api.RegisterHandlersWithOptions(router, strict, api.GinServerOptions{
