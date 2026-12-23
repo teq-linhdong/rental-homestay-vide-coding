@@ -345,6 +345,64 @@ func (q *Queries) ListFeaturedRooms(ctx context.Context) ([]ListFeaturedRoomsRow
 	return items, nil
 }
 
+const listPriceRules = `-- name: ListPriceRules :many
+SELECT
+    p.room_id,
+    p.kind,
+    p.weekdays,
+    p.date_from,
+    p.date_to,
+    p.night_vnd,
+    p.hour_first_vnd,
+    p.hour_next_vnd,
+    p.priority
+FROM price_rules p
+WHERE p.room_id = $1::bigint OR p.room_id IS NULL
+ORDER BY p.id
+`
+
+type ListPriceRulesRow struct {
+	RoomID       pgtype.Int8
+	Kind         string
+	Weekdays     []int16
+	DateFrom     pgtype.Date
+	DateTo       pgtype.Date
+	NightVnd     int64
+	HourFirstVnd pgtype.Int8
+	HourNextVnd  pgtype.Int8
+	Priority     int32
+}
+
+func (q *Queries) ListPriceRules(ctx context.Context, roomID int64) ([]ListPriceRulesRow, error) {
+	rows, err := q.db.Query(ctx, listPriceRules, roomID)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	var items []ListPriceRulesRow
+	for rows.Next() {
+		var i ListPriceRulesRow
+		if err := rows.Scan(
+			&i.RoomID,
+			&i.Kind,
+			&i.Weekdays,
+			&i.DateFrom,
+			&i.DateTo,
+			&i.NightVnd,
+			&i.HourFirstVnd,
+			&i.HourNextVnd,
+			&i.Priority,
+		); err != nil {
+			return nil, err
+		}
+		items = append(items, i)
+	}
+	if err := rows.Err(); err != nil {
+		return nil, err
+	}
+	return items, nil
+}
+
 const listRoomAmenities = `-- name: ListRoomAmenities :many
 SELECT ra.room_id, a.code, a.name, a.is_highlight
 FROM room_amenities ra

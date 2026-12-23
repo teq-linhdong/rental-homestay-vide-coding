@@ -20,6 +20,8 @@ type fakeRooms struct {
 	settings  map[string]string
 	room      models.RoomDetail
 	roomErr   error
+	rules     []models.PriceRule
+	occupancy []models.Occupancy
 }
 
 func (f *fakeRooms) ListBranches(context.Context) ([]models.Branch, error)   { return nil, nil }
@@ -50,8 +52,12 @@ func (f *fakeRooms) FindPublicRoomID(context.Context, string) (int64, error) {
 	return 1, nil
 }
 
+func (f *fakeRooms) ListPriceRules(context.Context, int64) ([]models.PriceRule, error) {
+	return f.rules, nil
+}
+
 func (f *fakeRooms) ListActiveOccupancies(context.Context, int64, time.Time, time.Time) ([]models.Occupancy, error) {
-	return nil, nil
+	return f.occupancy, nil
 }
 
 func (f *fakeRooms) ListSettings(context.Context) (map[string]string, error) {

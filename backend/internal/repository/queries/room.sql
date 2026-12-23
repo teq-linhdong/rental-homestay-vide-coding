@@ -181,3 +181,18 @@ WHERE room_id = @room_id::bigint
   AND start_at < @until_at::timestamptz
   AND end_at > @since_at::timestamptz
 ORDER BY start_at;
+
+-- name: ListPriceRules :many
+SELECT
+    p.room_id,
+    p.kind,
+    p.weekdays,
+    p.date_from,
+    p.date_to,
+    p.night_vnd,
+    p.hour_first_vnd,
+    p.hour_next_vnd,
+    p.priority
+FROM price_rules p
+WHERE p.room_id = @room_id::bigint OR p.room_id IS NULL
+ORDER BY p.id;

@@ -191,7 +191,7 @@ Phần này chỉ để giai đoạn 1 không đi sai hướng, sẽ thiết k�
 - **Đơn chờ duyệt hết hạn:** constraint không tự biết thời gian trôi qua, nên phải chuyển trạng thái đơn hết hạn trước khi nhận đơn mới.
 - **Ngày bị khóa:** constraint chỉ có tác dụng trong một bảng. Đơn đặt và ngày khóa nên cùng ghi vào một bảng chiếm chỗ, nếu không vẫn có thể trùng.
 - **Giá được lưu lại tại lúc đặt**, để đổi giá sau này không làm sai đơn cũ.
-- **Quy tắc giá (chốt 2026-12-23):** khi nhiều mức giá trùng ngày, dùng `priority`, mức cao hơn thắng. Cách xử lý khi trùng `priority` chưa chốt.
+- **Quy tắc giá (chốt 2026-12-23):** khi nhiều mức giá trùng ngày, dùng `priority`, mức cao hơn thắng. Khi trùng `priority`: quy tắc riêng của phòng thắng quy tắc chung; khoảng ngày cụ thể (`date_from`/`date_to`) thắng quy tắc theo thứ; quy tắc có thứ thắng quy tắc không có thứ; nếu vẫn bằng nhau thì quy tắc tạo trước thắng. Phụ thu khách (`extra_guest_fee_vnd`) tính khi đặt phòng vì báo giá không nhận số khách.
 - **Cấu hình toàn hệ thống (chốt 2026-12-23):** khung giờ, giờ nhận/trả phòng, thời gian giữ chỗ 12 giờ nằm trong bảng `settings`, không theo cơ sở hay phòng.
 - **Đề xuất, chưa chốt:** chỗ chiếm lịch là bảng `room_occupancies` có cột `active`, dùng làm điều kiện `WHERE` của exclusion; đơn bị hủy, từ chối hoặc hết hạn đặt `active = false`. Các bảng khác (`bookings`, `booking_price_lines`, `booking_submissions`, `admin_users`, `notifications`...) xem ở phiên thảo luận 3.0 đến 3.9 và chưa được ghi thành quyết định.
 

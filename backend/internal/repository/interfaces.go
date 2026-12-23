@@ -28,6 +28,8 @@ type RoomRepository interface {
 	FindPublicRoomID(ctx context.Context, slug string) (int64, error)
 	// ListActiveOccupancies trả các khoảng chiếm lịch đang hiệu lực giao với [since, until).
 	ListActiveOccupancies(ctx context.Context, roomID int64, since, until time.Time) ([]models.Occupancy, error)
+	// ListPriceRules trả các quy tắc giá của phòng và các quy tắc chung, theo thứ tự tạo.
+	ListPriceRules(ctx context.Context, roomID int64) ([]models.PriceRule, error)
 	// ListSettings trả các cấu hình hệ thống theo khoá.
 	ListSettings(ctx context.Context) (map[string]string, error)
 }
