@@ -156,6 +156,8 @@ format: go-tools ## Tự sửa format và lỗi lint đơn giản
 
 .PHONY: e2e
 e2e: up ## Chạy E2E trên bản Docker
+	docker compose exec -T postgres psql -v ON_ERROR_STOP=1 -U $${POSTGRES_USER:-happyhome} -d $${POSTGRES_DB:-happyhome} < backend/seed/dev.sql
+	docker compose exec -T postgres psql -v ON_ERROR_STOP=1 -U $${POSTGRES_USER:-happyhome} -d $${POSTGRES_DB:-happyhome} < backend/seed/e2e.sql
 	E2E_BASE_URL=http://localhost:$${WEB_PORT:-3000} $(PNPM) e2e
 
 .PHONY: audit

@@ -1,0 +1,27 @@
+-- Dữ liệu riêng cho E2E (việc 3.6). Chạy SAU backend/seed/dev.sql, không chạy trên production.
+-- Thêm 21 phòng ở Hồ Tây để danh sách có 26 phòng đang hoạt động (4 trang, 8 phòng mỗi trang) cho test phân trang,
+-- và chặn một phòng trong khoảng ngày 2099 để có phòng "Đã kín" ở trang cuối.
+-- Lệnh: make e2e
+
+BEGIN;
+
+INSERT INTO rooms (branch_id, slug, code, name, description, max_guests, included_guests, extra_guest_fee_vnd,
+                   area_m2, floor, rules, cancellation_summary, is_featured, sort_order, is_active)
+SELECT b.id, 'e2e-phong-' || n, 'E.' || lpad(n::text, 3, '0'), 'Phòng E2E ' || n,
+       'Phòng thêm cho test phân trang.', 2, 2, 0, 20, 1, ARRAY[]::text[],
+       'Hủy trước 3 ngày được hoàn 100%.', false, 100 + n, true
+FROM generate_series(1, 21) AS n
+JOIN branches b ON b.slug = 'ho-tay';
+
+INSERT INTO price_rules (room_id, kind, weekdays, night_vnd, hour_first_vnd, hour_next_vnd, priority, label)
+SELECT r.id, 'base', NULL, 450000, 160000, 64000, 0, 'Thứ 2 – Thứ 5'
+FROM rooms r
+WHERE r.slug LIKE 'e2e-phong-%';
+
+-- Phòng e2e-phong-20 bị chặn cả khoảng ngày test dùng (2099-12-20 đến 2099-12-22).
+INSERT INTO room_occupancies (room_id, block_reason, start_at, end_at, active)
+SELECT r.id, 'e2e: phòng đã kín', '2099-12-19 00:00:00+07', '2099-12-25 00:00:00+07', true
+FROM rooms r
+WHERE r.slug = 'e2e-phong-20';
+
+COMMIT;
