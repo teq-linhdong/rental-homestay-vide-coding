@@ -1,40 +1,13 @@
-// Kiểu tạm cho giai đoạn 2, đặt tên theo dự kiến của API.
-// Thay bằng kiểu sinh từ backend/openapi.yaml ở việc 3.0.
+// Kiểu gửi đơn và kết quả, sinh từ backend/openapi.yaml; không viết tay.
+import type { components } from "@/types/api.gen";
 
-export type BookingGuest = {
-  name: string;
-  phone: string;
-  email: string;
-  notes: string | null;
-};
+type Schemas = components["schemas"];
 
-/** Thời gian thuê: theo đêm hoặc theo giờ trong một ngày. */
-export type BookingStay =
-  | {
-      kind: "night";
-      /** YYYY-MM-DD */
-      checkIn: string;
-      /** YYYY-MM-DD, không tính đêm ở */
-      checkOut: string;
-    }
-  | {
-      kind: "hour";
-      /** YYYY-MM-DD */
-      date: string;
-      /** Giờ bắt đầu, 0–23. */
-      startHour: number;
-      /** Số giờ; đơn kết thúc lúc startHour + hours. */
-      hours: number;
-    };
+export type BookingGuest = Schemas["BookingGuest"];
+export type BookingStay = Schemas["BookingNightStay"] | Schemas["BookingHourStay"];
+export type BookingRequest = Schemas["BookingRequest"];
+export type BookingCreated = Schemas["BookingCreated"];
 
-export type BookingRequest = {
-  roomSlug: string;
-  stay: BookingStay;
-  guests: number;
-  guest: BookingGuest;
-  /** Gửi lại cùng khóa thì không tạo thêm đơn. */
-  idempotencyKey: string;
-};
-
+/** Kết quả phía giao diện sau khi gửi đơn; ánh xạ từ mã trả về của API (201, 409, lỗi khác). */
 export type BookingResult =
   { status: "created"; code: string } | { status: "room-unavailable" } | { status: "failed" };

@@ -4,4 +4,5 @@ package handler
 // Handlers gộp handler của mọi module để khớp với api.StrictServerInterface. Module mới được nhúng thêm vào đây.
 type Handlers struct {
 	*HealthHandler
+	PendingHandler
 }

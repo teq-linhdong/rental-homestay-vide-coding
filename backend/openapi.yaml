@@ -8,6 +8,12 @@ servers:
 tags:
   - name: health
     description: Trạng thái hệ thống, chỉ dùng nội bộ
+  - name: branches
+    description: Cơ sở và tiện nghi
+  - name: rooms
+    description: Phòng, lịch trống và giá
+  - name: bookings
+    description: Gửi yêu cầu đặt phòng
 paths:
   /livez:
     get:
@@ -27,7 +33,555 @@ paths:
           $ref: "#/components/responses/Healthy"
         "503":
           $ref: "#/components/responses/ServiceUnavailable"
+
+  /api/v1/branches:
+    get:
+      operationId: listBranches
+      summary: Các cơ sở, theo thứ tự hiển thị
+      tags: [branches]
+      responses:
+        "501":
+          $ref: "#/components/responses/NotImplemented"
+        "200":
+          description: Danh sách cơ sở
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Branch"
+              example:
+                - slug: ho-tay
+                  name: Hồ Tây
+                  district: Tây Hồ
+                  address: "12 Nghi Tàm, Tây Hồ, Hà Nội"
+                  mapUrl: null
+                  location:
+                    lat: 21.0583
+                    lng: 105.82
+                - slug: hoan-kiem
+                  name: Hoàn Kiếm
+                  district: Hoàn Kiếm
+                  address: "45 Hàng Bông, Hoàn Kiếm, Hà Nội"
+                  mapUrl: null
+                  location:
+                    lat: 21.0285
+                    lng: 105.8522
+
+  /api/v1/amenities:
+    get:
+      operationId: listAmenities
+      summary: Tiện nghi dùng để lọc
+      tags: [branches]
+      responses:
+        "501":
+          $ref: "#/components/responses/NotImplemented"
+        "200":
+          description: Danh sách tiện nghi
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Amenity"
+              example:
+                - slug: ban-cong
+                  label: Ban công
+                - slug: bon-tam
+                  label: Bồn tắm
+                - slug: bep
+                  label: Bếp
+
+  /api/v1/rooms:
+    get:
+      operationId: listRooms
+      summary: Danh sách phòng theo bộ lọc, có phân trang
+      description: >
+        Phòng đã kín trong khoảng ngày khách chọn được xếp sau phòng còn trống, trước khi cắt trang.
+        Khi khách chưa chọn ngày hay giờ, `stay` của mọi phòng là null và `availableTotal` là null.
+      tags: [rooms]
+      parameters:
+        - $ref: "#/components/parameters/BranchQuery"
+        - $ref: "#/components/parameters/CheckInQuery"
+        - $ref: "#/components/parameters/CheckOutQuery"
+        - $ref: "#/components/parameters/KindQuery"
+        - $ref: "#/components/parameters/DateQuery"
+        - $ref: "#/components/parameters/StartHourQuery"
+        - $ref: "#/components/parameters/HoursQuery"
+        - $ref: "#/components/parameters/GuestsQuery"
+        - $ref: "#/components/parameters/PriceRangeQuery"
+        - $ref: "#/components/parameters/AmenitiesQuery"
+        - $ref: "#/components/parameters/SortQuery"
+        - $ref: "#/components/parameters/PageQuery"
+      responses:
+        "501":
+          $ref: "#/components/responses/NotImplemented"
+        "200":
+          description: Một trang danh sách phòng
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/RoomListPage"
+              example:
+                page: 1
+                pageSize: 8
+                total: 26
+                availableTotal: 15
+                items:
+                  - slug: phong-ban-cong
+                    code: P.201
+                    branch:
+                      slug: ho-tay
+                      name: Hồ Tây
+                      district: Tây Hồ
+                    name: Phòng Ban Công
+                    maxGuests: 2
+                    areaM2: 25
+                    amenities:
+                      - slug: ban-cong
+                        label: Ban công
+                      - slug: bep
+                        label: Bếp
+                    nightlyPriceFrom: 450000
+                    hourlyPriceFrom: 160000
+                    coverImage: null
+                    stay:
+                      kind: night
+                      isAvailable: true
+                      nights: 2
+                      totalPrice: 900000
+                  - slug: phong-bon-tam
+                    code: P.301
+                    branch:
+                      slug: hoan-kiem
+                      name: Hoàn Kiếm
+                      district: Hoàn Kiếm
+                    name: Phòng Bồn Tắm
+                    maxGuests: 4
+                    areaM2: 32
+                    amenities:
+                      - slug: bon-tam
+                        label: Bồn tắm
+                    nightlyPriceFrom: 620000
+                    hourlyPriceFrom: 220000
+                    coverImage: null
+                    stay:
+                      kind: night
+                      isAvailable: false
+                      nights: 2
+        "400":
+          $ref: "#/components/responses/BadRequest"
+
+  /api/v1/featured-rooms:
+    get:
+      operationId: listFeaturedRooms
+      summary: Phòng nổi bật trên trang chủ
+      tags: [rooms]
+      responses:
+        "501":
+          $ref: "#/components/responses/NotImplemented"
+        "200":
+          description: Danh sách phòng nổi bật
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/RoomSummary"
+              example:
+                - slug: phong-ban-cong
+                  code: P.201
+                  branch:
+                    slug: ho-tay
+                    name: Hồ Tây
+                    district: Tây Hồ
+                  name: Phòng Ban Công
+                  maxGuests: 2
+                  areaM2: 25
+                  amenities:
+                    - slug: ban-cong
+                      label: Ban công
+                  nightlyPriceFrom: 450000
+                  hourlyPriceFrom: 160000
+                  coverImage: null
+
+  /api/v1/rooms/{slug}:
+    parameters:
+      - $ref: "#/components/parameters/RoomSlugPath"
+    get:
+      operationId: getRoom
+      summary: Chi tiết một phòng, gồm ảnh, tiện nghi, nội quy và lịch đã kín
+      tags: [rooms]
+      responses:
+        "501":
+          $ref: "#/components/responses/NotImplemented"
+        "200":
+          description: Chi tiết phòng
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/RoomDetail"
+              example:
+                slug: phong-ban-cong
+                code: P.201
+                branch:
+                  slug: ho-tay
+                  name: Hồ Tây
+                  district: Tây Hồ
+                  address: "12 Nghi Tàm, Tây Hồ, Hà Nội"
+                  mapUrl: null
+                  location:
+                    lat: 21.0583
+                    lng: 105.82
+                name: Phòng Ban Công
+                maxGuests: 2
+                areaM2: 25
+                amenities:
+                  - slug: ban-cong
+                    label: Ban công
+                  - slug: bep
+                    label: Bếp
+                nightlyPriceFrom: 450000
+                hourlyPriceFrom: 160000
+                coverImage: null
+                floor: 2
+                description: Phòng nhỏ gọn, có ban công nhìn ra hồ.
+                images:
+                  - url: https://example.com/rooms/phong-ban-cong-1.jpg
+                    alt: Giường và ban công
+                features:
+                  - Ban công
+                  - Bếp nhỏ
+                  - Máy lạnh
+                checkInTime: "14:00"
+                checkOutTime: "12:00"
+                priceTiers:
+                  - label: Thứ 2 – Thứ 5
+                    price: 450000
+                  - label: Thứ 6, Chủ nhật
+                    price: 520000
+                  - label: Thứ 7, ngày lễ
+                    price: 590000
+                rules:
+                  - Không hút thuốc trong phòng
+                  - Tối đa 2 khách
+                cancellationSummary: Hủy trước 3 ngày được hoàn 100%.
+                bookedNights:
+                  - "2026-12-26"
+                  - "2026-12-27"
+                hourly:
+                  openHour: 8
+                  closeHour: 22
+                  minHours: 2
+                  firstHourPrice: 130000
+                  nextHourPrice: 64000
+                bookedHours:
+                  "2026-12-24":
+                    - 10
+                    - 11
+                    - 12
+        "404":
+          $ref: "#/components/responses/NotFound"
+
+  /api/v1/rooms/{slug}/availability:
+    parameters:
+      - $ref: "#/components/parameters/RoomSlugPath"
+    get:
+      operationId: getRoomAvailability
+      summary: Các đêm và giờ đã kín của phòng trong một khoảng ngày
+      description: >
+        Trả cả giờ đã kín do đơn đêm đè sang (giờ 0 đến giờ trả phòng ngày hôm sau và giờ nhận phòng
+        trở đi của ngày đêm đó), để giao diện làm mờ đúng. API vẫn là nơi quyết định phòng còn trống.
+      tags: [rooms]
+      parameters:
+        - $ref: "#/components/parameters/FromDateQuery"
+        - $ref: "#/components/parameters/ToDateQuery"
+      responses:
+        "501":
+          $ref: "#/components/responses/NotImplemented"
+        "200":
+          description: Lịch đã kín trong khoảng ngày
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/RoomAvailability"
+              example:
+                bookedNights:
+                  - "2026-12-26"
+                  - "2026-12-27"
+                bookedHours:
+                  "2026-12-24":
+                    - 10
+                    - 11
+                    - 12
+                  "2026-12-26":
+                    - 14
+                    - 15
+                    - 16
+                    - 17
+                    - 18
+                    - 19
+                    - 20
+                    - 21
+                    - 22
+                    - 23
+                  "2026-12-27":
+                    - 0
+                    - 1
+                    - 2
+                    - 3
+                    - 4
+                    - 5
+                    - 6
+                    - 7
+                    - 8
+                    - 9
+                    - 10
+                    - 11
+                    - 12
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "404":
+          $ref: "#/components/responses/NotFound"
+
+  /api/v1/rooms/{slug}/quote:
+    parameters:
+      - $ref: "#/components/parameters/RoomSlugPath"
+    get:
+      operationId: getRoomQuote
+      summary: Giá và tổng tiền cho một đơn theo đêm hoặc theo giờ
+      description: >
+        Đơn theo đêm cần `nhan` và `tra`; đơn theo giờ cần `kieu=gio`, `ngay`, `tu` và `so-gio`.
+        Trả 409 khi khoảng khách chọn đã kín.
+      tags: [rooms]
+      parameters:
+        - $ref: "#/components/parameters/KindQuery"
+        - $ref: "#/components/parameters/CheckInQuery"
+        - $ref: "#/components/parameters/CheckOutQuery"
+        - $ref: "#/components/parameters/DateQuery"
+        - $ref: "#/components/parameters/StartHourQuery"
+        - $ref: "#/components/parameters/HoursQuery"
+      responses:
+        "501":
+          $ref: "#/components/responses/NotImplemented"
+        "200":
+          description: Giá của đơn
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/RoomQuote"
+              examples:
+                night:
+                  summary: Đơn theo đêm
+                  value:
+                    kind: night
+                    checkIn: "2026-12-24"
+                    checkOut: "2026-12-26"
+                    nights: 2
+                    totalPrice: 900000
+                    lines:
+                      - stayDate: "2026-12-24"
+                        amount: 450000
+                      - stayDate: "2026-12-25"
+                        amount: 450000
+                hour:
+                  summary: Đơn theo giờ
+                  value:
+                    kind: hour
+                    date: "2026-12-24"
+                    startHour: 14
+                    hours: 3
+                    totalPrice: 258000
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "409":
+          $ref: "#/components/responses/Conflict"
+
+  /api/v1/bookings:
+    post:
+      operationId: createBooking
+      summary: Gửi yêu cầu đặt phòng, chờ admin duyệt
+      description: >
+        Gửi cùng `idempotencyKey` thì không tạo thêm đơn. Khoảng đã kín trả 409. Việc 3.0 chưa có
+        xử lý thật: endpoint trả 501 cho tới việc 3.5.
+      tags: [bookings]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/BookingRequest"
+            example:
+              roomSlug: phong-ban-cong
+              stay:
+                kind: night
+                checkIn: "2026-12-24"
+                checkOut: "2026-12-26"
+              guests: 2
+              guest:
+                name: Nguyễn Văn A
+                phone: "0900000000"
+                email: a@example.com
+                notes: null
+              idempotencyKey: xxxxxxxxxxxxxxxx
+      responses:
+        "201":
+          description: Đã nhận yêu cầu, đang chờ duyệt
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/BookingCreated"
+              example:
+                code: HH-K7P2QM
+                status: pending
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "409":
+          $ref: "#/components/responses/Conflict"
+        "501":
+          $ref: "#/components/responses/NotImplemented"
+
 components:
+  parameters:
+    RoomSlugPath:
+      name: slug
+      in: path
+      required: true
+      description: Slug của phòng, chỉ chữ thường, số và dấu gạch ngang.
+      schema:
+        $ref: "#/components/schemas/Slug"
+      example: phong-ban-cong
+    BranchQuery:
+      name: co-so
+      in: query
+      required: false
+      description: Slug cơ sở; bỏ trống là mọi cơ sở.
+      schema:
+        $ref: "#/components/schemas/Slug"
+      example: ho-tay
+    CheckInQuery:
+      name: nhan
+      in: query
+      required: false
+      description: Ngày nhận phòng khi thuê theo đêm.
+      schema:
+        type: string
+        format: date
+      example: "2026-12-24"
+    CheckOutQuery:
+      name: tra
+      in: query
+      required: false
+      description: Ngày trả phòng khi thuê theo đêm, không tính đêm ở. Phải sau `nhan`.
+      schema:
+        type: string
+        format: date
+      example: "2026-12-26"
+    KindQuery:
+      name: kieu
+      in: query
+      required: false
+      description: Thuê theo giờ thì là `gio`; bỏ trống là theo đêm.
+      schema:
+        type: string
+        enum: [gio]
+    DateQuery:
+      name: ngay
+      in: query
+      required: false
+      description: Ngày thuê khi thuê theo giờ.
+      schema:
+        type: string
+        format: date
+      example: "2026-12-24"
+    StartHourQuery:
+      name: tu
+      in: query
+      required: false
+      description: Giờ bắt đầu khi thuê theo giờ, 0 đến 23.
+      schema:
+        type: integer
+        minimum: 0
+        maximum: 23
+      example: 14
+    HoursQuery:
+      name: so-gio
+      in: query
+      required: false
+      description: Số giờ khi thuê theo giờ. Số giờ tối thiểu của từng phòng do API kiểm tra.
+      schema:
+        type: integer
+        minimum: 1
+        maximum: 24
+      example: 3
+    GuestsQuery:
+      name: khach
+      in: query
+      required: false
+      description: Số khách, từ 1 đến 6.
+      schema:
+        type: integer
+        minimum: 1
+        maximum: 6
+      example: 2
+    PriceRangeQuery:
+      name: gia
+      in: query
+      required: false
+      description: Khoảng giá một đêm.
+      schema:
+        type: string
+        enum: [duoi-500, 500-800, tren-800]
+    AmenitiesQuery:
+      name: tien-nghi
+      in: query
+      required: false
+      description: Slug tiện nghi, cách nhau bằng dấu phẩy. Phòng phải có đủ mọi tiện nghi đã chọn.
+      schema:
+        type: string
+      example: ban-cong,bon-tam
+    SortQuery:
+      name: xep
+      in: query
+      required: false
+      description: Thứ tự sắp xếp; bỏ trống là giá thấp trước.
+      schema:
+        type: string
+        enum: [gia-tang, gia-giam, rong-nhat]
+        default: gia-tang
+    PageQuery:
+      name: trang
+      in: query
+      required: false
+      description: Trang thứ mấy, từ 1. Trang vượt quá số trang thật thì API trả trang cuối.
+      schema:
+        type: integer
+        minimum: 1
+        default: 1
+      example: 2
+    FromDateQuery:
+      name: tu-ngay
+      in: query
+      required: true
+      description: Ngày đầu của khoảng cần xem (gồm).
+      schema:
+        type: string
+        format: date
+      example: "2026-12-24"
+    ToDateQuery:
+      name: den-ngay
+      in: query
+      required: true
+      description: Ngày cuối của khoảng cần xem (không gồm). Tối đa 366 ngày sau `tu-ngay`.
+      schema:
+        type: string
+        format: date
+      example: "2027-01-24"
+
   responses:
     Healthy:
       description: Hoạt động bình thường
@@ -48,6 +602,52 @@ components:
             title: Service Unavailable
             status: 503
             detail: Không kết nối được database
+    BadRequest:
+      description: Tham số hoặc nội dung yêu cầu không hợp lệ
+      content:
+        application/problem+json:
+          schema:
+            $ref: "#/components/schemas/Problem"
+          example:
+            type: about:blank
+            title: Bad Request
+            status: 400
+            detail: Yêu cầu không hợp lệ
+    NotFound:
+      description: Không tìm thấy tài nguyên
+      content:
+        application/problem+json:
+          schema:
+            $ref: "#/components/schemas/Problem"
+          example:
+            type: about:blank
+            title: Not Found
+            status: 404
+            detail: Không tìm thấy phòng
+    Conflict:
+      description: Khoảng ngày hoặc giờ đã có khách
+      content:
+        application/problem+json:
+          schema:
+            $ref: "#/components/schemas/Problem"
+          example:
+            type: about:blank
+            title: Conflict
+            status: 409
+            detail: Phòng vừa có người đặt trong khoảng này
+    NotImplemented:
+      description: >
+        Chưa có xử lý thật. Tạm thời của việc 3.0, sẽ xóa khi việc tương ứng xong.
+      content:
+        application/problem+json:
+          schema:
+            $ref: "#/components/schemas/Problem"
+          example:
+            type: about:blank
+            title: Not Implemented
+            status: 501
+            detail: Chưa triển khai
+
   schemas:
     HealthStatus:
       type: object
@@ -73,3 +673,532 @@ components:
           type: string
         requestId:
           type: string
+
+    Slug:
+      type: string
+      pattern: "^[a-z0-9-]+$"
+      maxLength: 80
+    Money:
+      description: Số tiền bằng đồng VND, số nguyên.
+      type: integer
+      minimum: 0
+    Amenity:
+      type: object
+      additionalProperties: false
+      required: [slug, label]
+      properties:
+        slug:
+          $ref: "#/components/schemas/Slug"
+        label:
+          type: string
+
+    Branch:
+      description: "Cơ sở: một địa chỉ có nhiều phòng."
+      type: object
+      additionalProperties: false
+      required: [slug, name, district, address, mapUrl, location]
+      properties:
+        slug:
+          $ref: "#/components/schemas/Slug"
+        name:
+          type: string
+        district:
+          type: string
+          description: Quận, huyện; hiện trên thẻ phòng cho gọn.
+        address:
+          type: string
+        mapUrl:
+          type: string
+          nullable: true
+          description: Link Google Maps, null khi chưa có.
+        location:
+          type: object
+          nullable: true
+          description: Toạ độ để ghim lên bản đồ, null khi chưa có.
+          additionalProperties: false
+          required: [lat, lng]
+          properties:
+            lat:
+              type: number
+              format: double
+            lng:
+              type: number
+              format: double
+    RoomBranch:
+      description: Phần thông tin cơ sở đi kèm mỗi phòng.
+      type: object
+      additionalProperties: false
+      required: [slug, name, district]
+      properties:
+        slug:
+          $ref: "#/components/schemas/Slug"
+        name:
+          type: string
+        district:
+          type: string
+    RoomImage:
+      type: object
+      additionalProperties: false
+      required: [url, alt]
+      properties:
+        url:
+          type: string
+        alt:
+          type: string
+
+    RoomSummary:
+      type: object
+      additionalProperties: false
+      required: [slug, code, branch, name, maxGuests, areaM2, amenities, nightlyPriceFrom, hourlyPriceFrom, coverImage]
+      properties:
+        slug:
+          $ref: "#/components/schemas/Slug"
+        code:
+          type: string
+          description: Mã phòng hiển thị, như "P.201"; chỉ duy nhất trong một cơ sở.
+        branch:
+          $ref: "#/components/schemas/RoomBranch"
+        name:
+          type: string
+        maxGuests:
+          type: integer
+          minimum: 1
+        areaM2:
+          type: integer
+          nullable: true
+          description: Diện tích m², null khi chưa có số liệu.
+        amenities:
+          type: array
+          description: Tiện nghi nổi bật như ban công, bồn tắm.
+          items:
+            $ref: "#/components/schemas/Amenity"
+        nightlyPriceFrom:
+          allOf:
+            - $ref: "#/components/schemas/Money"
+          description: Giá thấp nhất một đêm.
+        hourlyPriceFrom:
+          allOf:
+            - $ref: "#/components/schemas/Money"
+          description: Giá thấp nhất một đơn theo giờ (số giờ tối thiểu).
+        coverImage:
+          nullable: true
+          allOf:
+            - $ref: "#/components/schemas/RoomImage"
+
+    RoomStay:
+      description: Tình trạng phòng trong khoảng khách chọn. API tính, frontend chỉ hiển thị.
+      oneOf:
+        - $ref: "#/components/schemas/NightStayAvailable"
+        - $ref: "#/components/schemas/NightStayBooked"
+        - $ref: "#/components/schemas/HourStayAvailable"
+        - $ref: "#/components/schemas/HourStayBooked"
+    NightStayAvailable:
+      type: object
+      additionalProperties: false
+      required: [kind, isAvailable, nights, totalPrice]
+      properties:
+        kind:
+          type: string
+          enum: [night]
+        isAvailable:
+          type: boolean
+          enum: [true]
+        nights:
+          type: integer
+          minimum: 1
+        totalPrice:
+          $ref: "#/components/schemas/Money"
+    NightStayBooked:
+      type: object
+      additionalProperties: false
+      required: [kind, isAvailable, nights]
+      properties:
+        kind:
+          type: string
+          enum: [night]
+        isAvailable:
+          type: boolean
+          enum: [false]
+        nights:
+          type: integer
+          minimum: 1
+    HourStayAvailable:
+      type: object
+      additionalProperties: false
+      required: [kind, isAvailable, hours, totalPrice]
+      properties:
+        kind:
+          type: string
+          enum: [hour]
+        isAvailable:
+          type: boolean
+          enum: [true]
+        hours:
+          type: integer
+          minimum: 1
+        totalPrice:
+          $ref: "#/components/schemas/Money"
+    HourStayBooked:
+      type: object
+      additionalProperties: false
+      required: [kind, isAvailable, hours]
+      properties:
+        kind:
+          type: string
+          enum: [hour]
+        isAvailable:
+          type: boolean
+          enum: [false]
+        hours:
+          type: integer
+          minimum: 1
+
+    RoomListItem:
+      allOf:
+        - $ref: "#/components/schemas/RoomSummary"
+        - type: object
+          additionalProperties: false
+          required: [stay]
+          properties:
+            stay:
+              nullable: true
+              description: Null khi khách chưa chọn ngày hoặc giờ.
+              oneOf:
+                - $ref: "#/components/schemas/NightStayAvailable"
+                - $ref: "#/components/schemas/NightStayBooked"
+                - $ref: "#/components/schemas/HourStayAvailable"
+                - $ref: "#/components/schemas/HourStayBooked"
+    RoomListPage:
+      description: >
+        Một trang danh sách phòng. Cắt trang, sắp xếp và đếm tổng đều do API làm.
+      type: object
+      additionalProperties: false
+      required: [items, page, pageSize, total, availableTotal]
+      properties:
+        items:
+          type: array
+          items:
+            $ref: "#/components/schemas/RoomListItem"
+        page:
+          type: integer
+          minimum: 1
+          description: Trang đang trả về, bắt đầu từ 1.
+        pageSize:
+          type: integer
+          minimum: 1
+          description: Số phòng mỗi trang, do API quyết định.
+        total:
+          type: integer
+          minimum: 0
+          description: Tổng số phòng khớp bộ lọc, mọi trang.
+        availableTotal:
+          type: integer
+          nullable: true
+          minimum: 0
+          description: Số phòng còn trống trong ngày khách chọn, mọi trang; null khi chưa chọn ngày.
+
+    PriceTier:
+      type: object
+      additionalProperties: false
+      required: [label, price]
+      properties:
+        label:
+          type: string
+        price:
+          $ref: "#/components/schemas/Money"
+    HourlyRule:
+      description: Khung giờ và giá thuê theo giờ của một phòng. Một đơn là giờ đầu cộng các giờ tiếp theo, không quá giá một đêm.
+      type: object
+      additionalProperties: false
+      required: [openHour, closeHour, minHours, firstHourPrice, nextHourPrice]
+      properties:
+        openHour:
+          type: integer
+          minimum: 0
+          maximum: 23
+        closeHour:
+          type: integer
+          minimum: 1
+          maximum: 24
+          description: Đơn phải kết thúc không muộn hơn giờ này.
+        minHours:
+          type: integer
+          minimum: 1
+        firstHourPrice:
+          $ref: "#/components/schemas/Money"
+        nextHourPrice:
+          $ref: "#/components/schemas/Money"
+    BookedHours:
+      description: Các giờ đã kín theo ngày (YYYY-MM-DD → danh sách giờ 0 đến 23).
+      type: object
+      additionalProperties:
+        type: array
+        items:
+          type: integer
+          minimum: 0
+          maximum: 23
+
+    RoomDetail:
+      description: Trang chi tiết phòng. `bookedNights` và `bookedHours` là lịch của khoảng ban đầu; đổi khoảng xem thì gọi `getRoomAvailability`.
+      type: object
+      additionalProperties: false
+      required: [slug, code, branch, name, maxGuests, areaM2, amenities, nightlyPriceFrom, hourlyPriceFrom, coverImage, floor, description, images, features, checkInTime, checkOutTime, priceTiers, rules, cancellationSummary, bookedNights, hourly, bookedHours]
+      properties:
+        slug:
+          $ref: "#/components/schemas/Slug"
+        code:
+          type: string
+        branch:
+          type: object
+          additionalProperties: false
+          required: [slug, name, district, address, mapUrl, location]
+          properties:
+            slug:
+              $ref: "#/components/schemas/Slug"
+            name:
+              type: string
+            district:
+              type: string
+            address:
+              type: string
+            mapUrl:
+              type: string
+              nullable: true
+            location:
+              type: object
+              nullable: true
+              additionalProperties: false
+              required: [lat, lng]
+              properties:
+                lat:
+                  type: number
+                  format: double
+                lng:
+                  type: number
+                  format: double
+        name:
+          type: string
+        maxGuests:
+          type: integer
+          minimum: 1
+        areaM2:
+          type: integer
+          nullable: true
+        amenities:
+          type: array
+          items:
+            $ref: "#/components/schemas/Amenity"
+        nightlyPriceFrom:
+          $ref: "#/components/schemas/Money"
+        hourlyPriceFrom:
+          $ref: "#/components/schemas/Money"
+        coverImage:
+          nullable: true
+          allOf:
+            - $ref: "#/components/schemas/RoomImage"
+        floor:
+          type: integer
+        description:
+          type: string
+        images:
+          type: array
+          items:
+            $ref: "#/components/schemas/RoomImage"
+        features:
+          type: array
+          description: Mọi tiện ích trong phòng, đủ hơn `amenities`.
+          items:
+            type: string
+        checkInTime:
+          type: string
+          description: Giờ nhận phòng, dạng HH:mm.
+        checkOutTime:
+          type: string
+          description: Giờ trả phòng, dạng HH:mm.
+        priceTiers:
+          type: array
+          items:
+            $ref: "#/components/schemas/PriceTier"
+        rules:
+          type: array
+          items:
+            type: string
+        cancellationSummary:
+          type: string
+        bookedNights:
+          type: array
+          description: Các đêm đã có khách, API tính.
+          items:
+            type: string
+            format: date
+        hourly:
+          $ref: "#/components/schemas/HourlyRule"
+        bookedHours:
+          $ref: "#/components/schemas/BookedHours"
+
+    RoomAvailability:
+      type: object
+      additionalProperties: false
+      required: [bookedNights, bookedHours]
+      properties:
+        bookedNights:
+          type: array
+          items:
+            type: string
+            format: date
+        bookedHours:
+          $ref: "#/components/schemas/BookedHours"
+
+    QuoteNightLine:
+      type: object
+      additionalProperties: false
+      required: [stayDate, amount]
+      properties:
+        stayDate:
+          type: string
+          format: date
+          description: Ngày của đêm, YYYY-MM-DD.
+        amount:
+          $ref: "#/components/schemas/Money"
+    QuoteNight:
+      type: object
+      additionalProperties: false
+      required: [kind, checkIn, checkOut, nights, totalPrice, lines]
+      properties:
+        kind:
+          type: string
+          enum: [night]
+        checkIn:
+          type: string
+          format: date
+        checkOut:
+          type: string
+          format: date
+        nights:
+          type: integer
+          minimum: 1
+        totalPrice:
+          $ref: "#/components/schemas/Money"
+        lines:
+          type: array
+          items:
+            $ref: "#/components/schemas/QuoteNightLine"
+    QuoteHour:
+      type: object
+      additionalProperties: false
+      required: [kind, date, startHour, hours, totalPrice]
+      properties:
+        kind:
+          type: string
+          enum: [hour]
+        date:
+          type: string
+          format: date
+        startHour:
+          type: integer
+          minimum: 0
+          maximum: 23
+        hours:
+          type: integer
+          minimum: 1
+        totalPrice:
+          $ref: "#/components/schemas/Money"
+    RoomQuote:
+      description: Giá của một đơn, API tính. Đơn theo đêm có giá từng đêm trong `lines`.
+      oneOf:
+        - $ref: "#/components/schemas/QuoteNight"
+        - $ref: "#/components/schemas/QuoteHour"
+
+    BookingGuest:
+      type: object
+      additionalProperties: false
+      required: [name, phone, email, notes]
+      properties:
+        name:
+          type: string
+          minLength: 1
+          maxLength: 100
+        phone:
+          type: string
+          description: Số điện thoại khách, lưu đầy đủ, không ghi vào log.
+          minLength: 8
+          maxLength: 15
+        email:
+          type: string
+          format: email
+          maxLength: 254
+        notes:
+          type: string
+          nullable: true
+          maxLength: 500
+    BookingNightStay:
+      type: object
+      additionalProperties: false
+      required: [kind, checkIn, checkOut]
+      properties:
+        kind:
+          type: string
+          enum: [night]
+        checkIn:
+          type: string
+          format: date
+        checkOut:
+          type: string
+          format: date
+          description: Ngày trả phòng, không tính đêm ở.
+    BookingHourStay:
+      type: object
+      additionalProperties: false
+      required: [kind, date, startHour, hours]
+      properties:
+        kind:
+          type: string
+          enum: [hour]
+        date:
+          type: string
+          format: date
+        startHour:
+          type: integer
+          minimum: 0
+          maximum: 23
+        hours:
+          type: integer
+          minimum: 1
+          maximum: 24
+          description: Đơn kết thúc lúc startHour + hours, không muộn hơn giờ đóng cửa của phòng.
+    BookingRequest:
+      type: object
+      additionalProperties: false
+      required: [roomSlug, stay, guests, guest, idempotencyKey]
+      properties:
+        roomSlug:
+          $ref: "#/components/schemas/Slug"
+        stay:
+          description: Thuê theo đêm hoặc theo giờ.
+          oneOf:
+            - $ref: "#/components/schemas/BookingNightStay"
+            - $ref: "#/components/schemas/BookingHourStay"
+        guests:
+          type: integer
+          minimum: 1
+          maximum: 6
+        guest:
+          $ref: "#/components/schemas/BookingGuest"
+        idempotencyKey:
+          type: string
+          minLength: 8
+          maxLength: 64
+          description: Gửi lại cùng khóa thì không tạo thêm đơn.
+    BookingCreated:
+      type: object
+      additionalProperties: false
+      required: [code, status]
+      properties:
+        code:
+          type: string
+          pattern: "^HH-[A-Z2-9]{6}$"
+          description: Mã đơn, dùng để tra cứu.
+        status:
+          type: string
+          enum: [pending]
+          description: Đơn mới luôn chờ admin duyệt.
