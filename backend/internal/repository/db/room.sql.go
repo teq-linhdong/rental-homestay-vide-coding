@@ -531,6 +531,14 @@ func (q *Queries) ListRoomPriceRules(ctx context.Context, roomIds []int64) ([]Li
 
 const listRooms = `-- name: ListRooms :many
 SELECT
+    -- Phòng kín trong khoảng khách chọn vẫn được liệt kê, và xếp sau phòng còn trống (ORDER BY booked).
+    -- Khi không truyền khoảng, so sánh với NULL cho false nên mọi phòng là còn trống.
+    EXISTS (
+        SELECT 1 FROM room_occupancies o
+        WHERE o.room_id = r.id AND o.active
+          AND o.start_at < $1::timestamptz
+          AND o.end_at > $2::timestamptz
+    ) AS booked,
     r.id,
     r.slug,
     r.code,
@@ -550,11 +558,11 @@ WHERE r.is_active
       SELECT 1 FROM price_rules p
       WHERE p.room_id = r.id AND p.kind = 'base' AND p.hour_first_vnd IS NOT NULL
   )
-  AND ($1::text IS NULL OR b.slug = $1::text)
-  AND ($2::integer IS NULL OR r.max_guests >= $2::integer)
+  AND ($3::text IS NULL OR b.slug = $3::text)
+  AND ($4::integer IS NULL OR r.max_guests >= $4::integer)
   AND NOT EXISTS (
       SELECT 1
-      FROM unnest($3::text[]) AS want(code)
+      FROM unnest($5::text[]) AS want(code)
       WHERE NOT EXISTS (
           SELECT 1
           FROM room_amenities ra
@@ -562,19 +570,14 @@ WHERE r.is_active
           WHERE ra.room_id = r.id AND a.code = want.code
       )
   )
-  AND ($4::bigint IS NULL OR (
+  AND ($6::bigint IS NULL OR (
       SELECT min(p.night_vnd) FROM price_rules p WHERE p.room_id = r.id
-  ) >= $4::bigint)
-  AND ($5::bigint IS NULL OR (
+  ) >= $6::bigint)
+  AND ($7::bigint IS NULL OR (
       SELECT min(p.night_vnd) FROM price_rules p WHERE p.room_id = r.id
-  ) < $5::bigint)
-  AND ($6::timestamptz IS NULL OR NOT EXISTS (
-      SELECT 1 FROM room_occupancies o
-      WHERE o.room_id = r.id AND o.active
-        AND o.start_at < $7::timestamptz
-        AND o.end_at > $6::timestamptz
-  ))
+  ) < $7::bigint)
 ORDER BY
+    booked,
     CASE WHEN $8::text = 'gia-giam' THEN (SELECT min(p.night_vnd) FROM price_rules p WHERE p.room_id = r.id) END DESC NULLS LAST,
     CASE WHEN $8::text = 'rong-nhat' THEN r.area_m2 END DESC NULLS LAST,
     (SELECT min(p.night_vnd) FROM price_rules p WHERE p.room_id = r.id) ASC NULLS LAST,
@@ -584,19 +587,20 @@ OFFSET $9::integer
 `
 
 type ListRoomsParams struct {
+	FreeTo       pgtype.Timestamptz
+	FreeFrom     pgtype.Timestamptz
 	BranchSlug   pgtype.Text
 	MinGuests    pgtype.Int4
 	AmenityCodes []string
 	PriceMin     pgtype.Int8
 	PriceMax     pgtype.Int8
-	FreeFrom     pgtype.Timestamptz
-	FreeTo       pgtype.Timestamptz
 	Sort         string
 	PageOffset   int32
 	PageSize     int32
 }
 
 type ListRoomsRow struct {
+	Booked         bool
 	ID             int64
 	Slug           string
 	Code           string
@@ -612,13 +616,13 @@ type ListRoomsRow struct {
 
 func (q *Queries) ListRooms(ctx context.Context, arg ListRoomsParams) ([]ListRoomsRow, error) {
 	rows, err := q.db.Query(ctx, listRooms,
+		arg.FreeTo,
+		arg.FreeFrom,
 		arg.BranchSlug,
 		arg.MinGuests,
 		arg.AmenityCodes,
 		arg.PriceMin,
 		arg.PriceMax,
-		arg.FreeFrom,
-		arg.FreeTo,
 		arg.Sort,
 		arg.PageOffset,
 		arg.PageSize,
@@ -631,6 +635,7 @@ func (q *Queries) ListRooms(ctx context.Context, arg ListRoomsParams) ([]ListRoo
 	for rows.Next() {
 		var i ListRoomsRow
 		if err := rows.Scan(
+			&i.Booked,
 			&i.ID,
 			&i.Slug,
 			&i.Code,

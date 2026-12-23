@@ -8,9 +8,9 @@ import (
 	"happy-home/backend/internal/models"
 )
 
-// Phòng Ban Công có một khoảng kín từ 24/12 14:00 đến 26/12 12:00. Lọc theo khoảng chồng lên nó thì phòng bị loại;
-// khoảng nằm hẳn ngoài thì phòng vẫn còn.
-func TestListRoomsSkipsRoomsBookedInWindow(t *testing.T) {
+// Phòng Ban Công có một khoảng kín từ 24/12 14:00 đến 26/12 12:00. Phòng kín vẫn được liệt kê, được đánh dấu Booked
+// và xếp sau mọi phòng còn trống; CountRooms theo khoảng chỉ đếm phòng còn trống.
+func TestListRoomsFlagsBookedRoomsAndSortsThemLast(t *testing.T) {
 	t.Parallel()
 
 	rooms, pool := seededRooms(t)
@@ -19,14 +19,14 @@ func TestListRoomsSkipsRoomsBookedInWindow(t *testing.T) {
 	mustInsert(t, pool, span{start: local(2026, time.December, 24, 14), end: local(2026, time.December, 26, 12)})
 
 	tests := map[string]struct {
-		from, to time.Time
-		wantFree bool
+		from, to   time.Time
+		wantBooked bool
 	}{
 		"khoảng chồng lên đơn kín": {
-			from: local(2026, time.December, 25, 14), to: local(2026, time.December, 27, 12), wantFree: false,
+			from: local(2026, time.December, 25, 14), to: local(2026, time.December, 27, 12), wantBooked: true,
 		},
 		"khoảng nằm sau đơn kín, trả đúng giờ nhận phòng": {
-			from: local(2026, time.December, 26, 12), to: local(2026, time.December, 27, 12), wantFree: true,
+			from: local(2026, time.December, 26, 12), to: local(2026, time.December, 27, 12), wantBooked: false,
 		},
 	}
 
@@ -40,18 +40,38 @@ func TestListRoomsSkipsRoomsBookedInWindow(t *testing.T) {
 				t.Fatalf("list rooms: %v", err)
 			}
 
+			idx := slices.Index(slugsOf(got), "phong-ban-cong")
+			if idx < 0 {
+				t.Fatalf("phong-ban-cong không có trong danh sách, phải được liệt kê kể cả khi kín")
+			}
+
+			if got[idx].Booked != tc.wantBooked {
+				t.Fatalf("phong-ban-cong Booked = %v, want %v", got[idx].Booked, tc.wantBooked)
+			}
+
+			available := 0
+			for _, room := range got {
+				if !room.Booked {
+					available++
+				}
+			}
+
 			count, err := rooms.CountRooms(ctx, filter)
 			if err != nil {
 				t.Fatalf("count rooms: %v", err)
 			}
 
-			free := slices.Contains(slugsOf(got), "phong-ban-cong")
-			if free != tc.wantFree {
-				t.Fatalf("phong-ban-cong còn trống = %v, want %v (đếm %d)", free, tc.wantFree, count)
+			if count != available {
+				t.Fatalf("đếm phòng còn trống %d, khác số phòng còn trống trong danh sách %d", count, available)
 			}
 
-			if count != len(got) {
-				t.Fatalf("đếm %d khác số phòng trả về %d", count, len(got))
+			seenBooked := false
+			for _, room := range got {
+				if room.Booked {
+					seenBooked = true
+				} else if seenBooked {
+					t.Fatalf("phòng %s còn trống nằm sau phòng kín", room.Slug)
+				}
 			}
 		})
 	}

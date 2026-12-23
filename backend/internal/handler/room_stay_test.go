@@ -84,7 +84,7 @@ func TestListStayReadsParameters(t *testing.T) {
 func TestToListStayMapsNightAndHour(t *testing.T) {
 	t.Parallel()
 
-	night, err := toListStay(&models.StayPrice{Kind: models.StayNight, Nights: 2, Total: 760000})
+	night, err := toListStay(&models.StayPrice{Kind: models.StayNight, Available: true, Nights: 2, Total: 760000})
 	if err != nil {
 		t.Fatalf("night: %v", err)
 	}
@@ -94,7 +94,7 @@ func TestToListStayMapsNightAndHour(t *testing.T) {
 		t.Fatalf("night body = %+v, err = %v", nightBody, err)
 	}
 
-	hour, err := toListStay(&models.StayPrice{Kind: models.StayHour, Hours: 3, Total: 300000})
+	hour, err := toListStay(&models.StayPrice{Kind: models.StayHour, Available: true, Hours: 3, Total: 300000})
 	if err != nil {
 		t.Fatalf("hour: %v", err)
 	}
@@ -102,6 +102,16 @@ func TestToListStayMapsNightAndHour(t *testing.T) {
 	hourBody, err := hour.AsHourStayAvailable()
 	if err != nil || hourBody.Hours != 3 || hourBody.TotalPrice != 300000 {
 		t.Fatalf("hour body = %+v, err = %v", hourBody, err)
+	}
+
+	bookedNight, err := toListStay(&models.StayPrice{Kind: models.StayNight, Nights: 2, Total: 760000})
+	if err != nil {
+		t.Fatalf("booked night: %v", err)
+	}
+
+	bookedBody, err := bookedNight.AsNightStayBooked()
+	if err != nil || bookedBody.Nights != 2 || bool(bookedBody.IsAvailable) {
+		t.Fatalf("booked night body = %+v, err = %v; want kín, 2 đêm, không có giá", bookedBody, err)
 	}
 
 	none, err := toListStay(nil)

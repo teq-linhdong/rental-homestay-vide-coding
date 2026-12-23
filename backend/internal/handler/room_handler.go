@@ -125,17 +125,12 @@ func (h *RoomHandler) ListRooms(
 		})
 	}
 
-	var availableTotal *int
-	if stay != nil {
-		availableTotal = &page.Total
-	}
-
 	return api.ListRooms200JSONResponse{
 		Items:          items,
 		Page:           page.Page,
 		PageSize:       page.PageSize,
 		Total:          page.Total,
-		AvailableTotal: availableTotal,
+		AvailableTotal: page.AvailableTotal,
 	}, nil
 }
 
@@ -177,19 +172,32 @@ func toListStay(price *models.StayPrice) (*api.RoomListItem_Stay, error) {
 	var stay api.RoomListItem_Stay
 	var err error
 
-	if price.Kind == models.StayNight {
+	switch {
+	case price.Kind == models.StayNight && price.Available:
 		err = stay.FromNightStayAvailable(api.NightStayAvailable{
 			Kind:        api.NightStayAvailableKind(models.StayNight),
 			IsAvailable: api.NightStayAvailableIsAvailable(true),
 			Nights:      price.Nights,
 			TotalPrice:  int(price.Total),
 		})
-	} else {
+	case price.Kind == models.StayNight:
+		err = stay.FromNightStayBooked(api.NightStayBooked{
+			Kind:        api.NightStayBookedKind(models.StayNight),
+			IsAvailable: api.NightStayBookedIsAvailable(false),
+			Nights:      price.Nights,
+		})
+	case price.Available:
 		err = stay.FromHourStayAvailable(api.HourStayAvailable{
 			Kind:        api.HourStayAvailableKind(models.StayHour),
 			IsAvailable: api.HourStayAvailableIsAvailable(true),
 			Hours:       price.Hours,
 			TotalPrice:  int(price.Total),
+		})
+	default:
+		err = stay.FromHourStayBooked(api.HourStayBooked{
+			Kind:        api.HourStayBookedKind(models.StayHour),
+			IsAvailable: api.HourStayBookedIsAvailable(false),
+			Hours:       price.Hours,
 		})
 	}
 

@@ -92,6 +92,7 @@ func (r *roomRepository) ListRooms(
 			ID: row.ID, Slug: row.Slug, Code: row.Code, Name: row.Name, MaxGuests: row.MaxGuests,
 			AreaM2: row.AreaM2, BranchSlug: row.BranchSlug, BranchName: row.BranchName,
 			BranchDistrict: row.BranchDistrict, NightlyFrom: row.NightlyFrom, HourlyFrom: row.HourlyFrom,
+			Booked: row.Booked,
 		})
 	}
 
@@ -215,6 +216,7 @@ type roomSummaryRow struct {
 	BranchDistrict string
 	NightlyFrom    int64
 	HourlyFrom     int64
+	Booked         bool
 }
 
 // assembleSummaries ghép ảnh bìa và tiện nghi nổi bật vào từng phòng, với đúng hai truy vấn theo lô.
@@ -243,8 +245,9 @@ func (r *roomRepository) assembleSummaries(ctx context.Context, rows []roomSumma
 		}
 
 		summaries = append(summaries, models.RoomSummary{
-			Slug: row.Slug,
-			Code: row.Code,
+			Slug:   row.Slug,
+			Code:   row.Code,
+			Booked: row.Booked,
 			Branch: models.RoomBranch{
 				Slug:     row.BranchSlug,
 				Name:     row.BranchName,
