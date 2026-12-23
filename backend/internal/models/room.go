@@ -146,3 +146,45 @@ type Calendar struct {
 	BookedNights []string
 	BookedHours  map[string][]int
 }
+
+// PriceRule là một quy tắc giá đã đọc từ price_rules. Weekdays nil nghĩa là mọi ngày, theo ISO (thứ 2 là 1).
+// DateFrom và DateTo nil nghĩa là không giới hạn ngày. HourFirstVND và HourNextVND nil nghĩa là không bán theo giờ.
+type PriceRule struct {
+	RoomSpecific bool
+	Kind         string
+	Weekdays     []int
+	DateFrom     *time.Time
+	DateTo       *time.Time
+	NightVND     int64
+	HourFirstVND *int64
+	HourNextVND  *int64
+	Priority     int
+}
+
+// QuoteRequest là đơn khách muốn báo giá. Kind là "night" hoặc "hour".
+type QuoteRequest struct {
+	Kind      string
+	CheckIn   time.Time
+	CheckOut  time.Time
+	Date      time.Time
+	StartHour int
+	Hours     int
+}
+
+// QuoteLine là giá một đêm trong đơn theo đêm.
+type QuoteLine struct {
+	StayDate time.Time
+	Amount   int64
+}
+
+// Quote là giá của một đơn. Đơn theo đêm có Lines; đơn theo giờ có Date, StartHour và Hours.
+type Quote struct {
+	Kind      string
+	CheckIn   time.Time
+	CheckOut  time.Time
+	Date      time.Time
+	StartHour int
+	Hours     int
+	Lines     []QuoteLine
+	Total     int64
+}

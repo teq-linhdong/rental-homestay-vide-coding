@@ -471,3 +471,55 @@ func (r *roomRepository) ListActiveOccupancies(
 
 	return occupancies, nil
 }
+
+func (r *roomRepository) ListPriceRules(ctx context.Context, roomID int64) ([]models.PriceRule, error) {
+	rows, err := r.queries.ListPriceRules(ctx, roomID)
+	if err != nil {
+		return nil, fmt.Errorf("list price rules of room %d: %w", roomID, err)
+	}
+
+	rules := make([]models.PriceRule, 0, len(rows))
+	for _, row := range rows {
+		rule := models.PriceRule{
+			RoomSpecific: row.RoomID.Valid,
+			Kind:         row.Kind,
+			DateFrom:     dateOrNil(row.DateFrom),
+			DateTo:       dateOrNil(row.DateTo),
+			NightVND:     row.NightVnd,
+			HourFirstVND: int64OrNil(row.HourFirstVnd),
+			HourNextVND:  int64OrNil(row.HourNextVnd),
+			Priority:     int(row.Priority),
+		}
+
+		if row.Weekdays != nil {
+			rule.Weekdays = make([]int, 0, len(row.Weekdays))
+			for _, weekday := range row.Weekdays {
+				rule.Weekdays = append(rule.Weekdays, int(weekday))
+			}
+		}
+
+		rules = append(rules, rule)
+	}
+
+	return rules, nil
+}
+
+func dateOrNil(value pgtype.Date) *time.Time {
+	if !value.Valid {
+		return nil
+	}
+
+	t := value.Time
+
+	return &t
+}
+
+func int64OrNil(value pgtype.Int8) *int64 {
+	if !value.Valid {
+		return nil
+	}
+
+	v := value.Int64
+
+	return &v
+}

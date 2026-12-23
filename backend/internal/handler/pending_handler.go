@@ -17,13 +17,6 @@ func notImplemented(ctx context.Context) api.NotImplementedApplicationProblemPlu
 	return api.NotImplementedApplicationProblemPlusJSONResponse(problem.New(ctx, http.StatusNotImplemented, "Chưa triển khai"))
 }
 
-// GetRoomQuote trả 501 cho tới việc 3.4.
-func (PendingHandler) GetRoomQuote(
-	ctx context.Context, _ api.GetRoomQuoteRequestObject,
-) (api.GetRoomQuoteResponseObject, error) {
-	return api.GetRoomQuote501ApplicationProblemPlusJSONResponse{NotImplementedApplicationProblemPlusJSONResponse: notImplemented(ctx)}, nil
-}
-
 // CreateBooking trả 501 cho tới việc 3.5.
 func (PendingHandler) CreateBooking(
 	ctx context.Context, _ api.CreateBookingRequestObject,

@@ -23,6 +23,8 @@ type RoomService interface {
 	ListFeaturedRooms(ctx context.Context) ([]models.RoomSummary, error)
 	// GetRoom trả models.ErrNotFound khi phòng không tồn tại hoặc đang ẩn.
 	GetRoom(ctx context.Context, slug string) (models.RoomDetail, error)
+	// GetRoomQuote báo giá đơn theo đêm hoặc theo giờ. Khoảng đã kín trả models.ErrConflict.
+	GetRoomQuote(ctx context.Context, slug string, req models.QuoteRequest) (models.Quote, error)
 	// GetRoomAvailability trả lịch kín trong [from, to), là ngày theo giờ Việt Nam.
 	GetRoomAvailability(ctx context.Context, slug string, from, to time.Time) (models.Calendar, error)
 }

@@ -362,3 +362,94 @@ func bookedHours(byDay map[string][]int) api.BookedHours {
 
 	return out
 }
+
+// GetRoomQuote báo giá đơn theo đêm (nhan, tra) hoặc theo giờ (kieu=gio, ngay, tu, so-gio).
+func (h *RoomHandler) GetRoomQuote(
+	ctx context.Context, request api.GetRoomQuoteRequestObject,
+) (api.GetRoomQuoteResponseObject, error) {
+	params := request.Params
+
+	req := models.QuoteRequest{Kind: quoteNightKind, StartHour: -1}
+
+	if params.Kieu != nil {
+		if *params.Kieu != "gio" {
+			return nil, fmt.Errorf("kieu %q: %w", *params.Kieu, models.ErrInvalidInput)
+		}
+
+		req.Kind = quoteHourKind
+	}
+
+	if params.Nhan != nil {
+		req.CheckIn = params.Nhan.Time
+	}
+
+	if params.Tra != nil {
+		req.CheckOut = params.Tra.Time
+	}
+
+	if params.Ngay != nil {
+		req.Date = params.Ngay.Time
+	}
+
+	if params.Tu != nil {
+		req.StartHour = *params.Tu
+	}
+
+	if params.SoGio != nil {
+		req.Hours = *params.SoGio
+	}
+
+	quote, err := h.service.GetRoomQuote(ctx, request.Slug, req)
+	if err != nil {
+		return nil, err
+	}
+
+	out, err := toRoomQuote(quote)
+	if err != nil {
+		return nil, err
+	}
+
+	return api.GetRoomQuote200JSONResponse(out), nil
+}
+
+// toRoomQuote đổi kết quả báo giá sang kiểu union của hợp đồng.
+func toRoomQuote(quote models.Quote) (api.RoomQuote, error) {
+	var out api.RoomQuote
+
+	if quote.Kind == quoteHourKind {
+		err := out.FromQuoteHour(api.QuoteHour{
+			Kind:       api.QuoteHourKind(quoteHourKind),
+			Date:       openapi_types.Date{Time: quote.Date},
+			StartHour:  quote.StartHour,
+			Hours:      quote.Hours,
+			TotalPrice: int(quote.Total),
+		})
+
+		return out, err
+	}
+
+	lines := make([]api.QuoteNightLine, 0, len(quote.Lines))
+	for _, line := range quote.Lines {
+		lines = append(lines, api.QuoteNightLine{
+			StayDate: openapi_types.Date{Time: line.StayDate},
+			Amount:   int(line.Amount),
+		})
+	}
+
+	err := out.FromQuoteNight(api.QuoteNight{
+		Kind:       api.QuoteNightKind(quoteNightKind),
+		CheckIn:    openapi_types.Date{Time: quote.CheckIn},
+		CheckOut:   openapi_types.Date{Time: quote.CheckOut},
+		Nights:     len(quote.Lines),
+		TotalPrice: int(quote.Total),
+		Lines:      lines,
+	})
+
+	return out, err
+}
+
+// Kiểu đơn báo giá, khớp với hợp đồng.
+const (
+	quoteNightKind = "night"
+	quoteHourKind  = "hour"
+)
