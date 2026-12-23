@@ -37,11 +37,9 @@ Thư mục này ghi **việc cần làm và thứ tự**, mỗi giai đoạn m�
 1 Nền tảng ─> 2.0 Chốt ─> 2.2 Thiết kế ─> 2.3…2.9a Các trang (mock) ─> 2.10…2.19 Chi tiết UI từng trang ─> 2.20 Duyệt
                                                                           │
    ┌──────────────────────────────────────────────────────────────────────┘
-   └─> 3.0a Database ─> 3.0 Hợp đồng ─> 3.1 Phần chung ─> 3.2 Phòng ─> 3.3 Lịch ─> 3.4 Giá ─> 3.5 Đặt phòng ─┐
-                                    └──> 3.6 Đăng nhập admin ─> 3.7 Duyệt đơn <─────────────┘
-                                                    ├─> 3.8 Quản lý phòng, giá
-                                                    ├─> 3.9 Thông báo
-                                                    └─> 3.10 Chuyển frontend sang API, gỡ mock ─> 4 Ra mắt
+   └─> 3.0a Database ─> 3.0 Hợp đồng ─> 3.1 Phần chung ─> 3.2 Phòng ─> 3.3 Lịch ─> 3.4 Giá ─> 3.5 Đặt phòng
+        ─> 3.6 Frontend gọi API thật, gỡ mock ─> 3.7 Đăng nhập admin ─> 3.8 Admin đơn và lịch ─> 3.9 Admin phòng và giá
+        ─> 3.10 Thông báo ─> 4 Ra mắt
 ```
 
 ## Sau ra mắt
@@ -54,6 +52,6 @@ Chưa lên plan chi tiết, chọn theo nhu cầu thật: thanh toán và đặt
 |---|---|
 | Giao diện làm xong phải sửa vì nghiệp vụ đổi | 2.0 chốt trước, 2.2 duyệt bố cục trước khi viết |
 | Trùng lịch | 3.3 chặn ở database, test yêu cầu cùng lúc |
-| Trùng đơn với Airbnb, Booking | Khóa ngày bằng tay ở 3.7 (không có đồng bộ tự động) |
-| Mất đơn do không ai biết có đơn mới | 3.9 làm trước khi mở cho khách |
+| Trùng đơn với Airbnb, Booking | Khóa ngày bằng tay ở 3.8 (không có đồng bộ tự động) |
+| Mất đơn do không ai biết có đơn mới | 3.10 làm trước khi mở cho khách |
 | Mất dữ liệu | 4.2 khôi phục thử |
