@@ -1,0 +1,296 @@
+package handler
+
+import (
+	"context"
+	"log/slog"
+	"strings"
+
+	openapi_types "github.com/oapi-codegen/runtime/types"
+
+	"happy-home/backend/internal/api"
+	"happy-home/backend/internal/models"
+	"happy-home/backend/internal/service"
+)
+
+// RoomHandler trả lời các endpoint cơ sở và phòng công khai.
+type RoomHandler struct {
+	service service.RoomService
+	logger  *slog.Logger
+}
+
+// NewRoomHandler tạo RoomHandler.
+func NewRoomHandler(roomService service.RoomService, logger *slog.Logger) *RoomHandler {
+	return &RoomHandler{service: roomService, logger: logger}
+}
+
+// ListBranches trả các cơ sở đang hoạt động, theo thứ tự hiển thị.
+func (h *RoomHandler) ListBranches(
+	ctx context.Context, _ api.ListBranchesRequestObject,
+) (api.ListBranchesResponseObject, error) {
+	branches, err := h.service.ListBranches(ctx)
+	if err != nil {
+		return nil, err
+	}
+
+	out := make(api.ListBranches200JSONResponse, 0, len(branches))
+	for _, branch := range branches {
+		out = append(out, toBranch(branch))
+	}
+
+	return out, nil
+}
+
+// ListAmenities trả các tiện nghi dùng để lọc.
+func (h *RoomHandler) ListAmenities(
+	ctx context.Context, _ api.ListAmenitiesRequestObject,
+) (api.ListAmenitiesResponseObject, error) {
+	amenities, err := h.service.ListAmenities(ctx)
+	if err != nil {
+		return nil, err
+	}
+
+	out := make(api.ListAmenities200JSONResponse, 0, len(amenities))
+	for _, amenity := range amenities {
+		out = append(out, api.Amenity{Slug: amenity.Slug, Label: amenity.Label})
+	}
+
+	return out, nil
+}
+
+// ListRooms trả một trang phòng. Lọc theo ngày và giờ thuộc việc 3.3 và 3.4, đến lúc đó trả 501.
+func (h *RoomHandler) ListRooms(
+	ctx context.Context, request api.ListRoomsRequestObject,
+) (api.ListRoomsResponseObject, error) {
+	params := request.Params
+	if params.Nhan != nil || params.Tra != nil || params.Kieu != nil || params.Ngay != nil ||
+		params.Tu != nil || params.SoGio != nil {
+		return api.ListRooms501ApplicationProblemPlusJSONResponse{
+			NotImplementedApplicationProblemPlusJSONResponse: notImplemented(ctx),
+		}, nil
+	}
+
+	query := models.RoomQuery{Page: 1}
+
+	if params.CoSo != nil {
+		query.BranchSlug = *params.CoSo
+	}
+
+	if params.Khach != nil {
+		query.MinGuests = *params.Khach
+	}
+
+	if params.Gia != nil {
+		query.PriceRange = string(*params.Gia)
+	}
+
+	if params.TienNghi != nil {
+		query.AmenitySlugs = splitList(*params.TienNghi)
+	}
+
+	if params.Xep != nil {
+		query.Sort = string(*params.Xep)
+	}
+
+	if params.Trang != nil {
+		query.Page = *params.Trang
+	}
+
+	page, err := h.service.ListRooms(ctx, query)
+	if err != nil {
+		return nil, err
+	}
+
+	items := make([]api.RoomListItem, 0, len(page.Items))
+	for _, room := range page.Items {
+		items = append(items, api.RoomListItem{
+			Slug:             room.Slug,
+			Code:             room.Code,
+			Branch:           toRoomBranch(room.Branch),
+			Name:             room.Name,
+			MaxGuests:        room.MaxGuests,
+			AreaM2:           room.AreaM2,
+			Amenities:        toAmenities(room.Amenities),
+			NightlyPriceFrom: int(room.NightlyPriceFrom),
+			HourlyPriceFrom:  int(room.HourlyPriceFrom),
+			CoverImage:       toImagePtr(room.CoverImage),
+			Stay:             nil,
+		})
+	}
+
+	return api.ListRooms200JSONResponse{
+		Items:          items,
+		Page:           page.Page,
+		PageSize:       page.PageSize,
+		Total:          page.Total,
+		AvailableTotal: nil,
+	}, nil
+}
+
+// ListFeaturedRooms trả phòng nổi bật trên trang chủ.
+func (h *RoomHandler) ListFeaturedRooms(
+	ctx context.Context, _ api.ListFeaturedRoomsRequestObject,
+) (api.ListFeaturedRoomsResponseObject, error) {
+	rooms, err := h.service.ListFeaturedRooms(ctx)
+	if err != nil {
+		return nil, err
+	}
+
+	out := make(api.ListFeaturedRooms200JSONResponse, 0, len(rooms))
+	for _, room := range rooms {
+		out = append(out, toRoomSummary(room))
+	}
+
+	return out, nil
+}
+
+// GetRoom trả chi tiết một phòng. Lịch đã kín là việc 3.3, nên tạm trả danh sách rỗng.
+func (h *RoomHandler) GetRoom(
+	ctx context.Context, request api.GetRoomRequestObject,
+) (api.GetRoomResponseObject, error) {
+	room, err := h.service.GetRoom(ctx, request.Slug)
+	if err != nil {
+		return nil, err
+	}
+
+	return api.GetRoom200JSONResponse(toRoomDetail(room)), nil
+}
+
+// splitList tách tham số dạng "a,b,c", bỏ khoảng trắng, phần rỗng và phần trùng.
+func splitList(raw string) []string {
+	seen := make(map[string]bool)
+	values := make([]string, 0)
+
+	for _, part := range strings.Split(raw, ",") {
+		value := strings.TrimSpace(part)
+		if value == "" || seen[value] {
+			continue
+		}
+
+		seen[value] = true
+		values = append(values, value)
+	}
+
+	return values
+}
+
+func toBranch(branch models.Branch) api.Branch {
+	out := api.Branch{
+		Slug:     branch.Slug,
+		Name:     branch.Name,
+		District: branch.District,
+		Address:  branch.Address,
+		MapUrl:   branch.MapURL,
+	}
+
+	if branch.Location != nil {
+		out.Location = &struct {
+			Lat float64 `json:"lat"`
+			Lng float64 `json:"lng"`
+		}{Lat: branch.Location.Lat, Lng: branch.Location.Lng}
+	}
+
+	return out
+}
+
+func toRoomBranch(branch models.RoomBranch) api.RoomBranch {
+	return api.RoomBranch{Slug: branch.Slug, Name: branch.Name, District: branch.District}
+}
+
+func toAmenities(amenities []models.Amenity) []api.Amenity {
+	out := make([]api.Amenity, 0, len(amenities))
+	for _, amenity := range amenities {
+		out = append(out, api.Amenity{Slug: amenity.Slug, Label: amenity.Label})
+	}
+
+	return out
+}
+
+func toImagePtr(image *models.Image) *api.RoomImage {
+	if image == nil {
+		return nil
+	}
+
+	return &api.RoomImage{Alt: image.Alt, Url: image.URL}
+}
+
+func toRoomSummary(room models.RoomSummary) api.RoomSummary {
+	return api.RoomSummary{
+		Slug:             room.Slug,
+		Code:             room.Code,
+		Branch:           toRoomBranch(room.Branch),
+		Name:             room.Name,
+		MaxGuests:        room.MaxGuests,
+		AreaM2:           room.AreaM2,
+		Amenities:        toAmenities(room.Amenities),
+		NightlyPriceFrom: int(room.NightlyPriceFrom),
+		HourlyPriceFrom:  int(room.HourlyPriceFrom),
+		CoverImage:       toImagePtr(room.CoverImage),
+	}
+}
+
+func toRoomDetail(room models.RoomDetail) api.RoomDetail {
+	images := make([]api.RoomImage, 0, len(room.Images))
+	for _, image := range room.Images {
+		images = append(images, api.RoomImage{Alt: image.Alt, Url: image.URL})
+	}
+
+	tiers := make([]api.PriceTier, 0, len(room.PriceTiers))
+	for _, tier := range room.PriceTiers {
+		tiers = append(tiers, api.PriceTier{Label: tier.Label, Price: int(tier.Price)})
+	}
+
+	features := room.Features
+	if features == nil {
+		features = []string{}
+	}
+
+	rules := room.Rules
+	if rules == nil {
+		rules = []string{}
+	}
+
+	out := api.RoomDetail{
+		Slug:                room.Slug,
+		Code:                room.Code,
+		Name:                room.Name,
+		MaxGuests:           room.MaxGuests,
+		AreaM2:              room.AreaM2,
+		Amenities:           toAmenities(room.Amenities),
+		NightlyPriceFrom:    int(room.NightlyPriceFrom),
+		HourlyPriceFrom:     int(room.HourlyPriceFrom),
+		CoverImage:          toImagePtr(room.CoverImage),
+		Floor:               room.Floor,
+		Description:         room.Description,
+		Images:              images,
+		Features:            features,
+		CheckInTime:         room.CheckInTime,
+		CheckOutTime:        room.CheckOutTime,
+		PriceTiers:          tiers,
+		Rules:               rules,
+		CancellationSummary: room.CancellationSummary,
+		BookedNights:        []openapi_types.Date{},
+		Hourly: api.HourlyRule{
+			OpenHour:       room.Hourly.OpenHour,
+			CloseHour:      room.Hourly.CloseHour,
+			MinHours:       room.Hourly.MinHours,
+			FirstHourPrice: int(room.Hourly.FirstHourPrice),
+			NextHourPrice:  int(room.Hourly.NextHourPrice),
+		},
+		BookedHours: api.BookedHours{},
+	}
+
+	out.Branch.Slug = room.Branch.Slug
+	out.Branch.Name = room.Branch.Name
+	out.Branch.District = room.Branch.District
+	out.Branch.Address = room.Branch.Address
+	out.Branch.MapUrl = room.Branch.MapURL
+
+	if room.Branch.Location != nil {
+		out.Branch.Location = &struct {
+			Lat float64 `json:"lat"`
+			Lng float64 `json:"lng"`
+		}{Lat: room.Branch.Location.Lat, Lng: room.Branch.Location.Lng}
+	}
+
+	return out
+}

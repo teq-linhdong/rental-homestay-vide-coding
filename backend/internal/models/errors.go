@@ -11,3 +11,6 @@ var ErrNotFound = errors.New("not found")
 
 // ErrConflict báo rằng thao tác trái với dữ liệu hiện có, như đặt trùng lịch.
 var ErrConflict = errors.New("conflict")
+
+// ErrInvalidInput báo rằng tham số của khách không hợp lệ, như sắp xếp hoặc khoảng giá không có trong danh sách.
+var ErrInvalidInput = errors.New("invalid input")

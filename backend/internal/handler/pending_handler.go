@@ -17,41 +17,6 @@ func notImplemented(ctx context.Context) api.NotImplementedApplicationProblemPlu
 	return api.NotImplementedApplicationProblemPlusJSONResponse(problem.New(ctx, http.StatusNotImplemented, "Chưa triển khai"))
 }
 
-// ListBranches trả 501 cho tới việc 3.2.
-func (PendingHandler) ListBranches(
-	ctx context.Context, _ api.ListBranchesRequestObject,
-) (api.ListBranchesResponseObject, error) {
-	return api.ListBranches501ApplicationProblemPlusJSONResponse{NotImplementedApplicationProblemPlusJSONResponse: notImplemented(ctx)}, nil
-}
-
-// ListAmenities trả 501 cho tới việc 3.2.
-func (PendingHandler) ListAmenities(
-	ctx context.Context, _ api.ListAmenitiesRequestObject,
-) (api.ListAmenitiesResponseObject, error) {
-	return api.ListAmenities501ApplicationProblemPlusJSONResponse{NotImplementedApplicationProblemPlusJSONResponse: notImplemented(ctx)}, nil
-}
-
-// ListRooms trả 501 cho tới việc 3.2.
-func (PendingHandler) ListRooms(
-	ctx context.Context, _ api.ListRoomsRequestObject,
-) (api.ListRoomsResponseObject, error) {
-	return api.ListRooms501ApplicationProblemPlusJSONResponse{NotImplementedApplicationProblemPlusJSONResponse: notImplemented(ctx)}, nil
-}
-
-// ListFeaturedRooms trả 501 cho tới việc 3.2.
-func (PendingHandler) ListFeaturedRooms(
-	ctx context.Context, _ api.ListFeaturedRoomsRequestObject,
-) (api.ListFeaturedRoomsResponseObject, error) {
-	return api.ListFeaturedRooms501ApplicationProblemPlusJSONResponse{NotImplementedApplicationProblemPlusJSONResponse: notImplemented(ctx)}, nil
-}
-
-// GetRoom trả 501 cho tới việc 3.2.
-func (PendingHandler) GetRoom(
-	ctx context.Context, _ api.GetRoomRequestObject,
-) (api.GetRoomResponseObject, error) {
-	return api.GetRoom501ApplicationProblemPlusJSONResponse{NotImplementedApplicationProblemPlusJSONResponse: notImplemented(ctx)}, nil
-}
-
 // GetRoomAvailability trả 501 cho tới việc 3.3.
 func (PendingHandler) GetRoomAvailability(
 	ctx context.Context, _ api.GetRoomAvailabilityRequestObject,

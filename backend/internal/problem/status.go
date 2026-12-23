@@ -11,6 +11,8 @@ import (
 // Đây là nơi duy nhất làm việc đổi này. Lỗi chưa biết trả về ok = false, và bên gọi trả 500 mà không lộ chi tiết.
 func StatusFor(err error) (status int, detail string, ok bool) {
 	switch {
+	case errors.Is(err, models.ErrInvalidInput):
+		return http.StatusBadRequest, "Yêu cầu không hợp lệ", true
 	case errors.Is(err, models.ErrNotFound):
 		return http.StatusNotFound, "Không tìm thấy", true
 	case errors.Is(err, models.ErrConflict):

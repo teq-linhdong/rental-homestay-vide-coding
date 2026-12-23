@@ -1,0 +1,438 @@
+package repository
+
+import (
+	"context"
+	"errors"
+	"fmt"
+
+	"github.com/jackc/pgx/v5"
+	"github.com/jackc/pgx/v5/pgtype"
+
+	"happy-home/backend/internal/models"
+	"happy-home/backend/internal/repository/db"
+)
+
+type roomRepository struct {
+	queries *db.Queries
+}
+
+// NewRoomRepository tạo RoomRepository từ một kết nối hoặc pool.
+func NewRoomRepository(conn DBTX) RoomRepository {
+	return &roomRepository{queries: db.New(conn)}
+}
+
+func (r *roomRepository) ListBranches(ctx context.Context) ([]models.Branch, error) {
+	rows, err := r.queries.ListBranches(ctx)
+	if err != nil {
+		return nil, fmt.Errorf("list branches: %w", err)
+	}
+
+	branches := make([]models.Branch, 0, len(rows))
+	for _, row := range rows {
+		branch := models.Branch{
+			Slug:     row.Slug,
+			Name:     row.Name,
+			District: row.District,
+			Address:  row.Address,
+			MapURL:   textPtr(row.MapUrl),
+		}
+		branch.Location = coordinates(row.Lat, row.Lng)
+		branches = append(branches, branch)
+	}
+
+	return branches, nil
+}
+
+func (r *roomRepository) ListAmenities(ctx context.Context) ([]models.Amenity, error) {
+	rows, err := r.queries.ListAmenities(ctx)
+	if err != nil {
+		return nil, fmt.Errorf("list amenities: %w", err)
+	}
+
+	amenities := make([]models.Amenity, 0, len(rows))
+	for _, row := range rows {
+		amenities = append(amenities, models.Amenity{Slug: row.Code, Label: row.Name})
+	}
+
+	return amenities, nil
+}
+
+func (r *roomRepository) CountRooms(ctx context.Context, filter models.RoomFilter) (int, error) {
+	total, err := r.queries.CountRooms(ctx, countParams(filter))
+	if err != nil {
+		return 0, fmt.Errorf("count rooms: %w", err)
+	}
+
+	return int(total), nil
+}
+
+func (r *roomRepository) ListRooms(
+	ctx context.Context, filter models.RoomFilter, limit, offset int,
+) ([]models.RoomSummary, error) {
+	rows, err := r.queries.ListRooms(ctx, db.ListRoomsParams{
+		BranchSlug:   branchParam(filter),
+		MinGuests:    minGuestsParam(filter),
+		AmenityCodes: nonNil(filter.AmenitySlugs),
+		PriceMin:     int8Param(filter.PriceMin),
+		PriceMax:     int8Param(filter.PriceMax),
+		Sort:         filter.Sort,
+		PageSize:     int32(limit),  //nolint:gosec // service giới hạn số phòng mỗi trang
+		PageOffset:   int32(offset), //nolint:gosec // offset do service tính từ số trang đã kiểm tra
+	})
+	if err != nil {
+		return nil, fmt.Errorf("list rooms: %w", err)
+	}
+
+	summaries := make([]roomSummaryRow, 0, len(rows))
+	for _, row := range rows {
+		summaries = append(summaries, roomSummaryRow{
+			ID: row.ID, Slug: row.Slug, Code: row.Code, Name: row.Name, MaxGuests: row.MaxGuests,
+			AreaM2: row.AreaM2, BranchSlug: row.BranchSlug, BranchName: row.BranchName,
+			BranchDistrict: row.BranchDistrict, NightlyFrom: row.NightlyFrom, HourlyFrom: row.HourlyFrom,
+		})
+	}
+
+	return r.assembleSummaries(ctx, summaries)
+}
+
+func (r *roomRepository) ListFeaturedRooms(ctx context.Context) ([]models.RoomSummary, error) {
+	rows, err := r.queries.ListFeaturedRooms(ctx)
+	if err != nil {
+		return nil, fmt.Errorf("list featured rooms: %w", err)
+	}
+
+	summaries := make([]roomSummaryRow, 0, len(rows))
+	for _, row := range rows {
+		summaries = append(summaries, roomSummaryRow{
+			ID: row.ID, Slug: row.Slug, Code: row.Code, Name: row.Name, MaxGuests: row.MaxGuests,
+			AreaM2: row.AreaM2, BranchSlug: row.BranchSlug, BranchName: row.BranchName,
+			BranchDistrict: row.BranchDistrict, NightlyFrom: row.NightlyFrom, HourlyFrom: row.HourlyFrom,
+		})
+	}
+
+	return r.assembleSummaries(ctx, summaries)
+}
+
+func (r *roomRepository) GetRoom(ctx context.Context, slug string) (models.RoomDetail, error) {
+	row, err := r.queries.GetRoomBySlug(ctx, slug)
+	if errors.Is(err, pgx.ErrNoRows) {
+		return models.RoomDetail{}, fmt.Errorf("room %q: %w", slug, models.ErrNotFound)
+	}
+
+	if err != nil {
+		return models.RoomDetail{}, fmt.Errorf("get room %q: %w", slug, err)
+	}
+
+	media, err := r.loadMedia(ctx, []int64{row.ID})
+	if err != nil {
+		return models.RoomDetail{}, err
+	}
+
+	rules := media.prices[row.ID]
+	if len(rules) == 0 {
+		return models.RoomDetail{}, fmt.Errorf("room %q has no price rules", slug)
+	}
+
+	nightly, hourly := priceFloors(rules)
+
+	base, err := baseRule(rules)
+	if err != nil {
+		return models.RoomDetail{}, fmt.Errorf("room %q: %w", slug, err)
+	}
+
+	amenities := media.amenities[row.ID]
+	features := make([]string, 0, len(amenities))
+	highlights := make([]models.Amenity, 0, len(amenities))
+	for _, amenity := range amenities {
+		features = append(features, amenity.Label)
+		if amenity.Highlight {
+			highlights = append(highlights, amenity)
+		}
+	}
+
+	images := media.images[row.ID]
+
+	return models.RoomDetail{
+		Slug: row.Slug,
+		Code: row.Code,
+		Branch: models.RoomDetailBranch{
+			Slug:     row.BranchSlug,
+			Name:     row.BranchName,
+			District: row.BranchDistrict,
+			Address:  row.BranchAddress,
+			MapURL:   textPtr(row.BranchMapUrl),
+			Location: coordinates(row.BranchLat, row.BranchLng),
+		},
+		Name:                row.Name,
+		MaxGuests:           int(row.MaxGuests),
+		AreaM2:              intPtr(row.AreaM2),
+		Amenities:           highlights,
+		NightlyPriceFrom:    nightly,
+		HourlyPriceFrom:     hourly,
+		CoverImage:          firstImage(images),
+		Floor:               int(row.Floor),
+		Description:         row.Description,
+		Images:              images,
+		Features:            features,
+		PriceTiers:          priceTiers(rules),
+		Rules:               row.Rules,
+		CancellationSummary: row.CancellationSummary,
+		Hourly: models.HourlyRule{
+			FirstHourPrice: base.first,
+			NextHourPrice:  base.next,
+		},
+	}, nil
+}
+
+func (r *roomRepository) ListSettings(ctx context.Context) (map[string]string, error) {
+	rows, err := r.queries.ListSettings(ctx)
+	if err != nil {
+		return nil, fmt.Errorf("list settings: %w", err)
+	}
+
+	settings := make(map[string]string, len(rows))
+	for _, row := range rows {
+		settings[row.Key] = row.Value
+	}
+
+	return settings, nil
+}
+
+// roomSummaryRow gom các cột chung của truy vấn danh sách và phòng nổi bật.
+type roomSummaryRow struct {
+	ID             int64
+	Slug           string
+	Code           string
+	Name           string
+	MaxGuests      int32
+	AreaM2         pgtype.Int4
+	BranchSlug     string
+	BranchName     string
+	BranchDistrict string
+	NightlyFrom    int64
+	HourlyFrom     int64
+}
+
+// assembleSummaries ghép ảnh bìa và tiện nghi nổi bật vào từng phòng, với đúng hai truy vấn theo lô.
+func (r *roomRepository) assembleSummaries(ctx context.Context, rows []roomSummaryRow) ([]models.RoomSummary, error) {
+	if len(rows) == 0 {
+		return []models.RoomSummary{}, nil
+	}
+
+	ids := make([]int64, 0, len(rows))
+	for _, row := range rows {
+		ids = append(ids, row.ID)
+	}
+
+	media, err := r.loadMedia(ctx, ids)
+	if err != nil {
+		return nil, err
+	}
+
+	summaries := make([]models.RoomSummary, 0, len(rows))
+	for _, row := range rows {
+		highlights := make([]models.Amenity, 0)
+		for _, amenity := range media.amenities[row.ID] {
+			if amenity.Highlight {
+				highlights = append(highlights, amenity)
+			}
+		}
+
+		summaries = append(summaries, models.RoomSummary{
+			Slug: row.Slug,
+			Code: row.Code,
+			Branch: models.RoomBranch{
+				Slug:     row.BranchSlug,
+				Name:     row.BranchName,
+				District: row.BranchDistrict,
+			},
+			Name:             row.Name,
+			MaxGuests:        int(row.MaxGuests),
+			AreaM2:           intPtr(row.AreaM2),
+			Amenities:        highlights,
+			NightlyPriceFrom: row.NightlyFrom,
+			HourlyPriceFrom:  row.HourlyFrom,
+			CoverImage:       firstImage(media.images[row.ID]),
+		})
+	}
+
+	return summaries, nil
+}
+
+// roomMedia là dữ liệu đi kèm phòng, tải theo lô cho cả danh sách.
+type roomMedia struct {
+	images    map[int64][]models.Image
+	amenities map[int64][]models.Amenity
+	prices    map[int64][]priceRule
+}
+
+// priceRule là một quy tắc giá đã đọc từ database.
+type priceRule struct {
+	kind  string
+	night int64
+	first pgtype.Int8
+	next  pgtype.Int8
+	label string
+}
+
+func (r *roomRepository) loadMedia(ctx context.Context, ids []int64) (roomMedia, error) {
+	images, err := r.queries.ListRoomImages(ctx, ids)
+	if err != nil {
+		return roomMedia{}, fmt.Errorf("list room images: %w", err)
+	}
+
+	amenities, err := r.queries.ListRoomAmenities(ctx, ids)
+	if err != nil {
+		return roomMedia{}, fmt.Errorf("list room amenities: %w", err)
+	}
+
+	prices, err := r.queries.ListRoomPriceRules(ctx, ids)
+	if err != nil {
+		return roomMedia{}, fmt.Errorf("list room price rules: %w", err)
+	}
+
+	media := roomMedia{
+		images:    make(map[int64][]models.Image),
+		amenities: make(map[int64][]models.Amenity),
+		prices:    make(map[int64][]priceRule),
+	}
+
+	for _, row := range images {
+		media.images[row.RoomID] = append(media.images[row.RoomID], models.Image{URL: row.StorageKey, Alt: row.Alt})
+	}
+
+	for _, row := range amenities {
+		media.amenities[row.RoomID] = append(media.amenities[row.RoomID], models.Amenity{
+			Slug: row.Code, Label: row.Name, Highlight: row.IsHighlight,
+		})
+	}
+
+	for _, row := range prices {
+		if !row.RoomID.Valid {
+			continue
+		}
+
+		media.prices[row.RoomID.Int64] = append(media.prices[row.RoomID.Int64], priceRule{
+			kind: row.Kind, night: row.NightVnd, first: row.HourFirstVnd, next: row.HourNextVnd, label: row.Label,
+		})
+	}
+
+	return media, nil
+}
+
+// priceFloors trả giá thấp nhất một đêm và một giờ đầu trên các quy tắc của phòng.
+func priceFloors(rules []priceRule) (nightly, hourly int64) {
+	var hasHourly bool
+
+	for i, rule := range rules {
+		if i == 0 || rule.night < nightly {
+			nightly = rule.night
+		}
+
+		if rule.first.Valid && (!hasHourly || rule.first.Int64 < hourly) {
+			hourly = rule.first.Int64
+			hasHourly = true
+		}
+	}
+
+	return nightly, hourly
+}
+
+type basePrice struct {
+	first int64
+	next  int64
+}
+
+// baseRule lấy giá giờ từ quy tắc kind = 'base'. Thiếu giá giờ là dữ liệu hỏng, không phải lỗi của khách.
+func baseRule(rules []priceRule) (basePrice, error) {
+	for _, rule := range rules {
+		if rule.kind != "base" {
+			continue
+		}
+
+		if !rule.first.Valid || !rule.next.Valid {
+			return basePrice{}, errors.New("base price rule missing hourly prices")
+		}
+
+		return basePrice{first: rule.first.Int64, next: rule.next.Int64}, nil
+	}
+
+	return basePrice{}, errors.New("no base price rule")
+}
+
+func priceTiers(rules []priceRule) []models.PriceTier {
+	tiers := make([]models.PriceTier, 0, len(rules))
+	for _, rule := range rules {
+		tiers = append(tiers, models.PriceTier{Label: rule.label, Price: rule.night})
+	}
+
+	return tiers
+}
+
+func firstImage(images []models.Image) *models.Image {
+	if len(images) == 0 {
+		return nil
+	}
+
+	return &images[0]
+}
+
+func countParams(filter models.RoomFilter) db.CountRoomsParams {
+	return db.CountRoomsParams{
+		BranchSlug:   branchParam(filter),
+		MinGuests:    minGuestsParam(filter),
+		AmenityCodes: nonNil(filter.AmenitySlugs),
+		PriceMin:     int8Param(filter.PriceMin),
+		PriceMax:     int8Param(filter.PriceMax),
+	}
+}
+
+func branchParam(filter models.RoomFilter) pgtype.Text {
+	return pgtype.Text{String: filter.BranchSlug, Valid: filter.BranchSlug != ""}
+}
+
+func minGuestsParam(filter models.RoomFilter) pgtype.Int4 {
+	return pgtype.Int4{Int32: int32(filter.MinGuests), Valid: filter.MinGuests > 0} //nolint:gosec // service chỉ cho 1 đến 6
+}
+
+func int8Param(value *int64) pgtype.Int8 {
+	if value == nil {
+		return pgtype.Int8{}
+	}
+
+	return pgtype.Int8{Int64: *value, Valid: true}
+}
+
+func nonNil(values []string) []string {
+	if values == nil {
+		return []string{}
+	}
+
+	return values
+}
+
+func textPtr(value pgtype.Text) *string {
+	if !value.Valid {
+		return nil
+	}
+
+	return &value.String
+}
+
+func intPtr(value pgtype.Int4) *int {
+	if !value.Valid {
+		return nil
+	}
+
+	v := int(value.Int32)
+
+	return &v
+}
+
+func coordinates(lat, lng pgtype.Float8) *models.Coordinates {
+	if !lat.Valid || !lng.Valid {
+		return nil
+	}
+
+	return &models.Coordinates{Lat: lat.Float64, Lng: lng.Float64}
+}

@@ -29,9 +29,11 @@ type AdminUser struct {
 }
 
 type Amenity struct {
-	ID   int64
-	Code string
-	Name string
+	ID          int64
+	Code        string
+	Name        string
+	SortOrder   int32
+	IsHighlight bool
 }
 
 type AuditEvent struct {
@@ -103,6 +105,10 @@ type Branch struct {
 	IsActive  bool
 	CreatedAt pgtype.Timestamptz
 	UpdatedAt pgtype.Timestamptz
+	District  string
+	Lat       pgtype.Float8
+	Lng       pgtype.Float8
+	SortOrder int32
 }
 
 type Notification struct {
@@ -133,21 +139,28 @@ type PriceRule struct {
 	Priority     int32
 	CreatedAt    pgtype.Timestamptz
 	UpdatedAt    pgtype.Timestamptz
+	Label        string
 }
 
 type Room struct {
-	ID               int64
-	BranchID         int64
-	Slug             string
-	Code             string
-	Name             string
-	Description      string
-	MaxGuests        int32
-	IncludedGuests   int32
-	ExtraGuestFeeVnd int64
-	IsActive         bool
-	CreatedAt        pgtype.Timestamptz
-	UpdatedAt        pgtype.Timestamptz
+	ID                  int64
+	BranchID            int64
+	Slug                string
+	Code                string
+	Name                string
+	Description         string
+	MaxGuests           int32
+	IncludedGuests      int32
+	ExtraGuestFeeVnd    int64
+	IsActive            bool
+	CreatedAt           pgtype.Timestamptz
+	UpdatedAt           pgtype.Timestamptz
+	AreaM2              pgtype.Int4
+	Floor               int32
+	Rules               []string
+	CancellationSummary string
+	IsFeatured          bool
+	SortOrder           int32
 }
 
 type RoomAmenity struct {
