@@ -358,7 +358,7 @@ Những phần lấy theo:
 - **Trang chủ:** ảnh lớn có ô tìm kiếm nổi đè lên ảnh, thẻ phòng nổi bật, khối giải thích cách thuê và giá, các bước đặt phòng, lời mời đặt phòng.
 - **Danh sách phòng:** thẻ có mã phòng, tên, cơ sở, số khách, diện tích, nhãn tiện nghi và giá từng đêm; lọc theo cơ sở và theo nhãn như ban công, bồn tắm.
 - **Chi tiết phòng:** thư viện ảnh, nhãn tiện nghi, bảng giá theo ngày trong tuần, tiện ích trong phòng, chính sách tóm tắt, phòng khác. Trên máy tính có khung giá và nút đặt dính bên phải.
-- **Khung giá chi tiết phòng (thêm ngày 2026-12-23, việc 3.7):** khi khách chọn ngày, khung giá hiện "Đang tính giá…" trong lúc chờ API. Khoảng đã kín (409) hiện "Khoảng bạn chọn vừa có khách", lỗi hiện "Chưa tính được giá"; cả hai đều không hiện giá, và nút đặt bị khóa. Chưa cập nhật `docs/ui/README.md` và canvas, vì bố cục không đổi, chỉ thêm dòng trạng thái.
+- **Khung giá chi tiết phòng (thêm ngày 2026-12-23, việc 3.7):** khi khách chọn ngày, khung giá hiện "Đang tính giá…" trong lúc chờ API. Khoảng đã kín (409) hiện "Khoảng bạn chọn vừa có khách", lỗi hiện "Chưa tính được giá"; cả hai đều không hiện giá, và nút đặt bị khóa. Đã cập nhật `docs/ui/room-desktop.html`, `docs/ui/README.md` và artboard `Room` của canvas; bản điện thoại không đổi vì thanh đặt phòng không hiện trạng thái báo giá.
 - **Đặt phòng:** các bước có đánh số, tổng tiền luôn hiện.
 - Câu hỏi thường gặp ngay trên trang. Đánh giá của khách để sau ra mắt, theo [plan/](plan/README.md#sau-ra-mắt).
 

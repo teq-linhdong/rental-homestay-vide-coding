@@ -36,7 +36,7 @@ test("lỗi nhập hiện cạnh ô và chặn sang bước xem lại", async ({
 });
 
 test("phòng vừa có người đặt: báo lỗi và giữ thông tin đã nhập", async ({ page }) => {
-  await page.goto(`/dat-phong?phong=phong-cua-so&${stay}`);
+  await page.goto(`/dat-phong?phong=e2e-phong-20&${stay}`);
   await fillGuest(page);
   await page.getByRole("button", { name: "Gửi yêu cầu" }).click();
 

@@ -4,7 +4,7 @@ import type { BookingRequest, BookingResult } from "@/features/bookings/types/bo
 
 // MOCK: thay bằng API ở việc 3.5. Chưa lưu gì; phòng trong danh sách này luôn báo "vừa có người
 // đặt" để dựng giao diện lỗi. Không ghi log thông tin khách.
-const mockUnavailableRoomSlugs = new Set(["phong-cua-so"]);
+const mockUnavailableRoomSlugs = new Set(["e2e-phong-20"]);
 const CODE_ALPHABET = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
 const CODE_LENGTH = 6;
 

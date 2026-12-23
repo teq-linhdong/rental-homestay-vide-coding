@@ -24,4 +24,14 @@ SELECT r.id, 'e2e: phòng đã kín', '2099-12-19 00:00:00+07', '2099-12-25 00:0
 FROM rooms r
 WHERE r.slug = 'e2e-phong-20';
 
+-- Cũng chặn e2e-phong-20 từ 9 đến 12 ngày tới (giờ Việt Nam) để test chi tiết phòng kín trong
+-- khoảng 60 ngày mà API lịch trả về; test chọn 10 đến 12 ngày tới nên đụng đêm kín.
+INSERT INTO room_occupancies (room_id, block_reason, start_at, end_at, active)
+SELECT r.id, 'e2e: phòng kín mấy đêm tới',
+       ((now() AT TIME ZONE 'Asia/Ho_Chi_Minh')::date + 9)::timestamp AT TIME ZONE 'Asia/Ho_Chi_Minh',
+       ((now() AT TIME ZONE 'Asia/Ho_Chi_Minh')::date + 13)::timestamp AT TIME ZONE 'Asia/Ho_Chi_Minh',
+       true
+FROM rooms r
+WHERE r.slug = 'e2e-phong-20';
+
 COMMIT;

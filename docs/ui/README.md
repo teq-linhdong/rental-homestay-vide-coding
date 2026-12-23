@@ -19,6 +19,7 @@ Mỗi trang là một file HTML tĩnh, mở thẳng bằng trình duyệt, khôn
 
 ## Lưu ý
 
+- Chi tiết phòng (việc 3.7): khung giá máy tính có ba dòng trạng thái giá (đang tính, khoảng vừa có khách, lỗi), vẽ trong `room-desktop.html` và artboard `Room` của canvas. Bản điện thoại không có dòng này vì thanh đặt phòng dưới màn hình chỉ hiện giá, không hiện trạng thái báo giá.
 - Danh sách phòng có thanh phân trang (cập nhật 2026-12-21): tối đa 8 phòng mỗi trang trên mọi thiết bị. Bản vẽ chỉ minh họa vài thẻ phòng và thanh phân trang ở trang 2/4, không vẽ đủ 8 thẻ.
 - Trang Giới thiệu (thêm 2026-12-22) có chuyển động giữa các khối, mở file HTML và cuộn để xem: ảnh nền hero phóng chậm, mỗi khối hiện dần khi cuộn tới (trượt từ trái hoặc phải, hiện lên, phóng nhẹ), thẻ cùng hàng hiện lệch nhau 120ms, gạch xanh dưới tiêu đề vẽ dần. Con số hiện thẳng, không chạy đếm. Khách bật giảm chuyển động hoặc không có JS thì mọi khối hiện ngay. Ảnh chụp là trạng thái sau khi đã hiện hết. Khối con số là một dải xanh đậm có vạch ngăn, khối "Điều chúng tôi chú trọng" là danh sách có biểu tượng riêng từng mục (vẽ lại 2026-12-22 cho khớp code). Bố cục tham khảo cấu trúc trang giới thiệu của một homestay khác; chữ là chỗ giữ chỗ của Happy Home.
 - Trang Liên hệ (thêm 2026-12-22) khớp với code đã làm ở việc 2.16: khối số điện thoại nền xanh, ba thẻ cơ sở (bản đồ là ô xám chờ, không phải iframe thật), lời mời đặt phòng. Bản vẽ đã bỏ nút Zalo vì chưa có số Zalo. Chưa có ảnh chụp trong `screenshots/`. Bản gốc trên canvas có hai artboard `Contact` và `ContactMobile`.

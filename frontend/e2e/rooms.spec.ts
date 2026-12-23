@@ -102,7 +102,7 @@ test("phòng đã kín trong ngày khách chọn: báo đã kín, khóa lịch v
 }) => {
   const day = (offset: number) =>
     new Date(Date.now() + offset * 86_400_000).toISOString().slice(0, 10);
-  await page.goto(`/phong/phong-cua-so?nhan=${day(10)}&tra=${day(12)}&khach=2`);
+  await page.goto(`/phong/e2e-phong-20?nhan=${day(10)}&tra=${day(12)}&khach=2`);
 
   await expect(page.getByText("Phòng đã kín trong ngày bạn chọn").first()).toBeVisible();
   await expect(page.locator('a[href^="/dat-phong?phong="]')).toHaveCount(0);
