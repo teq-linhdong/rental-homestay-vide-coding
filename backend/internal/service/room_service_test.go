@@ -4,7 +4,9 @@ import (
 	"context"
 	"errors"
 	"testing"
+	"time"
 
+	"happy-home/backend/internal/clock"
 	"happy-home/backend/internal/models"
 	"happy-home/backend/internal/service"
 )
@@ -44,6 +46,14 @@ func (f *fakeRooms) GetRoom(context.Context, string) (models.RoomDetail, error) 
 	return f.room, f.roomErr
 }
 
+func (f *fakeRooms) FindPublicRoomID(context.Context, string) (int64, error) {
+	return 1, nil
+}
+
+func (f *fakeRooms) ListActiveOccupancies(context.Context, int64, time.Time, time.Time) ([]models.Occupancy, error) {
+	return nil, nil
+}
+
 func (f *fakeRooms) ListSettings(context.Context) (map[string]string, error) {
 	return f.settings, nil
 }
@@ -67,7 +77,7 @@ func TestListRoomsTranslatesPriceRanges(t *testing.T) {
 			t.Parallel()
 
 			repo := &fakeRooms{total: 0}
-			svc := service.NewRoomService(repo)
+			svc := service.NewRoomService(repo, testClock())
 
 			if _, err := svc.ListRooms(t.Context(), models.RoomQuery{Page: 1, PriceRange: test.rangeName}); err != nil {
 				t.Fatalf("ListRooms() error = %v", err)
@@ -97,7 +107,7 @@ func TestListRoomsClampsPageAndDefaultsSort(t *testing.T) {
 			t.Parallel()
 
 			repo := &fakeRooms{total: test.total}
-			svc := service.NewRoomService(repo)
+			svc := service.NewRoomService(repo, testClock())
 
 			got, err := svc.ListRooms(t.Context(), models.RoomQuery{Page: test.page})
 			if err != nil {
@@ -130,7 +140,7 @@ func TestListRoomsRejectsInvalidInput(t *testing.T) {
 		t.Run(name, func(t *testing.T) {
 			t.Parallel()
 
-			_, err := service.NewRoomService(&fakeRooms{}).ListRooms(t.Context(), query)
+			_, err := service.NewRoomService(&fakeRooms{}, testClock()).ListRooms(t.Context(), query)
 			if !errors.Is(err, models.ErrInvalidInput) {
 				t.Errorf("ListRooms() error = %v, want models.ErrInvalidInput", err)
 			}
@@ -152,7 +162,7 @@ func TestGetRoomFillsHoursAndCheckTimesFromSettings(t *testing.T) {
 		room: models.RoomDetail{Slug: "phong-ban-cong"},
 	}
 
-	got, err := service.NewRoomService(repo).GetRoom(t.Context(), "phong-ban-cong")
+	got, err := service.NewRoomService(repo, testClock()).GetRoom(t.Context(), "phong-ban-cong")
 	if err != nil {
 		t.Fatalf("GetRoom() error = %v", err)
 	}
@@ -171,7 +181,7 @@ func TestGetRoomPassesNotFoundThrough(t *testing.T) {
 
 	repo := &fakeRooms{roomErr: models.ErrNotFound}
 
-	_, err := service.NewRoomService(repo).GetRoom(t.Context(), "phong-dang-an")
+	_, err := service.NewRoomService(repo, testClock()).GetRoom(t.Context(), "phong-dang-an")
 	if !errors.Is(err, models.ErrNotFound) {
 		t.Errorf("GetRoom() error = %v, want models.ErrNotFound", err)
 	}
@@ -195,4 +205,8 @@ func deref(v *int64) any {
 	}
 
 	return *v
+}
+
+func testClock() clock.Clock {
+	return clock.NewFixed(time.Date(2026, 12, 23, 9, 0, 0, 0, time.UTC))
 }

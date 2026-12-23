@@ -3,6 +3,7 @@ package service
 
 import (
 	"context"
+	"time"
 
 	"happy-home/backend/internal/models"
 )
@@ -22,4 +23,6 @@ type RoomService interface {
 	ListFeaturedRooms(ctx context.Context) ([]models.RoomSummary, error)
 	// GetRoom trả models.ErrNotFound khi phòng không tồn tại hoặc đang ẩn.
 	GetRoom(ctx context.Context, slug string) (models.RoomDetail, error)
+	// GetRoomAvailability trả lịch kín trong [from, to), là ngày theo giờ Việt Nam.
+	GetRoomAvailability(ctx context.Context, slug string, from, to time.Time) (models.Calendar, error)
 }

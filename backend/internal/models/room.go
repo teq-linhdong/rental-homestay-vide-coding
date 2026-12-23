@@ -1,5 +1,7 @@
 package models
 
+import "time"
+
 // Coordinates là toạ độ để ghim cơ sở lên bản đồ.
 type Coordinates struct {
 	Lat float64
@@ -75,8 +77,9 @@ type RoomPage struct {
 	Total    int
 }
 
-// RoomDetail là trang chi tiết phòng, chưa gồm lịch đã kín (việc 3.3).
+// RoomDetail là trang chi tiết phòng. BookedNights và BookedHours là lịch của khoảng ban đầu.
 type RoomDetail struct {
+	ID                  int64
 	Slug                string
 	Code                string
 	Branch              RoomDetailBranch
@@ -97,6 +100,8 @@ type RoomDetail struct {
 	Rules               []string
 	CancellationSummary string
 	Hourly              HourlyRule
+	BookedNights        []string
+	BookedHours         map[string][]int
 }
 
 // RoomDetailBranch là cơ sở trên trang chi tiết phòng.
@@ -127,4 +132,17 @@ type RoomQuery struct {
 	PriceRange   string
 	Sort         string
 	Page         int
+}
+
+// Occupancy là một khoảng chiếm lịch của phòng, [Start, End). Đơn đêm có Start là giờ nhận phòng
+// và End là giờ trả phòng; đơn giờ nằm trong một ngày.
+type Occupancy struct {
+	Start time.Time
+	End   time.Time
+}
+
+// Calendar là lịch kín trong một khoảng ngày: các đêm (YYYY-MM-DD) và giờ 0 đến 23 theo ngày.
+type Calendar struct {
+	BookedNights []string
+	BookedHours  map[string][]int
 }
