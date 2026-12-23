@@ -140,6 +140,8 @@ Chưa dùng Redis, message queue, Kubernetes, Turborepo, Storybook, Zustand vì 
 - **Giai đoạn 2 chưa viết hợp đồng** (chủ dự án chốt ngày 2026-12-18): dựng khung và giao diện tĩnh trước, phần dữ liệu và API làm sau. Chỗ cần dữ liệu từ API dùng dữ liệu mock hardcode, theo quy ước ở mục 11.
 - API nghiệp vụ nằm dưới `/api/v1`. `/livez` và `/readyz` nằm ngoài và không được rewrite ra trình duyệt.
 - Lỗi trả về theo `application/problem+json` (RFC 9457).
+- **Hợp đồng giai đoạn 3 (việc 3.0):** có `GET /api/v1/amenities` (tiện nghi để lọc) và `GET /api/v1/featured-rooms` (trang chủ). Tham số danh sách phòng dùng đúng tên trên URL (`co-so`, `nhan`, `tra`, `kieu`, `ngay`, `tu`, `so-gio`, `gia`, `tien-nghi`, `xep`, `trang`) để giao diện chuyển thẳng sang API. Lịch đã kín theo khoảng nằm ở `GET /api/v1/rooms/{slug}/availability` (`tu-ngay`, `den-ngay`); chi tiết phòng vẫn mang lịch của khoảng ban đầu.
+- Endpoint chưa có xử lý thật trả `501` qua `handler/pending_handler.go`, và response 501 được khai báo trong hợp đồng cho tới khi việc tương ứng xong.
 
 ## 7. Kiểm soát chất lượng
 
@@ -460,7 +462,7 @@ Giai đoạn 2 dựng giao diện trước, chưa có hợp đồng API. Để k
 
 - Dữ liệu mock nằm trong tính năng của nó, ở `features/<tính năng>/mocks/`. Trang và component không import thẳng file mock.
 - Trang lấy dữ liệu qua hàm trong `features/<tính năng>/api/`, khai báo `async` như lời gọi API thật. Giai đoạn 2 hàm này trả dữ liệu mock; khi có API thì thay ruột hàm bằng lời gọi qua `lib/api-client`, giữ nguyên chữ ký.
-- Kiểu dữ liệu tạm viết tay ở `features/<tính năng>/types/`, đặt tên trường theo dự kiến của API (tiếng Anh, tiền là số nguyên đồng, ngày `YYYY-MM-DD`). Khi có kiểu sinh từ hợp đồng thì xóa kiểu tạm, lỗi biên dịch sẽ chỉ ra chỗ lệch.
+- Kiểu dữ liệu ở `features/<tính năng>/types/` lấy từ kiểu sinh ra của hợp đồng (`types/api.gen.ts`) từ việc 3.0; trước đó là kiểu tạm viết tay. Mock phải khớp kiểu sinh ra, nên lệch hợp đồng sẽ báo lỗi biên dịch.
 - Đầu mỗi file mock ghi `// MOCK: thay bằng API ở việc 3.x` để tìm lại bằng `grep -r "MOCK:"`.
 - Thuê theo giờ: đơn giá giờ suy từ `hourlyPriceFrom` (giờ tiếp theo bằng 40% giá đơn tối thiểu), nhận 14:00 và trả 12:00, mỗi phòng có khung 08:00–22:00; hai ngày giờ kín giả lập: đơn giờ 10:00–13:00 sau hôm nay hai ngày, và giờ bị đơn đêm kín chiếm (14:00 hôm đó tới 12:00 hôm sau).
 - Mock không giả lập logic như lọc, sắp xếp hay tính lịch trống. Riêng các trường trả lời theo truy vấn được điền bằng phép tính đơn giản để giao diện có số liệu hợp lý: danh sách phòng có tổng tiền bằng giá đêm × số đêm, và một phòng luôn "đã kín" khi khách chọn ngày. Ngoại lệ duy nhất về lọc: danh sách phòng lọc theo cơ sở (thêm ngày 2026-12-18), vì tiêu đề ghi tên cơ sở mà danh sách hiện phòng nơi khác thì khó duyệt. Các bộ lọc khác vẫn không lọc. Trang chi tiết phòng có lịch với vài đêm kín giả lập (tính từ hôm nay); quy tắc chọn ngày không đè lên đêm kín (`utils/availability.ts`) là logic thật để dựng giao diện, API sẽ vẫn là nơi quyết định phòng còn trống. Giai đoạn này duyệt giao diện, chưa duyệt logic.
@@ -496,5 +498,5 @@ Giai đoạn 2 dựng giao diện trước, chưa có hợp đồng API. Để k
 | Rủi ro | Cách xử lý |
 |---|---|
 | PR lỗi vẫn merge được | Bật branch protection cho `main`; repo private có thể cần gói trả phí |
-| Dữ liệu mock khác API thật | Mock gom trong `features/*/mocks/` sau hàm `api/`; khi có hợp đồng thì thay kiểu tạm bằng kiểu sinh ra để lộ chỗ lệch; CI kiểm tra code sinh ra |
+| Dữ liệu mock khác API thật | Mock gom trong `features/*/mocks/` sau hàm `api/`; kiểu lấy từ hợp đồng sinh ra nên lệch sẽ báo lỗi biên dịch; CI kiểm tra code sinh ra |
 | Thư viện chưa theo kịp TypeScript 7, ESLint 10 | Ghim phiên bản, xem lại khi các plugin hỗ trợ |

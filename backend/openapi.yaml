@@ -404,8 +404,8 @@ paths:
       operationId: createBooking
       summary: Gửi yêu cầu đặt phòng, chờ admin duyệt
       description: >
-        Gửi cùng `idempotencyKey` thì không tạo thêm đơn. Khoảng đã kín trả 409. Việc 3.0 chưa có
-        xử lý thật: endpoint trả 501 cho tới việc 3.5.
+        Gửi cùng `idempotencyKey` thì không tạo thêm đơn. Khoảng đã kín trả 409. Hiện chưa có xử lý
+        thật: endpoint trả 501 cho tới việc 3.5.
       tags: [bookings]
       requestBody:
         required: true
@@ -637,7 +637,7 @@ components:
             detail: Phòng vừa có người đặt trong khoảng này
     NotImplemented:
       description: >
-        Chưa có xử lý thật. Tạm thời của việc 3.0, sẽ xóa khi việc tương ứng xong.
+        Chưa có xử lý thật. Tạm thời, sẽ xóa khi việc tương ứng xong.
       content:
         application/problem+json:
           schema:

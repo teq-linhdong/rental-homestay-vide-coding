@@ -195,7 +195,7 @@ export interface paths {
         put?: never;
         /**
          * Gửi yêu cầu đặt phòng, chờ admin duyệt
-         * @description Gửi cùng `idempotencyKey` thì không tạo thêm đơn. Khoảng đã kín trả 409. Việc 3.0 chưa có xử lý thật: endpoint trả 501 cho tới việc 3.5.
+         * @description Gửi cùng `idempotencyKey` thì không tạo thêm đơn. Khoảng đã kín trả 409. Hiện chưa có xử lý thật: endpoint trả 501 cho tới việc 3.5.
          */
         post: operations["createBooking"];
         delete?: never;
@@ -542,7 +542,7 @@ export interface components {
                 "application/problem+json": components["schemas"]["Problem"];
             };
         };
-        /** @description Chưa có xử lý thật. Tạm thời của việc 3.0, sẽ xóa khi việc tương ứng xong. */
+        /** @description Chưa có xử lý thật. Tạm thời, sẽ xóa khi việc tương ứng xong. */
         NotImplemented: {
             headers: {
                 [name: string]: unknown;
