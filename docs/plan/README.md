@@ -40,7 +40,8 @@ Thư mục này ghi **việc cần làm và thứ tự**, mỗi giai đoạn m�
    └─> 3.0a Database ─> 3.0 Hợp đồng ─> 3.1 Phần chung ─> 3.2 Phòng ─> 3.3 Lịch ─> 3.4 Giá ─> 3.5 Đặt phòng ─┐
                                     └──> 3.6 Đăng nhập admin ─> 3.7 Duyệt đơn <─────────────┘
                                                     ├─> 3.8 Quản lý phòng, giá
-                                                    └─> 3.9 Thông báo ─> 4 Ra mắt
+                                                    ├─> 3.9 Thông báo
+                                                    └─> 3.11 Chuyển frontend sang API, gỡ mock ─> 4 Ra mắt
 ```
 
 ## Sau ra mắt
