@@ -2,8 +2,9 @@
 
 import { createContext, use, useState, type ReactNode } from "react";
 
+import type { QuoteRequest } from "@/features/rooms/api/get-room-quote";
+import { useRoomQuote, type RoomQuoteState } from "@/features/rooms/hooks/use-room-quote";
 import type { HourlyRule } from "@/features/rooms/types/room";
-import { estimateHourlyTotal } from "@/features/rooms/utils/hourly-price";
 import type { StayKind } from "@/features/rooms/utils/room-search";
 import { toBookingHref, type StaySelection } from "@/features/rooms/utils/room-stay";
 import { countNights, hourInVietnam, todayInVietnam } from "@/utils/date";
@@ -45,10 +46,12 @@ type RoomBooking = {
   nights: number | null;
   /** Khung giờ đã chuẩn hóa; null khi chưa chọn ngày hoặc ngày không còn chỗ. */
   slot: HourlySlot | null;
-  /** Tổng tiền tạm tính của lựa chọn hiện tại; null khi chưa chọn đủ. */
+  /** Tổng tiền của lựa chọn hiện tại, do API báo giá; null khi chưa có giá. */
   total: number | null;
-  /** Số lượng và đơn vị của `total`, như "2 đêm" hay "3 giờ"; null khi chưa chọn đủ. */
+  /** Số lượng và đơn vị của `total`, như "2 đêm" hay "3 giờ"; null khi chưa có giá. */
   quantityLabel: string | null;
+  /** Trạng thái báo giá, để khung giá báo đang tính, đã kín hoặc lỗi. */
+  quote: RoomQuoteState;
   bookingHref: string;
   /** Khác null khi phòng đã kín trong ngày giờ khách chọn từ URL: lịch và nút đặt bị khóa. */
   unavailable: RoomUnavailable | null;
@@ -106,14 +109,20 @@ export function RoomBookingProvider({
 
   const selection: StaySelection =
     kind === "hour" ? { kind: "hour", slot: slot ?? undefined } : { kind: "night", range };
-  const total =
+  const quoteRequest: QuoteRequest | null =
     kind === "hour"
-      ? slot && estimateHourlyTotal(room.hourly, slot.hours, room.nightlyPriceFrom)
-      : nights !== null
-        ? room.nightlyPriceFrom * nights
+      ? slot && { kind: "hour", date: slot.date, startHour: slot.startHour, hours: slot.hours }
+      : range.from && range.to && nights !== null && nights > 0
+        ? { kind: "night", checkIn: range.from, checkOut: range.to }
         : null;
+  const quote = useRoomQuote(room.roomSlug, quoteRequest);
+  const total = quote.status === "ready" ? quote.quote.totalPrice : null;
   const quantityLabel =
-    kind === "hour" ? slot && `${slot.hours} giờ` : nights !== null ? `${nights} đêm` : null;
+    quote.status === "ready"
+      ? quote.quote.kind === "hour"
+        ? `${quote.quote.hours} giờ`
+        : `${quote.quote.nights} đêm`
+      : null;
 
   const value: RoomBooking = {
     ...room,
@@ -130,8 +139,9 @@ export function RoomBookingProvider({
     onGuestsChange: setGuests,
     nights,
     slot,
-    total: total ?? null,
-    quantityLabel: quantityLabel ?? null,
+    total,
+    quantityLabel,
+    quote,
     bookingHref: toBookingHref(room.roomSlug, selection, guests),
   };
   return <RoomBookingContext value={value}>{children}</RoomBookingContext>;

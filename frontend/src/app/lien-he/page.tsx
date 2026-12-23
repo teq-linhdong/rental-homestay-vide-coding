@@ -17,6 +17,9 @@ export const metadata: Metadata = {
   description: "Số điện thoại, địa chỉ và bản đồ từng cơ sở của Happy Home.",
 };
 
+// Đọc API ở server lúc có yêu cầu: build Docker không gọi được API.
+export const dynamic = "force-dynamic";
+
 export default async function ContactPage() {
   const branches = (await getBranches()).map((branch) => ({
     ...branch,

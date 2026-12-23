@@ -21,6 +21,9 @@ import { RoomSearchForm } from "@/features/rooms/components/room-search-form";
 const SEARCH_ID = "tim-phong";
 const HOME_FAQ_COUNT = 3;
 
+// Đọc API ở server lúc có yêu cầu: build Docker không gọi được API.
+export const dynamic = "force-dynamic";
+
 export default async function HomePage() {
   const branches = await getBranches();
 
