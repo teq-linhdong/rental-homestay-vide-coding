@@ -142,7 +142,7 @@ Chưa dùng Redis, message queue, Kubernetes, Turborepo, Storybook, Zustand vì 
 - API nghiệp vụ nằm dưới `/api/v1`. `/livez` và `/readyz` nằm ngoài và không được rewrite ra trình duyệt.
 - Lỗi trả về theo `application/problem+json` (RFC 9457).
 - **Hợp đồng giai đoạn 3 (việc 3.0):** có `GET /api/v1/amenities` (tiện nghi để lọc) và `GET /api/v1/featured-rooms` (trang chủ). Tham số danh sách phòng dùng đúng tên trên URL (`co-so`, `nhan`, `tra`, `kieu`, `ngay`, `tu`, `so-gio`, `gia`, `tien-nghi`, `xep`, `trang`) để giao diện chuyển thẳng sang API. Lịch đã kín theo khoảng nằm ở `GET /api/v1/rooms/{slug}/availability` (`tu-ngay`, `den-ngay`); chi tiết phòng vẫn mang lịch của khoảng ban đầu.
-- Endpoint chưa có xử lý thật trả `501` qua `handler/pending_handler.go`, và response 501 được khai báo trong hợp đồng cho tới khi việc tương ứng xong.
+- Handler `501` tạm (`handler/pending_handler.go`) đã gỡ, vì mọi endpoint trong hợp đồng giai đoạn 3 đã có xử lý thật. Response 501 còn khai báo trong `openapi.yaml` ở sáu endpoint đọc và sẽ xóa ở một việc dọn riêng.
 
 ## 7. Kiểm soát chất lượng
 
@@ -187,14 +187,14 @@ Luồng này có unit test, integration test và một E2E, dùng làm khuôn ch
 
 Phần này chỉ để giai đoạn 1 không đi sai hướng, sẽ thiết kế kỹ trước giai đoạn 3.
 
-- **Chống trùng lịch bằng database:** exclusion constraint trên khoảng thời gian `tstzrange(start_at, end_at, '[)')` của từng phòng, dùng chung cho đơn theo đêm và theo giờ (xem "Thuê theo đêm và theo giờ" ở mục 11). Đơn đêm có `start_at` là giờ nhận phòng của ngày nhận và `end_at` là giờ trả phòng của ngày trả, nên khách mới nhận được đúng ngày khách cũ trả và đơn giờ không đè được giờ đang có khách ở qua đêm. Chưa thêm `btree_gist` hay chọn kiểu cột cụ thể, việc đó thuộc 3.3.
+- **Chống trùng lịch bằng database:** exclusion constraint trên khoảng thời gian `tstzrange(start_at, end_at, '[)')` của từng phòng, dùng chung cho đơn theo đêm và theo giờ (xem "Thuê theo đêm và theo giờ" ở mục 11). Đơn đêm có `start_at` là giờ nhận phòng của ngày nhận và `end_at` là giờ trả phòng của ngày trả, nên khách mới nhận được đúng ngày khách cũ trả và đơn giờ không đè được giờ đang có khách ở qua đêm. Extension `btree_gist` đã bật từ migration đầu tiên; kiểu cột và exclusion constraint làm ở 3.3.
 - **Đơn chờ duyệt hết hạn:** constraint không tự biết thời gian trôi qua, nên phải chuyển trạng thái đơn hết hạn trước khi nhận đơn mới.
 - **Ngày bị khóa:** constraint chỉ có tác dụng trong một bảng. Đơn đặt và ngày khóa nên cùng ghi vào một bảng chiếm chỗ, nếu không vẫn có thể trùng.
 - **Giá được lưu lại tại lúc đặt**, để đổi giá sau này không làm sai đơn cũ.
 - **Quy tắc giá (chốt 2026-12-23):** khi nhiều mức giá trùng ngày, dùng `priority`, mức cao hơn thắng. Khi trùng `priority`: quy tắc riêng của phòng thắng quy tắc chung; khoảng ngày cụ thể (`date_from`/`date_to`) thắng quy tắc theo thứ; quy tắc có thứ thắng quy tắc không có thứ; nếu vẫn bằng nhau thì quy tắc tạo trước thắng. Phụ thu khách (`extra_guest_fee_vnd`) tính khi đặt phòng vì báo giá không nhận số khách.
 - **Cấu hình toàn hệ thống (chốt 2026-12-23):** khung giờ, giờ nhận/trả phòng, thời gian giữ chỗ 12 giờ nằm trong bảng `settings`, không theo cơ sở hay phòng.
 - **Tra cứu đơn dùng POST (chốt 2026-12-23, khác đề xuất ban đầu là GET):** số điện thoại không được nằm trên URL, vì URL vào log truy cập. Mã đơn sai hoặc số điện thoại không khớp đều trả 404.
-- **Đề xuất, chưa chốt:** chỗ chiếm lịch là bảng `room_occupancies` có cột `active`, dùng làm điều kiện `WHERE` của exclusion; đơn bị hủy, từ chối hoặc hết hạn đặt `active = false`. Các bảng khác (`bookings`, `booking_price_lines`, `booking_submissions`, `admin_users`, `notifications`...) xem ở phiên thảo luận 3.0 đến 3.10 và chưa được ghi thành quyết định.
+- **Đề xuất, chưa chốt:** chỗ chiếm lịch là bảng `room_occupancies` có cột `active`, dùng làm điều kiện `WHERE` của exclusion; đơn bị hủy, từ chối hoặc hết hạn đặt `active = false`. Các bảng khác (`bookings`, `booking_price_lines`, `booking_submissions`, `admin_users`, `notifications`...) xem ở phiên thảo luận 3.0 đến 3.11 và chưa được ghi thành quyết định.
 
 ### Sơ đồ quan hệ (đề xuất, chưa chốt)
 
@@ -411,7 +411,7 @@ Bản vẽ cho máy tính và điện thoại lưu trong repo ở [docs/ui/](ui/
 - **Chính sách hủy phòng (chốt phương án 2, ngày 2026-12-22, bản vẽ `docs/ui/refund-policy-*.html`, làm ở việc 2.18):** hủy trước 3 ngày nhận phòng hoàn 100%; từ 1 đến 2 ngày trước hoàn 50%; trong ngày nhận phòng hoặc không đến thì không hoàn. Đổi ngày miễn phí một lần trước 3 ngày, nếu còn phòng trống. Mốc tham khảo từ chính sách linh hoạt và trung bình của Airbnb và cách ghi mốc hủy của khách sạn trên Rakuten; không có nguồn riêng của homestay Việt Nam. Chốt cùng ngày 2026-12-22 theo đề xuất: đơn theo giờ quy đổi theo số giờ trước giờ nhận phòng (trước 72 giờ hoàn 100%, từ 24 đến 72 giờ hoàn 50%, dưới 24 giờ không hoàn); chưa có gói không hoàn tiền giảm giá cho đến khi có nhu cầu; đơn chờ xác nhận hủy miễn phí cho đến khi chủ nhà xác nhận; không thu cọc.
 - **Thanh điều hướng dưới trên điện thoại:** Trang chủ, Phòng, Tìm phòng (nút nổi ở giữa), Câu hỏi, Liên hệ. Ẩn ở chi tiết phòng và đặt phòng, nơi thanh giá và nút đặt nằm cuối màn hình thay chỗ. Không có mục "Đơn của tôi" như Lahomes vì chưa có tài khoản khách.
 - **Đặt phòng 3 bước:** thông tin khách, xem lại, đã gửi kèm mã đơn. Lỗi "phòng vừa có người đặt" giữ nguyên thông tin đã nhập.
-  - Quyết định ngày 2026-12-22: **email bắt buộc** (kênh gửi xác nhận và đổi trạng thái đơn, xem việc 3.10; khách chưa có tài khoản nên không tra cứu đơn được ở nơi khác). Trang đã gửi ghi chủ nhà gọi xác nhận trong **1 giờ**; con số này khác với thời gian giữ chỗ đơn chờ duyệt (câu hỏi mở, đề xuất 12 giờ). Khi gửi lỗi, thông báo hiện hotline `site.contact.phone` để khách gọi trực tiếp (số thật chưa có, hiện "đang cập nhật").
+  - Quyết định ngày 2026-12-22: **email bắt buộc** (kênh gửi xác nhận và đổi trạng thái đơn, xem việc 3.11; khách chưa có tài khoản nên không tra cứu đơn được ở nơi khác). Trang đã gửi ghi chủ nhà gọi xác nhận trong **1 giờ**; con số này khác với thời gian giữ chỗ đơn chờ duyệt (câu hỏi mở, đề xuất 12 giờ). Khi gửi lỗi, thông báo hiện hotline `site.contact.phone` để khách gọi trực tiếp (số thật chưa có, hiện "đang cập nhật").
   - Chưa quyết, làm sau: nội dung chính sách cọc, hủy và hiển thị trên trang đã gửi; cách khách biết đơn bị từ chối hoặc hết hạn; có trang tra cứu đơn bằng mã hay không. Chưa làm: cuộn tới ô lỗi đầu tiên khi bấm tiếp tục; xử lý link `/dat-phong` cũ hết hiệu lực.
 
 ### Theme (duyệt ngày 2026-12-18, đổi theo tông Lahomes cùng ngày)
@@ -488,9 +488,9 @@ Giai đoạn 2 dựng giao diện trước, chưa có hợp đồng API. Để k
 | Quy tắc giá khi nhiều mức trùng ngày? | Việc 3.4 | Chốt 2026-12-23: dùng `priority`, mức cao hơn thắng; cách xử lý khi trùng `priority` chưa chốt |
 | Quy tắc giá, cọc, hủy? | Giai đoạn 3 | Chưa có |
 | Có bán trên Airbnb, Booking không? | Giai đoạn 3 | Đã bỏ việc đồng bộ lịch khỏi giai đoạn 3 (đã bỏ khỏi plan). Nếu sau này bán trên đó thì lập plan riêng |
-| Lưu ảnh phòng ở đâu? | Việc 3.9 | Chốt 2026-12-23: Cloudflare R2 (tương thích S3), MinIO khi chạy dev; gói miễn phí đủ cho quy mô dự kiến. Database chỉ lưu khóa của ảnh |
-| Admin có một hay nhiều tài khoản? | Việc 3.7 | Chốt 2026-12-23: nhiều tài khoản, có vai trò |
-| Phòng và cơ sở xóa cứng hay chỉ ẩn? | Việc 3.9 | Chốt 2026-12-23: chỉ ẩn, không xóa cứng |
+| Lưu ảnh phòng ở đâu? | Việc 3.10 | Chốt 2026-12-23: Cloudflare R2 (tương thích S3), MinIO khi chạy dev; gói miễn phí đủ cho quy mô dự kiến. Database chỉ lưu khóa của ảnh |
+| Admin có một hay nhiều tài khoản? | Việc 3.8 | Chốt 2026-12-23: nhiều tài khoản, có vai trò |
+| Phòng và cơ sở xóa cứng hay chỉ ẩn? | Việc 3.10 | Chốt 2026-12-23: chỉ ẩn, không xóa cứng |
 | Số điện thoại khách lưu đầy đủ hay băm? | Việc 3.5 | Chốt 2026-12-23: lưu đầy đủ để tra cứu; không ghi vào log |
 | Giới hạn số lần gửi đơn (theo IP, theo số điện thoại, khoảng thời gian)? | Việc 3.5 | Chốt 2026-12-23: đếm trong bảng `booking_submissions` của Postgres; theo IP băm (HMAC với `IP_HASH_SECRET`) tối đa 10 lần mỗi giờ; theo số điện thoại tối đa 3 đơn đang chờ và 5 lần mỗi 24 giờ. Chỉ các yêu cầu tới bước ghi đơn được tính; yêu cầu bị 409 hoặc 400 bị hoàn tác nên không được đếm |
 | Deploy ở đâu, ngân sách hằng tháng? | Giai đoạn 4 | Chưa có |
