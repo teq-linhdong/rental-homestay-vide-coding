@@ -6,12 +6,60 @@ package api
 import (
 	"bytes"
 	"context"
+	"encoding/json"
 	"fmt"
 	"net/http"
 
 	"github.com/gin-gonic/gin"
+	"github.com/gin-gonic/gin/binding"
 	"github.com/oapi-codegen/runtime"
+	openapi_types "github.com/oapi-codegen/runtime/types"
 )
+
+// Defines values for BookingCreatedStatus.
+const (
+	Pending BookingCreatedStatus = "pending"
+)
+
+// Valid indicates whether the value is a known member of the BookingCreatedStatus enum.
+func (e BookingCreatedStatus) Valid() bool {
+	switch e {
+	case Pending:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for BookingHourStayKind.
+const (
+	BookingHourStayKindHour BookingHourStayKind = "hour"
+)
+
+// Valid indicates whether the value is a known member of the BookingHourStayKind enum.
+func (e BookingHourStayKind) Valid() bool {
+	switch e {
+	case BookingHourStayKindHour:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for BookingNightStayKind.
+const (
+	BookingNightStayKindNight BookingNightStayKind = "night"
+)
+
+// Valid indicates whether the value is a known member of the BookingNightStayKind enum.
+func (e BookingNightStayKind) Valid() bool {
+	switch e {
+	case BookingNightStayKindNight:
+		return true
+	default:
+		return false
+	}
+}
 
 // Defines values for HealthStatusStatus.
 const (
@@ -28,6 +76,378 @@ func (e HealthStatusStatus) Valid() bool {
 	}
 }
 
+// Defines values for HourStayAvailableIsAvailable.
+const (
+	HourStayAvailableIsAvailableTrue HourStayAvailableIsAvailable = true
+)
+
+// Valid indicates whether the value is a known member of the HourStayAvailableIsAvailable enum.
+func (e HourStayAvailableIsAvailable) Valid() bool {
+	switch e {
+	case HourStayAvailableIsAvailableTrue:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for HourStayAvailableKind.
+const (
+	HourStayAvailableKindHour HourStayAvailableKind = "hour"
+)
+
+// Valid indicates whether the value is a known member of the HourStayAvailableKind enum.
+func (e HourStayAvailableKind) Valid() bool {
+	switch e {
+	case HourStayAvailableKindHour:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for HourStayBookedIsAvailable.
+const (
+	HourStayBookedIsAvailableFalse HourStayBookedIsAvailable = false
+)
+
+// Valid indicates whether the value is a known member of the HourStayBookedIsAvailable enum.
+func (e HourStayBookedIsAvailable) Valid() bool {
+	switch e {
+	case HourStayBookedIsAvailableFalse:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for HourStayBookedKind.
+const (
+	HourStayBookedKindHour HourStayBookedKind = "hour"
+)
+
+// Valid indicates whether the value is a known member of the HourStayBookedKind enum.
+func (e HourStayBookedKind) Valid() bool {
+	switch e {
+	case HourStayBookedKindHour:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for NightStayAvailableIsAvailable.
+const (
+	NightStayAvailableIsAvailableTrue NightStayAvailableIsAvailable = true
+)
+
+// Valid indicates whether the value is a known member of the NightStayAvailableIsAvailable enum.
+func (e NightStayAvailableIsAvailable) Valid() bool {
+	switch e {
+	case NightStayAvailableIsAvailableTrue:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for NightStayAvailableKind.
+const (
+	NightStayAvailableKindNight NightStayAvailableKind = "night"
+)
+
+// Valid indicates whether the value is a known member of the NightStayAvailableKind enum.
+func (e NightStayAvailableKind) Valid() bool {
+	switch e {
+	case NightStayAvailableKindNight:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for NightStayBookedIsAvailable.
+const (
+	NightStayBookedIsAvailableFalse NightStayBookedIsAvailable = false
+)
+
+// Valid indicates whether the value is a known member of the NightStayBookedIsAvailable enum.
+func (e NightStayBookedIsAvailable) Valid() bool {
+	switch e {
+	case NightStayBookedIsAvailableFalse:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for NightStayBookedKind.
+const (
+	NightStayBookedKindNight NightStayBookedKind = "night"
+)
+
+// Valid indicates whether the value is a known member of the NightStayBookedKind enum.
+func (e NightStayBookedKind) Valid() bool {
+	switch e {
+	case NightStayBookedKindNight:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for QuoteHourKind.
+const (
+	QuoteHourKindHour QuoteHourKind = "hour"
+)
+
+// Valid indicates whether the value is a known member of the QuoteHourKind enum.
+func (e QuoteHourKind) Valid() bool {
+	switch e {
+	case QuoteHourKindHour:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for QuoteNightKind.
+const (
+	QuoteNightKindNight QuoteNightKind = "night"
+)
+
+// Valid indicates whether the value is a known member of the QuoteNightKind enum.
+func (e QuoteNightKind) Valid() bool {
+	switch e {
+	case QuoteNightKindNight:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for KindQuery.
+const (
+	KindQueryGio KindQuery = "gio"
+)
+
+// Valid indicates whether the value is a known member of the KindQuery enum.
+func (e KindQuery) Valid() bool {
+	switch e {
+	case KindQueryGio:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for PriceRangeQuery.
+const (
+	PriceRangeQueryDuoi500 PriceRangeQuery = "duoi-500"
+	PriceRangeQueryN500800 PriceRangeQuery = "500-800"
+	PriceRangeQueryTren800 PriceRangeQuery = "tren-800"
+)
+
+// Valid indicates whether the value is a known member of the PriceRangeQuery enum.
+func (e PriceRangeQuery) Valid() bool {
+	switch e {
+	case PriceRangeQueryDuoi500:
+		return true
+	case PriceRangeQueryN500800:
+		return true
+	case PriceRangeQueryTren800:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for SortQuery.
+const (
+	SortQueryGiaGiam  SortQuery = "gia-giam"
+	SortQueryGiaTang  SortQuery = "gia-tang"
+	SortQueryRongNhat SortQuery = "rong-nhat"
+)
+
+// Valid indicates whether the value is a known member of the SortQuery enum.
+func (e SortQuery) Valid() bool {
+	switch e {
+	case SortQueryGiaGiam:
+		return true
+	case SortQueryGiaTang:
+		return true
+	case SortQueryRongNhat:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for ListRoomsParamsKieu.
+const (
+	ListRoomsParamsKieuGio ListRoomsParamsKieu = "gio"
+)
+
+// Valid indicates whether the value is a known member of the ListRoomsParamsKieu enum.
+func (e ListRoomsParamsKieu) Valid() bool {
+	switch e {
+	case ListRoomsParamsKieuGio:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for ListRoomsParamsGia.
+const (
+	ListRoomsParamsGiaDuoi500 ListRoomsParamsGia = "duoi-500"
+	ListRoomsParamsGiaN500800 ListRoomsParamsGia = "500-800"
+	ListRoomsParamsGiaTren800 ListRoomsParamsGia = "tren-800"
+)
+
+// Valid indicates whether the value is a known member of the ListRoomsParamsGia enum.
+func (e ListRoomsParamsGia) Valid() bool {
+	switch e {
+	case ListRoomsParamsGiaDuoi500:
+		return true
+	case ListRoomsParamsGiaN500800:
+		return true
+	case ListRoomsParamsGiaTren800:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for ListRoomsParamsXep.
+const (
+	ListRoomsParamsXepGiaGiam  ListRoomsParamsXep = "gia-giam"
+	ListRoomsParamsXepGiaTang  ListRoomsParamsXep = "gia-tang"
+	ListRoomsParamsXepRongNhat ListRoomsParamsXep = "rong-nhat"
+)
+
+// Valid indicates whether the value is a known member of the ListRoomsParamsXep enum.
+func (e ListRoomsParamsXep) Valid() bool {
+	switch e {
+	case ListRoomsParamsXepGiaGiam:
+		return true
+	case ListRoomsParamsXepGiaTang:
+		return true
+	case ListRoomsParamsXepRongNhat:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for GetRoomQuoteParamsKieu.
+const (
+	GetRoomQuoteParamsKieuGio GetRoomQuoteParamsKieu = "gio"
+)
+
+// Valid indicates whether the value is a known member of the GetRoomQuoteParamsKieu enum.
+func (e GetRoomQuoteParamsKieu) Valid() bool {
+	switch e {
+	case GetRoomQuoteParamsKieuGio:
+		return true
+	default:
+		return false
+	}
+}
+
+// Amenity defines model for Amenity.
+type Amenity struct {
+	Label string `json:"label"`
+	Slug  Slug   `json:"slug"`
+}
+
+// BookedHours Các giờ đã kín theo ngày (YYYY-MM-DD → danh sách giờ 0 đến 23).
+type BookedHours map[string][]int
+
+// BookingCreated defines model for BookingCreated.
+type BookingCreated struct {
+	// Code Mã đơn, dùng để tra cứu.
+	Code string `json:"code"`
+
+	// Status Đơn mới luôn chờ admin duyệt.
+	Status BookingCreatedStatus `json:"status"`
+}
+
+// BookingCreatedStatus Đơn mới luôn chờ admin duyệt.
+type BookingCreatedStatus string
+
+// BookingGuest defines model for BookingGuest.
+type BookingGuest struct {
+	Email openapi_types.Email `json:"email"`
+	Name  string              `json:"name"`
+	Notes *string             `json:"notes"`
+
+	// Phone Số điện thoại khách, lưu đầy đủ, không ghi vào log.
+	Phone string `json:"phone"`
+}
+
+// BookingHourStay defines model for BookingHourStay.
+type BookingHourStay struct {
+	Date openapi_types.Date `json:"date"`
+
+	// Hours Đơn kết thúc lúc startHour + hours, không muộn hơn giờ đóng cửa của phòng.
+	Hours     int                 `json:"hours"`
+	Kind      BookingHourStayKind `json:"kind"`
+	StartHour int                 `json:"startHour"`
+}
+
+// BookingHourStayKind defines model for BookingHourStay.Kind.
+type BookingHourStayKind string
+
+// BookingNightStay defines model for BookingNightStay.
+type BookingNightStay struct {
+	CheckIn openapi_types.Date `json:"checkIn"`
+
+	// CheckOut Ngày trả phòng, không tính đêm ở.
+	CheckOut openapi_types.Date   `json:"checkOut"`
+	Kind     BookingNightStayKind `json:"kind"`
+}
+
+// BookingNightStayKind defines model for BookingNightStay.Kind.
+type BookingNightStayKind string
+
+// BookingRequest defines model for BookingRequest.
+type BookingRequest struct {
+	Guest  BookingGuest `json:"guest"`
+	Guests int          `json:"guests"`
+
+	// IdempotencyKey Gửi lại cùng khóa thì không tạo thêm đơn.
+	IdempotencyKey string `json:"idempotencyKey"`
+	RoomSlug       Slug   `json:"roomSlug"`
+
+	// Stay Thuê theo đêm hoặc theo giờ.
+	Stay BookingRequest_Stay `json:"stay"`
+}
+
+// BookingRequest_Stay Thuê theo đêm hoặc theo giờ.
+type BookingRequest_Stay struct {
+	union json.RawMessage
+}
+
+// Branch Cơ sở: một địa chỉ có nhiều phòng.
+type Branch struct {
+	Address string `json:"address"`
+
+	// District Quận, huyện; hiện trên thẻ phòng cho gọn.
+	District string `json:"district"`
+
+	// Location Toạ độ để ghim lên bản đồ, null khi chưa có.
+	Location *struct {
+		Lat float64 `json:"lat"`
+		Lng float64 `json:"lng"`
+	} `json:"location"`
+
+	// MapUrl Link Google Maps, null khi chưa có.
+	MapUrl *string `json:"mapUrl"`
+	Name   string  `json:"name"`
+	Slug   Slug    `json:"slug"`
+}
+
 // HealthStatus defines model for HealthStatus.
 type HealthStatus struct {
 	Status HealthStatusStatus `json:"status"`
@@ -35,6 +455,89 @@ type HealthStatus struct {
 
 // HealthStatusStatus defines model for HealthStatus.Status.
 type HealthStatusStatus string
+
+// HourStayAvailable defines model for HourStayAvailable.
+type HourStayAvailable struct {
+	Hours       int                          `json:"hours"`
+	IsAvailable HourStayAvailableIsAvailable `json:"isAvailable"`
+	Kind        HourStayAvailableKind        `json:"kind"`
+
+	// TotalPrice Số tiền bằng đồng VND, số nguyên.
+	TotalPrice Money `json:"totalPrice"`
+}
+
+// HourStayAvailableIsAvailable defines model for HourStayAvailable.IsAvailable.
+type HourStayAvailableIsAvailable bool
+
+// HourStayAvailableKind defines model for HourStayAvailable.Kind.
+type HourStayAvailableKind string
+
+// HourStayBooked defines model for HourStayBooked.
+type HourStayBooked struct {
+	Hours       int                       `json:"hours"`
+	IsAvailable HourStayBookedIsAvailable `json:"isAvailable"`
+	Kind        HourStayBookedKind        `json:"kind"`
+}
+
+// HourStayBookedIsAvailable defines model for HourStayBooked.IsAvailable.
+type HourStayBookedIsAvailable bool
+
+// HourStayBookedKind defines model for HourStayBooked.Kind.
+type HourStayBookedKind string
+
+// HourlyRule Khung giờ và giá thuê theo giờ của một phòng. Một đơn là giờ đầu cộng các giờ tiếp theo, không quá giá một đêm.
+type HourlyRule struct {
+	// CloseHour Đơn phải kết thúc không muộn hơn giờ này.
+	CloseHour int `json:"closeHour"`
+
+	// FirstHourPrice Số tiền bằng đồng VND, số nguyên.
+	FirstHourPrice Money `json:"firstHourPrice"`
+	MinHours       int   `json:"minHours"`
+
+	// NextHourPrice Số tiền bằng đồng VND, số nguyên.
+	NextHourPrice Money `json:"nextHourPrice"`
+	OpenHour      int   `json:"openHour"`
+}
+
+// Money Số tiền bằng đồng VND, số nguyên.
+type Money = int
+
+// NightStayAvailable defines model for NightStayAvailable.
+type NightStayAvailable struct {
+	IsAvailable NightStayAvailableIsAvailable `json:"isAvailable"`
+	Kind        NightStayAvailableKind        `json:"kind"`
+	Nights      int                           `json:"nights"`
+
+	// TotalPrice Số tiền bằng đồng VND, số nguyên.
+	TotalPrice Money `json:"totalPrice"`
+}
+
+// NightStayAvailableIsAvailable defines model for NightStayAvailable.IsAvailable.
+type NightStayAvailableIsAvailable bool
+
+// NightStayAvailableKind defines model for NightStayAvailable.Kind.
+type NightStayAvailableKind string
+
+// NightStayBooked defines model for NightStayBooked.
+type NightStayBooked struct {
+	IsAvailable NightStayBookedIsAvailable `json:"isAvailable"`
+	Kind        NightStayBookedKind        `json:"kind"`
+	Nights      int                        `json:"nights"`
+}
+
+// NightStayBookedIsAvailable defines model for NightStayBooked.IsAvailable.
+type NightStayBookedIsAvailable bool
+
+// NightStayBookedKind defines model for NightStayBooked.Kind.
+type NightStayBookedKind string
+
+// PriceTier defines model for PriceTier.
+type PriceTier struct {
+	Label string `json:"label"`
+
+	// Price Số tiền bằng đồng VND, số nguyên.
+	Price Money `json:"price"`
+}
 
 // Problem Định dạng lỗi theo RFC 9457
 type Problem struct {
@@ -45,14 +548,728 @@ type Problem struct {
 	Type      string  `json:"type"`
 }
 
+// QuoteHour defines model for QuoteHour.
+type QuoteHour struct {
+	Date      openapi_types.Date `json:"date"`
+	Hours     int                `json:"hours"`
+	Kind      QuoteHourKind      `json:"kind"`
+	StartHour int                `json:"startHour"`
+
+	// TotalPrice Số tiền bằng đồng VND, số nguyên.
+	TotalPrice Money `json:"totalPrice"`
+}
+
+// QuoteHourKind defines model for QuoteHour.Kind.
+type QuoteHourKind string
+
+// QuoteNight defines model for QuoteNight.
+type QuoteNight struct {
+	CheckIn  openapi_types.Date `json:"checkIn"`
+	CheckOut openapi_types.Date `json:"checkOut"`
+	Kind     QuoteNightKind     `json:"kind"`
+	Lines    []QuoteNightLine   `json:"lines"`
+	Nights   int                `json:"nights"`
+
+	// TotalPrice Số tiền bằng đồng VND, số nguyên.
+	TotalPrice Money `json:"totalPrice"`
+}
+
+// QuoteNightKind defines model for QuoteNight.Kind.
+type QuoteNightKind string
+
+// QuoteNightLine defines model for QuoteNightLine.
+type QuoteNightLine struct {
+	// Amount Số tiền bằng đồng VND, số nguyên.
+	Amount Money `json:"amount"`
+
+	// StayDate Ngày của đêm, YYYY-MM-DD.
+	StayDate openapi_types.Date `json:"stayDate"`
+}
+
+// RoomAvailability defines model for RoomAvailability.
+type RoomAvailability struct {
+	// BookedHours Các giờ đã kín theo ngày (YYYY-MM-DD → danh sách giờ 0 đến 23).
+	BookedHours  BookedHours          `json:"bookedHours"`
+	BookedNights []openapi_types.Date `json:"bookedNights"`
+}
+
+// RoomBranch Phần thông tin cơ sở đi kèm mỗi phòng.
+type RoomBranch struct {
+	District string `json:"district"`
+	Name     string `json:"name"`
+	Slug     Slug   `json:"slug"`
+}
+
+// RoomDetail Trang chi tiết phòng. `bookedNights` và `bookedHours` là lịch của khoảng ban đầu; đổi khoảng xem thì gọi `getRoomAvailability`.
+type RoomDetail struct {
+	Amenities []Amenity `json:"amenities"`
+	AreaM2    *int      `json:"areaM2"`
+
+	// BookedHours Các giờ đã kín theo ngày (YYYY-MM-DD → danh sách giờ 0 đến 23).
+	BookedHours BookedHours `json:"bookedHours"`
+
+	// BookedNights Các đêm đã có khách, API tính.
+	BookedNights []openapi_types.Date `json:"bookedNights"`
+	Branch       struct {
+		Address  string `json:"address"`
+		District string `json:"district"`
+		Location *struct {
+			Lat float64 `json:"lat"`
+			Lng float64 `json:"lng"`
+		} `json:"location"`
+		MapUrl *string `json:"mapUrl"`
+		Name   string  `json:"name"`
+		Slug   Slug    `json:"slug"`
+	} `json:"branch"`
+	CancellationSummary string `json:"cancellationSummary"`
+
+	// CheckInTime Giờ nhận phòng, dạng HH:mm.
+	CheckInTime string `json:"checkInTime"`
+
+	// CheckOutTime Giờ trả phòng, dạng HH:mm.
+	CheckOutTime string     `json:"checkOutTime"`
+	Code         string     `json:"code"`
+	CoverImage   *RoomImage `json:"coverImage"`
+	Description  string     `json:"description"`
+
+	// Features Mọi tiện ích trong phòng, đủ hơn `amenities`.
+	Features []string `json:"features"`
+	Floor    int      `json:"floor"`
+
+	// Hourly Khung giờ và giá thuê theo giờ của một phòng. Một đơn là giờ đầu cộng các giờ tiếp theo, không quá giá một đêm.
+	Hourly HourlyRule `json:"hourly"`
+
+	// HourlyPriceFrom Số tiền bằng đồng VND, số nguyên.
+	HourlyPriceFrom Money       `json:"hourlyPriceFrom"`
+	Images          []RoomImage `json:"images"`
+	MaxGuests       int         `json:"maxGuests"`
+	Name            string      `json:"name"`
+
+	// NightlyPriceFrom Số tiền bằng đồng VND, số nguyên.
+	NightlyPriceFrom Money       `json:"nightlyPriceFrom"`
+	PriceTiers       []PriceTier `json:"priceTiers"`
+	Rules            []string    `json:"rules"`
+	Slug             Slug        `json:"slug"`
+}
+
+// RoomImage defines model for RoomImage.
+type RoomImage struct {
+	Alt string `json:"alt"`
+	Url string `json:"url"`
+}
+
+// RoomListItem defines model for RoomListItem.
+type RoomListItem struct {
+	// Amenities Tiện nghi nổi bật như ban công, bồn tắm.
+	Amenities []Amenity `json:"amenities"`
+
+	// AreaM2 Diện tích m², null khi chưa có số liệu.
+	AreaM2 *int `json:"areaM2"`
+
+	// Branch Phần thông tin cơ sở đi kèm mỗi phòng.
+	Branch RoomBranch `json:"branch"`
+
+	// Code Mã phòng hiển thị, như "P.201"; chỉ duy nhất trong một cơ sở.
+	Code       string     `json:"code"`
+	CoverImage *RoomImage `json:"coverImage"`
+
+	// HourlyPriceFrom Giá thấp nhất một đơn theo giờ (số giờ tối thiểu).
+	HourlyPriceFrom Money  `json:"hourlyPriceFrom"`
+	MaxGuests       int    `json:"maxGuests"`
+	Name            string `json:"name"`
+
+	// NightlyPriceFrom Giá thấp nhất một đêm.
+	NightlyPriceFrom Money `json:"nightlyPriceFrom"`
+	Slug             Slug  `json:"slug"`
+
+	// Stay Null khi khách chưa chọn ngày hoặc giờ.
+	Stay *RoomListItem_Stay `json:"stay"`
+}
+
+// RoomListItem_Stay Null khi khách chưa chọn ngày hoặc giờ.
+type RoomListItem_Stay struct {
+	union json.RawMessage
+}
+
+// RoomListPage Một trang danh sách phòng. Cắt trang, sắp xếp và đếm tổng đều do API làm.
+type RoomListPage struct {
+	// AvailableTotal Số phòng còn trống trong ngày khách chọn, mọi trang; null khi chưa chọn ngày.
+	AvailableTotal *int           `json:"availableTotal"`
+	Items          []RoomListItem `json:"items"`
+
+	// Page Trang đang trả về, bắt đầu từ 1.
+	Page int `json:"page"`
+
+	// PageSize Số phòng mỗi trang, do API quyết định.
+	PageSize int `json:"pageSize"`
+
+	// Total Tổng số phòng khớp bộ lọc, mọi trang.
+	Total int `json:"total"`
+}
+
+// RoomQuote Giá của một đơn, API tính. Đơn theo đêm có giá từng đêm trong `lines`.
+type RoomQuote struct {
+	union json.RawMessage
+}
+
+// RoomStay Tình trạng phòng trong khoảng khách chọn. API tính, frontend chỉ hiển thị.
+type RoomStay struct {
+	union json.RawMessage
+}
+
+// RoomSummary defines model for RoomSummary.
+type RoomSummary struct {
+	// Amenities Tiện nghi nổi bật như ban công, bồn tắm.
+	Amenities []Amenity `json:"amenities"`
+
+	// AreaM2 Diện tích m², null khi chưa có số liệu.
+	AreaM2 *int `json:"areaM2"`
+
+	// Branch Phần thông tin cơ sở đi kèm mỗi phòng.
+	Branch RoomBranch `json:"branch"`
+
+	// Code Mã phòng hiển thị, như "P.201"; chỉ duy nhất trong một cơ sở.
+	Code       string     `json:"code"`
+	CoverImage *RoomImage `json:"coverImage"`
+
+	// HourlyPriceFrom Giá thấp nhất một đơn theo giờ (số giờ tối thiểu).
+	HourlyPriceFrom Money  `json:"hourlyPriceFrom"`
+	MaxGuests       int    `json:"maxGuests"`
+	Name            string `json:"name"`
+
+	// NightlyPriceFrom Giá thấp nhất một đêm.
+	NightlyPriceFrom Money `json:"nightlyPriceFrom"`
+	Slug             Slug  `json:"slug"`
+}
+
+// Slug defines model for Slug.
+type Slug = string
+
+// AmenitiesQuery defines model for AmenitiesQuery.
+type AmenitiesQuery = string
+
+// BranchQuery defines model for BranchQuery.
+type BranchQuery = Slug
+
+// CheckInQuery defines model for CheckInQuery.
+type CheckInQuery = openapi_types.Date
+
+// CheckOutQuery defines model for CheckOutQuery.
+type CheckOutQuery = openapi_types.Date
+
+// DateQuery defines model for DateQuery.
+type DateQuery = openapi_types.Date
+
+// FromDateQuery defines model for FromDateQuery.
+type FromDateQuery = openapi_types.Date
+
+// GuestsQuery defines model for GuestsQuery.
+type GuestsQuery = int
+
+// HoursQuery defines model for HoursQuery.
+type HoursQuery = int
+
+// KindQuery defines model for KindQuery.
+type KindQuery string
+
+// PageQuery defines model for PageQuery.
+type PageQuery = int
+
+// PriceRangeQuery defines model for PriceRangeQuery.
+type PriceRangeQuery string
+
+// RoomSlugPath defines model for RoomSlugPath.
+type RoomSlugPath = Slug
+
+// SortQuery defines model for SortQuery.
+type SortQuery string
+
+// StartHourQuery defines model for StartHourQuery.
+type StartHourQuery = int
+
+// ToDateQuery defines model for ToDateQuery.
+type ToDateQuery = openapi_types.Date
+
+// BadRequest Định dạng lỗi theo RFC 9457
+type BadRequest = Problem
+
+// Conflict Định dạng lỗi theo RFC 9457
+type Conflict = Problem
+
 // Healthy defines model for Healthy.
 type Healthy = HealthStatus
+
+// NotFound Định dạng lỗi theo RFC 9457
+type NotFound = Problem
+
+// NotImplemented Định dạng lỗi theo RFC 9457
+type NotImplemented = Problem
 
 // ServiceUnavailable Định dạng lỗi theo RFC 9457
 type ServiceUnavailable = Problem
 
+// ListRoomsParams defines parameters for ListRooms.
+type ListRoomsParams struct {
+	// CoSo Slug cơ sở; bỏ trống là mọi cơ sở.
+	CoSo *BranchQuery `form:"co-so,omitempty" json:"co-so,omitempty"`
+
+	// Nhan Ngày nhận phòng khi thuê theo đêm.
+	Nhan *CheckInQuery `form:"nhan,omitempty" json:"nhan,omitempty"`
+
+	// Tra Ngày trả phòng khi thuê theo đêm, không tính đêm ở. Phải sau `nhan`.
+	Tra *CheckOutQuery `form:"tra,omitempty" json:"tra,omitempty"`
+
+	// Kieu Thuê theo giờ thì là `gio`; bỏ trống là theo đêm.
+	Kieu *ListRoomsParamsKieu `form:"kieu,omitempty" json:"kieu,omitempty"`
+
+	// Ngay Ngày thuê khi thuê theo giờ.
+	Ngay *DateQuery `form:"ngay,omitempty" json:"ngay,omitempty"`
+
+	// Tu Giờ bắt đầu khi thuê theo giờ, 0 đến 23.
+	Tu *StartHourQuery `form:"tu,omitempty" json:"tu,omitempty"`
+
+	// SoGio Số giờ khi thuê theo giờ. Số giờ tối thiểu của từng phòng do API kiểm tra.
+	SoGio *HoursQuery `form:"so-gio,omitempty" json:"so-gio,omitempty"`
+
+	// Khach Số khách, từ 1 đến 6.
+	Khach *GuestsQuery `form:"khach,omitempty" json:"khach,omitempty"`
+
+	// Gia Khoảng giá một đêm.
+	Gia *ListRoomsParamsGia `form:"gia,omitempty" json:"gia,omitempty"`
+
+	// TienNghi Slug tiện nghi, cách nhau bằng dấu phẩy. Phòng phải có đủ mọi tiện nghi đã chọn.
+	TienNghi *AmenitiesQuery `form:"tien-nghi,omitempty" json:"tien-nghi,omitempty"`
+
+	// Xep Thứ tự sắp xếp; bỏ trống là giá thấp trước.
+	Xep *ListRoomsParamsXep `form:"xep,omitempty" json:"xep,omitempty"`
+
+	// Trang Trang thứ mấy, từ 1. Trang vượt quá số trang thật thì API trả trang cuối.
+	Trang *PageQuery `form:"trang,omitempty" json:"trang,omitempty"`
+}
+
+// ListRoomsParamsKieu defines parameters for ListRooms.
+type ListRoomsParamsKieu string
+
+// ListRoomsParamsGia defines parameters for ListRooms.
+type ListRoomsParamsGia string
+
+// ListRoomsParamsXep defines parameters for ListRooms.
+type ListRoomsParamsXep string
+
+// GetRoomAvailabilityParams defines parameters for GetRoomAvailability.
+type GetRoomAvailabilityParams struct {
+	// TuNgay Ngày đầu của khoảng cần xem (gồm).
+	TuNgay FromDateQuery `form:"tu-ngay" json:"tu-ngay"`
+
+	// DenNgay Ngày cuối của khoảng cần xem (không gồm). Tối đa 366 ngày sau `tu-ngay`.
+	DenNgay ToDateQuery `form:"den-ngay" json:"den-ngay"`
+}
+
+// GetRoomQuoteParams defines parameters for GetRoomQuote.
+type GetRoomQuoteParams struct {
+	// Kieu Thuê theo giờ thì là `gio`; bỏ trống là theo đêm.
+	Kieu *GetRoomQuoteParamsKieu `form:"kieu,omitempty" json:"kieu,omitempty"`
+
+	// Nhan Ngày nhận phòng khi thuê theo đêm.
+	Nhan *CheckInQuery `form:"nhan,omitempty" json:"nhan,omitempty"`
+
+	// Tra Ngày trả phòng khi thuê theo đêm, không tính đêm ở. Phải sau `nhan`.
+	Tra *CheckOutQuery `form:"tra,omitempty" json:"tra,omitempty"`
+
+	// Ngay Ngày thuê khi thuê theo giờ.
+	Ngay *DateQuery `form:"ngay,omitempty" json:"ngay,omitempty"`
+
+	// Tu Giờ bắt đầu khi thuê theo giờ, 0 đến 23.
+	Tu *StartHourQuery `form:"tu,omitempty" json:"tu,omitempty"`
+
+	// SoGio Số giờ khi thuê theo giờ. Số giờ tối thiểu của từng phòng do API kiểm tra.
+	SoGio *HoursQuery `form:"so-gio,omitempty" json:"so-gio,omitempty"`
+}
+
+// GetRoomQuoteParamsKieu defines parameters for GetRoomQuote.
+type GetRoomQuoteParamsKieu string
+
+// CreateBookingJSONRequestBody defines body for CreateBooking for application/json ContentType.
+type CreateBookingJSONRequestBody = BookingRequest
+
+// AsBookingNightStay returns the union data inside the BookingRequest_Stay as a BookingNightStay
+func (t BookingRequest_Stay) AsBookingNightStay() (BookingNightStay, error) {
+	var body BookingNightStay
+	err := runtime.JSONUnmarshal(t.union, &body)
+	return body, err
+}
+
+// FromBookingNightStay overwrites any union data inside the BookingRequest_Stay as the provided BookingNightStay
+func (t *BookingRequest_Stay) FromBookingNightStay(v BookingNightStay) error {
+	b, err := runtime.JSONMarshal(v)
+	t.union = b
+	return err
+}
+
+// MergeBookingNightStay performs a merge with any union data inside the BookingRequest_Stay, using the provided BookingNightStay
+func (t *BookingRequest_Stay) MergeBookingNightStay(v BookingNightStay) error {
+	b, err := runtime.JSONMarshal(v)
+	if err != nil {
+		return err
+	}
+
+	merged, err := runtime.JSONMerge(t.union, b)
+	t.union = merged
+	return err
+}
+
+// AsBookingHourStay returns the union data inside the BookingRequest_Stay as a BookingHourStay
+func (t BookingRequest_Stay) AsBookingHourStay() (BookingHourStay, error) {
+	var body BookingHourStay
+	err := runtime.JSONUnmarshal(t.union, &body)
+	return body, err
+}
+
+// FromBookingHourStay overwrites any union data inside the BookingRequest_Stay as the provided BookingHourStay
+func (t *BookingRequest_Stay) FromBookingHourStay(v BookingHourStay) error {
+	b, err := runtime.JSONMarshal(v)
+	t.union = b
+	return err
+}
+
+// MergeBookingHourStay performs a merge with any union data inside the BookingRequest_Stay, using the provided BookingHourStay
+func (t *BookingRequest_Stay) MergeBookingHourStay(v BookingHourStay) error {
+	b, err := runtime.JSONMarshal(v)
+	if err != nil {
+		return err
+	}
+
+	merged, err := runtime.JSONMerge(t.union, b)
+	t.union = merged
+	return err
+}
+
+func (t BookingRequest_Stay) MarshalJSON() ([]byte, error) {
+	b, err := t.union.MarshalJSON()
+	return b, err
+}
+
+func (t *BookingRequest_Stay) UnmarshalJSON(b []byte) error {
+	err := t.union.UnmarshalJSON(b)
+	return err
+}
+
+// AsNightStayAvailable returns the union data inside the RoomListItem_Stay as a NightStayAvailable
+func (t RoomListItem_Stay) AsNightStayAvailable() (NightStayAvailable, error) {
+	var body NightStayAvailable
+	err := runtime.JSONUnmarshal(t.union, &body)
+	return body, err
+}
+
+// FromNightStayAvailable overwrites any union data inside the RoomListItem_Stay as the provided NightStayAvailable
+func (t *RoomListItem_Stay) FromNightStayAvailable(v NightStayAvailable) error {
+	b, err := runtime.JSONMarshal(v)
+	t.union = b
+	return err
+}
+
+// MergeNightStayAvailable performs a merge with any union data inside the RoomListItem_Stay, using the provided NightStayAvailable
+func (t *RoomListItem_Stay) MergeNightStayAvailable(v NightStayAvailable) error {
+	b, err := runtime.JSONMarshal(v)
+	if err != nil {
+		return err
+	}
+
+	merged, err := runtime.JSONMerge(t.union, b)
+	t.union = merged
+	return err
+}
+
+// AsNightStayBooked returns the union data inside the RoomListItem_Stay as a NightStayBooked
+func (t RoomListItem_Stay) AsNightStayBooked() (NightStayBooked, error) {
+	var body NightStayBooked
+	err := runtime.JSONUnmarshal(t.union, &body)
+	return body, err
+}
+
+// FromNightStayBooked overwrites any union data inside the RoomListItem_Stay as the provided NightStayBooked
+func (t *RoomListItem_Stay) FromNightStayBooked(v NightStayBooked) error {
+	b, err := runtime.JSONMarshal(v)
+	t.union = b
+	return err
+}
+
+// MergeNightStayBooked performs a merge with any union data inside the RoomListItem_Stay, using the provided NightStayBooked
+func (t *RoomListItem_Stay) MergeNightStayBooked(v NightStayBooked) error {
+	b, err := runtime.JSONMarshal(v)
+	if err != nil {
+		return err
+	}
+
+	merged, err := runtime.JSONMerge(t.union, b)
+	t.union = merged
+	return err
+}
+
+// AsHourStayAvailable returns the union data inside the RoomListItem_Stay as a HourStayAvailable
+func (t RoomListItem_Stay) AsHourStayAvailable() (HourStayAvailable, error) {
+	var body HourStayAvailable
+	err := runtime.JSONUnmarshal(t.union, &body)
+	return body, err
+}
+
+// FromHourStayAvailable overwrites any union data inside the RoomListItem_Stay as the provided HourStayAvailable
+func (t *RoomListItem_Stay) FromHourStayAvailable(v HourStayAvailable) error {
+	b, err := runtime.JSONMarshal(v)
+	t.union = b
+	return err
+}
+
+// MergeHourStayAvailable performs a merge with any union data inside the RoomListItem_Stay, using the provided HourStayAvailable
+func (t *RoomListItem_Stay) MergeHourStayAvailable(v HourStayAvailable) error {
+	b, err := runtime.JSONMarshal(v)
+	if err != nil {
+		return err
+	}
+
+	merged, err := runtime.JSONMerge(t.union, b)
+	t.union = merged
+	return err
+}
+
+// AsHourStayBooked returns the union data inside the RoomListItem_Stay as a HourStayBooked
+func (t RoomListItem_Stay) AsHourStayBooked() (HourStayBooked, error) {
+	var body HourStayBooked
+	err := runtime.JSONUnmarshal(t.union, &body)
+	return body, err
+}
+
+// FromHourStayBooked overwrites any union data inside the RoomListItem_Stay as the provided HourStayBooked
+func (t *RoomListItem_Stay) FromHourStayBooked(v HourStayBooked) error {
+	b, err := runtime.JSONMarshal(v)
+	t.union = b
+	return err
+}
+
+// MergeHourStayBooked performs a merge with any union data inside the RoomListItem_Stay, using the provided HourStayBooked
+func (t *RoomListItem_Stay) MergeHourStayBooked(v HourStayBooked) error {
+	b, err := runtime.JSONMarshal(v)
+	if err != nil {
+		return err
+	}
+
+	merged, err := runtime.JSONMerge(t.union, b)
+	t.union = merged
+	return err
+}
+
+func (t RoomListItem_Stay) MarshalJSON() ([]byte, error) {
+	b, err := t.union.MarshalJSON()
+	return b, err
+}
+
+func (t *RoomListItem_Stay) UnmarshalJSON(b []byte) error {
+	err := t.union.UnmarshalJSON(b)
+	return err
+}
+
+// AsQuoteNight returns the union data inside the RoomQuote as a QuoteNight
+func (t RoomQuote) AsQuoteNight() (QuoteNight, error) {
+	var body QuoteNight
+	err := runtime.JSONUnmarshal(t.union, &body)
+	return body, err
+}
+
+// FromQuoteNight overwrites any union data inside the RoomQuote as the provided QuoteNight
+func (t *RoomQuote) FromQuoteNight(v QuoteNight) error {
+	b, err := runtime.JSONMarshal(v)
+	t.union = b
+	return err
+}
+
+// MergeQuoteNight performs a merge with any union data inside the RoomQuote, using the provided QuoteNight
+func (t *RoomQuote) MergeQuoteNight(v QuoteNight) error {
+	b, err := runtime.JSONMarshal(v)
+	if err != nil {
+		return err
+	}
+
+	merged, err := runtime.JSONMerge(t.union, b)
+	t.union = merged
+	return err
+}
+
+// AsQuoteHour returns the union data inside the RoomQuote as a QuoteHour
+func (t RoomQuote) AsQuoteHour() (QuoteHour, error) {
+	var body QuoteHour
+	err := runtime.JSONUnmarshal(t.union, &body)
+	return body, err
+}
+
+// FromQuoteHour overwrites any union data inside the RoomQuote as the provided QuoteHour
+func (t *RoomQuote) FromQuoteHour(v QuoteHour) error {
+	b, err := runtime.JSONMarshal(v)
+	t.union = b
+	return err
+}
+
+// MergeQuoteHour performs a merge with any union data inside the RoomQuote, using the provided QuoteHour
+func (t *RoomQuote) MergeQuoteHour(v QuoteHour) error {
+	b, err := runtime.JSONMarshal(v)
+	if err != nil {
+		return err
+	}
+
+	merged, err := runtime.JSONMerge(t.union, b)
+	t.union = merged
+	return err
+}
+
+func (t RoomQuote) MarshalJSON() ([]byte, error) {
+	b, err := t.union.MarshalJSON()
+	return b, err
+}
+
+func (t *RoomQuote) UnmarshalJSON(b []byte) error {
+	err := t.union.UnmarshalJSON(b)
+	return err
+}
+
+// AsNightStayAvailable returns the union data inside the RoomStay as a NightStayAvailable
+func (t RoomStay) AsNightStayAvailable() (NightStayAvailable, error) {
+	var body NightStayAvailable
+	err := runtime.JSONUnmarshal(t.union, &body)
+	return body, err
+}
+
+// FromNightStayAvailable overwrites any union data inside the RoomStay as the provided NightStayAvailable
+func (t *RoomStay) FromNightStayAvailable(v NightStayAvailable) error {
+	b, err := runtime.JSONMarshal(v)
+	t.union = b
+	return err
+}
+
+// MergeNightStayAvailable performs a merge with any union data inside the RoomStay, using the provided NightStayAvailable
+func (t *RoomStay) MergeNightStayAvailable(v NightStayAvailable) error {
+	b, err := runtime.JSONMarshal(v)
+	if err != nil {
+		return err
+	}
+
+	merged, err := runtime.JSONMerge(t.union, b)
+	t.union = merged
+	return err
+}
+
+// AsNightStayBooked returns the union data inside the RoomStay as a NightStayBooked
+func (t RoomStay) AsNightStayBooked() (NightStayBooked, error) {
+	var body NightStayBooked
+	err := runtime.JSONUnmarshal(t.union, &body)
+	return body, err
+}
+
+// FromNightStayBooked overwrites any union data inside the RoomStay as the provided NightStayBooked
+func (t *RoomStay) FromNightStayBooked(v NightStayBooked) error {
+	b, err := runtime.JSONMarshal(v)
+	t.union = b
+	return err
+}
+
+// MergeNightStayBooked performs a merge with any union data inside the RoomStay, using the provided NightStayBooked
+func (t *RoomStay) MergeNightStayBooked(v NightStayBooked) error {
+	b, err := runtime.JSONMarshal(v)
+	if err != nil {
+		return err
+	}
+
+	merged, err := runtime.JSONMerge(t.union, b)
+	t.union = merged
+	return err
+}
+
+// AsHourStayAvailable returns the union data inside the RoomStay as a HourStayAvailable
+func (t RoomStay) AsHourStayAvailable() (HourStayAvailable, error) {
+	var body HourStayAvailable
+	err := runtime.JSONUnmarshal(t.union, &body)
+	return body, err
+}
+
+// FromHourStayAvailable overwrites any union data inside the RoomStay as the provided HourStayAvailable
+func (t *RoomStay) FromHourStayAvailable(v HourStayAvailable) error {
+	b, err := runtime.JSONMarshal(v)
+	t.union = b
+	return err
+}
+
+// MergeHourStayAvailable performs a merge with any union data inside the RoomStay, using the provided HourStayAvailable
+func (t *RoomStay) MergeHourStayAvailable(v HourStayAvailable) error {
+	b, err := runtime.JSONMarshal(v)
+	if err != nil {
+		return err
+	}
+
+	merged, err := runtime.JSONMerge(t.union, b)
+	t.union = merged
+	return err
+}
+
+// AsHourStayBooked returns the union data inside the RoomStay as a HourStayBooked
+func (t RoomStay) AsHourStayBooked() (HourStayBooked, error) {
+	var body HourStayBooked
+	err := runtime.JSONUnmarshal(t.union, &body)
+	return body, err
+}
+
+// FromHourStayBooked overwrites any union data inside the RoomStay as the provided HourStayBooked
+func (t *RoomStay) FromHourStayBooked(v HourStayBooked) error {
+	b, err := runtime.JSONMarshal(v)
+	t.union = b
+	return err
+}
+
+// MergeHourStayBooked performs a merge with any union data inside the RoomStay, using the provided HourStayBooked
+func (t *RoomStay) MergeHourStayBooked(v HourStayBooked) error {
+	b, err := runtime.JSONMarshal(v)
+	if err != nil {
+		return err
+	}
+
+	merged, err := runtime.JSONMerge(t.union, b)
+	t.union = merged
+	return err
+}
+
+func (t RoomStay) MarshalJSON() ([]byte, error) {
+	b, err := t.union.MarshalJSON()
+	return b, err
+}
+
+func (t *RoomStay) UnmarshalJSON(b []byte) error {
+	err := t.union.UnmarshalJSON(b)
+	return err
+}
+
 // ServerInterface represents all server handlers.
 type ServerInterface interface {
+	// ListAmenities Tiện nghi dùng để lọc
+	// (GET /api/v1/amenities)
+	ListAmenities(c *gin.Context)
+	// CreateBooking Gửi yêu cầu đặt phòng, chờ admin duyệt
+	// (POST /api/v1/bookings)
+	CreateBooking(c *gin.Context)
+	// ListBranches Các cơ sở, theo thứ tự hiển thị
+	// (GET /api/v1/branches)
+	ListBranches(c *gin.Context)
+	// ListFeaturedRooms Phòng nổi bật trên trang chủ
+	// (GET /api/v1/featured-rooms)
+	ListFeaturedRooms(c *gin.Context)
+	// ListRooms Danh sách phòng theo bộ lọc, có phân trang
+	// (GET /api/v1/rooms)
+	ListRooms(c *gin.Context, params ListRoomsParams)
+	// GetRoom Chi tiết một phòng, gồm ảnh, tiện nghi, nội quy và lịch đã kín
+	// (GET /api/v1/rooms/{slug})
+	GetRoom(c *gin.Context, slug RoomSlugPath)
+	// GetRoomAvailability Các đêm và giờ đã kín của phòng trong một khoảng ngày
+	// (GET /api/v1/rooms/{slug}/availability)
+	GetRoomAvailability(c *gin.Context, slug RoomSlugPath, params GetRoomAvailabilityParams)
+	// GetRoomQuote Giá và tổng tiền cho một đơn theo đêm hoặc theo giờ
+	// (GET /api/v1/rooms/{slug}/quote)
+	GetRoomQuote(c *gin.Context, slug RoomSlugPath, params GetRoomQuoteParams)
 	// GetLiveness Tiến trình còn chạy
 	// (GET /livez)
 	GetLiveness(c *gin.Context)
@@ -69,6 +1286,318 @@ type ServerInterfaceWrapper struct {
 }
 
 type MiddlewareFunc func(c *gin.Context)
+
+// ListAmenities operation middleware
+func (siw *ServerInterfaceWrapper) ListAmenities(c *gin.Context) {
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		middleware(c)
+		if c.IsAborted() {
+			return
+		}
+	}
+
+	siw.Handler.ListAmenities(c)
+}
+
+// CreateBooking operation middleware
+func (siw *ServerInterfaceWrapper) CreateBooking(c *gin.Context) {
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		middleware(c)
+		if c.IsAborted() {
+			return
+		}
+	}
+
+	siw.Handler.CreateBooking(c)
+}
+
+// ListBranches operation middleware
+func (siw *ServerInterfaceWrapper) ListBranches(c *gin.Context) {
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		middleware(c)
+		if c.IsAborted() {
+			return
+		}
+	}
+
+	siw.Handler.ListBranches(c)
+}
+
+// ListFeaturedRooms operation middleware
+func (siw *ServerInterfaceWrapper) ListFeaturedRooms(c *gin.Context) {
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		middleware(c)
+		if c.IsAborted() {
+			return
+		}
+	}
+
+	siw.Handler.ListFeaturedRooms(c)
+}
+
+// ListRooms operation middleware
+func (siw *ServerInterfaceWrapper) ListRooms(c *gin.Context) {
+
+	var err error
+	_ = err
+
+	// Parameter object where we will unmarshal all parameters from the context
+	var params ListRoomsParams
+
+	// ------------- Optional query parameter "co-so" -------------
+
+	err = runtime.BindQueryParameterWithOptions("form", true, false, "co-so", c.Request.URL.Query(), &params.CoSo, runtime.BindQueryParameterOptions{Type: "string", Format: ""})
+	if err != nil {
+		siw.ErrorHandler(c, fmt.Errorf("Invalid format for parameter co-so: %w", err), http.StatusBadRequest)
+		return
+	}
+
+	// ------------- Optional query parameter "nhan" -------------
+
+	err = runtime.BindQueryParameterWithOptions("form", true, false, "nhan", c.Request.URL.Query(), &params.Nhan, runtime.BindQueryParameterOptions{Type: "string", Format: "date"})
+	if err != nil {
+		siw.ErrorHandler(c, fmt.Errorf("Invalid format for parameter nhan: %w", err), http.StatusBadRequest)
+		return
+	}
+
+	// ------------- Optional query parameter "tra" -------------
+
+	err = runtime.BindQueryParameterWithOptions("form", true, false, "tra", c.Request.URL.Query(), &params.Tra, runtime.BindQueryParameterOptions{Type: "string", Format: "date"})
+	if err != nil {
+		siw.ErrorHandler(c, fmt.Errorf("Invalid format for parameter tra: %w", err), http.StatusBadRequest)
+		return
+	}
+
+	// ------------- Optional query parameter "kieu" -------------
+
+	err = runtime.BindQueryParameterWithOptions("form", true, false, "kieu", c.Request.URL.Query(), &params.Kieu, runtime.BindQueryParameterOptions{Type: "string", Format: ""})
+	if err != nil {
+		siw.ErrorHandler(c, fmt.Errorf("Invalid format for parameter kieu: %w", err), http.StatusBadRequest)
+		return
+	}
+
+	// ------------- Optional query parameter "ngay" -------------
+
+	err = runtime.BindQueryParameterWithOptions("form", true, false, "ngay", c.Request.URL.Query(), &params.Ngay, runtime.BindQueryParameterOptions{Type: "string", Format: "date"})
+	if err != nil {
+		siw.ErrorHandler(c, fmt.Errorf("Invalid format for parameter ngay: %w", err), http.StatusBadRequest)
+		return
+	}
+
+	// ------------- Optional query parameter "tu" -------------
+
+	err = runtime.BindQueryParameterWithOptions("form", true, false, "tu", c.Request.URL.Query(), &params.Tu, runtime.BindQueryParameterOptions{Type: "integer", Format: ""})
+	if err != nil {
+		siw.ErrorHandler(c, fmt.Errorf("Invalid format for parameter tu: %w", err), http.StatusBadRequest)
+		return
+	}
+
+	// ------------- Optional query parameter "so-gio" -------------
+
+	err = runtime.BindQueryParameterWithOptions("form", true, false, "so-gio", c.Request.URL.Query(), &params.SoGio, runtime.BindQueryParameterOptions{Type: "integer", Format: ""})
+	if err != nil {
+		siw.ErrorHandler(c, fmt.Errorf("Invalid format for parameter so-gio: %w", err), http.StatusBadRequest)
+		return
+	}
+
+	// ------------- Optional query parameter "khach" -------------
+
+	err = runtime.BindQueryParameterWithOptions("form", true, false, "khach", c.Request.URL.Query(), &params.Khach, runtime.BindQueryParameterOptions{Type: "integer", Format: ""})
+	if err != nil {
+		siw.ErrorHandler(c, fmt.Errorf("Invalid format for parameter khach: %w", err), http.StatusBadRequest)
+		return
+	}
+
+	// ------------- Optional query parameter "gia" -------------
+
+	err = runtime.BindQueryParameterWithOptions("form", true, false, "gia", c.Request.URL.Query(), &params.Gia, runtime.BindQueryParameterOptions{Type: "string", Format: ""})
+	if err != nil {
+		siw.ErrorHandler(c, fmt.Errorf("Invalid format for parameter gia: %w", err), http.StatusBadRequest)
+		return
+	}
+
+	// ------------- Optional query parameter "tien-nghi" -------------
+
+	err = runtime.BindQueryParameterWithOptions("form", true, false, "tien-nghi", c.Request.URL.Query(), &params.TienNghi, runtime.BindQueryParameterOptions{Type: "string", Format: ""})
+	if err != nil {
+		siw.ErrorHandler(c, fmt.Errorf("Invalid format for parameter tien-nghi: %w", err), http.StatusBadRequest)
+		return
+	}
+
+	// ------------- Optional query parameter "xep" -------------
+
+	err = runtime.BindQueryParameterWithOptions("form", true, false, "xep", c.Request.URL.Query(), &params.Xep, runtime.BindQueryParameterOptions{Type: "string", Format: ""})
+	if err != nil {
+		siw.ErrorHandler(c, fmt.Errorf("Invalid format for parameter xep: %w", err), http.StatusBadRequest)
+		return
+	}
+
+	// ------------- Optional query parameter "trang" -------------
+
+	err = runtime.BindQueryParameterWithOptions("form", true, false, "trang", c.Request.URL.Query(), &params.Trang, runtime.BindQueryParameterOptions{Type: "integer", Format: ""})
+	if err != nil {
+		siw.ErrorHandler(c, fmt.Errorf("Invalid format for parameter trang: %w", err), http.StatusBadRequest)
+		return
+	}
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		middleware(c)
+		if c.IsAborted() {
+			return
+		}
+	}
+
+	siw.Handler.ListRooms(c, params)
+}
+
+// GetRoom operation middleware
+func (siw *ServerInterfaceWrapper) GetRoom(c *gin.Context) {
+
+	var err error
+	_ = err
+
+	// ------------- Path parameter "slug" -------------
+	var slug RoomSlugPath
+
+	err = runtime.BindStyledParameterWithOptions("simple", "slug", c.Param("slug"), &slug, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "string", Format: "", ValueIsUnescaped: true})
+	if err != nil {
+		siw.ErrorHandler(c, fmt.Errorf("Invalid format for parameter slug: %w", err), http.StatusBadRequest)
+		return
+	}
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		middleware(c)
+		if c.IsAborted() {
+			return
+		}
+	}
+
+	siw.Handler.GetRoom(c, slug)
+}
+
+// GetRoomAvailability operation middleware
+func (siw *ServerInterfaceWrapper) GetRoomAvailability(c *gin.Context) {
+
+	var err error
+	_ = err
+
+	// ------------- Path parameter "slug" -------------
+	var slug RoomSlugPath
+
+	err = runtime.BindStyledParameterWithOptions("simple", "slug", c.Param("slug"), &slug, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "string", Format: "", ValueIsUnescaped: true})
+	if err != nil {
+		siw.ErrorHandler(c, fmt.Errorf("Invalid format for parameter slug: %w", err), http.StatusBadRequest)
+		return
+	}
+
+	// Parameter object where we will unmarshal all parameters from the context
+	var params GetRoomAvailabilityParams
+
+	// ------------- Required query parameter "tu-ngay" -------------
+
+	err = runtime.BindQueryParameterWithOptions("form", true, true, "tu-ngay", c.Request.URL.Query(), &params.TuNgay, runtime.BindQueryParameterOptions{Type: "string", Format: "date"})
+	if err != nil {
+		siw.ErrorHandler(c, fmt.Errorf("Invalid format for parameter tu-ngay: %w", err), http.StatusBadRequest)
+		return
+	}
+
+	// ------------- Required query parameter "den-ngay" -------------
+
+	err = runtime.BindQueryParameterWithOptions("form", true, true, "den-ngay", c.Request.URL.Query(), &params.DenNgay, runtime.BindQueryParameterOptions{Type: "string", Format: "date"})
+	if err != nil {
+		siw.ErrorHandler(c, fmt.Errorf("Invalid format for parameter den-ngay: %w", err), http.StatusBadRequest)
+		return
+	}
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		middleware(c)
+		if c.IsAborted() {
+			return
+		}
+	}
+
+	siw.Handler.GetRoomAvailability(c, slug, params)
+}
+
+// GetRoomQuote operation middleware
+func (siw *ServerInterfaceWrapper) GetRoomQuote(c *gin.Context) {
+
+	var err error
+	_ = err
+
+	// ------------- Path parameter "slug" -------------
+	var slug RoomSlugPath
+
+	err = runtime.BindStyledParameterWithOptions("simple", "slug", c.Param("slug"), &slug, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "string", Format: "", ValueIsUnescaped: true})
+	if err != nil {
+		siw.ErrorHandler(c, fmt.Errorf("Invalid format for parameter slug: %w", err), http.StatusBadRequest)
+		return
+	}
+
+	// Parameter object where we will unmarshal all parameters from the context
+	var params GetRoomQuoteParams
+
+	// ------------- Optional query parameter "kieu" -------------
+
+	err = runtime.BindQueryParameterWithOptions("form", true, false, "kieu", c.Request.URL.Query(), &params.Kieu, runtime.BindQueryParameterOptions{Type: "string", Format: ""})
+	if err != nil {
+		siw.ErrorHandler(c, fmt.Errorf("Invalid format for parameter kieu: %w", err), http.StatusBadRequest)
+		return
+	}
+
+	// ------------- Optional query parameter "nhan" -------------
+
+	err = runtime.BindQueryParameterWithOptions("form", true, false, "nhan", c.Request.URL.Query(), &params.Nhan, runtime.BindQueryParameterOptions{Type: "string", Format: "date"})
+	if err != nil {
+		siw.ErrorHandler(c, fmt.Errorf("Invalid format for parameter nhan: %w", err), http.StatusBadRequest)
+		return
+	}
+
+	// ------------- Optional query parameter "tra" -------------
+
+	err = runtime.BindQueryParameterWithOptions("form", true, false, "tra", c.Request.URL.Query(), &params.Tra, runtime.BindQueryParameterOptions{Type: "string", Format: "date"})
+	if err != nil {
+		siw.ErrorHandler(c, fmt.Errorf("Invalid format for parameter tra: %w", err), http.StatusBadRequest)
+		return
+	}
+
+	// ------------- Optional query parameter "ngay" -------------
+
+	err = runtime.BindQueryParameterWithOptions("form", true, false, "ngay", c.Request.URL.Query(), &params.Ngay, runtime.BindQueryParameterOptions{Type: "string", Format: "date"})
+	if err != nil {
+		siw.ErrorHandler(c, fmt.Errorf("Invalid format for parameter ngay: %w", err), http.StatusBadRequest)
+		return
+	}
+
+	// ------------- Optional query parameter "tu" -------------
+
+	err = runtime.BindQueryParameterWithOptions("form", true, false, "tu", c.Request.URL.Query(), &params.Tu, runtime.BindQueryParameterOptions{Type: "integer", Format: ""})
+	if err != nil {
+		siw.ErrorHandler(c, fmt.Errorf("Invalid format for parameter tu: %w", err), http.StatusBadRequest)
+		return
+	}
+
+	// ------------- Optional query parameter "so-gio" -------------
+
+	err = runtime.BindQueryParameterWithOptions("form", true, false, "so-gio", c.Request.URL.Query(), &params.SoGio, runtime.BindQueryParameterOptions{Type: "integer", Format: ""})
+	if err != nil {
+		siw.ErrorHandler(c, fmt.Errorf("Invalid format for parameter so-gio: %w", err), http.StatusBadRequest)
+		return
+	}
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		middleware(c)
+		if c.IsAborted() {
+			return
+		}
+	}
+
+	siw.Handler.GetRoomQuote(c, slug, params)
+}
 
 // GetLiveness operation middleware
 func (siw *ServerInterfaceWrapper) GetLiveness(c *gin.Context) {
@@ -125,11 +1654,498 @@ func RegisterHandlersWithOptions(router gin.IRouter, si ServerInterface, options
 
 	router.GET(options.BaseURL+"/livez", wrapper.GetLiveness)
 	router.GET(options.BaseURL+"/readyz", wrapper.GetReadiness)
+	router.GET(options.BaseURL+"/api/v1/branches", wrapper.ListBranches)
+	router.GET(options.BaseURL+"/api/v1/amenities", wrapper.ListAmenities)
+	router.GET(options.BaseURL+"/api/v1/rooms", wrapper.ListRooms)
+	router.GET(options.BaseURL+"/api/v1/featured-rooms", wrapper.ListFeaturedRooms)
+	router.GET(options.BaseURL+"/api/v1/rooms/:slug", wrapper.GetRoom)
+	router.GET(options.BaseURL+"/api/v1/rooms/:slug/availability", wrapper.GetRoomAvailability)
+	router.GET(options.BaseURL+"/api/v1/rooms/:slug/quote", wrapper.GetRoomQuote)
+	router.POST(options.BaseURL+"/api/v1/bookings", wrapper.CreateBooking)
 }
+
+type BadRequestApplicationProblemPlusJSONResponse Problem
+
+type ConflictApplicationProblemPlusJSONResponse Problem
 
 type HealthyJSONResponse HealthStatus
 
+type NotFoundApplicationProblemPlusJSONResponse Problem
+
+type NotImplementedApplicationProblemPlusJSONResponse Problem
+
 type ServiceUnavailableApplicationProblemPlusJSONResponse Problem
+
+type ListAmenitiesRequestObject struct {
+}
+
+type ListAmenitiesResponseObject interface {
+	VisitListAmenitiesResponse(w http.ResponseWriter) error
+}
+
+type ListAmenities200JSONResponse []Amenity
+
+func (response ListAmenities200JSONResponse) VisitListAmenitiesResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type ListAmenities501ApplicationProblemPlusJSONResponse struct {
+	NotImplementedApplicationProblemPlusJSONResponse
+}
+
+func (response ListAmenities501ApplicationProblemPlusJSONResponse) VisitListAmenitiesResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.NotImplementedApplicationProblemPlusJSONResponse); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(501)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type CreateBookingRequestObject struct {
+	Body *CreateBookingJSONRequestBody
+}
+
+type CreateBookingResponseObject interface {
+	VisitCreateBookingResponse(w http.ResponseWriter) error
+}
+
+type CreateBooking201JSONResponse BookingCreated
+
+func (response CreateBooking201JSONResponse) VisitCreateBookingResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(201)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type CreateBooking400ApplicationProblemPlusJSONResponse struct {
+	BadRequestApplicationProblemPlusJSONResponse
+}
+
+func (response CreateBooking400ApplicationProblemPlusJSONResponse) VisitCreateBookingResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.BadRequestApplicationProblemPlusJSONResponse); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(400)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type CreateBooking404ApplicationProblemPlusJSONResponse struct {
+	NotFoundApplicationProblemPlusJSONResponse
+}
+
+func (response CreateBooking404ApplicationProblemPlusJSONResponse) VisitCreateBookingResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.NotFoundApplicationProblemPlusJSONResponse); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(404)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type CreateBooking409ApplicationProblemPlusJSONResponse struct {
+	ConflictApplicationProblemPlusJSONResponse
+}
+
+func (response CreateBooking409ApplicationProblemPlusJSONResponse) VisitCreateBookingResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.ConflictApplicationProblemPlusJSONResponse); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(409)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type CreateBooking501ApplicationProblemPlusJSONResponse struct {
+	NotImplementedApplicationProblemPlusJSONResponse
+}
+
+func (response CreateBooking501ApplicationProblemPlusJSONResponse) VisitCreateBookingResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.NotImplementedApplicationProblemPlusJSONResponse); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(501)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type ListBranchesRequestObject struct {
+}
+
+type ListBranchesResponseObject interface {
+	VisitListBranchesResponse(w http.ResponseWriter) error
+}
+
+type ListBranches200JSONResponse []Branch
+
+func (response ListBranches200JSONResponse) VisitListBranchesResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type ListBranches501ApplicationProblemPlusJSONResponse struct {
+	NotImplementedApplicationProblemPlusJSONResponse
+}
+
+func (response ListBranches501ApplicationProblemPlusJSONResponse) VisitListBranchesResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.NotImplementedApplicationProblemPlusJSONResponse); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(501)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type ListFeaturedRoomsRequestObject struct {
+}
+
+type ListFeaturedRoomsResponseObject interface {
+	VisitListFeaturedRoomsResponse(w http.ResponseWriter) error
+}
+
+type ListFeaturedRooms200JSONResponse []RoomSummary
+
+func (response ListFeaturedRooms200JSONResponse) VisitListFeaturedRoomsResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type ListFeaturedRooms501ApplicationProblemPlusJSONResponse struct {
+	NotImplementedApplicationProblemPlusJSONResponse
+}
+
+func (response ListFeaturedRooms501ApplicationProblemPlusJSONResponse) VisitListFeaturedRoomsResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.NotImplementedApplicationProblemPlusJSONResponse); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(501)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type ListRoomsRequestObject struct {
+	Params ListRoomsParams
+}
+
+type ListRoomsResponseObject interface {
+	VisitListRoomsResponse(w http.ResponseWriter) error
+}
+
+type ListRooms200JSONResponse RoomListPage
+
+func (response ListRooms200JSONResponse) VisitListRoomsResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type ListRooms400ApplicationProblemPlusJSONResponse struct {
+	BadRequestApplicationProblemPlusJSONResponse
+}
+
+func (response ListRooms400ApplicationProblemPlusJSONResponse) VisitListRoomsResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.BadRequestApplicationProblemPlusJSONResponse); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(400)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type ListRooms501ApplicationProblemPlusJSONResponse struct {
+	NotImplementedApplicationProblemPlusJSONResponse
+}
+
+func (response ListRooms501ApplicationProblemPlusJSONResponse) VisitListRoomsResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.NotImplementedApplicationProblemPlusJSONResponse); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(501)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type GetRoomRequestObject struct {
+	Slug RoomSlugPath `json:"slug"`
+}
+
+type GetRoomResponseObject interface {
+	VisitGetRoomResponse(w http.ResponseWriter) error
+}
+
+type GetRoom200JSONResponse RoomDetail
+
+func (response GetRoom200JSONResponse) VisitGetRoomResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type GetRoom404ApplicationProblemPlusJSONResponse struct {
+	NotFoundApplicationProblemPlusJSONResponse
+}
+
+func (response GetRoom404ApplicationProblemPlusJSONResponse) VisitGetRoomResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.NotFoundApplicationProblemPlusJSONResponse); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(404)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type GetRoom501ApplicationProblemPlusJSONResponse struct {
+	NotImplementedApplicationProblemPlusJSONResponse
+}
+
+func (response GetRoom501ApplicationProblemPlusJSONResponse) VisitGetRoomResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.NotImplementedApplicationProblemPlusJSONResponse); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(501)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type GetRoomAvailabilityRequestObject struct {
+	Slug   RoomSlugPath `json:"slug"`
+	Params GetRoomAvailabilityParams
+}
+
+type GetRoomAvailabilityResponseObject interface {
+	VisitGetRoomAvailabilityResponse(w http.ResponseWriter) error
+}
+
+type GetRoomAvailability200JSONResponse RoomAvailability
+
+func (response GetRoomAvailability200JSONResponse) VisitGetRoomAvailabilityResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type GetRoomAvailability400ApplicationProblemPlusJSONResponse struct {
+	BadRequestApplicationProblemPlusJSONResponse
+}
+
+func (response GetRoomAvailability400ApplicationProblemPlusJSONResponse) VisitGetRoomAvailabilityResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.BadRequestApplicationProblemPlusJSONResponse); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(400)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type GetRoomAvailability404ApplicationProblemPlusJSONResponse struct {
+	NotFoundApplicationProblemPlusJSONResponse
+}
+
+func (response GetRoomAvailability404ApplicationProblemPlusJSONResponse) VisitGetRoomAvailabilityResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.NotFoundApplicationProblemPlusJSONResponse); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(404)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type GetRoomAvailability501ApplicationProblemPlusJSONResponse struct {
+	NotImplementedApplicationProblemPlusJSONResponse
+}
+
+func (response GetRoomAvailability501ApplicationProblemPlusJSONResponse) VisitGetRoomAvailabilityResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.NotImplementedApplicationProblemPlusJSONResponse); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(501)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type GetRoomQuoteRequestObject struct {
+	Slug   RoomSlugPath `json:"slug"`
+	Params GetRoomQuoteParams
+}
+
+type GetRoomQuoteResponseObject interface {
+	VisitGetRoomQuoteResponse(w http.ResponseWriter) error
+}
+
+type GetRoomQuote200JSONResponse RoomQuote
+
+func (t GetRoomQuote200JSONResponse) MarshalJSON() ([]byte, error) {
+	return RoomQuote(t).MarshalJSON()
+}
+
+func (t *GetRoomQuote200JSONResponse) UnmarshalJSON(b []byte) error {
+	return (*RoomQuote)(t).UnmarshalJSON(b)
+}
+
+func (response GetRoomQuote200JSONResponse) VisitGetRoomQuoteResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type GetRoomQuote400ApplicationProblemPlusJSONResponse struct {
+	BadRequestApplicationProblemPlusJSONResponse
+}
+
+func (response GetRoomQuote400ApplicationProblemPlusJSONResponse) VisitGetRoomQuoteResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.BadRequestApplicationProblemPlusJSONResponse); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(400)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type GetRoomQuote404ApplicationProblemPlusJSONResponse struct {
+	NotFoundApplicationProblemPlusJSONResponse
+}
+
+func (response GetRoomQuote404ApplicationProblemPlusJSONResponse) VisitGetRoomQuoteResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.NotFoundApplicationProblemPlusJSONResponse); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(404)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type GetRoomQuote409ApplicationProblemPlusJSONResponse struct {
+	ConflictApplicationProblemPlusJSONResponse
+}
+
+func (response GetRoomQuote409ApplicationProblemPlusJSONResponse) VisitGetRoomQuoteResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.ConflictApplicationProblemPlusJSONResponse); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(409)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type GetRoomQuote501ApplicationProblemPlusJSONResponse struct {
+	NotImplementedApplicationProblemPlusJSONResponse
+}
+
+func (response GetRoomQuote501ApplicationProblemPlusJSONResponse) VisitGetRoomQuoteResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.NotImplementedApplicationProblemPlusJSONResponse); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(501)
+	_, err := buf.WriteTo(w)
+	return err
+}
 
 type GetLivenessRequestObject struct {
 }
@@ -191,6 +2207,30 @@ func (response GetReadiness503ApplicationProblemPlusJSONResponse) VisitGetReadin
 
 // StrictServerInterface represents all server handlers.
 type StrictServerInterface interface {
+	// ListAmenities Tiện nghi dùng để lọc
+	// (GET /api/v1/amenities)
+	ListAmenities(ctx context.Context, request ListAmenitiesRequestObject) (ListAmenitiesResponseObject, error)
+	// CreateBooking Gửi yêu cầu đặt phòng, chờ admin duyệt
+	// (POST /api/v1/bookings)
+	CreateBooking(ctx context.Context, request CreateBookingRequestObject) (CreateBookingResponseObject, error)
+	// ListBranches Các cơ sở, theo thứ tự hiển thị
+	// (GET /api/v1/branches)
+	ListBranches(ctx context.Context, request ListBranchesRequestObject) (ListBranchesResponseObject, error)
+	// ListFeaturedRooms Phòng nổi bật trên trang chủ
+	// (GET /api/v1/featured-rooms)
+	ListFeaturedRooms(ctx context.Context, request ListFeaturedRoomsRequestObject) (ListFeaturedRoomsResponseObject, error)
+	// ListRooms Danh sách phòng theo bộ lọc, có phân trang
+	// (GET /api/v1/rooms)
+	ListRooms(ctx context.Context, request ListRoomsRequestObject) (ListRoomsResponseObject, error)
+	// GetRoom Chi tiết một phòng, gồm ảnh, tiện nghi, nội quy và lịch đã kín
+	// (GET /api/v1/rooms/{slug})
+	GetRoom(ctx context.Context, request GetRoomRequestObject) (GetRoomResponseObject, error)
+	// GetRoomAvailability Các đêm và giờ đã kín của phòng trong một khoảng ngày
+	// (GET /api/v1/rooms/{slug}/availability)
+	GetRoomAvailability(ctx context.Context, request GetRoomAvailabilityRequestObject) (GetRoomAvailabilityResponseObject, error)
+	// GetRoomQuote Giá và tổng tiền cho một đơn theo đêm hoặc theo giờ
+	// (GET /api/v1/rooms/{slug}/quote)
+	GetRoomQuote(ctx context.Context, request GetRoomQuoteRequestObject) (GetRoomQuoteResponseObject, error)
 	// GetLiveness Tiến trình còn chạy
 	// (GET /livez)
 	GetLiveness(ctx context.Context, request GetLivenessRequestObject) (GetLivenessResponseObject, error)
@@ -257,6 +2297,226 @@ type strictHandler struct {
 	ssi         StrictServerInterface
 	middlewares []StrictMiddlewareFunc
 	options     StrictGinServerOptions
+}
+
+// ListAmenities operation middleware
+func (sh *strictHandler) ListAmenities(ctx *gin.Context) {
+	var request ListAmenitiesRequestObject
+
+	handler := func(ctx *gin.Context, request any) (any, error) {
+		return sh.ssi.ListAmenities(ctx, request.(ListAmenitiesRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "ListAmenities")
+	}
+
+	response, err := handler(ctx, request)
+
+	if err != nil {
+		sh.options.HandlerErrorFunc(ctx, err)
+	} else if validResponse, ok := response.(ListAmenitiesResponseObject); ok {
+		if err := validResponse.VisitListAmenitiesResponse(ctx.Writer); err != nil {
+			sh.options.ResponseErrorHandlerFunc(ctx, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(ctx, fmt.Errorf("unexpected response type: %T", response))
+	}
+}
+
+// CreateBooking operation middleware
+func (sh *strictHandler) CreateBooking(ctx *gin.Context) {
+	var request CreateBookingRequestObject
+
+	var body CreateBookingJSONRequestBody
+	var err error
+	// A request validator built on kin-openapi's openapi3filter with
+	// KeepValidatedValue leaves the value it validated on the body. Bind
+	// that value, matching member names exactly, so the handler receives
+	// what was validated instead of a second, case-insensitive decode.
+	if vb, ok := ctx.Request.Body.(interface{ ValidatedValue() any }); !ok || runtime.BindJSONValue(vb.ValidatedValue(), &body) != nil {
+		err = ctx.ShouldBindJSON(&body)
+	} else if binding.Validator != nil {
+		// ShouldBindJSON runs the struct validator after decoding; keep that.
+		err = binding.Validator.ValidateStruct(&body)
+	}
+	if err != nil {
+		sh.options.RequestErrorHandlerFunc(ctx, err)
+		return
+	}
+	request.Body = &body
+
+	handler := func(ctx *gin.Context, request any) (any, error) {
+		return sh.ssi.CreateBooking(ctx, request.(CreateBookingRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "CreateBooking")
+	}
+
+	response, err := handler(ctx, request)
+
+	if err != nil {
+		sh.options.HandlerErrorFunc(ctx, err)
+	} else if validResponse, ok := response.(CreateBookingResponseObject); ok {
+		if err := validResponse.VisitCreateBookingResponse(ctx.Writer); err != nil {
+			sh.options.ResponseErrorHandlerFunc(ctx, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(ctx, fmt.Errorf("unexpected response type: %T", response))
+	}
+}
+
+// ListBranches operation middleware
+func (sh *strictHandler) ListBranches(ctx *gin.Context) {
+	var request ListBranchesRequestObject
+
+	handler := func(ctx *gin.Context, request any) (any, error) {
+		return sh.ssi.ListBranches(ctx, request.(ListBranchesRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "ListBranches")
+	}
+
+	response, err := handler(ctx, request)
+
+	if err != nil {
+		sh.options.HandlerErrorFunc(ctx, err)
+	} else if validResponse, ok := response.(ListBranchesResponseObject); ok {
+		if err := validResponse.VisitListBranchesResponse(ctx.Writer); err != nil {
+			sh.options.ResponseErrorHandlerFunc(ctx, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(ctx, fmt.Errorf("unexpected response type: %T", response))
+	}
+}
+
+// ListFeaturedRooms operation middleware
+func (sh *strictHandler) ListFeaturedRooms(ctx *gin.Context) {
+	var request ListFeaturedRoomsRequestObject
+
+	handler := func(ctx *gin.Context, request any) (any, error) {
+		return sh.ssi.ListFeaturedRooms(ctx, request.(ListFeaturedRoomsRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "ListFeaturedRooms")
+	}
+
+	response, err := handler(ctx, request)
+
+	if err != nil {
+		sh.options.HandlerErrorFunc(ctx, err)
+	} else if validResponse, ok := response.(ListFeaturedRoomsResponseObject); ok {
+		if err := validResponse.VisitListFeaturedRoomsResponse(ctx.Writer); err != nil {
+			sh.options.ResponseErrorHandlerFunc(ctx, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(ctx, fmt.Errorf("unexpected response type: %T", response))
+	}
+}
+
+// ListRooms operation middleware
+func (sh *strictHandler) ListRooms(ctx *gin.Context, params ListRoomsParams) {
+	var request ListRoomsRequestObject
+
+	request.Params = params
+
+	handler := func(ctx *gin.Context, request any) (any, error) {
+		return sh.ssi.ListRooms(ctx, request.(ListRoomsRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "ListRooms")
+	}
+
+	response, err := handler(ctx, request)
+
+	if err != nil {
+		sh.options.HandlerErrorFunc(ctx, err)
+	} else if validResponse, ok := response.(ListRoomsResponseObject); ok {
+		if err := validResponse.VisitListRoomsResponse(ctx.Writer); err != nil {
+			sh.options.ResponseErrorHandlerFunc(ctx, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(ctx, fmt.Errorf("unexpected response type: %T", response))
+	}
+}
+
+// GetRoom operation middleware
+func (sh *strictHandler) GetRoom(ctx *gin.Context, slug RoomSlugPath) {
+	var request GetRoomRequestObject
+
+	request.Slug = slug
+
+	handler := func(ctx *gin.Context, request any) (any, error) {
+		return sh.ssi.GetRoom(ctx, request.(GetRoomRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "GetRoom")
+	}
+
+	response, err := handler(ctx, request)
+
+	if err != nil {
+		sh.options.HandlerErrorFunc(ctx, err)
+	} else if validResponse, ok := response.(GetRoomResponseObject); ok {
+		if err := validResponse.VisitGetRoomResponse(ctx.Writer); err != nil {
+			sh.options.ResponseErrorHandlerFunc(ctx, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(ctx, fmt.Errorf("unexpected response type: %T", response))
+	}
+}
+
+// GetRoomAvailability operation middleware
+func (sh *strictHandler) GetRoomAvailability(ctx *gin.Context, slug RoomSlugPath, params GetRoomAvailabilityParams) {
+	var request GetRoomAvailabilityRequestObject
+
+	request.Slug = slug
+	request.Params = params
+
+	handler := func(ctx *gin.Context, request any) (any, error) {
+		return sh.ssi.GetRoomAvailability(ctx, request.(GetRoomAvailabilityRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "GetRoomAvailability")
+	}
+
+	response, err := handler(ctx, request)
+
+	if err != nil {
+		sh.options.HandlerErrorFunc(ctx, err)
+	} else if validResponse, ok := response.(GetRoomAvailabilityResponseObject); ok {
+		if err := validResponse.VisitGetRoomAvailabilityResponse(ctx.Writer); err != nil {
+			sh.options.ResponseErrorHandlerFunc(ctx, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(ctx, fmt.Errorf("unexpected response type: %T", response))
+	}
+}
+
+// GetRoomQuote operation middleware
+func (sh *strictHandler) GetRoomQuote(ctx *gin.Context, slug RoomSlugPath, params GetRoomQuoteParams) {
+	var request GetRoomQuoteRequestObject
+
+	request.Slug = slug
+	request.Params = params
+
+	handler := func(ctx *gin.Context, request any) (any, error) {
+		return sh.ssi.GetRoomQuote(ctx, request.(GetRoomQuoteRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "GetRoomQuote")
+	}
+
+	response, err := handler(ctx, request)
+
+	if err != nil {
+		sh.options.HandlerErrorFunc(ctx, err)
+	} else if validResponse, ok := response.(GetRoomQuoteResponseObject); ok {
+		if err := validResponse.VisitGetRoomQuoteResponse(ctx.Writer); err != nil {
+			sh.options.ResponseErrorHandlerFunc(ctx, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(ctx, fmt.Errorf("unexpected response type: %T", response))
+	}
 }
 
 // GetLiveness operation middleware

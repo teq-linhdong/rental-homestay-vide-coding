@@ -30,7 +30,8 @@ func New(ctx context.Context, cfg config.Config, logger *slog.Logger) (*App, err
 	}
 
 	router, err := routes.New(handler.Handlers{
-		HealthHandler: newHealthModule(pool, logger),
+		HealthHandler:  newHealthModule(pool, logger),
+		PendingHandler: handler.PendingHandler{},
 	}, logger)
 	if err != nil {
 		pool.Close()

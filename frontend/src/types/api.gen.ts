@@ -38,6 +38,172 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/branches": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Các cơ sở, theo thứ tự hiển thị */
+        get: operations["listBranches"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/amenities": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Tiện nghi dùng để lọc */
+        get: operations["listAmenities"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/rooms": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Danh sách phòng theo bộ lọc, có phân trang
+         * @description Phòng đã kín trong khoảng ngày khách chọn được xếp sau phòng còn trống, trước khi cắt trang. Khi khách chưa chọn ngày hay giờ, `stay` của mọi phòng là null và `availableTotal` là null.
+         */
+        get: operations["listRooms"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/featured-rooms": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Phòng nổi bật trên trang chủ */
+        get: operations["listFeaturedRooms"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/rooms/{slug}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /**
+                 * @description Slug của phòng, chỉ chữ thường, số và dấu gạch ngang.
+                 * @example phong-ban-cong
+                 */
+                slug: components["parameters"]["RoomSlugPath"];
+            };
+            cookie?: never;
+        };
+        /** Chi tiết một phòng, gồm ảnh, tiện nghi, nội quy và lịch đã kín */
+        get: operations["getRoom"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/rooms/{slug}/availability": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /**
+                 * @description Slug của phòng, chỉ chữ thường, số và dấu gạch ngang.
+                 * @example phong-ban-cong
+                 */
+                slug: components["parameters"]["RoomSlugPath"];
+            };
+            cookie?: never;
+        };
+        /**
+         * Các đêm và giờ đã kín của phòng trong một khoảng ngày
+         * @description Trả cả giờ đã kín do đơn đêm đè sang (giờ 0 đến giờ trả phòng ngày hôm sau và giờ nhận phòng trở đi của ngày đêm đó), để giao diện làm mờ đúng. API vẫn là nơi quyết định phòng còn trống.
+         */
+        get: operations["getRoomAvailability"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/rooms/{slug}/quote": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /**
+                 * @description Slug của phòng, chỉ chữ thường, số và dấu gạch ngang.
+                 * @example phong-ban-cong
+                 */
+                slug: components["parameters"]["RoomSlugPath"];
+            };
+            cookie?: never;
+        };
+        /**
+         * Giá và tổng tiền cho một đơn theo đêm hoặc theo giờ
+         * @description Đơn theo đêm cần `nhan` và `tra`; đơn theo giờ cần `kieu=gio`, `ngay`, `tu` và `so-gio`. Trả 409 khi khoảng khách chọn đã kín.
+         */
+        get: operations["getRoomQuote"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/bookings": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Gửi yêu cầu đặt phòng, chờ admin duyệt
+         * @description Gửi cùng `idempotencyKey` thì không tạo thêm đơn. Khoảng đã kín trả 409. Hiện chưa có xử lý thật: endpoint trả 501 cho tới việc 3.5.
+         */
+        post: operations["createBooking"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -54,6 +220,243 @@ export interface components {
             status: number;
             detail?: string;
             requestId?: string;
+        };
+        Slug: string;
+        /** @description Số tiền bằng đồng VND, số nguyên. */
+        Money: number;
+        Amenity: {
+            slug: components["schemas"]["Slug"];
+            label: string;
+        };
+        /** @description Cơ sở: một địa chỉ có nhiều phòng. */
+        Branch: {
+            slug: components["schemas"]["Slug"];
+            name: string;
+            /** @description Quận, huyện; hiện trên thẻ phòng cho gọn. */
+            district: string;
+            address: string;
+            /** @description Link Google Maps, null khi chưa có. */
+            mapUrl: string | null;
+            /** @description Toạ độ để ghim lên bản đồ, null khi chưa có. */
+            location: {
+                /** Format: double */
+                lat: number;
+                /** Format: double */
+                lng: number;
+            } | null;
+        };
+        /** @description Phần thông tin cơ sở đi kèm mỗi phòng. */
+        RoomBranch: {
+            slug: components["schemas"]["Slug"];
+            name: string;
+            district: string;
+        };
+        RoomImage: {
+            url: string;
+            alt: string;
+        };
+        RoomSummary: {
+            slug: components["schemas"]["Slug"];
+            /** @description Mã phòng hiển thị, như "P.201"; chỉ duy nhất trong một cơ sở. */
+            code: string;
+            branch: components["schemas"]["RoomBranch"];
+            name: string;
+            maxGuests: number;
+            /** @description Diện tích m², null khi chưa có số liệu. */
+            areaM2: number | null;
+            /** @description Tiện nghi nổi bật như ban công, bồn tắm. */
+            amenities: components["schemas"]["Amenity"][];
+            /** @description Giá thấp nhất một đêm. */
+            nightlyPriceFrom: components["schemas"]["Money"];
+            /** @description Giá thấp nhất một đơn theo giờ (số giờ tối thiểu). */
+            hourlyPriceFrom: components["schemas"]["Money"];
+            coverImage: components["schemas"]["RoomImage"] | null;
+        };
+        /** @description Tình trạng phòng trong khoảng khách chọn. API tính, frontend chỉ hiển thị. */
+        RoomStay: components["schemas"]["NightStayAvailable"] | components["schemas"]["NightStayBooked"] | components["schemas"]["HourStayAvailable"] | components["schemas"]["HourStayBooked"];
+        NightStayAvailable: {
+            /** @enum {string} */
+            kind: "night";
+            /** @enum {boolean} */
+            isAvailable: true;
+            nights: number;
+            totalPrice: components["schemas"]["Money"];
+        };
+        NightStayBooked: {
+            /** @enum {string} */
+            kind: "night";
+            /** @enum {boolean} */
+            isAvailable: false;
+            nights: number;
+        };
+        HourStayAvailable: {
+            /** @enum {string} */
+            kind: "hour";
+            /** @enum {boolean} */
+            isAvailable: true;
+            hours: number;
+            totalPrice: components["schemas"]["Money"];
+        };
+        HourStayBooked: {
+            /** @enum {string} */
+            kind: "hour";
+            /** @enum {boolean} */
+            isAvailable: false;
+            hours: number;
+        };
+        RoomListItem: components["schemas"]["RoomSummary"] & {
+            /** @description Null khi khách chưa chọn ngày hoặc giờ. */
+            stay: (components["schemas"]["NightStayAvailable"] | components["schemas"]["NightStayBooked"] | components["schemas"]["HourStayAvailable"] | components["schemas"]["HourStayBooked"]) | null;
+        };
+        /** @description Một trang danh sách phòng. Cắt trang, sắp xếp và đếm tổng đều do API làm. */
+        RoomListPage: {
+            items: components["schemas"]["RoomListItem"][];
+            /** @description Trang đang trả về, bắt đầu từ 1. */
+            page: number;
+            /** @description Số phòng mỗi trang, do API quyết định. */
+            pageSize: number;
+            /** @description Tổng số phòng khớp bộ lọc, mọi trang. */
+            total: number;
+            /** @description Số phòng còn trống trong ngày khách chọn, mọi trang; null khi chưa chọn ngày. */
+            availableTotal: number | null;
+        };
+        PriceTier: {
+            label: string;
+            price: components["schemas"]["Money"];
+        };
+        /** @description Khung giờ và giá thuê theo giờ của một phòng. Một đơn là giờ đầu cộng các giờ tiếp theo, không quá giá một đêm. */
+        HourlyRule: {
+            openHour: number;
+            /** @description Đơn phải kết thúc không muộn hơn giờ này. */
+            closeHour: number;
+            minHours: number;
+            firstHourPrice: components["schemas"]["Money"];
+            nextHourPrice: components["schemas"]["Money"];
+        };
+        /** @description Các giờ đã kín theo ngày (YYYY-MM-DD → danh sách giờ 0 đến 23). */
+        BookedHours: {
+            [key: string]: number[];
+        };
+        /** @description Trang chi tiết phòng. `bookedNights` và `bookedHours` là lịch của khoảng ban đầu; đổi khoảng xem thì gọi `getRoomAvailability`. */
+        RoomDetail: {
+            slug: components["schemas"]["Slug"];
+            code: string;
+            branch: {
+                slug: components["schemas"]["Slug"];
+                name: string;
+                district: string;
+                address: string;
+                mapUrl: string | null;
+                location: {
+                    /** Format: double */
+                    lat: number;
+                    /** Format: double */
+                    lng: number;
+                } | null;
+            };
+            name: string;
+            maxGuests: number;
+            areaM2: number | null;
+            amenities: components["schemas"]["Amenity"][];
+            nightlyPriceFrom: components["schemas"]["Money"];
+            hourlyPriceFrom: components["schemas"]["Money"];
+            coverImage: components["schemas"]["RoomImage"] | null;
+            floor: number;
+            description: string;
+            images: components["schemas"]["RoomImage"][];
+            /** @description Mọi tiện ích trong phòng, đủ hơn `amenities`. */
+            features: string[];
+            /** @description Giờ nhận phòng, dạng HH:mm. */
+            checkInTime: string;
+            /** @description Giờ trả phòng, dạng HH:mm. */
+            checkOutTime: string;
+            priceTiers: components["schemas"]["PriceTier"][];
+            rules: string[];
+            cancellationSummary: string;
+            /** @description Các đêm đã có khách, API tính. */
+            bookedNights: string[];
+            hourly: components["schemas"]["HourlyRule"];
+            bookedHours: components["schemas"]["BookedHours"];
+        };
+        RoomAvailability: {
+            bookedNights: string[];
+            bookedHours: components["schemas"]["BookedHours"];
+        };
+        QuoteNightLine: {
+            /**
+             * Format: date
+             * @description Ngày của đêm, YYYY-MM-DD.
+             */
+            stayDate: string;
+            amount: components["schemas"]["Money"];
+        };
+        QuoteNight: {
+            /** @enum {string} */
+            kind: "night";
+            /** Format: date */
+            checkIn: string;
+            /** Format: date */
+            checkOut: string;
+            nights: number;
+            totalPrice: components["schemas"]["Money"];
+            lines: components["schemas"]["QuoteNightLine"][];
+        };
+        QuoteHour: {
+            /** @enum {string} */
+            kind: "hour";
+            /** Format: date */
+            date: string;
+            startHour: number;
+            hours: number;
+            totalPrice: components["schemas"]["Money"];
+        };
+        /** @description Giá của một đơn, API tính. Đơn theo đêm có giá từng đêm trong `lines`. */
+        RoomQuote: components["schemas"]["QuoteNight"] | components["schemas"]["QuoteHour"];
+        BookingGuest: {
+            name: string;
+            /** @description Số điện thoại khách, lưu đầy đủ, không ghi vào log. */
+            phone: string;
+            /** Format: email */
+            email: string;
+            notes: string | null;
+        };
+        BookingNightStay: {
+            /** @enum {string} */
+            kind: "night";
+            /** Format: date */
+            checkIn: string;
+            /**
+             * Format: date
+             * @description Ngày trả phòng, không tính đêm ở.
+             */
+            checkOut: string;
+        };
+        BookingHourStay: {
+            /** @enum {string} */
+            kind: "hour";
+            /** Format: date */
+            date: string;
+            startHour: number;
+            /** @description Đơn kết thúc lúc startHour + hours, không muộn hơn giờ đóng cửa của phòng. */
+            hours: number;
+        };
+        BookingRequest: {
+            roomSlug: components["schemas"]["Slug"];
+            /** @description Thuê theo đêm hoặc theo giờ. */
+            stay: components["schemas"]["BookingNightStay"] | components["schemas"]["BookingHourStay"];
+            guests: number;
+            guest: components["schemas"]["BookingGuest"];
+            /** @description Gửi lại cùng khóa thì không tạo thêm đơn. */
+            idempotencyKey: string;
+        };
+        BookingCreated: {
+            /** @description Mã đơn, dùng để tra cứu. */
+            code: string;
+            /**
+             * @description Đơn mới luôn chờ admin duyệt.
+             * @enum {string}
+             */
+            status: "pending";
         };
     };
     responses: {
@@ -88,8 +491,143 @@ export interface components {
                 "application/problem+json": components["schemas"]["Problem"];
             };
         };
+        /** @description Tham số hoặc nội dung yêu cầu không hợp lệ */
+        BadRequest: {
+            headers: {
+                [name: string]: unknown;
+            };
+            content: {
+                /**
+                 * @example {
+                 *       "type": "about:blank",
+                 *       "title": "Bad Request",
+                 *       "status": 400,
+                 *       "detail": "Yêu cầu không hợp lệ"
+                 *     }
+                 */
+                "application/problem+json": components["schemas"]["Problem"];
+            };
+        };
+        /** @description Không tìm thấy tài nguyên */
+        NotFound: {
+            headers: {
+                [name: string]: unknown;
+            };
+            content: {
+                /**
+                 * @example {
+                 *       "type": "about:blank",
+                 *       "title": "Not Found",
+                 *       "status": 404,
+                 *       "detail": "Không tìm thấy phòng"
+                 *     }
+                 */
+                "application/problem+json": components["schemas"]["Problem"];
+            };
+        };
+        /** @description Khoảng ngày hoặc giờ đã có khách */
+        Conflict: {
+            headers: {
+                [name: string]: unknown;
+            };
+            content: {
+                /**
+                 * @example {
+                 *       "type": "about:blank",
+                 *       "title": "Conflict",
+                 *       "status": 409,
+                 *       "detail": "Phòng vừa có người đặt trong khoảng này"
+                 *     }
+                 */
+                "application/problem+json": components["schemas"]["Problem"];
+            };
+        };
+        /** @description Chưa có xử lý thật. Tạm thời, sẽ xóa khi việc tương ứng xong. */
+        NotImplemented: {
+            headers: {
+                [name: string]: unknown;
+            };
+            content: {
+                /**
+                 * @example {
+                 *       "type": "about:blank",
+                 *       "title": "Not Implemented",
+                 *       "status": 501,
+                 *       "detail": "Chưa triển khai"
+                 *     }
+                 */
+                "application/problem+json": components["schemas"]["Problem"];
+            };
+        };
     };
-    parameters: never;
+    parameters: {
+        /**
+         * @description Slug của phòng, chỉ chữ thường, số và dấu gạch ngang.
+         * @example phong-ban-cong
+         */
+        RoomSlugPath: components["schemas"]["Slug"];
+        /**
+         * @description Slug cơ sở; bỏ trống là mọi cơ sở.
+         * @example ho-tay
+         */
+        BranchQuery: components["schemas"]["Slug"];
+        /**
+         * @description Ngày nhận phòng khi thuê theo đêm.
+         * @example 2026-12-24
+         */
+        CheckInQuery: string;
+        /**
+         * @description Ngày trả phòng khi thuê theo đêm, không tính đêm ở. Phải sau `nhan`.
+         * @example 2026-12-26
+         */
+        CheckOutQuery: string;
+        /** @description Thuê theo giờ thì là `gio`; bỏ trống là theo đêm. */
+        KindQuery: "gio";
+        /**
+         * @description Ngày thuê khi thuê theo giờ.
+         * @example 2026-12-24
+         */
+        DateQuery: string;
+        /**
+         * @description Giờ bắt đầu khi thuê theo giờ, 0 đến 23.
+         * @example 14
+         */
+        StartHourQuery: number;
+        /**
+         * @description Số giờ khi thuê theo giờ. Số giờ tối thiểu của từng phòng do API kiểm tra.
+         * @example 3
+         */
+        HoursQuery: number;
+        /**
+         * @description Số khách, từ 1 đến 6.
+         * @example 2
+         */
+        GuestsQuery: number;
+        /** @description Khoảng giá một đêm. */
+        PriceRangeQuery: "duoi-500" | "500-800" | "tren-800";
+        /**
+         * @description Slug tiện nghi, cách nhau bằng dấu phẩy. Phòng phải có đủ mọi tiện nghi đã chọn.
+         * @example ban-cong,bon-tam
+         */
+        AmenitiesQuery: string;
+        /** @description Thứ tự sắp xếp; bỏ trống là giá thấp trước. */
+        SortQuery: "gia-tang" | "gia-giam" | "rong-nhat";
+        /**
+         * @description Trang thứ mấy, từ 1. Trang vượt quá số trang thật thì API trả trang cuối.
+         * @example 2
+         */
+        PageQuery: number;
+        /**
+         * @description Ngày đầu của khoảng cần xem (gồm).
+         * @example 2026-12-24
+         */
+        FromDateQuery: string;
+        /**
+         * @description Ngày cuối của khoảng cần xem (không gồm). Tối đa 366 ngày sau `tu-ngay`.
+         * @example 2027-01-24
+         */
+        ToDateQuery: string;
+    };
     requestBodies: never;
     headers: never;
     pathItems: never;
@@ -119,6 +657,582 @@ export interface operations {
         responses: {
             200: components["responses"]["Healthy"];
             503: components["responses"]["ServiceUnavailable"];
+        };
+    };
+    listBranches: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Danh sách cơ sở */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example [
+                     *       {
+                     *         "slug": "ho-tay",
+                     *         "name": "Hồ Tây",
+                     *         "district": "Tây Hồ",
+                     *         "address": "12 Nghi Tàm, Tây Hồ, Hà Nội",
+                     *         "mapUrl": null,
+                     *         "location": {
+                     *           "lat": 21.0583,
+                     *           "lng": 105.82
+                     *         }
+                     *       },
+                     *       {
+                     *         "slug": "hoan-kiem",
+                     *         "name": "Hoàn Kiếm",
+                     *         "district": "Hoàn Kiếm",
+                     *         "address": "45 Hàng Bông, Hoàn Kiếm, Hà Nội",
+                     *         "mapUrl": null,
+                     *         "location": {
+                     *           "lat": 21.0285,
+                     *           "lng": 105.8522
+                     *         }
+                     *       }
+                     *     ]
+                     */
+                    "application/json": components["schemas"]["Branch"][];
+                };
+            };
+            501: components["responses"]["NotImplemented"];
+        };
+    };
+    listAmenities: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Danh sách tiện nghi */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example [
+                     *       {
+                     *         "slug": "ban-cong",
+                     *         "label": "Ban công"
+                     *       },
+                     *       {
+                     *         "slug": "bon-tam",
+                     *         "label": "Bồn tắm"
+                     *       },
+                     *       {
+                     *         "slug": "bep",
+                     *         "label": "Bếp"
+                     *       }
+                     *     ]
+                     */
+                    "application/json": components["schemas"]["Amenity"][];
+                };
+            };
+            501: components["responses"]["NotImplemented"];
+        };
+    };
+    listRooms: {
+        parameters: {
+            query?: {
+                /**
+                 * @description Slug cơ sở; bỏ trống là mọi cơ sở.
+                 * @example ho-tay
+                 */
+                "co-so"?: components["parameters"]["BranchQuery"];
+                /**
+                 * @description Ngày nhận phòng khi thuê theo đêm.
+                 * @example 2026-12-24
+                 */
+                nhan?: components["parameters"]["CheckInQuery"];
+                /**
+                 * @description Ngày trả phòng khi thuê theo đêm, không tính đêm ở. Phải sau `nhan`.
+                 * @example 2026-12-26
+                 */
+                tra?: components["parameters"]["CheckOutQuery"];
+                /** @description Thuê theo giờ thì là `gio`; bỏ trống là theo đêm. */
+                kieu?: components["parameters"]["KindQuery"];
+                /**
+                 * @description Ngày thuê khi thuê theo giờ.
+                 * @example 2026-12-24
+                 */
+                ngay?: components["parameters"]["DateQuery"];
+                /**
+                 * @description Giờ bắt đầu khi thuê theo giờ, 0 đến 23.
+                 * @example 14
+                 */
+                tu?: components["parameters"]["StartHourQuery"];
+                /**
+                 * @description Số giờ khi thuê theo giờ. Số giờ tối thiểu của từng phòng do API kiểm tra.
+                 * @example 3
+                 */
+                "so-gio"?: components["parameters"]["HoursQuery"];
+                /**
+                 * @description Số khách, từ 1 đến 6.
+                 * @example 2
+                 */
+                khach?: components["parameters"]["GuestsQuery"];
+                /** @description Khoảng giá một đêm. */
+                gia?: components["parameters"]["PriceRangeQuery"];
+                /**
+                 * @description Slug tiện nghi, cách nhau bằng dấu phẩy. Phòng phải có đủ mọi tiện nghi đã chọn.
+                 * @example ban-cong,bon-tam
+                 */
+                "tien-nghi"?: components["parameters"]["AmenitiesQuery"];
+                /** @description Thứ tự sắp xếp; bỏ trống là giá thấp trước. */
+                xep?: components["parameters"]["SortQuery"];
+                /**
+                 * @description Trang thứ mấy, từ 1. Trang vượt quá số trang thật thì API trả trang cuối.
+                 * @example 2
+                 */
+                trang?: components["parameters"]["PageQuery"];
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Một trang danh sách phòng */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "page": 1,
+                     *       "pageSize": 8,
+                     *       "total": 26,
+                     *       "availableTotal": 15,
+                     *       "items": [
+                     *         {
+                     *           "slug": "phong-ban-cong",
+                     *           "code": "P.201",
+                     *           "branch": {
+                     *             "slug": "ho-tay",
+                     *             "name": "Hồ Tây",
+                     *             "district": "Tây Hồ"
+                     *           },
+                     *           "name": "Phòng Ban Công",
+                     *           "maxGuests": 2,
+                     *           "areaM2": 25,
+                     *           "amenities": [
+                     *             {
+                     *               "slug": "ban-cong",
+                     *               "label": "Ban công"
+                     *             },
+                     *             {
+                     *               "slug": "bep",
+                     *               "label": "Bếp"
+                     *             }
+                     *           ],
+                     *           "nightlyPriceFrom": 450000,
+                     *           "hourlyPriceFrom": 160000,
+                     *           "coverImage": null,
+                     *           "stay": {
+                     *             "kind": "night",
+                     *             "isAvailable": true,
+                     *             "nights": 2,
+                     *             "totalPrice": 900000
+                     *           }
+                     *         },
+                     *         {
+                     *           "slug": "phong-bon-tam",
+                     *           "code": "P.301",
+                     *           "branch": {
+                     *             "slug": "hoan-kiem",
+                     *             "name": "Hoàn Kiếm",
+                     *             "district": "Hoàn Kiếm"
+                     *           },
+                     *           "name": "Phòng Bồn Tắm",
+                     *           "maxGuests": 4,
+                     *           "areaM2": 32,
+                     *           "amenities": [
+                     *             {
+                     *               "slug": "bon-tam",
+                     *               "label": "Bồn tắm"
+                     *             }
+                     *           ],
+                     *           "nightlyPriceFrom": 620000,
+                     *           "hourlyPriceFrom": 220000,
+                     *           "coverImage": null,
+                     *           "stay": {
+                     *             "kind": "night",
+                     *             "isAvailable": false,
+                     *             "nights": 2
+                     *           }
+                     *         }
+                     *       ]
+                     *     }
+                     */
+                    "application/json": components["schemas"]["RoomListPage"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            501: components["responses"]["NotImplemented"];
+        };
+    };
+    listFeaturedRooms: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Danh sách phòng nổi bật */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example [
+                     *       {
+                     *         "slug": "phong-ban-cong",
+                     *         "code": "P.201",
+                     *         "branch": {
+                     *           "slug": "ho-tay",
+                     *           "name": "Hồ Tây",
+                     *           "district": "Tây Hồ"
+                     *         },
+                     *         "name": "Phòng Ban Công",
+                     *         "maxGuests": 2,
+                     *         "areaM2": 25,
+                     *         "amenities": [
+                     *           {
+                     *             "slug": "ban-cong",
+                     *             "label": "Ban công"
+                     *           }
+                     *         ],
+                     *         "nightlyPriceFrom": 450000,
+                     *         "hourlyPriceFrom": 160000,
+                     *         "coverImage": null
+                     *       }
+                     *     ]
+                     */
+                    "application/json": components["schemas"]["RoomSummary"][];
+                };
+            };
+            501: components["responses"]["NotImplemented"];
+        };
+    };
+    getRoom: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /**
+                 * @description Slug của phòng, chỉ chữ thường, số và dấu gạch ngang.
+                 * @example phong-ban-cong
+                 */
+                slug: components["parameters"]["RoomSlugPath"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Chi tiết phòng */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "slug": "phong-ban-cong",
+                     *       "code": "P.201",
+                     *       "branch": {
+                     *         "slug": "ho-tay",
+                     *         "name": "Hồ Tây",
+                     *         "district": "Tây Hồ",
+                     *         "address": "12 Nghi Tàm, Tây Hồ, Hà Nội",
+                     *         "mapUrl": null,
+                     *         "location": {
+                     *           "lat": 21.0583,
+                     *           "lng": 105.82
+                     *         }
+                     *       },
+                     *       "name": "Phòng Ban Công",
+                     *       "maxGuests": 2,
+                     *       "areaM2": 25,
+                     *       "amenities": [
+                     *         {
+                     *           "slug": "ban-cong",
+                     *           "label": "Ban công"
+                     *         },
+                     *         {
+                     *           "slug": "bep",
+                     *           "label": "Bếp"
+                     *         }
+                     *       ],
+                     *       "nightlyPriceFrom": 450000,
+                     *       "hourlyPriceFrom": 160000,
+                     *       "coverImage": null,
+                     *       "floor": 2,
+                     *       "description": "Phòng nhỏ gọn, có ban công nhìn ra hồ.",
+                     *       "images": [
+                     *         {
+                     *           "url": "https://example.com/rooms/phong-ban-cong-1.jpg",
+                     *           "alt": "Giường và ban công"
+                     *         }
+                     *       ],
+                     *       "features": [
+                     *         "Ban công",
+                     *         "Bếp nhỏ",
+                     *         "Máy lạnh"
+                     *       ],
+                     *       "checkInTime": "14:00",
+                     *       "checkOutTime": "12:00",
+                     *       "priceTiers": [
+                     *         {
+                     *           "label": "Thứ 2 – Thứ 5",
+                     *           "price": 450000
+                     *         },
+                     *         {
+                     *           "label": "Thứ 6, Chủ nhật",
+                     *           "price": 520000
+                     *         },
+                     *         {
+                     *           "label": "Thứ 7, ngày lễ",
+                     *           "price": 590000
+                     *         }
+                     *       ],
+                     *       "rules": [
+                     *         "Không hút thuốc trong phòng",
+                     *         "Tối đa 2 khách"
+                     *       ],
+                     *       "cancellationSummary": "Hủy trước 3 ngày được hoàn 100%.",
+                     *       "bookedNights": [
+                     *         "2026-12-26",
+                     *         "2026-12-27"
+                     *       ],
+                     *       "hourly": {
+                     *         "openHour": 8,
+                     *         "closeHour": 22,
+                     *         "minHours": 2,
+                     *         "firstHourPrice": 130000,
+                     *         "nextHourPrice": 64000
+                     *       },
+                     *       "bookedHours": {
+                     *         "2026-12-24": [
+                     *           10,
+                     *           11,
+                     *           12
+                     *         ]
+                     *       }
+                     *     }
+                     */
+                    "application/json": components["schemas"]["RoomDetail"];
+                };
+            };
+            404: components["responses"]["NotFound"];
+            501: components["responses"]["NotImplemented"];
+        };
+    };
+    getRoomAvailability: {
+        parameters: {
+            query: {
+                /**
+                 * @description Ngày đầu của khoảng cần xem (gồm).
+                 * @example 2026-12-24
+                 */
+                "tu-ngay": components["parameters"]["FromDateQuery"];
+                /**
+                 * @description Ngày cuối của khoảng cần xem (không gồm). Tối đa 366 ngày sau `tu-ngay`.
+                 * @example 2027-01-24
+                 */
+                "den-ngay": components["parameters"]["ToDateQuery"];
+            };
+            header?: never;
+            path: {
+                /**
+                 * @description Slug của phòng, chỉ chữ thường, số và dấu gạch ngang.
+                 * @example phong-ban-cong
+                 */
+                slug: components["parameters"]["RoomSlugPath"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Lịch đã kín trong khoảng ngày */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "bookedNights": [
+                     *         "2026-12-26",
+                     *         "2026-12-27"
+                     *       ],
+                     *       "bookedHours": {
+                     *         "2026-12-24": [
+                     *           10,
+                     *           11,
+                     *           12
+                     *         ],
+                     *         "2026-12-26": [
+                     *           14,
+                     *           15,
+                     *           16,
+                     *           17,
+                     *           18,
+                     *           19,
+                     *           20,
+                     *           21,
+                     *           22,
+                     *           23
+                     *         ],
+                     *         "2026-12-27": [
+                     *           0,
+                     *           1,
+                     *           2,
+                     *           3,
+                     *           4,
+                     *           5,
+                     *           6,
+                     *           7,
+                     *           8,
+                     *           9,
+                     *           10,
+                     *           11,
+                     *           12
+                     *         ]
+                     *       }
+                     *     }
+                     */
+                    "application/json": components["schemas"]["RoomAvailability"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            404: components["responses"]["NotFound"];
+            501: components["responses"]["NotImplemented"];
+        };
+    };
+    getRoomQuote: {
+        parameters: {
+            query?: {
+                /** @description Thuê theo giờ thì là `gio`; bỏ trống là theo đêm. */
+                kieu?: components["parameters"]["KindQuery"];
+                /**
+                 * @description Ngày nhận phòng khi thuê theo đêm.
+                 * @example 2026-12-24
+                 */
+                nhan?: components["parameters"]["CheckInQuery"];
+                /**
+                 * @description Ngày trả phòng khi thuê theo đêm, không tính đêm ở. Phải sau `nhan`.
+                 * @example 2026-12-26
+                 */
+                tra?: components["parameters"]["CheckOutQuery"];
+                /**
+                 * @description Ngày thuê khi thuê theo giờ.
+                 * @example 2026-12-24
+                 */
+                ngay?: components["parameters"]["DateQuery"];
+                /**
+                 * @description Giờ bắt đầu khi thuê theo giờ, 0 đến 23.
+                 * @example 14
+                 */
+                tu?: components["parameters"]["StartHourQuery"];
+                /**
+                 * @description Số giờ khi thuê theo giờ. Số giờ tối thiểu của từng phòng do API kiểm tra.
+                 * @example 3
+                 */
+                "so-gio"?: components["parameters"]["HoursQuery"];
+            };
+            header?: never;
+            path: {
+                /**
+                 * @description Slug của phòng, chỉ chữ thường, số và dấu gạch ngang.
+                 * @example phong-ban-cong
+                 */
+                slug: components["parameters"]["RoomSlugPath"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Giá của đơn */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RoomQuote"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
+            501: components["responses"]["NotImplemented"];
+        };
+    };
+    createBooking: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                /**
+                 * @example {
+                 *       "roomSlug": "phong-ban-cong",
+                 *       "stay": {
+                 *         "kind": "night",
+                 *         "checkIn": "2026-12-24",
+                 *         "checkOut": "2026-12-26"
+                 *       },
+                 *       "guests": 2,
+                 *       "guest": {
+                 *         "name": "Nguyễn Văn A",
+                 *         "phone": "0900000000",
+                 *         "email": "a@example.com",
+                 *         "notes": null
+                 *       },
+                 *       "idempotencyKey": "xxxxxxxxxxxxxxxx"
+                 *     }
+                 */
+                "application/json": components["schemas"]["BookingRequest"];
+            };
+        };
+        responses: {
+            /** @description Đã nhận yêu cầu, đang chờ duyệt */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "code": "HH-K7P2QM",
+                     *       "status": "pending"
+                     *     }
+                     */
+                    "application/json": components["schemas"]["BookingCreated"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
+            501: components["responses"]["NotImplemented"];
         };
     };
 }

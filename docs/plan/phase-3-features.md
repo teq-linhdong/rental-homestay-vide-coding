@@ -23,3 +23,4 @@ Nhãn **[GĐ]** là giả định chưa được chốt, xem [bảng giả đị
 | 3.8 | Admin: phòng và giá | 3.6 | [3.8](phase-3-features/3.8-admin-phong-va-gia.md) |
 | 3.9 | Thông báo | 3.5 | [3.9](phase-3-features/3.9-thong-bao.md) |
 | 3.10 | Đồng bộ lịch Airbnb, Booking (chỉ làm nếu có bán ở đó) | 3.3 | [3.10](phase-3-features/3.10-dong-bo-airbnb-booking.md) |
+| 3.11 | Chuyển frontend sang API thật, gỡ mock (làm từng phần khi BE xong) | 3.0, 3.2 đến 3.5; 3.7, 3.8 | [3.11](phase-3-features/3.11-chuyen-frontend-sang-api.md) |
