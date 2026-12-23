@@ -3,3 +3,181 @@
 //   sqlc v1.31.1
 
 package db
+
+import (
+	"github.com/jackc/pgx/v5/pgtype"
+)
+
+type AdminSession struct {
+	ID          int64
+	AdminUserID int64
+	TokenHash   string
+	ExpiresAt   pgtype.Timestamptz
+	CreatedAt   pgtype.Timestamptz
+}
+
+type AdminUser struct {
+	ID             int64
+	Email          string
+	PasswordHash   string
+	Role           string
+	IsActive       bool
+	FailedAttempts int32
+	LockedUntil    pgtype.Timestamptz
+	CreatedAt      pgtype.Timestamptz
+	UpdatedAt      pgtype.Timestamptz
+}
+
+type Amenity struct {
+	ID   int64
+	Code string
+	Name string
+}
+
+type AuditEvent struct {
+	ID          int64
+	AdminUserID int64
+	Entity      string
+	EntityID    string
+	Action      string
+	Before      []byte
+	After       []byte
+	CreatedAt   pgtype.Timestamptz
+}
+
+type Booking struct {
+	ID             int64
+	Code           string
+	RoomID         int64
+	StayKind       string
+	BookingDate    pgtype.Date
+	CheckIn        pgtype.Date
+	CheckOut       pgtype.Date
+	StartHour      pgtype.Int2
+	Hours          pgtype.Int2
+	StartAt        pgtype.Timestamptz
+	EndAt          pgtype.Timestamptz
+	Guests         int32
+	CustomerName   string
+	CustomerPhone  string
+	CustomerEmail  string
+	Note           string
+	TotalVnd       int64
+	Status         string
+	IdempotencyKey string
+	HoldExpiresAt  pgtype.Timestamptz
+	CreatedAt      pgtype.Timestamptz
+	UpdatedAt      pgtype.Timestamptz
+}
+
+type BookingPriceLine struct {
+	BookingID int64
+	LineNo    int16
+	StayDate  pgtype.Date
+	AmountVnd int64
+}
+
+type BookingStatusHistory struct {
+	ID          int64
+	BookingID   int64
+	AdminUserID pgtype.Int8
+	FromStatus  pgtype.Text
+	ToStatus    string
+	Reason      pgtype.Text
+	ChangedAt   pgtype.Timestamptz
+}
+
+type BookingSubmission struct {
+	ID        int64
+	IpHash    string
+	Phone     string
+	CreatedAt pgtype.Timestamptz
+}
+
+type Branch struct {
+	ID        int64
+	Slug      string
+	Name      string
+	Address   string
+	MapUrl    pgtype.Text
+	IsActive  bool
+	CreatedAt pgtype.Timestamptz
+	UpdatedAt pgtype.Timestamptz
+}
+
+type Notification struct {
+	ID            int64
+	BookingID     pgtype.Int8
+	Channel       string
+	Recipient     string
+	Kind          string
+	Payload       []byte
+	Status        string
+	Attempts      int32
+	NextAttemptAt pgtype.Timestamptz
+	LastError     pgtype.Text
+	CreatedAt     pgtype.Timestamptz
+	SentAt        pgtype.Timestamptz
+}
+
+type PriceRule struct {
+	ID           int64
+	RoomID       pgtype.Int8
+	Kind         string
+	Weekdays     []int16
+	DateFrom     pgtype.Date
+	DateTo       pgtype.Date
+	NightVnd     int64
+	HourFirstVnd pgtype.Int8
+	HourNextVnd  pgtype.Int8
+	Priority     int32
+	CreatedAt    pgtype.Timestamptz
+	UpdatedAt    pgtype.Timestamptz
+}
+
+type Room struct {
+	ID               int64
+	BranchID         int64
+	Slug             string
+	Code             string
+	Name             string
+	Description      string
+	MaxGuests        int32
+	IncludedGuests   int32
+	ExtraGuestFeeVnd int64
+	IsActive         bool
+	CreatedAt        pgtype.Timestamptz
+	UpdatedAt        pgtype.Timestamptz
+}
+
+type RoomAmenity struct {
+	RoomID    int64
+	AmenityID int64
+}
+
+type RoomImage struct {
+	ID         int64
+	RoomID     int64
+	StorageKey string
+	Alt        string
+	SortOrder  int32
+	CreatedAt  pgtype.Timestamptz
+}
+
+type RoomOccupancy struct {
+	ID          int64
+	RoomID      int64
+	BookingID   pgtype.Int8
+	BlockReason pgtype.Text
+	StartAt     pgtype.Timestamptz
+	EndAt       pgtype.Timestamptz
+	Active      bool
+	CreatedAt   pgtype.Timestamptz
+}
+
+type Setting struct {
+	Key         string
+	Value       string
+	Description string
+	UpdatedAt   pgtype.Timestamptz
+}
