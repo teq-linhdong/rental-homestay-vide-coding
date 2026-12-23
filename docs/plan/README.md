@@ -41,7 +41,7 @@ Thư mục này ghi **việc cần làm và thứ tự**, mỗi giai đoạn m�
                                     └──> 3.6 Đăng nhập admin ─> 3.7 Duyệt đơn <─────────────┘
                                                     ├─> 3.8 Quản lý phòng, giá
                                                     ├─> 3.9 Thông báo
-                                                    └─> 3.11 Chuyển frontend sang API, gỡ mock ─> 4 Ra mắt
+                                                    └─> 3.10 Chuyển frontend sang API, gỡ mock ─> 4 Ra mắt
 ```
 
 ## Sau ra mắt
@@ -54,6 +54,6 @@ Chưa lên plan chi tiết, chọn theo nhu cầu thật: thanh toán và đặt
 |---|---|
 | Giao diện làm xong phải sửa vì nghiệp vụ đổi | 2.0 chốt trước, 2.2 duyệt bố cục trước khi viết |
 | Trùng lịch | 3.3 chặn ở database, test yêu cầu cùng lúc |
-| Trùng đơn với Airbnb, Booking | 3.10, hoặc khóa ngày bằng tay ở 3.7 |
+| Trùng đơn với Airbnb, Booking | Khóa ngày bằng tay ở 3.7 (không có đồng bộ tự động) |
 | Mất đơn do không ai biết có đơn mới | 3.9 làm trước khi mở cho khách |
 | Mất dữ liệu | 4.2 khôi phục thử |

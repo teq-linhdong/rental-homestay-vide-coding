@@ -485,7 +485,7 @@ Giai đoạn 2 dựng giao diện trước, chưa có hợp đồng API. Để k
 | Đơn chờ duyệt giữ chỗ bao lâu? | Giai đoạn 3 | Chốt 2026-12-23: 12 giờ, cấu hình trong bảng `settings` |
 | Quy tắc giá khi nhiều mức trùng ngày? | Việc 3.4 | Chốt 2026-12-23: dùng `priority`, mức cao hơn thắng; cách xử lý khi trùng `priority` chưa chốt |
 | Quy tắc giá, cọc, hủy? | Giai đoạn 3 | Chưa có |
-| Có bán trên Airbnb, Booking không? | Giai đoạn 3 | Nếu có, làm đồng bộ lịch sớm |
+| Có bán trên Airbnb, Booking không? | Giai đoạn 3 | Đã bỏ việc đồng bộ lịch khỏi giai đoạn 3 (xóa 3.10). Nếu sau này bán trên đó thì lập plan riêng |
 | Lưu ảnh phòng ở đâu? | Việc 3.8 | Chốt 2026-12-23: Cloudflare R2 (tương thích S3), MinIO khi chạy dev; gói miễn phí đủ cho quy mô dự kiến. Database chỉ lưu khóa của ảnh |
 | Admin có một hay nhiều tài khoản? | Việc 3.6 | Chốt 2026-12-23: nhiều tài khoản, có vai trò |
 | Phòng và cơ sở xóa cứng hay chỉ ẩn? | Việc 3.8 | Chốt 2026-12-23: chỉ ẩn, không xóa cứng |
