@@ -19,9 +19,10 @@ Nhãn **[GĐ]** là giả định chưa được chốt, xem [bảng giả đị
 | 3.4 | Giá **[GĐ]** | 3.2 | [3.4](phase-3-features/3.4-gia.md) |
 | 3.5 | Đặt phòng **[GĐ]** | 3.3, 3.4 | [3.5](phase-3-features/3.5-dat-phong.md) |
 | 3.6 | Frontend gọi API thật ở mọi trang, gỡ mock | 3.0, 3.2 đến 3.5 | [3.6](phase-3-features/3.6-chuyen-frontend-sang-api.md) |
-| 3.7 | Đăng nhập admin | 3.1 | [3.7](phase-3-features/3.7-dang-nhap-admin.md) |
-| 3.8 | Admin: đơn và lịch | 3.5, 3.7 | [3.8](phase-3-features/3.8-admin-don-va-lich.md) |
-| 3.9 | Admin: phòng và giá | 3.7 | [3.9](phase-3-features/3.9-admin-phong-va-gia.md) |
-| 3.10 | Thông báo | 3.5 | [3.10](phase-3-features/3.10-thong-bao.md) |
+| 3.7 | Trang chi tiết phòng: lịch, báo giá, chặn ngày kín, gọi API thật | 3.2 đến 3.4 | [3.7](phase-3-features/3.7-chi-tiet-phong.md) |
+| 3.8 | Đăng nhập admin | 3.1 | [3.8](phase-3-features/3.8-dang-nhap-admin.md) |
+| 3.9 | Admin: đơn và lịch | 3.5, 3.8 | [3.9](phase-3-features/3.9-admin-don-va-lich.md) |
+| 3.10 | Admin: phòng và giá | 3.8 | [3.10](phase-3-features/3.10-admin-phong-va-gia.md) |
+| 3.11 | Thông báo | 3.5 | [3.11](phase-3-features/3.11-thong-bao.md) |
 
 Việc làm theo thứ tự trong bảng, mỗi việc một PR, số thứ tự khớp tên file. Việc sau chỉ bắt đầu khi các việc nó cần đã merge.
