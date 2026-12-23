@@ -41,7 +41,7 @@ Thư mục này ghi **việc cần làm và thứ tự**, mỗi giai đoạn m�
                                     └──> 3.6 Đăng nhập admin ─> 3.7 Duyệt đơn <─────────────┘
                                                     ├─> 3.8 Quản lý phòng, giá
                                                     ├─> 3.9 Thông báo
-                                                    └─> 3.11 Chuyển frontend sang API, gỡ mock ─> 4 Ra mắt
+                                                    └─> 3.10 Chuyển frontend sang API, gỡ mock ─> 4 Ra mắt
 ```
 
 ## Sau ra mắt

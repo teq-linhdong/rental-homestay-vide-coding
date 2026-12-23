@@ -22,4 +22,4 @@ Nhãn **[GĐ]** là giả định chưa được chốt, xem [bảng giả đị
 | 3.7 | Admin: đơn và lịch | 3.5, 3.6 | [3.7](phase-3-features/3.7-admin-don-va-lich.md) |
 | 3.8 | Admin: phòng và giá | 3.6 | [3.8](phase-3-features/3.8-admin-phong-va-gia.md) |
 | 3.9 | Thông báo | 3.5 | [3.9](phase-3-features/3.9-thong-bao.md) |
-| 3.11 | Chuyển frontend sang API thật, gỡ mock (làm từng phần khi BE xong) | 3.0, 3.2 đến 3.5; 3.7, 3.8 | [3.11](phase-3-features/3.11-chuyen-frontend-sang-api.md) |
+| 3.10 | Chuyển frontend sang API thật, gỡ mock (làm từng phần khi BE xong) | 3.0, 3.2 đến 3.5; 3.7, 3.8 | [3.10](phase-3-features/3.10-chuyen-frontend-sang-api.md) |

@@ -36,7 +36,7 @@ Theo https://react.dev/reference/rules/rules-of-hooks; ESLint chặn bằng `rea
 
 ## Dữ liệu và state
 - Mọi lời gọi API đi qua `lib/api-client` và nằm trong `features/*/api/`.
-- Dữ liệu mock hardcode (đến khi việc 3.11 gỡ) nằm ở `features/*/mocks/`, chỉ được đọc qua hàm `async` trong `features/*/api/`. Kiểu ở `features/*/types/` lấy từ `types/api.gen.ts`, không viết tay. Chi tiết ở `docs/design.md` mục 11, "Dữ liệu mock hardcode".
+- Dữ liệu mock hardcode (đến khi việc 3.10 gỡ) nằm ở `features/*/mocks/`, chỉ được đọc qua hàm `async` trong `features/*/api/`. Kiểu ở `features/*/types/` lấy từ `types/api.gen.ts`, không viết tay. Chi tiết ở `docs/design.md` mục 11, "Dữ liệu mock hardcode".
 - Nội dung cần SEO lấy ở server. TanStack Query chỉ dùng cho phần tương tác ở client.
 - Bộ lọc, ngày và phân trang lưu trên URL.
 - Logic ngày tháng dùng dayjs, import từ `@/lib/dayjs`, không import thẳng `dayjs` hay `date-fns`. Chọn khoảng ngày dùng `components/forms/date-range-picker`, chọn một ngày dùng `components/forms/date-picker`; giờ thuê theo giờ xử lý bằng `@/utils/hourly`; đổi giữa `Date` của lịch và chuỗi ngày bằng `toCalendarDate`, `toIsoDate`. Ngày `YYYY-MM-DD` đọc bằng `parseIsoDate`, so sánh theo `"day"`, không đổi sang `Date`. Hôm nay lấy bằng `todayInVietnam()`.
