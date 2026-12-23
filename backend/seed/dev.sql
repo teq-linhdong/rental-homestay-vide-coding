@@ -53,18 +53,7 @@ FROM (VALUES
 JOIN rooms r ON r.slug = v.room_slug
 JOIN amenities a ON a.code = v.amenity_code;
 
--- Ảnh: storage_key dùng làm URL tạm cho đến khi có kho ảnh thật.
-INSERT INTO room_images (room_id, storage_key, alt, sort_order)
-SELECT r.id, v.url, v.alt, v.sort_order
-FROM (VALUES
-    ('phong-ban-cong', 'https://example.com/rooms/phong-ban-cong-1.jpg', 'Giường và ban công', 1),
-    ('phong-ban-cong', 'https://example.com/rooms/phong-ban-cong-2.jpg', 'Bếp nhỏ', 2),
-    ('phong-bon-tam-ho-tay', 'https://example.com/rooms/phong-bon-tam-ho-tay-1.jpg', 'Bồn tắm', 1),
-    ('phong-gia-dinh', 'https://example.com/rooms/phong-gia-dinh-1.jpg', 'Phòng khách', 1),
-    ('phong-bon-tam', 'https://example.com/rooms/phong-bon-tam-1.jpg', 'Bồn tắm', 1),
-    ('phong-an', 'https://example.com/rooms/phong-an-1.jpg', 'Phòng ăn', 1)
-) AS v(room_slug, url, alt, sort_order)
-JOIN rooms r ON r.slug = v.room_slug;
+-- Chưa có ảnh mẫu: kho ảnh và host ảnh chưa chốt, next/image từ chối host chưa cấu hình (xem việc 3.2).
 
 -- Giá theo đêm và giờ. Mỗi phòng có đúng một quy tắc kind = 'base' để tính giá giờ.
 INSERT INTO price_rules (room_id, kind, weekdays, night_vnd, hour_first_vnd, hour_next_vnd, priority, label)

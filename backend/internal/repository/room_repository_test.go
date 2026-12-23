@@ -6,6 +6,7 @@ import (
 	"slices"
 	"testing"
 
+	"github.com/jackc/pgx/v5/pgxpool"
 	"github.com/testcontainers/testcontainers-go"
 	"github.com/testcontainers/testcontainers-go/modules/postgres"
 
@@ -16,7 +17,7 @@ import (
 )
 
 // seededRooms mở Postgres thật, áp dụng migration rồi dữ liệu mẫu trong seed/dev.sql.
-func seededRooms(t *testing.T) repository.RoomRepository {
+func seededRooms(t *testing.T) (repository.RoomRepository, *pgxpool.Pool) {
 	t.Helper()
 
 	ctx := t.Context()
@@ -52,7 +53,7 @@ func seededRooms(t *testing.T) repository.RoomRepository {
 		t.Fatalf("apply seed: %v", err)
 	}
 
-	return repository.NewRoomRepository(pool)
+	return repository.NewRoomRepository(pool), pool
 }
 
 func slugsOf(rooms []models.RoomSummary) []string {
@@ -67,7 +68,7 @@ func slugsOf(rooms []models.RoomSummary) []string {
 func TestListRoomsFiltersAndSortsAgainstPostgres(t *testing.T) {
 	t.Parallel()
 
-	rooms := seededRooms(t)
+	rooms, _ := seededRooms(t)
 	ctx := t.Context()
 
 	below500 := int64(500000)
@@ -144,7 +145,7 @@ func TestListRoomsFiltersAndSortsAgainstPostgres(t *testing.T) {
 func TestListRoomsPaginatesInSQL(t *testing.T) {
 	t.Parallel()
 
-	rooms := seededRooms(t)
+	rooms, _ := seededRooms(t)
 	ctx := t.Context()
 
 	second, err := rooms.ListRooms(ctx, models.RoomFilter{Sort: "gia-tang"}, 2, 2)
@@ -160,7 +161,8 @@ func TestListRoomsPaginatesInSQL(t *testing.T) {
 func TestListRoomsCarriesCoverAndHighlightAmenities(t *testing.T) {
 	t.Parallel()
 
-	rooms := seededRooms(t)
+	rooms, pool := seededRooms(t)
+	addRoomImages(t, pool)
 
 	got, err := rooms.ListRooms(t.Context(), models.RoomFilter{Sort: "gia-tang"}, 8, 0)
 	if err != nil {
@@ -172,7 +174,7 @@ func TestListRoomsCarriesCoverAndHighlightAmenities(t *testing.T) {
 		t.Fatalf("phòng thứ hai = %q, want phong-ban-cong", banCong.Slug)
 	}
 
-	if banCong.CoverImage == nil || banCong.CoverImage.URL != "https://example.com/rooms/phong-ban-cong-1.jpg" {
+	if banCong.CoverImage == nil || banCong.CoverImage.URL != "https://example.com/rooms/ban-cong-1.jpg" {
 		t.Errorf("CoverImage = %+v, want ảnh có sort_order nhỏ nhất", banCong.CoverImage)
 	}
 
@@ -193,7 +195,8 @@ func TestListRoomsCarriesCoverAndHighlightAmenities(t *testing.T) {
 func TestGetRoomReturnsDetailAndHidesInactiveRooms(t *testing.T) {
 	t.Parallel()
 
-	rooms := seededRooms(t)
+	rooms, pool := seededRooms(t)
+	addRoomImages(t, pool)
 	ctx := t.Context()
 
 	detail, err := rooms.GetRoom(ctx, "phong-ban-cong")
@@ -228,4 +231,22 @@ func TestGetRoomReturnsDetailAndHidesInactiveRooms(t *testing.T) {
 
 func errorsIsNotFound(err error) bool {
 	return errors.Is(err, models.ErrNotFound)
+}
+
+// addRoomImages chèn hai ảnh cho phòng Ban Công để kiểm tra ảnh bìa và danh sách ảnh.
+// Dữ liệu mẫu không có ảnh, nên test tự thêm.
+func addRoomImages(t *testing.T, pool *pgxpool.Pool) {
+	t.Helper()
+
+	_, err := pool.Exec(t.Context(), `
+		INSERT INTO room_images (room_id, storage_key, alt, sort_order)
+		SELECT id, v.url, v.alt, v.sort_order
+		FROM rooms, (VALUES
+			('https://example.com/rooms/ban-cong-1.jpg', 'Giường', 1),
+			('https://example.com/rooms/ban-cong-2.jpg', 'Bếp', 2)
+		) AS v(url, alt, sort_order)
+		WHERE slug = 'phong-ban-cong'`)
+	if err != nil {
+		t.Fatalf("insert room images: %v", err)
+	}
 }
