@@ -11,7 +11,8 @@ Nhãn **[GĐ]** là giả định chưa được chốt, xem [bảng giả đị
 
 | Việc | Nội dung | Cần | Đường dẫn |
 |---|---|---|---|
-| 3.0 | Hợp đồng API cho phía khách **[GĐ]** (dời từ 2.1) | | [3.0](phase-3-features/3.0-hop-dong-api.md) |
+| 3.0a | Khởi tạo database và các bảng (làm trước 3.0) | | [3.0a](phase-3-features/3.0a-khoi-tao-database.md) |
+| 3.0 | Hợp đồng API cho phía khách **[GĐ]** (dời từ 2.1) | 3.0a | [3.0](phase-3-features/3.0-hop-dong-api.md) |
 | 3.1 | Phần dùng chung của backend | | [3.1](phase-3-features/3.1-phan-dung-chung.md) |
 | 3.2 | Phòng | 3.1 | [3.2](phase-3-features/3.2-phong.md) |
 | 3.3 | Lịch trống **[GĐ]** | 3.2 | [3.3](phase-3-features/3.3-lich-trong.md) |
