@@ -404,8 +404,8 @@ paths:
       operationId: createBooking
       summary: Gửi yêu cầu đặt phòng, chờ admin duyệt
       description: >
-        Gửi cùng `idempotencyKey` thì không tạo thêm đơn. Khoảng đã kín trả 409. Hiện chưa có xử lý
-        thật: endpoint trả 501 cho tới việc 3.5.
+        Gửi cùng `idempotencyKey` thì không tạo thêm đơn: trả lại đơn cũ nếu nội dung giống, trả 409 nếu
+        khác. Khoảng đã kín trả 409. Giới hạn số lần gửi theo IP và theo số điện thoại trả 429.
       tags: [bookings]
       requestBody:
         required: true
@@ -442,8 +442,50 @@ paths:
           $ref: "#/components/responses/NotFound"
         "409":
           $ref: "#/components/responses/Conflict"
-        "501":
-          $ref: "#/components/responses/NotImplemented"
+        "429":
+          $ref: "#/components/responses/TooManyRequests"
+
+  /api/v1/bookings/lookup:
+    post:
+      operationId: lookupBooking
+      summary: Tra cứu đơn bằng mã đơn và số điện thoại
+      description: >
+        Dùng POST để số điện thoại không nằm trên URL, tránh bị ghi vào log truy cập. Mã đơn sai hoặc
+        số điện thoại không khớp đều trả 404, không cho biết mã đơn có tồn tại hay không.
+      tags: [bookings]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/BookingLookup"
+            example:
+              code: HH-K7P2QM
+              phone: "0900000000"
+      responses:
+        "200":
+          description: Thông tin đơn
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/BookingDetail"
+              example:
+                code: HH-K7P2QM
+                status: pending
+                roomName: Phòng Ban Công
+                stay:
+                  kind: night
+                  checkIn: "2026-12-24"
+                  checkOut: "2026-12-26"
+                guests: 2
+                totalPrice: 970000
+                holdExpiresAt: "2026-12-23T12:00:00Z"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "429":
+          $ref: "#/components/responses/TooManyRequests"
 
 components:
   parameters:
@@ -635,6 +677,17 @@ components:
             title: Conflict
             status: 409
             detail: Phòng vừa có người đặt trong khoảng này
+    TooManyRequests:
+      description: Gửi quá nhiều yêu cầu, thử lại sau
+      content:
+        application/problem+json:
+          schema:
+            $ref: "#/components/schemas/Problem"
+          example:
+            type: about:blank
+            title: Too Many Requests
+            status: 429
+            detail: Bạn đã gửi quá nhiều yêu cầu, vui lòng thử lại sau
     NotImplemented:
       description: >
         Chưa có xử lý thật. Tạm thời, sẽ xóa khi việc tương ứng xong.
@@ -1189,6 +1242,45 @@ components:
           minLength: 8
           maxLength: 64
           description: Gửi lại cùng khóa thì không tạo thêm đơn.
+    BookingLookup:
+      type: object
+      additionalProperties: false
+      required: [code, phone]
+      properties:
+        code:
+          type: string
+          pattern: "^HH-[A-Z2-9]{6}$"
+        phone:
+          type: string
+          minLength: 8
+          maxLength: 15
+    BookingDetail:
+      type: object
+      additionalProperties: false
+      required: [code, status, roomName, stay, guests, totalPrice, holdExpiresAt]
+      properties:
+        code:
+          type: string
+          pattern: "^HH-[A-Z2-9]{6}$"
+        status:
+          type: string
+          enum: [pending, confirmed, rejected, cancelled, expired, completed]
+        roomName:
+          type: string
+        stay:
+          oneOf:
+            - $ref: "#/components/schemas/BookingNightStay"
+            - $ref: "#/components/schemas/BookingHourStay"
+        guests:
+          type: integer
+          minimum: 1
+        totalPrice:
+          $ref: "#/components/schemas/Money"
+        holdExpiresAt:
+          type: string
+          format: date-time
+          nullable: true
+          description: Hạn giữ chỗ, chỉ có khi đơn đang chờ duyệt.
     BookingCreated:
       type: object
       additionalProperties: false

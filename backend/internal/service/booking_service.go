@@ -1,0 +1,257 @@
+package service
+
+import (
+	"context"
+	"crypto/hmac"
+	"crypto/rand"
+	"crypto/sha256"
+	"encoding/hex"
+	"errors"
+	"fmt"
+	"strings"
+	"time"
+
+	"happy-home/backend/internal/clientip"
+	"happy-home/backend/internal/clock"
+	"happy-home/backend/internal/models"
+	"happy-home/backend/internal/repository"
+)
+
+// Giới hạn gửi đơn để chống spam, theo hợp đồng đã chốt ở docs/design.md mục 12.
+const (
+	maxSubmissionsPerIPPerHour   = 10
+	maxSubmissionsPerPhonePerDay = 5
+	maxPendingPerPhone           = 3
+)
+
+// codeAlphabet bỏ các ký tự dễ nhầm; 32 ký tự chia hết 256 nên mỗi byte ngẫu nhiên đều được dùng công bằng.
+const codeAlphabet = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"
+
+// BookingService nghiệp vụ đặt phòng: gửi yêu cầu, chống trùng và spam, và tra cứu đơn.
+type BookingService interface {
+	// CreateBooking ghi đơn chờ duyệt. Gửi lại cùng khóa với nội dung giống sẽ trả đơn cũ.
+	CreateBooking(ctx context.Context, req models.BookingRequest) (models.Booking, error)
+	// LookupBooking trả đơn khi mã và số điện thoại khớp; không khớp trả models.ErrNotFound.
+	LookupBooking(ctx context.Context, code, phone string) (models.Booking, error)
+}
+
+type bookingService struct {
+	bookings repository.BookingRepository
+	rooms    repository.RoomRepository
+	clock    clock.Clock
+	ipSecret []byte
+}
+
+// NewBookingService tạo BookingService. ipSecret là khóa băm IP; không được ghi vào log.
+func NewBookingService(
+	bookings repository.BookingRepository, rooms repository.RoomRepository, appClock clock.Clock, ipSecret string,
+) BookingService {
+	return &bookingService{bookings: bookings, rooms: rooms, clock: appClock, ipSecret: []byte(ipSecret)}
+}
+
+func (s *bookingService) CreateBooking(ctx context.Context, req models.BookingRequest) (models.Booking, error) {
+	req.CustomerPhone = strings.TrimSpace(req.CustomerPhone)
+
+	detail, err := s.rooms.GetRoom(ctx, req.RoomSlug)
+	if err != nil {
+		return models.Booking{}, fmt.Errorf("find room: %w", err)
+	}
+
+	if req.Guests > detail.MaxGuests {
+		return models.Booking{}, fmt.Errorf("số khách %d vượt sức chứa %d: %w", req.Guests, detail.MaxGuests, models.ErrInvalidInput)
+	}
+
+	ipHash := s.hashIP(clientip.FromContext(ctx))
+
+	// Nhả chỗ của đơn quá hạn trước, trong lệnh riêng đã commit. Kiểm tra lịch đọc qua pool, nên nếu việc này
+	// nằm trong cùng giao dịch thì kiểm tra lịch sẽ không thấy chỗ đã nhả.
+	now := s.clock.Now()
+	if err := s.bookings.ExpireOverdueHolds(ctx, now); err != nil {
+		return models.Booking{}, fmt.Errorf("expire holds: %w", err)
+	}
+
+	var booking models.Booking
+
+	err = s.bookings.Transact(ctx, func(ctx context.Context) error {
+		// Khóa theo IP rồi theo số điện thoại, luôn cùng thứ tự để không bị khóa chéo.
+		if err := s.bookings.LockKeys(ctx, "ip:"+ipHash, "phone:"+req.CustomerPhone); err != nil {
+			return err
+		}
+
+		existing, err := s.bookings.FindBookingByIdempotencyKey(ctx, req.IdempotencyKey)
+		if err == nil {
+			if !sameRequest(existing, detail.ID, req) {
+				return fmt.Errorf("khóa gửi đơn đã dùng cho yêu cầu khác: %w", models.ErrConflict)
+			}
+
+			booking = existing
+
+			return nil
+		}
+
+		if !errors.Is(err, models.ErrNotFound) {
+			return fmt.Errorf("find by key: %w", err)
+		}
+
+		if err := s.checkRateLimits(ctx, ipHash, req.CustomerPhone, now); err != nil {
+			return err
+		}
+
+		if err := s.bookings.RecordSubmission(ctx, ipHash, req.CustomerPhone, now); err != nil {
+			return fmt.Errorf("record submission: %w", err)
+		}
+
+		stay, err := priceStay(ctx, s.rooms, req.RoomSlug, req.Quote)
+		if err != nil {
+			return err
+		}
+
+		holdHours, err := s.holdHours(ctx)
+		if err != nil {
+			return err
+		}
+
+		code, err := newBookingCode()
+		if err != nil {
+			return err
+		}
+
+		hold := now.Add(time.Duration(holdHours) * time.Hour)
+		booking = newBooking(code, stay, req, hold)
+
+		return s.bookings.InsertBooking(ctx, booking, stay.Quote.Lines)
+	})
+	if err != nil {
+		return models.Booking{}, err
+	}
+
+	return booking, nil
+}
+
+func (s *bookingService) LookupBooking(ctx context.Context, code, phone string) (models.Booking, error) {
+	booking, err := s.bookings.FindBookingByCodeAndPhone(ctx, code, strings.TrimSpace(phone))
+	if err != nil {
+		return models.Booking{}, fmt.Errorf("lookup booking: %w", err)
+	}
+
+	return booking, nil
+}
+
+// checkRateLimits trả models.ErrRateLimited khi IP gửi quá nhiều trong một giờ, số điện thoại gửi quá nhiều
+// trong một ngày, hoặc số điện thoại đang có quá nhiều đơn chờ duyệt.
+func (s *bookingService) checkRateLimits(ctx context.Context, ipHash, phone string, now time.Time) error {
+	byIP, err := s.bookings.CountSubmissionsByIP(ctx, ipHash, now.Add(-time.Hour))
+	if err != nil {
+		return fmt.Errorf("count by ip: %w", err)
+	}
+
+	if byIP >= maxSubmissionsPerIPPerHour {
+		return fmt.Errorf("ip vượt giới hạn: %w", models.ErrRateLimited)
+	}
+
+	byPhone, err := s.bookings.CountSubmissionsByPhone(ctx, phone, now.Add(-24*time.Hour))
+	if err != nil {
+		return fmt.Errorf("count by phone: %w", err)
+	}
+
+	if byPhone >= maxSubmissionsPerPhonePerDay {
+		return fmt.Errorf("số điện thoại vượt giới hạn trong ngày: %w", models.ErrRateLimited)
+	}
+
+	pending, err := s.bookings.CountPendingBookingsByPhone(ctx, phone)
+	if err != nil {
+		return fmt.Errorf("count pending: %w", err)
+	}
+
+	if pending >= maxPendingPerPhone {
+		return fmt.Errorf("số điện thoại có quá nhiều đơn chờ: %w", models.ErrRateLimited)
+	}
+
+	return nil
+}
+
+func (s *bookingService) holdHours(ctx context.Context) (int, error) {
+	settings, err := s.rooms.ListSettings(ctx)
+	if err != nil {
+		return 0, fmt.Errorf("get hold settings: %w", err)
+	}
+
+	return settingInt(settings, "hold_hours")
+}
+
+// hashIP băm IP bằng HMAC với khóa bí mật, để không đảo ngược được IP từ database.
+func (s *bookingService) hashIP(ip string) string {
+	mac := hmac.New(sha256.New, s.ipSecret)
+	mac.Write([]byte(ip))
+
+	return hex.EncodeToString(mac.Sum(nil))
+}
+
+// newBooking dựng đơn chờ duyệt từ giá đã báo và yêu cầu của khách.
+func newBooking(code string, stay stayQuote, req models.BookingRequest, hold time.Time) models.Booking {
+	booking := models.Booking{
+		Code:           code,
+		RoomID:         stay.RoomID,
+		StayKind:       stay.Quote.Kind,
+		StartAt:        stay.StartAt,
+		EndAt:          stay.EndAt,
+		Guests:         req.Guests,
+		CustomerName:   req.CustomerName,
+		CustomerPhone:  req.CustomerPhone,
+		CustomerEmail:  req.CustomerEmail,
+		Note:           req.Note,
+		TotalVND:       stay.Quote.Total,
+		Status:         models.BookingPending,
+		IdempotencyKey: req.IdempotencyKey,
+		HoldExpiresAt:  &hold,
+	}
+
+	if stay.Quote.Kind == models.StayNight {
+		booking.CheckIn = stay.Quote.CheckIn
+		booking.CheckOut = stay.Quote.CheckOut
+		booking.BookingDate = stay.Quote.CheckIn
+	} else {
+		booking.BookingDate = stay.Quote.Date
+		booking.StartHour = stay.Quote.StartHour
+		booking.Hours = stay.Quote.Hours
+	}
+
+	return booking
+}
+
+// sameRequest cho biết đơn cũ có cùng nội dung với yêu cầu gửi lại không. Dùng để phân biệt gửi lại
+// (trả đơn cũ) với dùng lại khóa cho yêu cầu khác (409).
+func sameRequest(existing models.Booking, roomID int64, req models.BookingRequest) bool {
+	if existing.RoomID != roomID || existing.StayKind != req.Quote.Kind {
+		return false
+	}
+
+	if existing.Guests != req.Guests || existing.CustomerName != req.CustomerName ||
+		existing.CustomerPhone != req.CustomerPhone || existing.CustomerEmail != req.CustomerEmail ||
+		existing.Note != req.Note {
+		return false
+	}
+
+	if req.Quote.Kind == models.StayNight {
+		return dayOf(existing.CheckIn).Equal(dayOf(req.Quote.CheckIn)) &&
+			dayOf(existing.CheckOut).Equal(dayOf(req.Quote.CheckOut))
+	}
+
+	return dayOf(existing.BookingDate).Equal(dayOf(req.Quote.Date)) &&
+		existing.StartHour == req.Quote.StartHour && existing.Hours == req.Quote.Hours
+}
+
+// newBookingCode tạo mã đơn HH-XXXXXX từ nguồn ngẫu nhiên an toàn.
+func newBookingCode() (string, error) {
+	buf := make([]byte, 6)
+	if _, err := rand.Read(buf); err != nil {
+		return "", fmt.Errorf("random code: %w", err)
+	}
+
+	out := make([]byte, len(buf))
+	for i, b := range buf {
+		out[i] = codeAlphabet[int(b)%len(codeAlphabet)]
+	}
+
+	return "HH-" + string(out), nil
+}

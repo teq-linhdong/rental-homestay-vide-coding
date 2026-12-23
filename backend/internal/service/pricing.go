@@ -8,12 +8,6 @@ import (
 	"happy-home/backend/internal/models"
 )
 
-// Loại đơn báo giá, khớp với tham số kieu của hợp đồng.
-const (
-	quoteNight = "night"
-	quoteHour  = "hour"
-)
-
 // isoWeekday trả thứ theo ISO: thứ 2 là 1, Chủ nhật là 7, khớp với price_rules.weekdays.
 func isoWeekday(day time.Time) int {
 	return (int(day.Weekday())+6)%7 + 1

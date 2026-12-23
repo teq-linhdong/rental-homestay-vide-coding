@@ -11,7 +11,9 @@ import (
 type Config struct {
 	HTTPAddr    string
 	DatabaseURL string
-	LogLevel    slog.Level
+	// IPHashSecret là khóa để băm IP của khách khi đếm số lần gửi đơn. Không có khóa thì IPv4 đảo ngược được.
+	IPHashSecret string
+	LogLevel     slog.Level
 }
 
 // Load đọc cấu hình qua getenv, báo mọi lỗi cùng lúc.
@@ -25,6 +27,11 @@ func Load(getenv func(string) string) (Config, error) {
 
 	if cfg.DatabaseURL == "" {
 		errs = append(errs, errors.New("DATABASE_URL is required"))
+	}
+
+	cfg.IPHashSecret = getenv("IP_HASH_SECRET")
+	if cfg.IPHashSecret == "" {
+		errs = append(errs, errors.New("IP_HASH_SECRET is required"))
 	}
 
 	if err := cfg.LogLevel.UnmarshalText([]byte(withDefault(getenv("LOG_LEVEL"), "info"))); err != nil {

@@ -17,6 +17,8 @@ func StatusFor(err error) (status int, detail string, ok bool) {
 		return http.StatusNotFound, "Không tìm thấy", true
 	case errors.Is(err, models.ErrConflict):
 		return http.StatusConflict, "Dữ liệu đã thay đổi hoặc đã có người đặt", true
+	case errors.Is(err, models.ErrRateLimited):
+		return http.StatusTooManyRequests, "Bạn đã gửi quá nhiều yêu cầu, vui lòng thử lại sau", true
 	case errors.Is(err, models.ErrDatabaseUnavailable):
 		return http.StatusServiceUnavailable, "Không kết nối được database", true
 	default:

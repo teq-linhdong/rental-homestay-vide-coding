@@ -193,6 +193,7 @@ Phần này chỉ để giai đoạn 1 không đi sai hướng, sẽ thiết k�
 - **Giá được lưu lại tại lúc đặt**, để đổi giá sau này không làm sai đơn cũ.
 - **Quy tắc giá (chốt 2026-12-23):** khi nhiều mức giá trùng ngày, dùng `priority`, mức cao hơn thắng. Khi trùng `priority`: quy tắc riêng của phòng thắng quy tắc chung; khoảng ngày cụ thể (`date_from`/`date_to`) thắng quy tắc theo thứ; quy tắc có thứ thắng quy tắc không có thứ; nếu vẫn bằng nhau thì quy tắc tạo trước thắng. Phụ thu khách (`extra_guest_fee_vnd`) tính khi đặt phòng vì báo giá không nhận số khách.
 - **Cấu hình toàn hệ thống (chốt 2026-12-23):** khung giờ, giờ nhận/trả phòng, thời gian giữ chỗ 12 giờ nằm trong bảng `settings`, không theo cơ sở hay phòng.
+- **Tra cứu đơn dùng POST (chốt 2026-12-23, khác đề xuất ban đầu là GET):** số điện thoại không được nằm trên URL, vì URL vào log truy cập. Mã đơn sai hoặc số điện thoại không khớp đều trả 404.
 - **Đề xuất, chưa chốt:** chỗ chiếm lịch là bảng `room_occupancies` có cột `active`, dùng làm điều kiện `WHERE` của exclusion; đơn bị hủy, từ chối hoặc hết hạn đặt `active = false`. Các bảng khác (`bookings`, `booking_price_lines`, `booking_submissions`, `admin_users`, `notifications`...) xem ở phiên thảo luận 3.0 đến 3.9 và chưa được ghi thành quyết định.
 
 ### Sơ đồ quan hệ (đề xuất, chưa chốt)
@@ -491,7 +492,7 @@ Giai đoạn 2 dựng giao diện trước, chưa có hợp đồng API. Để k
 | Admin có một hay nhiều tài khoản? | Việc 3.6 | Chốt 2026-12-23: nhiều tài khoản, có vai trò |
 | Phòng và cơ sở xóa cứng hay chỉ ẩn? | Việc 3.8 | Chốt 2026-12-23: chỉ ẩn, không xóa cứng |
 | Số điện thoại khách lưu đầy đủ hay băm? | Việc 3.5 | Chốt 2026-12-23: lưu đầy đủ để tra cứu; không ghi vào log |
-| Giới hạn số lần gửi đơn (theo IP, theo số điện thoại, khoảng thời gian)? | Việc 3.5 | Đề xuất, chưa chốt: đếm trong bảng `booking_submissions` của Postgres; theo IP băm tối đa 10 lần mỗi giờ; theo số điện thoại tối đa 3 đơn đang chờ và 5 lần mỗi 24 giờ |
+| Giới hạn số lần gửi đơn (theo IP, theo số điện thoại, khoảng thời gian)? | Việc 3.5 | Chốt 2026-12-23: đếm trong bảng `booking_submissions` của Postgres; theo IP băm (HMAC với `IP_HASH_SECRET`) tối đa 10 lần mỗi giờ; theo số điện thoại tối đa 3 đơn đang chờ và 5 lần mỗi 24 giờ. Chỉ các yêu cầu tới bước ghi đơn được tính; yêu cầu bị 409 hoặc 400 bị hoàn tác nên không được đếm |
 | Deploy ở đâu, ngân sách hằng tháng? | Giai đoạn 4 | Chưa có |
 
 ## 12. Rủi ro

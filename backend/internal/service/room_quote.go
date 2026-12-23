@@ -6,59 +6,79 @@ import (
 	"time"
 
 	"happy-home/backend/internal/models"
+	"happy-home/backend/internal/repository"
 )
+
+// stayQuote là giá của một đơn cùng khoảng thời gian nó chiếm lịch, [StartAt, EndAt).
+type stayQuote struct {
+	RoomID  int64
+	StartAt time.Time
+	EndAt   time.Time
+	Quote   models.Quote
+}
 
 // GetRoomQuote báo giá một đơn theo đêm hoặc theo giờ. Khoảng khách chọn đã kín thì trả models.ErrConflict.
 // Giá chỉ tính ở đây; phụ thu khách chưa tính vì báo giá không nhận số khách (việc 3.5 tính khi đặt).
 func (s *roomService) GetRoomQuote(ctx context.Context, slug string, req models.QuoteRequest) (models.Quote, error) {
-	settings, err := s.repository.ListSettings(ctx)
+	stay, err := priceStay(ctx, s.repository, slug, req)
 	if err != nil {
-		return models.Quote{}, fmt.Errorf("get quote settings: %w", err)
+		return models.Quote{}, err
+	}
+
+	return stay.Quote, nil
+}
+
+// priceStay báo giá một đơn cho phòng công khai slug, và kiểm tra khoảng đơn không trùng lịch.
+// Đơn đặt phòng dùng chung hàm này để giá và lịch khớp với báo giá mà khách đã thấy.
+func priceStay(ctx context.Context, rooms repository.RoomRepository, slug string, req models.QuoteRequest) (stayQuote, error) {
+	settings, err := rooms.ListSettings(ctx)
+	if err != nil {
+		return stayQuote{}, fmt.Errorf("get quote settings: %w", err)
 	}
 
 	hourly, err := hourlyRule(settings)
 	if err != nil {
-		return models.Quote{}, err
+		return stayQuote{}, err
 	}
 
 	checkInHour, err := settingInt(settings, "check_in_hour")
 	if err != nil {
-		return models.Quote{}, err
+		return stayQuote{}, err
 	}
 
 	checkOutHour, err := settingInt(settings, "check_out_hour")
 	if err != nil {
-		return models.Quote{}, err
+		return stayQuote{}, err
 	}
 
-	roomID, err := s.repository.FindPublicRoomID(ctx, slug)
+	roomID, err := rooms.FindPublicRoomID(ctx, slug)
 	if err != nil {
-		return models.Quote{}, fmt.Errorf("find room: %w", err)
+		return stayQuote{}, fmt.Errorf("find room: %w", err)
 	}
 
-	rules, err := s.repository.ListPriceRules(ctx, roomID)
+	rules, err := rooms.ListPriceRules(ctx, roomID)
 	if err != nil {
-		return models.Quote{}, fmt.Errorf("list price rules: %w", err)
+		return stayQuote{}, fmt.Errorf("list price rules: %w", err)
 	}
 
 	switch req.Kind {
-	case quoteNight:
-		return s.quoteNight(ctx, roomID, rules, req, checkInHour, checkOutHour)
-	case quoteHour:
-		return s.quoteHour(ctx, roomID, rules, req, hourly)
+	case models.StayNight:
+		return priceNightStay(ctx, rooms, roomID, rules, req, checkInHour, checkOutHour)
+	case models.StayHour:
+		return priceHourStay(ctx, rooms, roomID, rules, req, hourly)
 	default:
-		return models.Quote{}, fmt.Errorf("loại đơn %q không hợp lệ: %w", req.Kind, models.ErrInvalidInput)
+		return stayQuote{}, fmt.Errorf("loại đơn %q không hợp lệ: %w", req.Kind, models.ErrInvalidInput)
 	}
 }
 
-// quoteNight báo giá đơn theo đêm. Đơn chiếm từ giờ nhận phòng đến giờ trả phòng, nên đơn đêm đè lên
+// priceNightStay báo giá đơn theo đêm. Đơn chiếm từ giờ nhận phòng đến giờ trả phòng, nên đơn đêm đè lên
 // giờ đơn giờ của cùng ngày sẽ bị coi là kín.
-func (s *roomService) quoteNight(
-	ctx context.Context, roomID int64, rules []models.PriceRule, req models.QuoteRequest,
-	checkInHour, checkOutHour int,
-) (models.Quote, error) {
+func priceNightStay(
+	ctx context.Context, rooms repository.RoomRepository, roomID int64, rules []models.PriceRule,
+	req models.QuoteRequest, checkInHour, checkOutHour int,
+) (stayQuote, error) {
 	if err := validateWindow(req.CheckIn, req.CheckOut); err != nil {
-		return models.Quote{}, err
+		return stayQuote{}, err
 	}
 
 	checkIn := dayOf(req.CheckIn)
@@ -67,25 +87,31 @@ func (s *roomService) quoteNight(
 	start := localHour(checkIn, checkInHour)
 	end := localHour(checkOut, checkOutHour)
 
-	if err := s.ensureFree(ctx, roomID, start, end); err != nil {
-		return models.Quote{}, err
+	if err := ensureFree(ctx, rooms, roomID, start, end); err != nil {
+		return stayQuote{}, err
 	}
 
 	lines, total, err := priceNights(rules, checkIn, checkOut)
 	if err != nil {
-		return models.Quote{}, fmt.Errorf("price nights: %w", err)
+		return stayQuote{}, fmt.Errorf("price nights: %w", err)
 	}
 
-	return models.Quote{Kind: quoteNight, CheckIn: checkIn, CheckOut: checkOut, Lines: lines, Total: total}, nil
+	return stayQuote{
+		RoomID:  roomID,
+		StartAt: start,
+		EndAt:   end,
+		Quote:   models.Quote{Kind: models.StayNight, CheckIn: checkIn, CheckOut: checkOut, Lines: lines, Total: total},
+	}, nil
 }
 
-// quoteHour báo giá đơn theo giờ trong một ngày, trong giờ mở cửa, không ít hơn số giờ tối thiểu.
-func (s *roomService) quoteHour(
-	ctx context.Context, roomID int64, rules []models.PriceRule, req models.QuoteRequest, hourly models.HourlyRule,
-) (models.Quote, error) {
+// priceHourStay báo giá đơn theo giờ trong một ngày, trong giờ mở cửa, không ít hơn số giờ tối thiểu.
+func priceHourStay(
+	ctx context.Context, rooms repository.RoomRepository, roomID int64, rules []models.PriceRule,
+	req models.QuoteRequest, hourly models.HourlyRule,
+) (stayQuote, error) {
 	if req.Date.IsZero() || req.Hours < hourly.MinHours ||
 		req.StartHour < hourly.OpenHour || req.StartHour+req.Hours > hourly.CloseHour {
-		return models.Quote{}, fmt.Errorf("khung giờ thuê không hợp lệ: %w", models.ErrInvalidInput)
+		return stayQuote{}, fmt.Errorf("khung giờ thuê không hợp lệ: %w", models.ErrInvalidInput)
 	}
 
 	day := dayOf(req.Date)
@@ -93,21 +119,26 @@ func (s *roomService) quoteHour(
 	start := localHour(day, req.StartHour)
 	end := start.Add(time.Duration(req.Hours) * time.Hour)
 
-	if err := s.ensureFree(ctx, roomID, start, end); err != nil {
-		return models.Quote{}, err
+	if err := ensureFree(ctx, rooms, roomID, start, end); err != nil {
+		return stayQuote{}, err
 	}
 
 	total, err := priceHours(rules, day, req.Hours)
 	if err != nil {
-		return models.Quote{}, fmt.Errorf("price hours: %w", err)
+		return stayQuote{}, fmt.Errorf("price hours: %w", err)
 	}
 
-	return models.Quote{Kind: quoteHour, Date: day, StartHour: req.StartHour, Hours: req.Hours, Total: total}, nil
+	return stayQuote{
+		RoomID:  roomID,
+		StartAt: start,
+		EndAt:   end,
+		Quote:   models.Quote{Kind: models.StayHour, Date: day, StartHour: req.StartHour, Hours: req.Hours, Total: total},
+	}, nil
 }
 
 // ensureFree trả models.ErrConflict nếu có khoảng chiếm lịch nào giao với [start, end).
-func (s *roomService) ensureFree(ctx context.Context, roomID int64, start, end time.Time) error {
-	occupancies, err := s.repository.ListActiveOccupancies(ctx, roomID, start, end)
+func ensureFree(ctx context.Context, rooms repository.RoomRepository, roomID int64, start, end time.Time) error {
+	occupancies, err := rooms.ListActiveOccupancies(ctx, roomID, start, end)
 	if err != nil {
 		return fmt.Errorf("check occupancies: %w", err)
 	}

@@ -9,6 +9,7 @@ import (
 	"encoding/json"
 	"fmt"
 	"net/http"
+	"time"
 
 	"github.com/gin-gonic/gin"
 	"github.com/gin-gonic/gin/binding"
@@ -18,13 +19,43 @@ import (
 
 // Defines values for BookingCreatedStatus.
 const (
-	Pending BookingCreatedStatus = "pending"
+	BookingCreatedStatusPending BookingCreatedStatus = "pending"
 )
 
 // Valid indicates whether the value is a known member of the BookingCreatedStatus enum.
 func (e BookingCreatedStatus) Valid() bool {
 	switch e {
-	case Pending:
+	case BookingCreatedStatusPending:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for BookingDetailStatus.
+const (
+	BookingDetailStatusCancelled BookingDetailStatus = "cancelled"
+	BookingDetailStatusCompleted BookingDetailStatus = "completed"
+	BookingDetailStatusConfirmed BookingDetailStatus = "confirmed"
+	BookingDetailStatusExpired   BookingDetailStatus = "expired"
+	BookingDetailStatusPending   BookingDetailStatus = "pending"
+	BookingDetailStatusRejected  BookingDetailStatus = "rejected"
+)
+
+// Valid indicates whether the value is a known member of the BookingDetailStatus enum.
+func (e BookingDetailStatus) Valid() bool {
+	switch e {
+	case BookingDetailStatusCancelled:
+		return true
+	case BookingDetailStatusCompleted:
+		return true
+	case BookingDetailStatusConfirmed:
+		return true
+	case BookingDetailStatusExpired:
+		return true
+	case BookingDetailStatusPending:
+		return true
+	case BookingDetailStatusRejected:
 		return true
 	default:
 		return false
@@ -376,6 +407,29 @@ type BookingCreated struct {
 // BookingCreatedStatus Đơn mới luôn chờ admin duyệt.
 type BookingCreatedStatus string
 
+// BookingDetail defines model for BookingDetail.
+type BookingDetail struct {
+	Code   string `json:"code"`
+	Guests int    `json:"guests"`
+
+	// HoldExpiresAt Hạn giữ chỗ, chỉ có khi đơn đang chờ duyệt.
+	HoldExpiresAt *time.Time          `json:"holdExpiresAt"`
+	RoomName      string              `json:"roomName"`
+	Status        BookingDetailStatus `json:"status"`
+	Stay          BookingDetail_Stay  `json:"stay"`
+
+	// TotalPrice Số tiền bằng đồng VND, số nguyên.
+	TotalPrice Money `json:"totalPrice"`
+}
+
+// BookingDetailStatus defines model for BookingDetail.Status.
+type BookingDetailStatus string
+
+// BookingDetail_Stay defines model for BookingDetail.Stay.
+type BookingDetail_Stay struct {
+	union json.RawMessage
+}
+
 // BookingGuest defines model for BookingGuest.
 type BookingGuest struct {
 	Email openapi_types.Email `json:"email"`
@@ -398,6 +452,12 @@ type BookingHourStay struct {
 
 // BookingHourStayKind defines model for BookingHourStay.Kind.
 type BookingHourStayKind string
+
+// BookingLookup defines model for BookingLookup.
+type BookingLookup struct {
+	Code  string `json:"code"`
+	Phone string `json:"phone"`
+}
 
 // BookingNightStay defines model for BookingNightStay.
 type BookingNightStay struct {
@@ -808,6 +868,9 @@ type NotImplemented = Problem
 // ServiceUnavailable Định dạng lỗi theo RFC 9457
 type ServiceUnavailable = Problem
 
+// TooManyRequests Định dạng lỗi theo RFC 9457
+type TooManyRequests = Problem
+
 // ListRoomsParams defines parameters for ListRooms.
 type ListRoomsParams struct {
 	// CoSo Slug cơ sở; bỏ trống là mọi cơ sở.
@@ -891,6 +954,71 @@ type GetRoomQuoteParamsKieu string
 
 // CreateBookingJSONRequestBody defines body for CreateBooking for application/json ContentType.
 type CreateBookingJSONRequestBody = BookingRequest
+
+// LookupBookingJSONRequestBody defines body for LookupBooking for application/json ContentType.
+type LookupBookingJSONRequestBody = BookingLookup
+
+// AsBookingNightStay returns the union data inside the BookingDetail_Stay as a BookingNightStay
+func (t BookingDetail_Stay) AsBookingNightStay() (BookingNightStay, error) {
+	var body BookingNightStay
+	err := runtime.JSONUnmarshal(t.union, &body)
+	return body, err
+}
+
+// FromBookingNightStay overwrites any union data inside the BookingDetail_Stay as the provided BookingNightStay
+func (t *BookingDetail_Stay) FromBookingNightStay(v BookingNightStay) error {
+	b, err := runtime.JSONMarshal(v)
+	t.union = b
+	return err
+}
+
+// MergeBookingNightStay performs a merge with any union data inside the BookingDetail_Stay, using the provided BookingNightStay
+func (t *BookingDetail_Stay) MergeBookingNightStay(v BookingNightStay) error {
+	b, err := runtime.JSONMarshal(v)
+	if err != nil {
+		return err
+	}
+
+	merged, err := runtime.JSONMerge(t.union, b)
+	t.union = merged
+	return err
+}
+
+// AsBookingHourStay returns the union data inside the BookingDetail_Stay as a BookingHourStay
+func (t BookingDetail_Stay) AsBookingHourStay() (BookingHourStay, error) {
+	var body BookingHourStay
+	err := runtime.JSONUnmarshal(t.union, &body)
+	return body, err
+}
+
+// FromBookingHourStay overwrites any union data inside the BookingDetail_Stay as the provided BookingHourStay
+func (t *BookingDetail_Stay) FromBookingHourStay(v BookingHourStay) error {
+	b, err := runtime.JSONMarshal(v)
+	t.union = b
+	return err
+}
+
+// MergeBookingHourStay performs a merge with any union data inside the BookingDetail_Stay, using the provided BookingHourStay
+func (t *BookingDetail_Stay) MergeBookingHourStay(v BookingHourStay) error {
+	b, err := runtime.JSONMarshal(v)
+	if err != nil {
+		return err
+	}
+
+	merged, err := runtime.JSONMerge(t.union, b)
+	t.union = merged
+	return err
+}
+
+func (t BookingDetail_Stay) MarshalJSON() ([]byte, error) {
+	b, err := t.union.MarshalJSON()
+	return b, err
+}
+
+func (t *BookingDetail_Stay) UnmarshalJSON(b []byte) error {
+	err := t.union.UnmarshalJSON(b)
+	return err
+}
 
 // AsBookingNightStay returns the union data inside the BookingRequest_Stay as a BookingNightStay
 func (t BookingRequest_Stay) AsBookingNightStay() (BookingNightStay, error) {
@@ -1252,6 +1380,9 @@ type ServerInterface interface {
 	// CreateBooking Gửi yêu cầu đặt phòng, chờ admin duyệt
 	// (POST /api/v1/bookings)
 	CreateBooking(c *gin.Context)
+	// LookupBooking Tra cứu đơn bằng mã đơn và số điện thoại
+	// (POST /api/v1/bookings/lookup)
+	LookupBooking(c *gin.Context)
 	// ListBranches Các cơ sở, theo thứ tự hiển thị
 	// (GET /api/v1/branches)
 	ListBranches(c *gin.Context)
@@ -1311,6 +1442,19 @@ func (siw *ServerInterfaceWrapper) CreateBooking(c *gin.Context) {
 	}
 
 	siw.Handler.CreateBooking(c)
+}
+
+// LookupBooking operation middleware
+func (siw *ServerInterfaceWrapper) LookupBooking(c *gin.Context) {
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		middleware(c)
+		if c.IsAborted() {
+			return
+		}
+	}
+
+	siw.Handler.LookupBooking(c)
 }
 
 // ListBranches operation middleware
@@ -1662,6 +1806,7 @@ func RegisterHandlersWithOptions(router gin.IRouter, si ServerInterface, options
 	router.GET(options.BaseURL+"/api/v1/rooms/:slug/availability", wrapper.GetRoomAvailability)
 	router.GET(options.BaseURL+"/api/v1/rooms/:slug/quote", wrapper.GetRoomQuote)
 	router.POST(options.BaseURL+"/api/v1/bookings", wrapper.CreateBooking)
+	router.POST(options.BaseURL+"/api/v1/bookings/lookup", wrapper.LookupBooking)
 }
 
 type BadRequestApplicationProblemPlusJSONResponse Problem
@@ -1675,6 +1820,8 @@ type NotFoundApplicationProblemPlusJSONResponse Problem
 type NotImplementedApplicationProblemPlusJSONResponse Problem
 
 type ServiceUnavailableApplicationProblemPlusJSONResponse Problem
+
+type TooManyRequestsApplicationProblemPlusJSONResponse Problem
 
 type ListAmenitiesRequestObject struct {
 }
@@ -1783,18 +1930,88 @@ func (response CreateBooking409ApplicationProblemPlusJSONResponse) VisitCreateBo
 	return err
 }
 
-type CreateBooking501ApplicationProblemPlusJSONResponse struct {
-	NotImplementedApplicationProblemPlusJSONResponse
+type CreateBooking429ApplicationProblemPlusJSONResponse struct {
+	TooManyRequestsApplicationProblemPlusJSONResponse
 }
 
-func (response CreateBooking501ApplicationProblemPlusJSONResponse) VisitCreateBookingResponse(w http.ResponseWriter) error {
+func (response CreateBooking429ApplicationProblemPlusJSONResponse) VisitCreateBookingResponse(w http.ResponseWriter) error {
 
 	var buf bytes.Buffer
-	if err := runtime.JSONMarshalWrite(&buf, response.NotImplementedApplicationProblemPlusJSONResponse); err != nil {
+	if err := runtime.JSONMarshalWrite(&buf, response.TooManyRequestsApplicationProblemPlusJSONResponse); err != nil {
 		return err
 	}
 	w.Header().Set("Content-Type", "application/problem+json")
-	w.WriteHeader(501)
+	w.WriteHeader(429)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type LookupBookingRequestObject struct {
+	Body *LookupBookingJSONRequestBody
+}
+
+type LookupBookingResponseObject interface {
+	VisitLookupBookingResponse(w http.ResponseWriter) error
+}
+
+type LookupBooking200JSONResponse BookingDetail
+
+func (response LookupBooking200JSONResponse) VisitLookupBookingResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type LookupBooking400ApplicationProblemPlusJSONResponse struct {
+	BadRequestApplicationProblemPlusJSONResponse
+}
+
+func (response LookupBooking400ApplicationProblemPlusJSONResponse) VisitLookupBookingResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.BadRequestApplicationProblemPlusJSONResponse); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(400)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type LookupBooking404ApplicationProblemPlusJSONResponse struct {
+	NotFoundApplicationProblemPlusJSONResponse
+}
+
+func (response LookupBooking404ApplicationProblemPlusJSONResponse) VisitLookupBookingResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.NotFoundApplicationProblemPlusJSONResponse); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(404)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type LookupBooking429ApplicationProblemPlusJSONResponse struct {
+	TooManyRequestsApplicationProblemPlusJSONResponse
+}
+
+func (response LookupBooking429ApplicationProblemPlusJSONResponse) VisitLookupBookingResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.TooManyRequestsApplicationProblemPlusJSONResponse); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(429)
 	_, err := buf.WriteTo(w)
 	return err
 }
@@ -2213,6 +2430,9 @@ type StrictServerInterface interface {
 	// CreateBooking Gửi yêu cầu đặt phòng, chờ admin duyệt
 	// (POST /api/v1/bookings)
 	CreateBooking(ctx context.Context, request CreateBookingRequestObject) (CreateBookingResponseObject, error)
+	// LookupBooking Tra cứu đơn bằng mã đơn và số điện thoại
+	// (POST /api/v1/bookings/lookup)
+	LookupBooking(ctx context.Context, request LookupBookingRequestObject) (LookupBookingResponseObject, error)
 	// ListBranches Các cơ sở, theo thứ tự hiển thị
 	// (GET /api/v1/branches)
 	ListBranches(ctx context.Context, request ListBranchesRequestObject) (ListBranchesResponseObject, error)
@@ -2358,6 +2578,48 @@ func (sh *strictHandler) CreateBooking(ctx *gin.Context) {
 		sh.options.HandlerErrorFunc(ctx, err)
 	} else if validResponse, ok := response.(CreateBookingResponseObject); ok {
 		if err := validResponse.VisitCreateBookingResponse(ctx.Writer); err != nil {
+			sh.options.ResponseErrorHandlerFunc(ctx, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(ctx, fmt.Errorf("unexpected response type: %T", response))
+	}
+}
+
+// LookupBooking operation middleware
+func (sh *strictHandler) LookupBooking(ctx *gin.Context) {
+	var request LookupBookingRequestObject
+
+	var body LookupBookingJSONRequestBody
+	var err error
+	// A request validator built on kin-openapi's openapi3filter with
+	// KeepValidatedValue leaves the value it validated on the body. Bind
+	// that value, matching member names exactly, so the handler receives
+	// what was validated instead of a second, case-insensitive decode.
+	if vb, ok := ctx.Request.Body.(interface{ ValidatedValue() any }); !ok || runtime.BindJSONValue(vb.ValidatedValue(), &body) != nil {
+		err = ctx.ShouldBindJSON(&body)
+	} else if binding.Validator != nil {
+		// ShouldBindJSON runs the struct validator after decoding; keep that.
+		err = binding.Validator.ValidateStruct(&body)
+	}
+	if err != nil {
+		sh.options.RequestErrorHandlerFunc(ctx, err)
+		return
+	}
+	request.Body = &body
+
+	handler := func(ctx *gin.Context, request any) (any, error) {
+		return sh.ssi.LookupBooking(ctx, request.(LookupBookingRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "LookupBooking")
+	}
+
+	response, err := handler(ctx, request)
+
+	if err != nil {
+		sh.options.HandlerErrorFunc(ctx, err)
+	} else if validResponse, ok := response.(LookupBookingResponseObject); ok {
+		if err := validResponse.VisitLookupBookingResponse(ctx.Writer); err != nil {
 			sh.options.ResponseErrorHandlerFunc(ctx, err)
 		}
 	} else if response != nil {

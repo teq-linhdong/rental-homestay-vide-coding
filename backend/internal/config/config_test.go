@@ -15,12 +15,12 @@ func env(values map[string]string) func(string) string {
 func TestLoadUsesDefaults(t *testing.T) {
 	t.Parallel()
 
-	cfg, err := config.Load(env(map[string]string{"DATABASE_URL": "postgres://db"}))
+	cfg, err := config.Load(env(map[string]string{"DATABASE_URL": "postgres://db", "IP_HASH_SECRET": "secret"}))
 	if err != nil {
 		t.Fatalf("Load() error = %v", err)
 	}
 
-	want := config.Config{HTTPAddr: ":8080", DatabaseURL: "postgres://db", LogLevel: slog.LevelInfo}
+	want := config.Config{HTTPAddr: ":8080", DatabaseURL: "postgres://db", IPHashSecret: "secret", LogLevel: slog.LevelInfo}
 	if cfg != want {
 		t.Errorf("Load() = %+v, want %+v", cfg, want)
 	}
@@ -34,7 +34,7 @@ func TestLoadReportsEveryProblem(t *testing.T) {
 		t.Fatal("Load() error = nil, want error")
 	}
 
-	for _, want := range []string{"DATABASE_URL", "LOG_LEVEL"} {
+	for _, want := range []string{"DATABASE_URL", "IP_HASH_SECRET", "LOG_LEVEL"} {
 		if !strings.Contains(err.Error(), want) {
 			t.Errorf("error %q does not mention %s", err, want)
 		}
