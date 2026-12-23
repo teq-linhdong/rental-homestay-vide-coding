@@ -54,6 +54,6 @@ Chưa lên plan chi tiết, chọn theo nhu cầu thật: thanh toán và đặt
 |---|---|
 | Giao diện làm xong phải sửa vì nghiệp vụ đổi | 2.0 chốt trước, 2.2 duyệt bố cục trước khi viết |
 | Trùng lịch | 3.3 chặn ở database, test yêu cầu cùng lúc |
-| Trùng đơn với Airbnb, Booking | 3.10, hoặc khóa ngày bằng tay ở 3.7 |
+| Trùng đơn với Airbnb, Booking | Khóa ngày bằng tay ở 3.7 (không có đồng bộ tự động) |
 | Mất đơn do không ai biết có đơn mới | 3.9 làm trước khi mở cho khách |
 | Mất dữ liệu | 4.2 khôi phục thử |
