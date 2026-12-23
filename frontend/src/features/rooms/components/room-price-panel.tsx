@@ -33,6 +33,7 @@ export function RoomPricePanel() {
     hourly,
     bookingHref,
     unavailable,
+    quote,
   } = useRoomBooking();
   const guestOptions = Array.from({ length: maxGuests }, (_, index) => index + 1);
 
@@ -95,6 +96,21 @@ export function RoomPricePanel() {
           </SelectContent>
         </Select>
       </Field>
+      {quote.status === "loading" && (
+        <p role="status" className="text-sm text-muted-foreground">
+          Đang tính giá…
+        </p>
+      )}
+      {quote.status === "booked" && (
+        <p role="alert" className="text-sm text-destructive">
+          Khoảng bạn chọn vừa có khách. Hãy chọn ngày khác.
+        </p>
+      )}
+      {quote.status === "error" && (
+        <p role="alert" className="text-sm text-destructive">
+          Chưa tính được giá. Hãy thử chọn lại ngày.
+        </p>
+      )}
       {total !== null && quantityLabel !== null && (
         <p role="status" className="flex items-baseline justify-between gap-3 border-t pt-4">
           <span className="font-semibold">Tổng {quantityLabel}</span>

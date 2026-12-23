@@ -4,6 +4,7 @@ import Link from "next/link";
 import { Badge } from "@/components/ui/badge";
 import { ImagePlaceholder } from "@/components/ui/image-placeholder";
 import { paths } from "@/config/paths";
+import { getRoomAvailability } from "@/features/rooms/api/get-room-availability";
 import { getOtherRooms } from "@/features/rooms/api/get-rooms";
 import { RoomAvailability } from "@/features/rooms/components/room-availability";
 import { RoomBookingProvider } from "@/features/rooms/components/room-booking-provider";
@@ -18,9 +19,14 @@ import {
   toRoomListQuery,
   type RoomSearch,
 } from "@/features/rooms/utils/room-search";
+import { ISO_DATE_FORMAT } from "@/lib/dayjs";
 import { isRangeFree } from "@/utils/availability";
+import { parseIsoDate, todayInVietnam } from "@/utils/date";
 import { formatHour, formatVnd } from "@/utils/format";
 import { isSlotAllowed } from "@/utils/hourly";
+
+/** Lịch hiển thị trên trang chi tiết tính từ hôm nay, số ngày này. */
+const CALENDAR_DAYS = 60;
 
 function Section({
   id,
@@ -45,17 +51,25 @@ function Section({
 /**
  * Chi tiết phòng. Ngày và số khách trên URL được dùng làm giá trị ban đầu của lịch;
  * khoảng ngày chứa đêm đã kín bị bỏ để khách không bắt đầu từ lựa chọn không hợp lệ.
+ * Lịch lấy từ API cho `CALENDAR_DAYS` ngày đầu; giá lấy ở phía khách khi chọn ngày.
  */
 export async function RoomDetail({ room, search }: { room: RoomDetailData; search: RoomSearch }) {
-  const otherRooms = await getOtherRooms(room.slug);
-  const booked = new Set(room.bookedNights);
+  const today = todayInVietnam();
+  const calendarEnd =
+    parseIsoDate(today)?.add(CALENDAR_DAYS, "day").format(ISO_DATE_FORMAT) ?? today;
+  const [otherRooms, availability] = await Promise.all([
+    getOtherRooms(room.slug),
+    getRoomAvailability(room.slug, today, calendarEnd),
+  ]);
+  const booked = new Set(availability.bookedNights);
   const hasValidDates =
     search.kind !== "hour" &&
     search.checkIn !== undefined &&
     search.checkOut !== undefined &&
     isRangeFree(search.checkIn, search.checkOut, booked);
   const hasValidSlot =
-    search.hourly !== undefined && isSlotAllowed(search.hourly, room.hourly, room.bookedHours);
+    search.hourly !== undefined &&
+    isSlotAllowed(search.hourly, room.hourly, availability.bookedHours);
   const isStayBooked =
     (search.kind !== "hour" &&
       search.checkIn !== undefined &&
@@ -78,11 +92,11 @@ export async function RoomDetail({ room, search }: { room: RoomDetailData; searc
       nightlyPriceFrom={room.nightlyPriceFrom}
       hourlyPriceFrom={room.hourlyPriceFrom}
       hourly={room.hourly}
-      bookedHours={room.bookedHours}
+      bookedHours={availability.bookedHours}
       defaultKind={search.kind ?? "night"}
       defaultSlot={hasValidSlot ? search.hourly : undefined}
       maxGuests={room.maxGuests}
-      bookedNights={room.bookedNights}
+      bookedNights={availability.bookedNights}
       unavailable={unavailable}
       defaultRange={
         hasValidDates
