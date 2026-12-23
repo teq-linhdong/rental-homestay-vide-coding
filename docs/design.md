@@ -120,7 +120,8 @@ Phiên bản được tra ngày 2026-12-17 và đã ghim trong repo.
 | **pnpm** | **11, chưa dùng 12** | pnpm 10 cài sẵn trên máy không tự chuyển lên 12 được, nhưng chuyển lên 11 được |
 | Web | Next.js 16, React 19, Tailwind 4, shadcn/ui (CLI 4.24), radix-ui 1.9, lucide-react, react-day-picker 10, vaul 1.1, tw-animate-css | App Router; UI dựng bằng Tailwind và component shadcn/ui, xem mục 11. Các thư viện sau shadcn/ui là thứ mà component của nó cần: Radix, icon, lịch (Calendar), bảng trượt (Drawer), hiệu ứng mở và đóng |
 | Ngày tháng | dayjs 1.11 với plugin `customParseFormat`, `utc`, `timezone` | Chủ dự án chọn ngày 2026-12-18. Nhỏ, API dễ đọc; đọc `YYYY-MM-DD` kiểu chặt và đổi sang giờ `Asia/Ho_Chi_Minh` |
-| Dữ liệu ở client | TanStack Query 5, Zod 4 | Cache dữ liệu API; kiểm tra env và form |
+| Dữ liệu ở client | TanStack Query 5, Zod 4 | Cache dữ liệu API; kiểm tra env và form. Chỉ bọc các hàm trong `features/*/api/` cho phần tương tác ở client (đổi ngày, lọc, phân trang); trang cần SEO vẫn lấy ở server |
+| Gọi API | openapi-fetch 0.17 | Kiểu sinh từ `openapi.yaml`, lỗi sai đường dẫn hay tham số báo lúc compile. Không dùng axios (chốt 2026-12-23, giữ nguyên khi có yêu cầu đổi HTTP client) |
 | **TypeScript** | **5.9, chưa dùng 7.0** | `openapi-typescript` cần `5.x`, `typescript-eslint` cần `<6.1` |
 | **ESLint** | **9, chưa dùng 10** | `import`, `react` và `jsx-a11y` chưa khai báo hỗ trợ bản 10 |
 | HTTP | Gin 1.12 | Theo lựa chọn của chủ dự án (2026-12-17, thay cho chi); phổ biến, nhiều tài liệu |

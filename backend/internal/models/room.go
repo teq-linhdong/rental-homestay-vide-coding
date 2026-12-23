@@ -1,0 +1,130 @@
+package models
+
+// Coordinates là toạ độ để ghim cơ sở lên bản đồ.
+type Coordinates struct {
+	Lat float64
+	Lng float64
+}
+
+// Branch là cơ sở: một địa chỉ có nhiều phòng.
+type Branch struct {
+	Slug     string
+	Name     string
+	District string
+	Address  string
+	MapURL   *string
+	Location *Coordinates
+}
+
+// Amenity là một tiện nghi. Highlight đánh dấu tiện nghi nổi bật hiện trên thẻ phòng.
+type Amenity struct {
+	Slug      string
+	Label     string
+	Highlight bool
+}
+
+// RoomBranch là phần thông tin cơ sở đi kèm mỗi phòng.
+type RoomBranch struct {
+	Slug     string
+	Name     string
+	District string
+}
+
+// Image là một ảnh của phòng.
+type Image struct {
+	URL string
+	Alt string
+}
+
+// PriceTier là một dòng giá hiển thị trên trang chi tiết.
+type PriceTier struct {
+	Label string
+	Price int64
+}
+
+// RoomSummary là thông tin phòng đủ để hiển thị trên thẻ và danh sách.
+type RoomSummary struct {
+	Slug             string
+	Code             string
+	Branch           RoomBranch
+	Name             string
+	MaxGuests        int
+	AreaM2           *int
+	Amenities        []Amenity
+	NightlyPriceFrom int64
+	HourlyPriceFrom  int64
+	CoverImage       *Image
+}
+
+// RoomFilter là bộ lọc danh sách phòng. Giá đã đổi sang khoảng số ở tầng service;
+// PriceMax là giới hạn trên không gồm, nil nghĩa là không giới hạn.
+type RoomFilter struct {
+	BranchSlug   string
+	MinGuests    int
+	AmenitySlugs []string
+	PriceMin     *int64
+	PriceMax     *int64
+	Sort         string
+}
+
+// RoomPage là một trang danh sách phòng.
+type RoomPage struct {
+	Items    []RoomSummary
+	Page     int
+	PageSize int
+	Total    int
+}
+
+// RoomDetail là trang chi tiết phòng, chưa gồm lịch đã kín (việc 3.3).
+type RoomDetail struct {
+	Slug                string
+	Code                string
+	Branch              RoomDetailBranch
+	Name                string
+	MaxGuests           int
+	AreaM2              *int
+	Amenities           []Amenity
+	NightlyPriceFrom    int64
+	HourlyPriceFrom     int64
+	CoverImage          *Image
+	Floor               int
+	Description         string
+	Images              []Image
+	Features            []string
+	CheckInTime         string
+	CheckOutTime        string
+	PriceTiers          []PriceTier
+	Rules               []string
+	CancellationSummary string
+	Hourly              HourlyRule
+}
+
+// RoomDetailBranch là cơ sở trên trang chi tiết phòng.
+type RoomDetailBranch struct {
+	Slug     string
+	Name     string
+	District string
+	Address  string
+	MapURL   *string
+	Location *Coordinates
+}
+
+// HourlyRule là khung giờ và giá thuê theo giờ của một phòng.
+type HourlyRule struct {
+	OpenHour       int
+	CloseHour      int
+	MinHours       int
+	FirstHourPrice int64
+	NextHourPrice  int64
+}
+
+// RoomQuery là tham số lọc và phân trang của danh sách phòng, đúng như khách gửi lên.
+// Giá và sắp xếp còn ở dạng chữ; tầng service đổi và kiểm tra.
+type RoomQuery struct {
+	BranchSlug   string
+	MinGuests    int
+	AmenitySlugs []string
+	PriceRange   string
+	Sort         string
+	Page         int
+}

@@ -1,11 +1,18 @@
 import "server-only";
 
-import { mockRooms } from "@/features/rooms/mocks/rooms";
 import type { RoomSummary } from "@/features/rooms/types/room";
+import { apiClient } from "@/lib/api-client";
 
-const FEATURED_LIMIT = 3;
-
-/** Phòng hiện ở trang chủ. Giai đoạn 2 trả dữ liệu mock; việc 3.2 đổi sang gọi API. */
+/**
+ * Phòng hiện ở trang chủ, lấy từ API. `no-store` để trang luôn lấy dữ liệu mới và không bị
+ * prerender lúc build. Lỗi được ném ra để error.tsx gần nhất hiển thị.
+ */
 export async function getFeaturedRooms(): Promise<RoomSummary[]> {
-  return Promise.resolve(mockRooms.slice(0, FEATURED_LIMIT));
+  const { data, error } = await apiClient.GET("/api/v1/featured-rooms", { cache: "no-store" });
+
+  if (error || !data) {
+    throw new Error("Không lấy được danh sách phòng nổi bật");
+  }
+
+  return data;
 }

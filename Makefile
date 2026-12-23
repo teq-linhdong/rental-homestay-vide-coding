@@ -90,6 +90,10 @@ db-up: ## Chạy riêng Postgres
 db-migrate: db-up ## Áp dụng migration
 	cd backend && go run ./cmd/migrate
 
+.PHONY: db-seed
+db-seed: db-migrate ## Nạp dữ liệu mẫu cho máy phát triển (chạy lại được)
+	docker compose exec -T postgres psql -v ON_ERROR_STOP=1 -U $${POSTGRES_USER:-happyhome} -d $${POSTGRES_DB:-happyhome} < backend/seed/dev.sql
+
 .PHONY: dev-mock
 dev-mock: ## Chạy web với API giả, không cần backend
 	docker compose --profile mock up --detach --wait mock-api
