@@ -11,6 +11,18 @@ import (
 	"github.com/jackc/pgx/v5/pgtype"
 )
 
+const countAdminBookings = `-- name: CountAdminBookings :one
+SELECT count(*)::bigint FROM bookings
+WHERE $1::text IS NULL OR status = $1::text
+`
+
+func (q *Queries) CountAdminBookings(ctx context.Context, status pgtype.Text) (int64, error) {
+	row := q.db.QueryRow(ctx, countAdminBookings, status)
+	var column_1 int64
+	err := row.Scan(&column_1)
+	return column_1, err
+}
+
 const countPendingBookingsByPhone = `-- name: CountPendingBookingsByPhone :one
 SELECT count(*)::bigint FROM bookings
 WHERE customer_phone = $1 AND status = 'pending'
@@ -76,6 +88,97 @@ WHERE booking_id IN (SELECT id FROM expired)
 func (q *Queries) ExpireOverdueHolds(ctx context.Context, now pgtype.Timestamptz) error {
 	_, err := q.db.Exec(ctx, expireOverdueHolds, now)
 	return err
+}
+
+const findAdminBookingByCode = `-- name: FindAdminBookingByCode :one
+SELECT
+    b.id,
+    b.code,
+    b.room_id,
+    r.name AS room_name,
+    br.name AS branch_name,
+    b.stay_kind,
+    b.booking_date,
+    b.check_in,
+    b.check_out,
+    b.start_hour,
+    b.hours,
+    b.start_at,
+    b.end_at,
+    b.guests,
+    b.customer_name,
+    b.customer_phone,
+    b.customer_email,
+    b.note,
+    b.total_vnd,
+    b.status,
+    b.idempotency_key,
+    b.hold_expires_at,
+    b.created_at,
+    b.updated_at
+FROM bookings b
+JOIN rooms r ON r.id = b.room_id
+JOIN branches br ON br.id = r.branch_id
+WHERE b.code = $1
+`
+
+type FindAdminBookingByCodeRow struct {
+	ID             int64
+	Code           string
+	RoomID         int64
+	RoomName       string
+	BranchName     string
+	StayKind       string
+	BookingDate    pgtype.Date
+	CheckIn        pgtype.Date
+	CheckOut       pgtype.Date
+	StartHour      pgtype.Int2
+	Hours          pgtype.Int2
+	StartAt        pgtype.Timestamptz
+	EndAt          pgtype.Timestamptz
+	Guests         int32
+	CustomerName   string
+	CustomerPhone  string
+	CustomerEmail  string
+	Note           string
+	TotalVnd       int64
+	Status         string
+	IdempotencyKey string
+	HoldExpiresAt  pgtype.Timestamptz
+	CreatedAt      pgtype.Timestamptz
+	UpdatedAt      pgtype.Timestamptz
+}
+
+func (q *Queries) FindAdminBookingByCode(ctx context.Context, code string) (FindAdminBookingByCodeRow, error) {
+	row := q.db.QueryRow(ctx, findAdminBookingByCode, code)
+	var i FindAdminBookingByCodeRow
+	err := row.Scan(
+		&i.ID,
+		&i.Code,
+		&i.RoomID,
+		&i.RoomName,
+		&i.BranchName,
+		&i.StayKind,
+		&i.BookingDate,
+		&i.CheckIn,
+		&i.CheckOut,
+		&i.StartHour,
+		&i.Hours,
+		&i.StartAt,
+		&i.EndAt,
+		&i.Guests,
+		&i.CustomerName,
+		&i.CustomerPhone,
+		&i.CustomerEmail,
+		&i.Note,
+		&i.TotalVnd,
+		&i.Status,
+		&i.IdempotencyKey,
+		&i.HoldExpiresAt,
+		&i.CreatedAt,
+		&i.UpdatedAt,
+	)
+	return i, err
 }
 
 const findBookingByCodeAndPhone = `-- name: FindBookingByCodeAndPhone :one
@@ -245,6 +348,61 @@ func (q *Queries) FindBookingByIdempotencyKey(ctx context.Context, idempotencyKe
 	return i, err
 }
 
+const insertAdminBookingHistory = `-- name: InsertAdminBookingHistory :exec
+INSERT INTO booking_status_history (booking_id, admin_user_id, from_status, to_status, reason, changed_at)
+VALUES ($1, $2, $3, $4, $5::text, $6::timestamptz)
+`
+
+type InsertAdminBookingHistoryParams struct {
+	BookingID   int64
+	AdminUserID pgtype.Int8
+	FromStatus  pgtype.Text
+	ToStatus    string
+	Reason      pgtype.Text
+	ChangedAt   pgtype.Timestamptz
+}
+
+func (q *Queries) InsertAdminBookingHistory(ctx context.Context, arg InsertAdminBookingHistoryParams) error {
+	_, err := q.db.Exec(ctx, insertAdminBookingHistory,
+		arg.BookingID,
+		arg.AdminUserID,
+		arg.FromStatus,
+		arg.ToStatus,
+		arg.Reason,
+		arg.ChangedAt,
+	)
+	return err
+}
+
+const insertAuditEvent = `-- name: InsertAuditEvent :exec
+INSERT INTO audit_events (admin_user_id, entity, entity_id, action, before, after, created_at)
+VALUES (
+    $1, 'booking', $2, $3,
+    $4::jsonb, $5::jsonb, $6::timestamptz
+)
+`
+
+type InsertAuditEventParams struct {
+	AdminUserID int64
+	EntityID    string
+	Action      string
+	Before      []byte
+	After       []byte
+	CreatedAt   pgtype.Timestamptz
+}
+
+func (q *Queries) InsertAuditEvent(ctx context.Context, arg InsertAuditEventParams) error {
+	_, err := q.db.Exec(ctx, insertAuditEvent,
+		arg.AdminUserID,
+		arg.EntityID,
+		arg.Action,
+		arg.Before,
+		arg.After,
+		arg.CreatedAt,
+	)
+	return err
+}
+
 const insertBooking = `-- name: InsertBooking :one
 INSERT INTO bookings (
     code, room_id, stay_kind, booking_date, check_in, check_out, start_hour, hours,
@@ -376,6 +534,120 @@ func (q *Queries) InsertBookingSubmission(ctx context.Context, arg InsertBooking
 	return err
 }
 
+const listAdminBookings = `-- name: ListAdminBookings :many
+SELECT
+    b.code,
+    b.status,
+    r.name AS room_name,
+    b.stay_kind,
+    b.booking_date,
+    b.check_in,
+    b.check_out,
+    b.start_hour,
+    b.hours,
+    b.customer_name,
+    b.created_at
+FROM bookings b
+JOIN rooms r ON r.id = b.room_id
+WHERE $1::text IS NULL OR b.status = $1::text
+ORDER BY b.created_at DESC, b.id DESC
+LIMIT $3::int OFFSET $2::int
+`
+
+type ListAdminBookingsParams struct {
+	Status     pgtype.Text
+	PageOffset int32
+	PageSize   int32
+}
+
+type ListAdminBookingsRow struct {
+	Code         string
+	Status       string
+	RoomName     string
+	StayKind     string
+	BookingDate  pgtype.Date
+	CheckIn      pgtype.Date
+	CheckOut     pgtype.Date
+	StartHour    pgtype.Int2
+	Hours        pgtype.Int2
+	CustomerName string
+	CreatedAt    pgtype.Timestamptz
+}
+
+func (q *Queries) ListAdminBookings(ctx context.Context, arg ListAdminBookingsParams) ([]ListAdminBookingsRow, error) {
+	rows, err := q.db.Query(ctx, listAdminBookings, arg.Status, arg.PageOffset, arg.PageSize)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	var items []ListAdminBookingsRow
+	for rows.Next() {
+		var i ListAdminBookingsRow
+		if err := rows.Scan(
+			&i.Code,
+			&i.Status,
+			&i.RoomName,
+			&i.StayKind,
+			&i.BookingDate,
+			&i.CheckIn,
+			&i.CheckOut,
+			&i.StartHour,
+			&i.Hours,
+			&i.CustomerName,
+			&i.CreatedAt,
+		); err != nil {
+			return nil, err
+		}
+		items = append(items, i)
+	}
+	if err := rows.Err(); err != nil {
+		return nil, err
+	}
+	return items, nil
+}
+
+const listBookingStatusHistory = `-- name: ListBookingStatusHistory :many
+SELECT h.from_status, h.to_status, h.reason, a.email AS admin_email, h.changed_at
+FROM booking_status_history h
+LEFT JOIN admin_users a ON a.id = h.admin_user_id
+WHERE h.booking_id = $1
+ORDER BY h.changed_at, h.id
+`
+
+type ListBookingStatusHistoryRow struct {
+	FromStatus pgtype.Text
+	ToStatus   string
+	Reason     pgtype.Text
+	AdminEmail pgtype.Text
+	ChangedAt  pgtype.Timestamptz
+}
+
+func (q *Queries) ListBookingStatusHistory(ctx context.Context, bookingID int64) ([]ListBookingStatusHistoryRow, error) {
+	rows, err := q.db.Query(ctx, listBookingStatusHistory, bookingID)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	var items []ListBookingStatusHistoryRow
+	for rows.Next() {
+		var i ListBookingStatusHistoryRow
+		if err := rows.Scan(
+			&i.FromStatus,
+			&i.ToStatus,
+			&i.Reason,
+			&i.AdminEmail,
+			&i.ChangedAt,
+		); err != nil {
+			return nil, err
+		}
+		items = append(items, i)
+	}
+	if err := rows.Err(); err != nil {
+		return nil, err
+	}
+	return items, nil
+}
+
 const lockBookingKey = `-- name: LockBookingKey :exec
 SELECT pg_advisory_xact_lock(hashtextextended($1::text, 0))
 `
@@ -384,4 +656,40 @@ SELECT pg_advisory_xact_lock(hashtextextended($1::text, 0))
 func (q *Queries) LockBookingKey(ctx context.Context, key string) error {
 	_, err := q.db.Exec(ctx, lockBookingKey, key)
 	return err
+}
+
+const releaseBookingOccupancy = `-- name: ReleaseBookingOccupancy :exec
+UPDATE room_occupancies SET active = false WHERE booking_id = $1
+`
+
+func (q *Queries) ReleaseBookingOccupancy(ctx context.Context, bookingID pgtype.Int8) error {
+	_, err := q.db.Exec(ctx, releaseBookingOccupancy, bookingID)
+	return err
+}
+
+const updateBookingStatus = `-- name: UpdateBookingStatus :execrows
+UPDATE bookings
+SET status = $1, updated_at = $2::timestamptz
+WHERE id = $3 AND status = $4
+`
+
+type UpdateBookingStatusParams struct {
+	ToStatus   string
+	Now        pgtype.Timestamptz
+	ID         int64
+	FromStatus string
+}
+
+// Chỉ đổi khi trạng thái còn đúng như admin đã thấy; không khớp dòng nào nghĩa là đã có thay đổi khác.
+func (q *Queries) UpdateBookingStatus(ctx context.Context, arg UpdateBookingStatusParams) (int64, error) {
+	result, err := q.db.Exec(ctx, updateBookingStatus,
+		arg.ToStatus,
+		arg.Now,
+		arg.ID,
+		arg.FromStatus,
+	)
+	if err != nil {
+		return 0, err
+	}
+	return result.RowsAffected(), nil
 }

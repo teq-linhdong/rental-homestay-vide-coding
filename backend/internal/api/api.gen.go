@@ -17,6 +17,126 @@ import (
 	openapi_types "github.com/oapi-codegen/runtime/types"
 )
 
+// Defines values for AdminBookingDetailStatus.
+const (
+	AdminBookingDetailStatusCancelled AdminBookingDetailStatus = "cancelled"
+	AdminBookingDetailStatusCompleted AdminBookingDetailStatus = "completed"
+	AdminBookingDetailStatusConfirmed AdminBookingDetailStatus = "confirmed"
+	AdminBookingDetailStatusExpired   AdminBookingDetailStatus = "expired"
+	AdminBookingDetailStatusPending   AdminBookingDetailStatus = "pending"
+	AdminBookingDetailStatusRejected  AdminBookingDetailStatus = "rejected"
+)
+
+// Valid indicates whether the value is a known member of the AdminBookingDetailStatus enum.
+func (e AdminBookingDetailStatus) Valid() bool {
+	switch e {
+	case AdminBookingDetailStatusCancelled:
+		return true
+	case AdminBookingDetailStatusCompleted:
+		return true
+	case AdminBookingDetailStatusConfirmed:
+		return true
+	case AdminBookingDetailStatusExpired:
+		return true
+	case AdminBookingDetailStatusPending:
+		return true
+	case AdminBookingDetailStatusRejected:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for AdminBookingHistoryEntryFromStatus.
+const (
+	AdminBookingHistoryEntryFromStatusCancelled AdminBookingHistoryEntryFromStatus = "cancelled"
+	AdminBookingHistoryEntryFromStatusCompleted AdminBookingHistoryEntryFromStatus = "completed"
+	AdminBookingHistoryEntryFromStatusConfirmed AdminBookingHistoryEntryFromStatus = "confirmed"
+	AdminBookingHistoryEntryFromStatusExpired   AdminBookingHistoryEntryFromStatus = "expired"
+	AdminBookingHistoryEntryFromStatusPending   AdminBookingHistoryEntryFromStatus = "pending"
+	AdminBookingHistoryEntryFromStatusRejected  AdminBookingHistoryEntryFromStatus = "rejected"
+)
+
+// Valid indicates whether the value is a known member of the AdminBookingHistoryEntryFromStatus enum.
+func (e AdminBookingHistoryEntryFromStatus) Valid() bool {
+	switch e {
+	case AdminBookingHistoryEntryFromStatusCancelled:
+		return true
+	case AdminBookingHistoryEntryFromStatusCompleted:
+		return true
+	case AdminBookingHistoryEntryFromStatusConfirmed:
+		return true
+	case AdminBookingHistoryEntryFromStatusExpired:
+		return true
+	case AdminBookingHistoryEntryFromStatusPending:
+		return true
+	case AdminBookingHistoryEntryFromStatusRejected:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for AdminBookingHistoryEntryToStatus.
+const (
+	AdminBookingHistoryEntryToStatusCancelled AdminBookingHistoryEntryToStatus = "cancelled"
+	AdminBookingHistoryEntryToStatusCompleted AdminBookingHistoryEntryToStatus = "completed"
+	AdminBookingHistoryEntryToStatusConfirmed AdminBookingHistoryEntryToStatus = "confirmed"
+	AdminBookingHistoryEntryToStatusExpired   AdminBookingHistoryEntryToStatus = "expired"
+	AdminBookingHistoryEntryToStatusPending   AdminBookingHistoryEntryToStatus = "pending"
+	AdminBookingHistoryEntryToStatusRejected  AdminBookingHistoryEntryToStatus = "rejected"
+)
+
+// Valid indicates whether the value is a known member of the AdminBookingHistoryEntryToStatus enum.
+func (e AdminBookingHistoryEntryToStatus) Valid() bool {
+	switch e {
+	case AdminBookingHistoryEntryToStatusCancelled:
+		return true
+	case AdminBookingHistoryEntryToStatusCompleted:
+		return true
+	case AdminBookingHistoryEntryToStatusConfirmed:
+		return true
+	case AdminBookingHistoryEntryToStatusExpired:
+		return true
+	case AdminBookingHistoryEntryToStatusPending:
+		return true
+	case AdminBookingHistoryEntryToStatusRejected:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for AdminBookingListItemStatus.
+const (
+	AdminBookingListItemStatusCancelled AdminBookingListItemStatus = "cancelled"
+	AdminBookingListItemStatusCompleted AdminBookingListItemStatus = "completed"
+	AdminBookingListItemStatusConfirmed AdminBookingListItemStatus = "confirmed"
+	AdminBookingListItemStatusExpired   AdminBookingListItemStatus = "expired"
+	AdminBookingListItemStatusPending   AdminBookingListItemStatus = "pending"
+	AdminBookingListItemStatusRejected  AdminBookingListItemStatus = "rejected"
+)
+
+// Valid indicates whether the value is a known member of the AdminBookingListItemStatus enum.
+func (e AdminBookingListItemStatus) Valid() bool {
+	switch e {
+	case AdminBookingListItemStatusCancelled:
+		return true
+	case AdminBookingListItemStatusCompleted:
+		return true
+	case AdminBookingListItemStatusConfirmed:
+		return true
+	case AdminBookingListItemStatusExpired:
+		return true
+	case AdminBookingListItemStatusPending:
+		return true
+	case AdminBookingListItemStatusRejected:
+		return true
+	default:
+		return false
+	}
+}
+
 // Defines values for BookingCreatedStatus.
 const (
 	BookingCreatedStatusPending BookingCreatedStatus = "pending"
@@ -257,6 +377,36 @@ func (e QuoteNightKind) Valid() bool {
 	}
 }
 
+// Defines values for AdminBookingStatusQuery.
+const (
+	AdminBookingStatusQueryCancelled AdminBookingStatusQuery = "cancelled"
+	AdminBookingStatusQueryCompleted AdminBookingStatusQuery = "completed"
+	AdminBookingStatusQueryConfirmed AdminBookingStatusQuery = "confirmed"
+	AdminBookingStatusQueryExpired   AdminBookingStatusQuery = "expired"
+	AdminBookingStatusQueryPending   AdminBookingStatusQuery = "pending"
+	AdminBookingStatusQueryRejected  AdminBookingStatusQuery = "rejected"
+)
+
+// Valid indicates whether the value is a known member of the AdminBookingStatusQuery enum.
+func (e AdminBookingStatusQuery) Valid() bool {
+	switch e {
+	case AdminBookingStatusQueryCancelled:
+		return true
+	case AdminBookingStatusQueryCompleted:
+		return true
+	case AdminBookingStatusQueryConfirmed:
+		return true
+	case AdminBookingStatusQueryExpired:
+		return true
+	case AdminBookingStatusQueryPending:
+		return true
+	case AdminBookingStatusQueryRejected:
+		return true
+	default:
+		return false
+	}
+}
+
 // Defines values for KindQuery.
 const (
 	KindQueryGio KindQuery = "gio"
@@ -308,6 +458,36 @@ func (e SortQuery) Valid() bool {
 	case SortQueryGiaTang:
 		return true
 	case SortQueryRongNhat:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for ListAdminBookingsParamsTrangthai.
+const (
+	ListAdminBookingsParamsTrangthaiCancelled ListAdminBookingsParamsTrangthai = "cancelled"
+	ListAdminBookingsParamsTrangthaiCompleted ListAdminBookingsParamsTrangthai = "completed"
+	ListAdminBookingsParamsTrangthaiConfirmed ListAdminBookingsParamsTrangthai = "confirmed"
+	ListAdminBookingsParamsTrangthaiExpired   ListAdminBookingsParamsTrangthai = "expired"
+	ListAdminBookingsParamsTrangthaiPending   ListAdminBookingsParamsTrangthai = "pending"
+	ListAdminBookingsParamsTrangthaiRejected  ListAdminBookingsParamsTrangthai = "rejected"
+)
+
+// Valid indicates whether the value is a known member of the ListAdminBookingsParamsTrangthai enum.
+func (e ListAdminBookingsParamsTrangthai) Valid() bool {
+	switch e {
+	case ListAdminBookingsParamsTrangthaiCancelled:
+		return true
+	case ListAdminBookingsParamsTrangthaiCompleted:
+		return true
+	case ListAdminBookingsParamsTrangthaiConfirmed:
+		return true
+	case ListAdminBookingsParamsTrangthaiExpired:
+		return true
+	case ListAdminBookingsParamsTrangthaiPending:
+		return true
+	case ListAdminBookingsParamsTrangthaiRejected:
 		return true
 	default:
 		return false
@@ -384,6 +564,92 @@ func (e GetRoomQuoteParamsKieu) Valid() bool {
 	default:
 		return false
 	}
+}
+
+// AdminBookingCustomer defines model for AdminBookingCustomer.
+type AdminBookingCustomer struct {
+	// Email Rỗng khi admin tạo đơn qua điện thoại và khách không để lại email.
+	Email string  `json:"email"`
+	Name  string  `json:"name"`
+	Notes *string `json:"notes"`
+	Phone string  `json:"phone"`
+}
+
+// AdminBookingDetail Thông tin đơn đầy đủ dành cho admin, gồm thông tin khách.
+type AdminBookingDetail struct {
+	BranchName string               `json:"branchName"`
+	Code       string               `json:"code"`
+	CreatedAt  time.Time            `json:"createdAt"`
+	Customer   AdminBookingCustomer `json:"customer"`
+	Guests     int                  `json:"guests"`
+
+	// HoldExpiresAt Hạn giữ chỗ, chỉ có khi đơn đang chờ duyệt.
+	HoldExpiresAt *time.Time               `json:"holdExpiresAt"`
+	RoomName      string                   `json:"roomName"`
+	Status        AdminBookingDetailStatus `json:"status"`
+	Stay          AdminBookingDetail_Stay  `json:"stay"`
+
+	// TotalPrice Số tiền bằng đồng VND, số nguyên.
+	TotalPrice Money     `json:"totalPrice"`
+	UpdatedAt  time.Time `json:"updatedAt"`
+}
+
+// AdminBookingDetailStatus defines model for AdminBookingDetail.Status.
+type AdminBookingDetailStatus string
+
+// AdminBookingDetail_Stay defines model for AdminBookingDetail.Stay.
+type AdminBookingDetail_Stay struct {
+	union json.RawMessage
+}
+
+// AdminBookingHistoryEntry defines model for AdminBookingHistoryEntry.
+type AdminBookingHistoryEntry struct {
+	// AdminEmail Rỗng khi hệ thống tự đổi, ví dụ đơn tự hết hạn.
+	AdminEmail *string   `json:"adminEmail"`
+	ChangedAt  time.Time `json:"changedAt"`
+
+	// FromStatus Rỗng với lần tạo đơn đầu tiên.
+	FromStatus *AdminBookingHistoryEntryFromStatus `json:"fromStatus"`
+	Reason     *string                             `json:"reason"`
+	ToStatus   AdminBookingHistoryEntryToStatus    `json:"toStatus"`
+}
+
+// AdminBookingHistoryEntryFromStatus Rỗng với lần tạo đơn đầu tiên.
+type AdminBookingHistoryEntryFromStatus string
+
+// AdminBookingHistoryEntryToStatus defines model for AdminBookingHistoryEntry.ToStatus.
+type AdminBookingHistoryEntryToStatus string
+
+// AdminBookingListItem defines model for AdminBookingListItem.
+type AdminBookingListItem struct {
+	Code         string                     `json:"code"`
+	CreatedAt    time.Time                  `json:"createdAt"`
+	CustomerName string                     `json:"customerName"`
+	RoomName     string                     `json:"roomName"`
+	Status       AdminBookingListItemStatus `json:"status"`
+	Stay         AdminBookingListItem_Stay  `json:"stay"`
+}
+
+// AdminBookingListItemStatus defines model for AdminBookingListItem.Status.
+type AdminBookingListItemStatus string
+
+// AdminBookingListItem_Stay defines model for AdminBookingListItem.Stay.
+type AdminBookingListItem_Stay struct {
+	union json.RawMessage
+}
+
+// AdminBookingListPage defines model for AdminBookingListPage.
+type AdminBookingListPage struct {
+	Items    []AdminBookingListItem `json:"items"`
+	Page     int                    `json:"page"`
+	PageSize int                    `json:"pageSize"`
+	Total    int                    `json:"total"`
+}
+
+// AdminBookingReason defines model for AdminBookingReason.
+type AdminBookingReason struct {
+	// Reason Lý do bắt buộc khi từ chối hoặc hủy, hiện cho admin xem trong lịch sử.
+	Reason string `json:"reason"`
 }
 
 // AdminLogin defines model for AdminLogin.
@@ -816,8 +1082,14 @@ type RoomSummary struct {
 // Slug defines model for Slug.
 type Slug = string
 
+// AdminBookingStatusQuery defines model for AdminBookingStatusQuery.
+type AdminBookingStatusQuery string
+
 // AmenitiesQuery defines model for AmenitiesQuery.
 type AmenitiesQuery = string
+
+// BookingCodePath defines model for BookingCodePath.
+type BookingCodePath = string
 
 // BranchQuery defines model for BranchQuery.
 type BranchQuery = Slug
@@ -870,6 +1142,9 @@ type Conflict = Problem
 // Healthy defines model for Healthy.
 type Healthy = HealthStatus
 
+// InvalidStatusChange Định dạng lỗi theo RFC 9457
+type InvalidStatusChange = Problem
+
 // NotFound Định dạng lỗi theo RFC 9457
 type NotFound = Problem
 
@@ -887,6 +1162,18 @@ type Unauthorized = Problem
 
 // UnsupportedMediaType Định dạng lỗi theo RFC 9457
 type UnsupportedMediaType = Problem
+
+// ListAdminBookingsParams defines parameters for ListAdminBookings.
+type ListAdminBookingsParams struct {
+	// Trangthai Lọc theo trạng thái; bỏ trống là lấy tất cả.
+	Trangthai *ListAdminBookingsParamsTrangthai `form:"trangthai,omitempty" json:"trangthai,omitempty"`
+
+	// Trang Trang thứ mấy, từ 1. Trang vượt quá số trang thật thì API trả trang cuối.
+	Trang *PageQuery `form:"trang,omitempty" json:"trang,omitempty"`
+}
+
+// ListAdminBookingsParamsTrangthai defines parameters for ListAdminBookings.
+type ListAdminBookingsParamsTrangthai string
 
 // ListRoomsParams defines parameters for ListRooms.
 type ListRoomsParams struct {
@@ -969,6 +1256,12 @@ type GetRoomQuoteParams struct {
 // GetRoomQuoteParamsKieu defines parameters for GetRoomQuote.
 type GetRoomQuoteParamsKieu string
 
+// CancelAdminBookingJSONRequestBody defines body for CancelAdminBooking for application/json ContentType.
+type CancelAdminBookingJSONRequestBody = AdminBookingReason
+
+// RejectAdminBookingJSONRequestBody defines body for RejectAdminBooking for application/json ContentType.
+type RejectAdminBookingJSONRequestBody = AdminBookingReason
+
 // CreateAdminSessionJSONRequestBody defines body for CreateAdminSession for application/json ContentType.
 type CreateAdminSessionJSONRequestBody = AdminLogin
 
@@ -977,6 +1270,130 @@ type CreateBookingJSONRequestBody = BookingRequest
 
 // LookupBookingJSONRequestBody defines body for LookupBooking for application/json ContentType.
 type LookupBookingJSONRequestBody = BookingLookup
+
+// AsBookingNightStay returns the union data inside the AdminBookingDetail_Stay as a BookingNightStay
+func (t AdminBookingDetail_Stay) AsBookingNightStay() (BookingNightStay, error) {
+	var body BookingNightStay
+	err := runtime.JSONUnmarshal(t.union, &body)
+	return body, err
+}
+
+// FromBookingNightStay overwrites any union data inside the AdminBookingDetail_Stay as the provided BookingNightStay
+func (t *AdminBookingDetail_Stay) FromBookingNightStay(v BookingNightStay) error {
+	b, err := runtime.JSONMarshal(v)
+	t.union = b
+	return err
+}
+
+// MergeBookingNightStay performs a merge with any union data inside the AdminBookingDetail_Stay, using the provided BookingNightStay
+func (t *AdminBookingDetail_Stay) MergeBookingNightStay(v BookingNightStay) error {
+	b, err := runtime.JSONMarshal(v)
+	if err != nil {
+		return err
+	}
+
+	merged, err := runtime.JSONMerge(t.union, b)
+	t.union = merged
+	return err
+}
+
+// AsBookingHourStay returns the union data inside the AdminBookingDetail_Stay as a BookingHourStay
+func (t AdminBookingDetail_Stay) AsBookingHourStay() (BookingHourStay, error) {
+	var body BookingHourStay
+	err := runtime.JSONUnmarshal(t.union, &body)
+	return body, err
+}
+
+// FromBookingHourStay overwrites any union data inside the AdminBookingDetail_Stay as the provided BookingHourStay
+func (t *AdminBookingDetail_Stay) FromBookingHourStay(v BookingHourStay) error {
+	b, err := runtime.JSONMarshal(v)
+	t.union = b
+	return err
+}
+
+// MergeBookingHourStay performs a merge with any union data inside the AdminBookingDetail_Stay, using the provided BookingHourStay
+func (t *AdminBookingDetail_Stay) MergeBookingHourStay(v BookingHourStay) error {
+	b, err := runtime.JSONMarshal(v)
+	if err != nil {
+		return err
+	}
+
+	merged, err := runtime.JSONMerge(t.union, b)
+	t.union = merged
+	return err
+}
+
+func (t AdminBookingDetail_Stay) MarshalJSON() ([]byte, error) {
+	b, err := t.union.MarshalJSON()
+	return b, err
+}
+
+func (t *AdminBookingDetail_Stay) UnmarshalJSON(b []byte) error {
+	err := t.union.UnmarshalJSON(b)
+	return err
+}
+
+// AsBookingNightStay returns the union data inside the AdminBookingListItem_Stay as a BookingNightStay
+func (t AdminBookingListItem_Stay) AsBookingNightStay() (BookingNightStay, error) {
+	var body BookingNightStay
+	err := runtime.JSONUnmarshal(t.union, &body)
+	return body, err
+}
+
+// FromBookingNightStay overwrites any union data inside the AdminBookingListItem_Stay as the provided BookingNightStay
+func (t *AdminBookingListItem_Stay) FromBookingNightStay(v BookingNightStay) error {
+	b, err := runtime.JSONMarshal(v)
+	t.union = b
+	return err
+}
+
+// MergeBookingNightStay performs a merge with any union data inside the AdminBookingListItem_Stay, using the provided BookingNightStay
+func (t *AdminBookingListItem_Stay) MergeBookingNightStay(v BookingNightStay) error {
+	b, err := runtime.JSONMarshal(v)
+	if err != nil {
+		return err
+	}
+
+	merged, err := runtime.JSONMerge(t.union, b)
+	t.union = merged
+	return err
+}
+
+// AsBookingHourStay returns the union data inside the AdminBookingListItem_Stay as a BookingHourStay
+func (t AdminBookingListItem_Stay) AsBookingHourStay() (BookingHourStay, error) {
+	var body BookingHourStay
+	err := runtime.JSONUnmarshal(t.union, &body)
+	return body, err
+}
+
+// FromBookingHourStay overwrites any union data inside the AdminBookingListItem_Stay as the provided BookingHourStay
+func (t *AdminBookingListItem_Stay) FromBookingHourStay(v BookingHourStay) error {
+	b, err := runtime.JSONMarshal(v)
+	t.union = b
+	return err
+}
+
+// MergeBookingHourStay performs a merge with any union data inside the AdminBookingListItem_Stay, using the provided BookingHourStay
+func (t *AdminBookingListItem_Stay) MergeBookingHourStay(v BookingHourStay) error {
+	b, err := runtime.JSONMarshal(v)
+	if err != nil {
+		return err
+	}
+
+	merged, err := runtime.JSONMerge(t.union, b)
+	t.union = merged
+	return err
+}
+
+func (t AdminBookingListItem_Stay) MarshalJSON() ([]byte, error) {
+	b, err := t.union.MarshalJSON()
+	return b, err
+}
+
+func (t *AdminBookingListItem_Stay) UnmarshalJSON(b []byte) error {
+	err := t.union.UnmarshalJSON(b)
+	return err
+}
 
 // AsBookingNightStay returns the union data inside the BookingDetail_Stay as a BookingNightStay
 func (t BookingDetail_Stay) AsBookingNightStay() (BookingNightStay, error) {
@@ -1394,6 +1811,27 @@ func (t *RoomStay) UnmarshalJSON(b []byte) error {
 
 // ServerInterface represents all server handlers.
 type ServerInterface interface {
+	// ListAdminBookings Danh sách đơn, lọc theo trạng thái
+	// (GET /api/v1/admin/bookings)
+	ListAdminBookings(c *gin.Context, params ListAdminBookingsParams)
+	// GetAdminBooking Chi tiết một đơn, gồm thông tin khách
+	// (GET /api/v1/admin/bookings/{code})
+	GetAdminBooking(c *gin.Context, code BookingCodePath)
+	// CancelAdminBooking Hủy đơn đang chờ duyệt hoặc đã xác nhận, bắt buộc có lý do
+	// (POST /api/v1/admin/bookings/{code}/cancel)
+	CancelAdminBooking(c *gin.Context, code BookingCodePath)
+	// CompleteAdminBooking Đánh dấu đơn đã xác nhận là hoàn thành
+	// (POST /api/v1/admin/bookings/{code}/complete)
+	CompleteAdminBooking(c *gin.Context, code BookingCodePath)
+	// ConfirmAdminBooking Xác nhận đơn đang chờ duyệt
+	// (POST /api/v1/admin/bookings/{code}/confirm)
+	ConfirmAdminBooking(c *gin.Context, code BookingCodePath)
+	// ListAdminBookingHistory Lịch sử đổi trạng thái của một đơn, cũ trước mới sau
+	// (GET /api/v1/admin/bookings/{code}/history)
+	ListAdminBookingHistory(c *gin.Context, code BookingCodePath)
+	// RejectAdminBooking Từ chối đơn đang chờ duyệt, bắt buộc có lý do
+	// (POST /api/v1/admin/bookings/{code}/reject)
+	RejectAdminBooking(c *gin.Context, code BookingCodePath)
 	// GetAdminMe Tài khoản admin đang đăng nhập
 	// (GET /api/v1/admin/me)
 	GetAdminMe(c *gin.Context)
@@ -1446,6 +1884,191 @@ type ServerInterfaceWrapper struct {
 }
 
 type MiddlewareFunc func(c *gin.Context)
+
+// ListAdminBookings operation middleware
+func (siw *ServerInterfaceWrapper) ListAdminBookings(c *gin.Context) {
+
+	var err error
+	_ = err
+
+	// Parameter object where we will unmarshal all parameters from the context
+	var params ListAdminBookingsParams
+
+	// ------------- Optional query parameter "trangthai" -------------
+
+	err = runtime.BindQueryParameterWithOptions("form", true, false, "trangthai", c.Request.URL.Query(), &params.Trangthai, runtime.BindQueryParameterOptions{Type: "string", Format: ""})
+	if err != nil {
+		siw.ErrorHandler(c, fmt.Errorf("Invalid format for parameter trangthai: %w", err), http.StatusBadRequest)
+		return
+	}
+
+	// ------------- Optional query parameter "trang" -------------
+
+	err = runtime.BindQueryParameterWithOptions("form", true, false, "trang", c.Request.URL.Query(), &params.Trang, runtime.BindQueryParameterOptions{Type: "integer", Format: ""})
+	if err != nil {
+		siw.ErrorHandler(c, fmt.Errorf("Invalid format for parameter trang: %w", err), http.StatusBadRequest)
+		return
+	}
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		middleware(c)
+		if c.IsAborted() {
+			return
+		}
+	}
+
+	siw.Handler.ListAdminBookings(c, params)
+}
+
+// GetAdminBooking operation middleware
+func (siw *ServerInterfaceWrapper) GetAdminBooking(c *gin.Context) {
+
+	var err error
+	_ = err
+
+	// ------------- Path parameter "code" -------------
+	var code BookingCodePath
+
+	err = runtime.BindStyledParameterWithOptions("simple", "code", c.Param("code"), &code, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "string", Format: "", ValueIsUnescaped: true})
+	if err != nil {
+		siw.ErrorHandler(c, fmt.Errorf("Invalid format for parameter code: %w", err), http.StatusBadRequest)
+		return
+	}
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		middleware(c)
+		if c.IsAborted() {
+			return
+		}
+	}
+
+	siw.Handler.GetAdminBooking(c, code)
+}
+
+// CancelAdminBooking operation middleware
+func (siw *ServerInterfaceWrapper) CancelAdminBooking(c *gin.Context) {
+
+	var err error
+	_ = err
+
+	// ------------- Path parameter "code" -------------
+	var code BookingCodePath
+
+	err = runtime.BindStyledParameterWithOptions("simple", "code", c.Param("code"), &code, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "string", Format: "", ValueIsUnescaped: true})
+	if err != nil {
+		siw.ErrorHandler(c, fmt.Errorf("Invalid format for parameter code: %w", err), http.StatusBadRequest)
+		return
+	}
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		middleware(c)
+		if c.IsAborted() {
+			return
+		}
+	}
+
+	siw.Handler.CancelAdminBooking(c, code)
+}
+
+// CompleteAdminBooking operation middleware
+func (siw *ServerInterfaceWrapper) CompleteAdminBooking(c *gin.Context) {
+
+	var err error
+	_ = err
+
+	// ------------- Path parameter "code" -------------
+	var code BookingCodePath
+
+	err = runtime.BindStyledParameterWithOptions("simple", "code", c.Param("code"), &code, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "string", Format: "", ValueIsUnescaped: true})
+	if err != nil {
+		siw.ErrorHandler(c, fmt.Errorf("Invalid format for parameter code: %w", err), http.StatusBadRequest)
+		return
+	}
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		middleware(c)
+		if c.IsAborted() {
+			return
+		}
+	}
+
+	siw.Handler.CompleteAdminBooking(c, code)
+}
+
+// ConfirmAdminBooking operation middleware
+func (siw *ServerInterfaceWrapper) ConfirmAdminBooking(c *gin.Context) {
+
+	var err error
+	_ = err
+
+	// ------------- Path parameter "code" -------------
+	var code BookingCodePath
+
+	err = runtime.BindStyledParameterWithOptions("simple", "code", c.Param("code"), &code, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "string", Format: "", ValueIsUnescaped: true})
+	if err != nil {
+		siw.ErrorHandler(c, fmt.Errorf("Invalid format for parameter code: %w", err), http.StatusBadRequest)
+		return
+	}
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		middleware(c)
+		if c.IsAborted() {
+			return
+		}
+	}
+
+	siw.Handler.ConfirmAdminBooking(c, code)
+}
+
+// ListAdminBookingHistory operation middleware
+func (siw *ServerInterfaceWrapper) ListAdminBookingHistory(c *gin.Context) {
+
+	var err error
+	_ = err
+
+	// ------------- Path parameter "code" -------------
+	var code BookingCodePath
+
+	err = runtime.BindStyledParameterWithOptions("simple", "code", c.Param("code"), &code, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "string", Format: "", ValueIsUnescaped: true})
+	if err != nil {
+		siw.ErrorHandler(c, fmt.Errorf("Invalid format for parameter code: %w", err), http.StatusBadRequest)
+		return
+	}
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		middleware(c)
+		if c.IsAborted() {
+			return
+		}
+	}
+
+	siw.Handler.ListAdminBookingHistory(c, code)
+}
+
+// RejectAdminBooking operation middleware
+func (siw *ServerInterfaceWrapper) RejectAdminBooking(c *gin.Context) {
+
+	var err error
+	_ = err
+
+	// ------------- Path parameter "code" -------------
+	var code BookingCodePath
+
+	err = runtime.BindStyledParameterWithOptions("simple", "code", c.Param("code"), &code, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "string", Format: "", ValueIsUnescaped: true})
+	if err != nil {
+		siw.ErrorHandler(c, fmt.Errorf("Invalid format for parameter code: %w", err), http.StatusBadRequest)
+		return
+	}
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		middleware(c)
+		if c.IsAborted() {
+			return
+		}
+	}
+
+	siw.Handler.RejectAdminBooking(c, code)
+}
 
 // GetAdminMe operation middleware
 func (siw *ServerInterfaceWrapper) GetAdminMe(c *gin.Context) {
@@ -1878,6 +2501,13 @@ func RegisterHandlersWithOptions(router gin.IRouter, si ServerInterface, options
 	router.DELETE(options.BaseURL+"/api/v1/admin/session", wrapper.DeleteAdminSession)
 	router.POST(options.BaseURL+"/api/v1/admin/session", wrapper.CreateAdminSession)
 	router.GET(options.BaseURL+"/api/v1/admin/me", wrapper.GetAdminMe)
+	router.GET(options.BaseURL+"/api/v1/admin/bookings", wrapper.ListAdminBookings)
+	router.GET(options.BaseURL+"/api/v1/admin/bookings/:code", wrapper.GetAdminBooking)
+	router.POST(options.BaseURL+"/api/v1/admin/bookings/:code/confirm", wrapper.ConfirmAdminBooking)
+	router.POST(options.BaseURL+"/api/v1/admin/bookings/:code/reject", wrapper.RejectAdminBooking)
+	router.POST(options.BaseURL+"/api/v1/admin/bookings/:code/cancel", wrapper.CancelAdminBooking)
+	router.POST(options.BaseURL+"/api/v1/admin/bookings/:code/complete", wrapper.CompleteAdminBooking)
+	router.GET(options.BaseURL+"/api/v1/admin/bookings/:code/history", wrapper.ListAdminBookingHistory)
 }
 
 type AdminSessionClearedResponseHeaders struct {
@@ -1900,6 +2530,8 @@ type ConflictApplicationProblemPlusJSONResponse Problem
 
 type HealthyJSONResponse HealthStatus
 
+type InvalidStatusChangeApplicationProblemPlusJSONResponse Problem
+
 type NotFoundApplicationProblemPlusJSONResponse Problem
 
 type NotImplementedApplicationProblemPlusJSONResponse Problem
@@ -1911,6 +2543,546 @@ type TooManyRequestsApplicationProblemPlusJSONResponse Problem
 type UnauthorizedApplicationProblemPlusJSONResponse Problem
 
 type UnsupportedMediaTypeApplicationProblemPlusJSONResponse Problem
+
+type ListAdminBookingsRequestObject struct {
+	Params ListAdminBookingsParams
+}
+
+type ListAdminBookingsResponseObject interface {
+	VisitListAdminBookingsResponse(w http.ResponseWriter) error
+}
+
+type ListAdminBookings200JSONResponse AdminBookingListPage
+
+func (response ListAdminBookings200JSONResponse) VisitListAdminBookingsResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type ListAdminBookings400ApplicationProblemPlusJSONResponse struct {
+	BadRequestApplicationProblemPlusJSONResponse
+}
+
+func (response ListAdminBookings400ApplicationProblemPlusJSONResponse) VisitListAdminBookingsResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.BadRequestApplicationProblemPlusJSONResponse); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(400)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type ListAdminBookings401ApplicationProblemPlusJSONResponse struct {
+	UnauthorizedApplicationProblemPlusJSONResponse
+}
+
+func (response ListAdminBookings401ApplicationProblemPlusJSONResponse) VisitListAdminBookingsResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.UnauthorizedApplicationProblemPlusJSONResponse); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(401)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type GetAdminBookingRequestObject struct {
+	Code BookingCodePath `json:"code"`
+}
+
+type GetAdminBookingResponseObject interface {
+	VisitGetAdminBookingResponse(w http.ResponseWriter) error
+}
+
+type GetAdminBooking200JSONResponse AdminBookingDetail
+
+func (response GetAdminBooking200JSONResponse) VisitGetAdminBookingResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type GetAdminBooking401ApplicationProblemPlusJSONResponse struct {
+	UnauthorizedApplicationProblemPlusJSONResponse
+}
+
+func (response GetAdminBooking401ApplicationProblemPlusJSONResponse) VisitGetAdminBookingResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.UnauthorizedApplicationProblemPlusJSONResponse); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(401)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type GetAdminBooking404ApplicationProblemPlusJSONResponse struct {
+	NotFoundApplicationProblemPlusJSONResponse
+}
+
+func (response GetAdminBooking404ApplicationProblemPlusJSONResponse) VisitGetAdminBookingResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.NotFoundApplicationProblemPlusJSONResponse); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(404)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type CancelAdminBookingRequestObject struct {
+	Code BookingCodePath `json:"code"`
+	Body *CancelAdminBookingJSONRequestBody
+}
+
+type CancelAdminBookingResponseObject interface {
+	VisitCancelAdminBookingResponse(w http.ResponseWriter) error
+}
+
+type CancelAdminBooking200JSONResponse AdminBookingDetail
+
+func (response CancelAdminBooking200JSONResponse) VisitCancelAdminBookingResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type CancelAdminBooking400ApplicationProblemPlusJSONResponse struct {
+	BadRequestApplicationProblemPlusJSONResponse
+}
+
+func (response CancelAdminBooking400ApplicationProblemPlusJSONResponse) VisitCancelAdminBookingResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.BadRequestApplicationProblemPlusJSONResponse); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(400)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type CancelAdminBooking401ApplicationProblemPlusJSONResponse struct {
+	UnauthorizedApplicationProblemPlusJSONResponse
+}
+
+func (response CancelAdminBooking401ApplicationProblemPlusJSONResponse) VisitCancelAdminBookingResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.UnauthorizedApplicationProblemPlusJSONResponse); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(401)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type CancelAdminBooking404ApplicationProblemPlusJSONResponse struct {
+	NotFoundApplicationProblemPlusJSONResponse
+}
+
+func (response CancelAdminBooking404ApplicationProblemPlusJSONResponse) VisitCancelAdminBookingResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.NotFoundApplicationProblemPlusJSONResponse); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(404)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type CancelAdminBooking409ApplicationProblemPlusJSONResponse struct {
+	InvalidStatusChangeApplicationProblemPlusJSONResponse
+}
+
+func (response CancelAdminBooking409ApplicationProblemPlusJSONResponse) VisitCancelAdminBookingResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.InvalidStatusChangeApplicationProblemPlusJSONResponse); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(409)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type CancelAdminBooking415ApplicationProblemPlusJSONResponse struct {
+	UnsupportedMediaTypeApplicationProblemPlusJSONResponse
+}
+
+func (response CancelAdminBooking415ApplicationProblemPlusJSONResponse) VisitCancelAdminBookingResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.UnsupportedMediaTypeApplicationProblemPlusJSONResponse); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(415)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type CompleteAdminBookingRequestObject struct {
+	Code BookingCodePath `json:"code"`
+}
+
+type CompleteAdminBookingResponseObject interface {
+	VisitCompleteAdminBookingResponse(w http.ResponseWriter) error
+}
+
+type CompleteAdminBooking200JSONResponse AdminBookingDetail
+
+func (response CompleteAdminBooking200JSONResponse) VisitCompleteAdminBookingResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type CompleteAdminBooking401ApplicationProblemPlusJSONResponse struct {
+	UnauthorizedApplicationProblemPlusJSONResponse
+}
+
+func (response CompleteAdminBooking401ApplicationProblemPlusJSONResponse) VisitCompleteAdminBookingResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.UnauthorizedApplicationProblemPlusJSONResponse); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(401)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type CompleteAdminBooking404ApplicationProblemPlusJSONResponse struct {
+	NotFoundApplicationProblemPlusJSONResponse
+}
+
+func (response CompleteAdminBooking404ApplicationProblemPlusJSONResponse) VisitCompleteAdminBookingResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.NotFoundApplicationProblemPlusJSONResponse); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(404)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type CompleteAdminBooking409ApplicationProblemPlusJSONResponse struct {
+	InvalidStatusChangeApplicationProblemPlusJSONResponse
+}
+
+func (response CompleteAdminBooking409ApplicationProblemPlusJSONResponse) VisitCompleteAdminBookingResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.InvalidStatusChangeApplicationProblemPlusJSONResponse); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(409)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type CompleteAdminBooking415ApplicationProblemPlusJSONResponse struct {
+	UnsupportedMediaTypeApplicationProblemPlusJSONResponse
+}
+
+func (response CompleteAdminBooking415ApplicationProblemPlusJSONResponse) VisitCompleteAdminBookingResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.UnsupportedMediaTypeApplicationProblemPlusJSONResponse); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(415)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type ConfirmAdminBookingRequestObject struct {
+	Code BookingCodePath `json:"code"`
+}
+
+type ConfirmAdminBookingResponseObject interface {
+	VisitConfirmAdminBookingResponse(w http.ResponseWriter) error
+}
+
+type ConfirmAdminBooking200JSONResponse AdminBookingDetail
+
+func (response ConfirmAdminBooking200JSONResponse) VisitConfirmAdminBookingResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type ConfirmAdminBooking401ApplicationProblemPlusJSONResponse struct {
+	UnauthorizedApplicationProblemPlusJSONResponse
+}
+
+func (response ConfirmAdminBooking401ApplicationProblemPlusJSONResponse) VisitConfirmAdminBookingResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.UnauthorizedApplicationProblemPlusJSONResponse); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(401)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type ConfirmAdminBooking404ApplicationProblemPlusJSONResponse struct {
+	NotFoundApplicationProblemPlusJSONResponse
+}
+
+func (response ConfirmAdminBooking404ApplicationProblemPlusJSONResponse) VisitConfirmAdminBookingResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.NotFoundApplicationProblemPlusJSONResponse); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(404)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type ConfirmAdminBooking409ApplicationProblemPlusJSONResponse struct {
+	InvalidStatusChangeApplicationProblemPlusJSONResponse
+}
+
+func (response ConfirmAdminBooking409ApplicationProblemPlusJSONResponse) VisitConfirmAdminBookingResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.InvalidStatusChangeApplicationProblemPlusJSONResponse); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(409)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type ConfirmAdminBooking415ApplicationProblemPlusJSONResponse struct {
+	UnsupportedMediaTypeApplicationProblemPlusJSONResponse
+}
+
+func (response ConfirmAdminBooking415ApplicationProblemPlusJSONResponse) VisitConfirmAdminBookingResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.UnsupportedMediaTypeApplicationProblemPlusJSONResponse); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(415)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type ListAdminBookingHistoryRequestObject struct {
+	Code BookingCodePath `json:"code"`
+}
+
+type ListAdminBookingHistoryResponseObject interface {
+	VisitListAdminBookingHistoryResponse(w http.ResponseWriter) error
+}
+
+type ListAdminBookingHistory200JSONResponse []AdminBookingHistoryEntry
+
+func (response ListAdminBookingHistory200JSONResponse) VisitListAdminBookingHistoryResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type ListAdminBookingHistory401ApplicationProblemPlusJSONResponse struct {
+	UnauthorizedApplicationProblemPlusJSONResponse
+}
+
+func (response ListAdminBookingHistory401ApplicationProblemPlusJSONResponse) VisitListAdminBookingHistoryResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.UnauthorizedApplicationProblemPlusJSONResponse); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(401)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type ListAdminBookingHistory404ApplicationProblemPlusJSONResponse struct {
+	NotFoundApplicationProblemPlusJSONResponse
+}
+
+func (response ListAdminBookingHistory404ApplicationProblemPlusJSONResponse) VisitListAdminBookingHistoryResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.NotFoundApplicationProblemPlusJSONResponse); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(404)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type RejectAdminBookingRequestObject struct {
+	Code BookingCodePath `json:"code"`
+	Body *RejectAdminBookingJSONRequestBody
+}
+
+type RejectAdminBookingResponseObject interface {
+	VisitRejectAdminBookingResponse(w http.ResponseWriter) error
+}
+
+type RejectAdminBooking200JSONResponse AdminBookingDetail
+
+func (response RejectAdminBooking200JSONResponse) VisitRejectAdminBookingResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type RejectAdminBooking400ApplicationProblemPlusJSONResponse struct {
+	BadRequestApplicationProblemPlusJSONResponse
+}
+
+func (response RejectAdminBooking400ApplicationProblemPlusJSONResponse) VisitRejectAdminBookingResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.BadRequestApplicationProblemPlusJSONResponse); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(400)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type RejectAdminBooking401ApplicationProblemPlusJSONResponse struct {
+	UnauthorizedApplicationProblemPlusJSONResponse
+}
+
+func (response RejectAdminBooking401ApplicationProblemPlusJSONResponse) VisitRejectAdminBookingResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.UnauthorizedApplicationProblemPlusJSONResponse); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(401)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type RejectAdminBooking404ApplicationProblemPlusJSONResponse struct {
+	NotFoundApplicationProblemPlusJSONResponse
+}
+
+func (response RejectAdminBooking404ApplicationProblemPlusJSONResponse) VisitRejectAdminBookingResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.NotFoundApplicationProblemPlusJSONResponse); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(404)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type RejectAdminBooking409ApplicationProblemPlusJSONResponse struct {
+	InvalidStatusChangeApplicationProblemPlusJSONResponse
+}
+
+func (response RejectAdminBooking409ApplicationProblemPlusJSONResponse) VisitRejectAdminBookingResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.InvalidStatusChangeApplicationProblemPlusJSONResponse); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(409)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type RejectAdminBooking415ApplicationProblemPlusJSONResponse struct {
+	UnsupportedMediaTypeApplicationProblemPlusJSONResponse
+}
+
+func (response RejectAdminBooking415ApplicationProblemPlusJSONResponse) VisitRejectAdminBookingResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.UnsupportedMediaTypeApplicationProblemPlusJSONResponse); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(415)
+	_, err := buf.WriteTo(w)
+	return err
+}
 
 type GetAdminMeRequestObject struct {
 }
@@ -2677,6 +3849,27 @@ func (response GetReadiness503ApplicationProblemPlusJSONResponse) VisitGetReadin
 
 // StrictServerInterface represents all server handlers.
 type StrictServerInterface interface {
+	// ListAdminBookings Danh sách đơn, lọc theo trạng thái
+	// (GET /api/v1/admin/bookings)
+	ListAdminBookings(ctx context.Context, request ListAdminBookingsRequestObject) (ListAdminBookingsResponseObject, error)
+	// GetAdminBooking Chi tiết một đơn, gồm thông tin khách
+	// (GET /api/v1/admin/bookings/{code})
+	GetAdminBooking(ctx context.Context, request GetAdminBookingRequestObject) (GetAdminBookingResponseObject, error)
+	// CancelAdminBooking Hủy đơn đang chờ duyệt hoặc đã xác nhận, bắt buộc có lý do
+	// (POST /api/v1/admin/bookings/{code}/cancel)
+	CancelAdminBooking(ctx context.Context, request CancelAdminBookingRequestObject) (CancelAdminBookingResponseObject, error)
+	// CompleteAdminBooking Đánh dấu đơn đã xác nhận là hoàn thành
+	// (POST /api/v1/admin/bookings/{code}/complete)
+	CompleteAdminBooking(ctx context.Context, request CompleteAdminBookingRequestObject) (CompleteAdminBookingResponseObject, error)
+	// ConfirmAdminBooking Xác nhận đơn đang chờ duyệt
+	// (POST /api/v1/admin/bookings/{code}/confirm)
+	ConfirmAdminBooking(ctx context.Context, request ConfirmAdminBookingRequestObject) (ConfirmAdminBookingResponseObject, error)
+	// ListAdminBookingHistory Lịch sử đổi trạng thái của một đơn, cũ trước mới sau
+	// (GET /api/v1/admin/bookings/{code}/history)
+	ListAdminBookingHistory(ctx context.Context, request ListAdminBookingHistoryRequestObject) (ListAdminBookingHistoryResponseObject, error)
+	// RejectAdminBooking Từ chối đơn đang chờ duyệt, bắt buộc có lý do
+	// (POST /api/v1/admin/bookings/{code}/reject)
+	RejectAdminBooking(ctx context.Context, request RejectAdminBookingRequestObject) (RejectAdminBookingResponseObject, error)
 	// GetAdminMe Tài khoản admin đang đăng nhập
 	// (GET /api/v1/admin/me)
 	GetAdminMe(ctx context.Context, request GetAdminMeRequestObject) (GetAdminMeResponseObject, error)
@@ -2779,6 +3972,224 @@ type strictHandler struct {
 	ssi         StrictServerInterface
 	middlewares []StrictMiddlewareFunc
 	options     StrictGinServerOptions
+}
+
+// ListAdminBookings operation middleware
+func (sh *strictHandler) ListAdminBookings(ctx *gin.Context, params ListAdminBookingsParams) {
+	var request ListAdminBookingsRequestObject
+
+	request.Params = params
+
+	handler := func(ctx *gin.Context, request any) (any, error) {
+		return sh.ssi.ListAdminBookings(ctx, request.(ListAdminBookingsRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "ListAdminBookings")
+	}
+
+	response, err := handler(ctx, request)
+
+	if err != nil {
+		sh.options.HandlerErrorFunc(ctx, err)
+	} else if validResponse, ok := response.(ListAdminBookingsResponseObject); ok {
+		if err := validResponse.VisitListAdminBookingsResponse(ctx.Writer); err != nil {
+			sh.options.ResponseErrorHandlerFunc(ctx, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(ctx, fmt.Errorf("unexpected response type: %T", response))
+	}
+}
+
+// GetAdminBooking operation middleware
+func (sh *strictHandler) GetAdminBooking(ctx *gin.Context, code BookingCodePath) {
+	var request GetAdminBookingRequestObject
+
+	request.Code = code
+
+	handler := func(ctx *gin.Context, request any) (any, error) {
+		return sh.ssi.GetAdminBooking(ctx, request.(GetAdminBookingRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "GetAdminBooking")
+	}
+
+	response, err := handler(ctx, request)
+
+	if err != nil {
+		sh.options.HandlerErrorFunc(ctx, err)
+	} else if validResponse, ok := response.(GetAdminBookingResponseObject); ok {
+		if err := validResponse.VisitGetAdminBookingResponse(ctx.Writer); err != nil {
+			sh.options.ResponseErrorHandlerFunc(ctx, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(ctx, fmt.Errorf("unexpected response type: %T", response))
+	}
+}
+
+// CancelAdminBooking operation middleware
+func (sh *strictHandler) CancelAdminBooking(ctx *gin.Context, code BookingCodePath) {
+	var request CancelAdminBookingRequestObject
+
+	request.Code = code
+
+	var body CancelAdminBookingJSONRequestBody
+	var err error
+	// A request validator built on kin-openapi's openapi3filter with
+	// KeepValidatedValue leaves the value it validated on the body. Bind
+	// that value, matching member names exactly, so the handler receives
+	// what was validated instead of a second, case-insensitive decode.
+	if vb, ok := ctx.Request.Body.(interface{ ValidatedValue() any }); !ok || runtime.BindJSONValue(vb.ValidatedValue(), &body) != nil {
+		err = ctx.ShouldBindJSON(&body)
+	} else if binding.Validator != nil {
+		// ShouldBindJSON runs the struct validator after decoding; keep that.
+		err = binding.Validator.ValidateStruct(&body)
+	}
+	if err != nil {
+		sh.options.RequestErrorHandlerFunc(ctx, err)
+		return
+	}
+	request.Body = &body
+
+	handler := func(ctx *gin.Context, request any) (any, error) {
+		return sh.ssi.CancelAdminBooking(ctx, request.(CancelAdminBookingRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "CancelAdminBooking")
+	}
+
+	response, err := handler(ctx, request)
+
+	if err != nil {
+		sh.options.HandlerErrorFunc(ctx, err)
+	} else if validResponse, ok := response.(CancelAdminBookingResponseObject); ok {
+		if err := validResponse.VisitCancelAdminBookingResponse(ctx.Writer); err != nil {
+			sh.options.ResponseErrorHandlerFunc(ctx, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(ctx, fmt.Errorf("unexpected response type: %T", response))
+	}
+}
+
+// CompleteAdminBooking operation middleware
+func (sh *strictHandler) CompleteAdminBooking(ctx *gin.Context, code BookingCodePath) {
+	var request CompleteAdminBookingRequestObject
+
+	request.Code = code
+
+	handler := func(ctx *gin.Context, request any) (any, error) {
+		return sh.ssi.CompleteAdminBooking(ctx, request.(CompleteAdminBookingRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "CompleteAdminBooking")
+	}
+
+	response, err := handler(ctx, request)
+
+	if err != nil {
+		sh.options.HandlerErrorFunc(ctx, err)
+	} else if validResponse, ok := response.(CompleteAdminBookingResponseObject); ok {
+		if err := validResponse.VisitCompleteAdminBookingResponse(ctx.Writer); err != nil {
+			sh.options.ResponseErrorHandlerFunc(ctx, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(ctx, fmt.Errorf("unexpected response type: %T", response))
+	}
+}
+
+// ConfirmAdminBooking operation middleware
+func (sh *strictHandler) ConfirmAdminBooking(ctx *gin.Context, code BookingCodePath) {
+	var request ConfirmAdminBookingRequestObject
+
+	request.Code = code
+
+	handler := func(ctx *gin.Context, request any) (any, error) {
+		return sh.ssi.ConfirmAdminBooking(ctx, request.(ConfirmAdminBookingRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "ConfirmAdminBooking")
+	}
+
+	response, err := handler(ctx, request)
+
+	if err != nil {
+		sh.options.HandlerErrorFunc(ctx, err)
+	} else if validResponse, ok := response.(ConfirmAdminBookingResponseObject); ok {
+		if err := validResponse.VisitConfirmAdminBookingResponse(ctx.Writer); err != nil {
+			sh.options.ResponseErrorHandlerFunc(ctx, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(ctx, fmt.Errorf("unexpected response type: %T", response))
+	}
+}
+
+// ListAdminBookingHistory operation middleware
+func (sh *strictHandler) ListAdminBookingHistory(ctx *gin.Context, code BookingCodePath) {
+	var request ListAdminBookingHistoryRequestObject
+
+	request.Code = code
+
+	handler := func(ctx *gin.Context, request any) (any, error) {
+		return sh.ssi.ListAdminBookingHistory(ctx, request.(ListAdminBookingHistoryRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "ListAdminBookingHistory")
+	}
+
+	response, err := handler(ctx, request)
+
+	if err != nil {
+		sh.options.HandlerErrorFunc(ctx, err)
+	} else if validResponse, ok := response.(ListAdminBookingHistoryResponseObject); ok {
+		if err := validResponse.VisitListAdminBookingHistoryResponse(ctx.Writer); err != nil {
+			sh.options.ResponseErrorHandlerFunc(ctx, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(ctx, fmt.Errorf("unexpected response type: %T", response))
+	}
+}
+
+// RejectAdminBooking operation middleware
+func (sh *strictHandler) RejectAdminBooking(ctx *gin.Context, code BookingCodePath) {
+	var request RejectAdminBookingRequestObject
+
+	request.Code = code
+
+	var body RejectAdminBookingJSONRequestBody
+	var err error
+	// A request validator built on kin-openapi's openapi3filter with
+	// KeepValidatedValue leaves the value it validated on the body. Bind
+	// that value, matching member names exactly, so the handler receives
+	// what was validated instead of a second, case-insensitive decode.
+	if vb, ok := ctx.Request.Body.(interface{ ValidatedValue() any }); !ok || runtime.BindJSONValue(vb.ValidatedValue(), &body) != nil {
+		err = ctx.ShouldBindJSON(&body)
+	} else if binding.Validator != nil {
+		// ShouldBindJSON runs the struct validator after decoding; keep that.
+		err = binding.Validator.ValidateStruct(&body)
+	}
+	if err != nil {
+		sh.options.RequestErrorHandlerFunc(ctx, err)
+		return
+	}
+	request.Body = &body
+
+	handler := func(ctx *gin.Context, request any) (any, error) {
+		return sh.ssi.RejectAdminBooking(ctx, request.(RejectAdminBookingRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "RejectAdminBooking")
+	}
+
+	response, err := handler(ctx, request)
+
+	if err != nil {
+		sh.options.HandlerErrorFunc(ctx, err)
+	} else if validResponse, ok := response.(RejectAdminBookingResponseObject); ok {
+		if err := validResponse.VisitRejectAdminBookingResponse(ctx.Writer); err != nil {
+			sh.options.ResponseErrorHandlerFunc(ctx, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(ctx, fmt.Errorf("unexpected response type: %T", response))
+	}
 }
 
 // GetAdminMe operation middleware

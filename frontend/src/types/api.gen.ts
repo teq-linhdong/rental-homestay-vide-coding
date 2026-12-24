@@ -262,6 +262,134 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/admin/bookings": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Danh sách đơn, lọc theo trạng thái
+         * @description Sắp xếp đơn mới tạo lên đầu. Mỗi trang 20 đơn. Bỏ trống trạng thái là lấy tất cả.
+         */
+        get: operations["listAdminBookings"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/bookings/{code}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Chi tiết một đơn, gồm thông tin khách */
+        get: operations["getAdminBooking"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/bookings/{code}/confirm": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Xác nhận đơn đang chờ duyệt
+         * @description Chỉ đơn đang chờ duyệt được xác nhận. Đơn có hạn giữ chỗ đã qua thì trả 409 và đơn chuyển sang hết hạn trước khi trả lời.
+         */
+        post: operations["confirmAdminBooking"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/bookings/{code}/reject": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Từ chối đơn đang chờ duyệt, bắt buộc có lý do */
+        post: operations["rejectAdminBooking"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/bookings/{code}/cancel": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Hủy đơn đang chờ duyệt hoặc đã xác nhận, bắt buộc có lý do
+         * @description Hủy đơn đã xác nhận thì nhả lịch ngay. Đơn đã hoàn thành, đã hủy, đã từ chối hoặc đã hết hạn không hủy được.
+         */
+        post: operations["cancelAdminBooking"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/bookings/{code}/complete": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Đánh dấu đơn đã xác nhận là hoàn thành */
+        post: operations["completeAdminBooking"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/bookings/{code}/history": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Lịch sử đổi trạng thái của một đơn, cũ trước mới sau */
+        get: operations["listAdminBookingHistory"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -274,6 +402,69 @@ export interface components {
         AdminMe: {
             /** Format: email */
             email: string;
+        };
+        AdminBookingReason: {
+            /** @description Lý do bắt buộc khi từ chối hoặc hủy, hiện cho admin xem trong lịch sử. */
+            reason: string;
+        };
+        AdminBookingCustomer: {
+            name: string;
+            phone: string;
+            /** @description Rỗng khi admin tạo đơn qua điện thoại và khách không để lại email. */
+            email: string;
+            notes?: string | null;
+        };
+        /** @description Thông tin đơn đầy đủ dành cho admin, gồm thông tin khách. */
+        AdminBookingDetail: {
+            code: string;
+            /** @enum {string} */
+            status: "pending" | "confirmed" | "rejected" | "cancelled" | "expired" | "completed";
+            branchName: string;
+            roomName: string;
+            stay: components["schemas"]["BookingNightStay"] | components["schemas"]["BookingHourStay"];
+            guests: number;
+            totalPrice: components["schemas"]["Money"];
+            customer: components["schemas"]["AdminBookingCustomer"];
+            /**
+             * Format: date-time
+             * @description Hạn giữ chỗ, chỉ có khi đơn đang chờ duyệt.
+             */
+            holdExpiresAt?: string | null;
+            /** Format: date-time */
+            createdAt: string;
+            /** Format: date-time */
+            updatedAt: string;
+        };
+        AdminBookingListItem: {
+            code: string;
+            /** @enum {string} */
+            status: "pending" | "confirmed" | "rejected" | "cancelled" | "expired" | "completed";
+            roomName: string;
+            stay: components["schemas"]["BookingNightStay"] | components["schemas"]["BookingHourStay"];
+            customerName: string;
+            /** Format: date-time */
+            createdAt: string;
+        };
+        AdminBookingListPage: {
+            items: components["schemas"]["AdminBookingListItem"][];
+            page: number;
+            /** @constant */
+            pageSize: 20;
+            total: number;
+        };
+        AdminBookingHistoryEntry: {
+            /**
+             * @description Rỗng với lần tạo đơn đầu tiên.
+             * @enum {string|null}
+             */
+            fromStatus: "pending" | "confirmed" | "rejected" | "cancelled" | "expired" | "completed" | null;
+            /** @enum {string} */
+            toStatus: "pending" | "confirmed" | "rejected" | "cancelled" | "expired" | "completed";
+            reason?: string | null;
+            /** @description Rỗng khi hệ thống tự đổi, ví dụ đơn tự hết hạn. */
+            adminEmail?: string | null;
+            /** Format: date-time */
+            changedAt: string;
         };
         HealthStatus: {
             /** @enum {string} */
@@ -702,6 +893,23 @@ export interface components {
             };
             content?: never;
         };
+        /** @description Đơn không ở trạng thái cho phép thao tác này */
+        InvalidStatusChange: {
+            headers: {
+                [name: string]: unknown;
+            };
+            content: {
+                /**
+                 * @example {
+                 *       "type": "about:blank",
+                 *       "title": "Conflict",
+                 *       "status": 409,
+                 *       "detail": "Đơn đã hoàn thành, không đổi trạng thái được nữa"
+                 *     }
+                 */
+                "application/problem+json": components["schemas"]["Problem"];
+            };
+        };
         /** @description Chưa có xử lý thật. Tạm thời, sẽ xóa khi việc tương ứng xong. */
         NotImplemented: {
             headers: {
@@ -721,6 +929,16 @@ export interface components {
         };
     };
     parameters: {
+        /**
+         * @description Mã đơn, dạng `HH-XXXXXX`.
+         * @example HH-K7P2QM
+         */
+        BookingCodePath: string;
+        /**
+         * @description Lọc theo trạng thái; bỏ trống là lấy tất cả.
+         * @example pending
+         */
+        AdminBookingStatusQuery: "pending" | "confirmed" | "rejected" | "cancelled" | "expired" | "completed";
         /**
          * @description Slug của phòng, chỉ chữ thường, số và dấu gạch ngang.
          * @example phong-ban-cong
@@ -1506,6 +1724,394 @@ export interface operations {
                 };
             };
             401: components["responses"]["Unauthorized"];
+        };
+    };
+    listAdminBookings: {
+        parameters: {
+            query?: {
+                /**
+                 * @description Lọc theo trạng thái; bỏ trống là lấy tất cả.
+                 * @example pending
+                 */
+                trangthai?: components["parameters"]["AdminBookingStatusQuery"];
+                /**
+                 * @description Trang thứ mấy, từ 1. Trang vượt quá số trang thật thì API trả trang cuối.
+                 * @example 2
+                 */
+                trang?: components["parameters"]["PageQuery"];
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Một trang đơn */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "items": [
+                     *         {
+                     *           "code": "HH-K7P2QM",
+                     *           "status": "pending",
+                     *           "roomName": "Phòng Ban Công",
+                     *           "stay": {
+                     *             "kind": "night",
+                     *             "checkIn": "2026-12-24",
+                     *             "checkOut": "2026-12-26"
+                     *           },
+                     *           "customerName": "Nguyễn Văn A",
+                     *           "createdAt": "2026-12-23T00:00:00Z"
+                     *         }
+                     *       ],
+                     *       "page": 1,
+                     *       "pageSize": 20,
+                     *       "total": 1
+                     *     }
+                     */
+                    "application/json": components["schemas"]["AdminBookingListPage"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+        };
+    };
+    getAdminBooking: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /**
+                 * @description Mã đơn, dạng `HH-XXXXXX`.
+                 * @example HH-K7P2QM
+                 */
+                code: components["parameters"]["BookingCodePath"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Thông tin đơn */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "code": "HH-K7P2QM",
+                     *       "status": "pending",
+                     *       "branchName": "Cơ sở Hà Nội",
+                     *       "roomName": "Phòng Ban Công",
+                     *       "stay": {
+                     *         "kind": "night",
+                     *         "checkIn": "2026-12-24",
+                     *         "checkOut": "2026-12-26"
+                     *       },
+                     *       "guests": 2,
+                     *       "totalPrice": 970000,
+                     *       "customer": {
+                     *         "name": "Nguyễn Văn A",
+                     *         "phone": "0900000000",
+                     *         "email": "a@example.com",
+                     *         "notes": null
+                     *       },
+                     *       "holdExpiresAt": "2026-12-23T12:00:00Z",
+                     *       "createdAt": "2026-12-23T00:00:00Z",
+                     *       "updatedAt": "2026-12-23T00:00:00Z"
+                     *     }
+                     */
+                    "application/json": components["schemas"]["AdminBookingDetail"];
+                };
+            };
+            401: components["responses"]["Unauthorized"];
+            404: components["responses"]["NotFound"];
+        };
+    };
+    confirmAdminBooking: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /**
+                 * @description Mã đơn, dạng `HH-XXXXXX`.
+                 * @example HH-K7P2QM
+                 */
+                code: components["parameters"]["BookingCodePath"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Đơn sau khi xác nhận */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "code": "HH-K7P2QM",
+                     *       "status": "confirmed",
+                     *       "branchName": "Cơ sở Hà Nội",
+                     *       "roomName": "Phòng Ban Công",
+                     *       "stay": {
+                     *         "kind": "night",
+                     *         "checkIn": "2026-12-24",
+                     *         "checkOut": "2026-12-26"
+                     *       },
+                     *       "guests": 2,
+                     *       "totalPrice": 970000,
+                     *       "customer": {
+                     *         "name": "Nguyễn Văn A",
+                     *         "phone": "0900000000",
+                     *         "email": "a@example.com",
+                     *         "notes": null
+                     *       },
+                     *       "holdExpiresAt": null,
+                     *       "createdAt": "2026-12-23T00:00:00Z",
+                     *       "updatedAt": "2026-12-23T01:00:00Z"
+                     *     }
+                     */
+                    "application/json": components["schemas"]["AdminBookingDetail"];
+                };
+            };
+            401: components["responses"]["Unauthorized"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["InvalidStatusChange"];
+            415: components["responses"]["UnsupportedMediaType"];
+        };
+    };
+    rejectAdminBooking: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /**
+                 * @description Mã đơn, dạng `HH-XXXXXX`.
+                 * @example HH-K7P2QM
+                 */
+                code: components["parameters"]["BookingCodePath"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                /**
+                 * @example {
+                 *       "reason": "Phòng đã có lịch sửa chữa"
+                 *     }
+                 */
+                "application/json": components["schemas"]["AdminBookingReason"];
+            };
+        };
+        responses: {
+            /** @description Đơn sau khi từ chối */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "code": "HH-K7P2QM",
+                     *       "status": "rejected",
+                     *       "branchName": "Cơ sở Hà Nội",
+                     *       "roomName": "Phòng Ban Công",
+                     *       "stay": {
+                     *         "kind": "night",
+                     *         "checkIn": "2026-12-24",
+                     *         "checkOut": "2026-12-26"
+                     *       },
+                     *       "guests": 2,
+                     *       "totalPrice": 970000,
+                     *       "customer": {
+                     *         "name": "Nguyễn Văn A",
+                     *         "phone": "0900000000",
+                     *         "email": "a@example.com",
+                     *         "notes": null
+                     *       },
+                     *       "holdExpiresAt": null,
+                     *       "createdAt": "2026-12-23T00:00:00Z",
+                     *       "updatedAt": "2026-12-23T01:00:00Z"
+                     *     }
+                     */
+                    "application/json": components["schemas"]["AdminBookingDetail"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["InvalidStatusChange"];
+            415: components["responses"]["UnsupportedMediaType"];
+        };
+    };
+    cancelAdminBooking: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /**
+                 * @description Mã đơn, dạng `HH-XXXXXX`.
+                 * @example HH-K7P2QM
+                 */
+                code: components["parameters"]["BookingCodePath"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                /**
+                 * @example {
+                 *       "reason": "Khách báo đổi lịch"
+                 *     }
+                 */
+                "application/json": components["schemas"]["AdminBookingReason"];
+            };
+        };
+        responses: {
+            /** @description Đơn sau khi hủy */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "code": "HH-K7P2QM",
+                     *       "status": "cancelled",
+                     *       "branchName": "Cơ sở Hà Nội",
+                     *       "roomName": "Phòng Ban Công",
+                     *       "stay": {
+                     *         "kind": "night",
+                     *         "checkIn": "2026-12-24",
+                     *         "checkOut": "2026-12-26"
+                     *       },
+                     *       "guests": 2,
+                     *       "totalPrice": 970000,
+                     *       "customer": {
+                     *         "name": "Nguyễn Văn A",
+                     *         "phone": "0900000000",
+                     *         "email": "a@example.com",
+                     *         "notes": null
+                     *       },
+                     *       "holdExpiresAt": null,
+                     *       "createdAt": "2026-12-23T00:00:00Z",
+                     *       "updatedAt": "2026-12-23T02:00:00Z"
+                     *     }
+                     */
+                    "application/json": components["schemas"]["AdminBookingDetail"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["InvalidStatusChange"];
+            415: components["responses"]["UnsupportedMediaType"];
+        };
+    };
+    completeAdminBooking: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /**
+                 * @description Mã đơn, dạng `HH-XXXXXX`.
+                 * @example HH-K7P2QM
+                 */
+                code: components["parameters"]["BookingCodePath"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Đơn sau khi hoàn thành */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "code": "HH-K7P2QM",
+                     *       "status": "completed",
+                     *       "branchName": "Cơ sở Hà Nội",
+                     *       "roomName": "Phòng Ban Công",
+                     *       "stay": {
+                     *         "kind": "night",
+                     *         "checkIn": "2026-12-24",
+                     *         "checkOut": "2026-12-26"
+                     *       },
+                     *       "guests": 2,
+                     *       "totalPrice": 970000,
+                     *       "customer": {
+                     *         "name": "Nguyễn Văn A",
+                     *         "phone": "0900000000",
+                     *         "email": "a@example.com",
+                     *         "notes": null
+                     *       },
+                     *       "holdExpiresAt": null,
+                     *       "createdAt": "2026-12-23T00:00:00Z",
+                     *       "updatedAt": "2026-12-27T09:00:00Z"
+                     *     }
+                     */
+                    "application/json": components["schemas"]["AdminBookingDetail"];
+                };
+            };
+            401: components["responses"]["Unauthorized"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["InvalidStatusChange"];
+            415: components["responses"]["UnsupportedMediaType"];
+        };
+    };
+    listAdminBookingHistory: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /**
+                 * @description Mã đơn, dạng `HH-XXXXXX`.
+                 * @example HH-K7P2QM
+                 */
+                code: components["parameters"]["BookingCodePath"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Các lần đổi trạng thái */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example [
+                     *       {
+                     *         "fromStatus": null,
+                     *         "toStatus": "pending",
+                     *         "reason": null,
+                     *         "adminEmail": null,
+                     *         "changedAt": "2026-12-23T00:00:00Z"
+                     *       },
+                     *       {
+                     *         "fromStatus": "pending",
+                     *         "toStatus": "confirmed",
+                     *         "reason": null,
+                     *         "adminEmail": "admin@example.com",
+                     *         "changedAt": "2026-12-23T01:00:00Z"
+                     *       }
+                     *     ]
+                     */
+                    "application/json": components["schemas"]["AdminBookingHistoryEntry"][];
+                };
+            };
+            401: components["responses"]["Unauthorized"];
+            404: components["responses"]["NotFound"];
         };
     };
 }

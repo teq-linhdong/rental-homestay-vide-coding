@@ -305,3 +305,177 @@ func hasPgCode(err error, code string) bool {
 
 	return errors.As(err, &pgErr) && pgErr.Code == code
 }
+
+func (r *bookingRepository) ListAdminBookings(
+	ctx context.Context, status string, limit, offset int,
+) ([]models.AdminBookingItem, int, error) {
+	filter := pgtype.Text{String: status, Valid: status != ""}
+
+	total, err := r.queries(ctx).CountAdminBookings(ctx, filter)
+	if err != nil {
+		return nil, 0, fmt.Errorf("count admin bookings: %w", err)
+	}
+
+	rows, err := r.queries(ctx).ListAdminBookings(ctx, db.ListAdminBookingsParams{
+		Status:     filter,
+		PageSize:   checkedInt32OrZero(limit),
+		PageOffset: checkedInt32OrZero(offset),
+	})
+	if err != nil {
+		return nil, 0, fmt.Errorf("list admin bookings: %w", err)
+	}
+
+	items := make([]models.AdminBookingItem, 0, len(rows))
+	for _, row := range rows {
+		items = append(items, models.AdminBookingItem{
+			Booking: models.Booking{
+				Code:         row.Code,
+				Status:       row.Status,
+				RoomName:     row.RoomName,
+				StayKind:     row.StayKind,
+				BookingDate:  row.BookingDate.Time,
+				CheckIn:      row.CheckIn.Time,
+				CheckOut:     row.CheckOut.Time,
+				StartHour:    int(row.StartHour.Int16),
+				Hours:        int(row.Hours.Int16),
+				CustomerName: row.CustomerName,
+			},
+			CreatedAt: row.CreatedAt.Time,
+		})
+	}
+
+	return items, int(total), nil
+}
+
+func (r *bookingRepository) FindAdminBookingByCode(ctx context.Context, code string) (models.AdminBooking, error) {
+	row, err := r.queries(ctx).FindAdminBookingByCode(ctx, code)
+	if errors.Is(err, pgx.ErrNoRows) {
+		return models.AdminBooking{}, fmt.Errorf("admin booking %s: %w", code, models.ErrNotFound)
+	}
+
+	if err != nil {
+		return models.AdminBooking{}, fmt.Errorf("find admin booking: %w", err)
+	}
+
+	booking := models.Booking{
+		ID:             row.ID,
+		Code:           row.Code,
+		RoomID:         row.RoomID,
+		RoomName:       row.RoomName,
+		StayKind:       row.StayKind,
+		BookingDate:    row.BookingDate.Time,
+		CheckIn:        row.CheckIn.Time,
+		CheckOut:       row.CheckOut.Time,
+		StartHour:      int(row.StartHour.Int16),
+		Hours:          int(row.Hours.Int16),
+		StartAt:        row.StartAt.Time,
+		EndAt:          row.EndAt.Time,
+		Guests:         int(row.Guests),
+		CustomerName:   row.CustomerName,
+		CustomerPhone:  row.CustomerPhone,
+		CustomerEmail:  row.CustomerEmail,
+		Note:           row.Note,
+		TotalVND:       row.TotalVnd,
+		Status:         row.Status,
+		IdempotencyKey: row.IdempotencyKey,
+	}
+
+	if row.HoldExpiresAt.Valid {
+		t := row.HoldExpiresAt.Time
+		booking.HoldExpiresAt = &t
+	}
+
+	return models.AdminBooking{
+		Booking:    booking,
+		BranchName: row.BranchName,
+		CreatedAt:  row.CreatedAt.Time,
+		UpdatedAt:  row.UpdatedAt.Time,
+	}, nil
+}
+
+func (r *bookingRepository) UpdateBookingStatus(
+	ctx context.Context, id int64, from, to string, at time.Time,
+) (bool, error) {
+	affected, err := r.queries(ctx).UpdateBookingStatus(ctx, db.UpdateBookingStatusParams{
+		ID:         id,
+		FromStatus: from,
+		ToStatus:   to,
+		Now:        pgTime(at),
+	})
+	if err != nil {
+		return false, fmt.Errorf("update booking status: %w", err)
+	}
+
+	return affected == 1, nil
+}
+
+func (r *bookingRepository) ReleaseBookingOccupancy(ctx context.Context, bookingID int64) error {
+	if err := r.queries(ctx).ReleaseBookingOccupancy(ctx, pgtype.Int8{Int64: bookingID, Valid: true}); err != nil {
+		return fmt.Errorf("release occupancy: %w", err)
+	}
+
+	return nil
+}
+
+func (r *bookingRepository) InsertStatusHistory(ctx context.Context, change models.StatusChange) error {
+	err := r.queries(ctx).InsertAdminBookingHistory(ctx, db.InsertAdminBookingHistoryParams{
+		BookingID:   change.BookingID,
+		AdminUserID: pgtype.Int8{Int64: change.Actor.ID, Valid: true},
+		FromStatus:  pgtype.Text{String: change.From, Valid: change.From != ""},
+		ToStatus:    change.To,
+		Reason:      pgtype.Text{String: change.Reason, Valid: change.Reason != ""},
+		ChangedAt:   pgTime(change.At),
+	})
+	if err != nil {
+		return fmt.Errorf("insert status history: %w", err)
+	}
+
+	return nil
+}
+
+func (r *bookingRepository) InsertAuditEvent(ctx context.Context, event models.AuditEvent) error {
+	err := r.queries(ctx).InsertAuditEvent(ctx, db.InsertAuditEventParams{
+		AdminUserID: event.AdminID,
+		EntityID:    event.EntityID,
+		Action:      event.Action,
+		Before:      event.Before,
+		After:       event.After,
+		CreatedAt:   pgTime(event.At),
+	})
+	if err != nil {
+		return fmt.Errorf("insert audit event: %w", err)
+	}
+
+	return nil
+}
+
+func (r *bookingRepository) ListBookingStatusHistory(
+	ctx context.Context, bookingID int64,
+) ([]models.BookingHistoryEntry, error) {
+	rows, err := r.queries(ctx).ListBookingStatusHistory(ctx, bookingID)
+	if err != nil {
+		return nil, fmt.Errorf("list status history: %w", err)
+	}
+
+	entries := make([]models.BookingHistoryEntry, 0, len(rows))
+	for _, row := range rows {
+		entries = append(entries, models.BookingHistoryEntry{
+			FromStatus: row.FromStatus.String,
+			ToStatus:   row.ToStatus,
+			Reason:     row.Reason.String,
+			AdminEmail: row.AdminEmail.String,
+			ChangedAt:  row.ChangedAt.Time,
+		})
+	}
+
+	return entries, nil
+}
+
+// checkedInt32OrZero đổi số trang và kích thước trang sang int32; giá trị đã qua kiểm tra nên không tràn.
+func checkedInt32OrZero(v int) int32 {
+	if v < 0 || v > math.MaxInt32 {
+		return 0
+	}
+
+	return int32(v)
+}

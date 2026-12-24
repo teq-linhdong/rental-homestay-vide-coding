@@ -17,6 +17,8 @@ func StatusFor(err error) (status int, detail string, ok bool) {
 		return http.StatusUnauthorized, "Cần đăng nhập hoặc thông tin đăng nhập không đúng", true
 	case errors.Is(err, models.ErrNotFound):
 		return http.StatusNotFound, "Không tìm thấy", true
+	case errors.Is(err, models.ErrInvalidTransition):
+		return http.StatusConflict, "Đơn không ở trạng thái cho phép thao tác này", true
 	case errors.Is(err, models.ErrConflict):
 		return http.StatusConflict, "Dữ liệu đã thay đổi hoặc đã có người đặt", true
 	case errors.Is(err, models.ErrRateLimited):

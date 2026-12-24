@@ -111,3 +111,84 @@ VALUES (@room_id, @booking_id, @start_at::timestamptz, @end_at::timestamptz, tru
 -- name: LockBookingKey :exec
 -- Khóa tư vấn trong giao dịch, để các yêu cầu cùng IP hoặc cùng số điện thoại đếm giới hạn lần lượt.
 SELECT pg_advisory_xact_lock(hashtextextended(@key::text, 0));
+
+-- name: CountAdminBookings :one
+SELECT count(*)::bigint FROM bookings
+WHERE sqlc.narg('status')::text IS NULL OR status = sqlc.narg('status')::text;
+
+-- name: ListAdminBookings :many
+SELECT
+    b.code,
+    b.status,
+    r.name AS room_name,
+    b.stay_kind,
+    b.booking_date,
+    b.check_in,
+    b.check_out,
+    b.start_hour,
+    b.hours,
+    b.customer_name,
+    b.created_at
+FROM bookings b
+JOIN rooms r ON r.id = b.room_id
+WHERE sqlc.narg('status')::text IS NULL OR b.status = sqlc.narg('status')::text
+ORDER BY b.created_at DESC, b.id DESC
+LIMIT @page_size::int OFFSET @page_offset::int;
+
+-- name: FindAdminBookingByCode :one
+SELECT
+    b.id,
+    b.code,
+    b.room_id,
+    r.name AS room_name,
+    br.name AS branch_name,
+    b.stay_kind,
+    b.booking_date,
+    b.check_in,
+    b.check_out,
+    b.start_hour,
+    b.hours,
+    b.start_at,
+    b.end_at,
+    b.guests,
+    b.customer_name,
+    b.customer_phone,
+    b.customer_email,
+    b.note,
+    b.total_vnd,
+    b.status,
+    b.idempotency_key,
+    b.hold_expires_at,
+    b.created_at,
+    b.updated_at
+FROM bookings b
+JOIN rooms r ON r.id = b.room_id
+JOIN branches br ON br.id = r.branch_id
+WHERE b.code = @code;
+
+-- name: UpdateBookingStatus :execrows
+-- Chỉ đổi khi trạng thái còn đúng như admin đã thấy; không khớp dòng nào nghĩa là đã có thay đổi khác.
+UPDATE bookings
+SET status = @to_status, updated_at = @now::timestamptz
+WHERE id = @id AND status = @from_status;
+
+-- name: ReleaseBookingOccupancy :exec
+UPDATE room_occupancies SET active = false WHERE booking_id = @booking_id;
+
+-- name: InsertAdminBookingHistory :exec
+INSERT INTO booking_status_history (booking_id, admin_user_id, from_status, to_status, reason, changed_at)
+VALUES (@booking_id, @admin_user_id, @from_status, @to_status, sqlc.narg('reason')::text, @changed_at::timestamptz);
+
+-- name: InsertAuditEvent :exec
+INSERT INTO audit_events (admin_user_id, entity, entity_id, action, before, after, created_at)
+VALUES (
+    @admin_user_id, 'booking', @entity_id, @action,
+    sqlc.narg('before')::jsonb, sqlc.narg('after')::jsonb, @created_at::timestamptz
+);
+
+-- name: ListBookingStatusHistory :many
+SELECT h.from_status, h.to_status, h.reason, a.email AS admin_email, h.changed_at
+FROM booking_status_history h
+LEFT JOIN admin_users a ON a.id = h.admin_user_id
+WHERE h.booking_id = @booking_id
+ORDER BY h.changed_at, h.id;
