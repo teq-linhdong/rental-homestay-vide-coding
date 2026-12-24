@@ -2,13 +2,13 @@
 
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useRouter } from "next/navigation";
-import { useState } from "react";
 import { Controller, useForm } from "react-hook-form";
 
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { useToast } from "@/components/ui/toast";
 import { paths } from "@/config/paths";
 import {
   createAdminBranch,
@@ -29,7 +29,7 @@ type BranchFormProps =
 /** Form thêm hoặc sửa cơ sở. Ẩn cơ sở là bỏ chọn "Hiện cơ sở", không xóa. */
 export function BranchForm({ mode, branch, onSaved }: BranchFormProps) {
   const router = useRouter();
-  const [error, setError] = useState<string | null>(null);
+  const { notify } = useToast();
 
   const form = useForm<BranchFormValues>({
     resolver: zodResolver(branchFormSchema),
@@ -49,14 +49,19 @@ export function BranchForm({ mode, branch, onSaved }: BranchFormProps) {
   const idPrefix = mode === "create" ? "branch-new" : `branch-${branch.slug}`;
 
   async function submit(values: BranchFormValues) {
-    setError(null);
-
     const result =
       mode === "create"
         ? await createAdminBranch(toBranchCreate(values))
         : await updateAdminBranch(branch.slug, toBranchUpdate(values));
 
     if (result.status === "ok") {
+      notify({
+        tone: "success",
+        title:
+          mode === "create"
+            ? `Đã thêm cơ sở ${result.data.name}.`
+            : `Đã lưu cơ sở ${result.data.name}.`,
+      });
       onSaved(result.data);
       return;
     }
@@ -66,13 +71,16 @@ export function BranchForm({ mode, branch, onSaved }: BranchFormProps) {
       return;
     }
 
-    setError(
-      result.status === "conflict"
-        ? "Đường dẫn cơ sở đã có. Đổi rồi lưu lại."
-        : result.status === "not_found"
-          ? "Không tìm thấy cơ sở. Tải lại trang rồi thử lại."
-          : "Không lưu được. Kiểm tra lại các giá trị rồi thử lại.",
-    );
+    // Lỗi giữ form mở để người dùng sửa và gửi lại.
+    notify({
+      tone: "error",
+      title:
+        result.status === "conflict"
+          ? "Đường dẫn cơ sở đã có. Đổi rồi lưu lại."
+          : result.status === "not_found"
+            ? "Không tìm thấy cơ sở. Tải lại trang rồi thử lại."
+            : "Không lưu được. Kiểm tra lại các giá trị rồi thử lại.",
+    });
   }
 
   return (
@@ -139,14 +147,8 @@ export function BranchForm({ mode, branch, onSaved }: BranchFormProps) {
         )}
       />
 
-      {error ? (
-        <p role="alert" className="text-sm text-destructive">
-          {error}
-        </p>
-      ) : null}
-
       <div className="flex justify-end">
-        <Button type="submit" disabled={formState.isSubmitting}>
+        <Button type="submit" disabled={!formState.isDirty || formState.isSubmitting}>
           {mode === "create" ? "Thêm cơ sở" : "Lưu"}
         </Button>
       </div>

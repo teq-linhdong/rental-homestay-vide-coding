@@ -2,7 +2,7 @@
 
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useRouter } from "next/navigation";
-import { useState, type ReactNode } from "react";
+import type { ReactNode } from "react";
 import { Controller, useForm } from "react-hook-form";
 
 import { Button } from "@/components/ui/button";
@@ -17,6 +17,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
+import { useToast } from "@/components/ui/toast";
 import { paths } from "@/config/paths";
 import {
   createAdminRoom,
@@ -43,8 +44,7 @@ type RoomFormProps =
 /** Form thêm hoặc sửa phòng, gồm giá chung của phòng. Đổi giá không ảnh hưởng đơn đã đặt. */
 export function RoomForm({ mode, branches, room, onSaved }: RoomFormProps) {
   const router = useRouter();
-  const [error, setError] = useState<string | null>(null);
-  const [notice, setNotice] = useState<string | null>(null);
+  const { notify } = useToast();
 
   const form = useForm<RoomFormValues>({
     resolver: zodResolver(roomFormSchema),
@@ -54,16 +54,19 @@ export function RoomForm({ mode, branches, room, onSaved }: RoomFormProps) {
   const { register, control, handleSubmit, formState } = form;
 
   async function submit(values: RoomFormValues) {
-    setError(null);
-    setNotice(null);
-
     const result =
       mode === "create"
         ? await createAdminRoom(toRoomCreate(values))
         : await updateAdminRoom(room.slug, toRoomUpdate(values));
 
     if (result.status === "ok") {
-      setNotice(mode === "create" ? "Đã thêm phòng." : "Đã lưu.");
+      notify({
+        tone: "success",
+        title:
+          mode === "create"
+            ? `Đã thêm phòng ${result.data.code}.`
+            : `Đã lưu phòng ${result.data.code}.`,
+      });
       onSaved(result.data);
       return;
     }
@@ -73,7 +76,8 @@ export function RoomForm({ mode, branches, room, onSaved }: RoomFormProps) {
       return;
     }
 
-    setError(failureMessage(result.status));
+    // Lỗi giữ form mở để người dùng sửa và gửi lại.
+    notify({ tone: "error", title: failureMessage(result.status) });
   }
 
   const idPrefix = mode === "create" ? "room-new" : `room-${room.slug}`;
@@ -207,19 +211,8 @@ export function RoomForm({ mode, branches, room, onSaved }: RoomFormProps) {
         )}
       />
 
-      {error ? (
-        <p role="alert" className="text-sm text-destructive">
-          {error}
-        </p>
-      ) : null}
-      {notice ? (
-        <p role="status" className="text-sm text-primary-deep">
-          {notice}
-        </p>
-      ) : null}
-
       <div className="flex justify-end">
-        <Button type="submit" disabled={formState.isSubmitting}>
+        <Button type="submit" disabled={!formState.isDirty || formState.isSubmitting}>
           {mode === "create" ? "Thêm phòng" : "Lưu"}
         </Button>
       </div>

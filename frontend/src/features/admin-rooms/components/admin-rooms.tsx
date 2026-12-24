@@ -142,7 +142,10 @@ export function AdminRooms() {
                       mode="edit"
                       branches={branches}
                       room={selected}
-                      onSaved={refresh}
+                      onSaved={() => {
+                        refresh();
+                        setSelectedSlug(null);
+                      }}
                     />
                   </>
                 ) : null}
@@ -337,6 +340,7 @@ function ActionDialog({
           variant={compact ? "outline" : "default"}
           size={compact ? "sm" : "default"}
           disabled={disabled}
+          aria-label={triggerLabel}
         >
           {compact ? "Sửa" : triggerLabel}
         </Button>
