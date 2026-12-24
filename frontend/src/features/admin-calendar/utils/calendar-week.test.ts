@@ -44,4 +44,11 @@ describe("itemCoversDay", () => {
     expect(itemCoversDay(hour, "2026-12-29")).toBe(true);
     expect(itemCoversDay(hour, "2026-12-30")).toBe(false);
   });
+
+  it("khung giờ buổi sáng, kể cả kết thúc đúng 12:00, vẫn phủ ngày của nó", () => {
+    const morning = { startAt: "2026-12-29T03:00:00Z", endAt: "2026-12-29T05:00:00Z" }; // 10:00–12:00
+    const early = { startAt: "2026-12-29T01:00:00Z", endAt: "2026-12-29T03:00:00Z" }; // 08:00–10:00
+    expect(itemCoversDay(morning, "2026-12-29")).toBe(true);
+    expect(itemCoversDay(early, "2026-12-29")).toBe(true);
+  });
 });
