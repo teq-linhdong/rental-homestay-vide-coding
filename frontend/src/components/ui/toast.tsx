@@ -1,5 +1,6 @@
 "use client";
 
+import { CheckCircle2, XCircle } from "lucide-react";
 import { Toast as ToastPrimitive } from "radix-ui";
 import {
   createContext,
@@ -52,14 +53,21 @@ export function ToastProvider({ children }: { children: ReactNode }) {
               if (!open) remove(item.id);
             }}
             className={cn(
-              "flex items-start gap-3 rounded-xl border bg-card px-4 py-3 text-sm text-foreground shadow-md",
-              item.tone === "success" ? "border-primary" : "border-destructive",
+              "flex w-full items-center gap-3 rounded-xl border-2 px-5 py-4 text-base font-semibold shadow-xl",
+              item.tone === "success"
+                ? "border-primary bg-primary text-primary-foreground"
+                : "border-destructive bg-destructive text-white",
             )}
           >
-            <ToastPrimitive.Title className="font-medium">{item.title}</ToastPrimitive.Title>
+            {item.tone === "success" ? (
+              <CheckCircle2 aria-hidden="true" className="size-6 shrink-0" />
+            ) : (
+              <XCircle aria-hidden="true" className="size-6 shrink-0" />
+            )}
+            <ToastPrimitive.Title className="leading-snug">{item.title}</ToastPrimitive.Title>
           </ToastPrimitive.Root>
         ))}
-        <ToastPrimitive.Viewport className="fixed right-4 bottom-4 z-[100] flex w-[min(360px,calc(100vw-2rem))] flex-col gap-2 outline-none" />
+        <ToastPrimitive.Viewport className="fixed inset-x-4 top-4 z-[100] flex flex-col gap-3 outline-none sm:inset-x-auto sm:top-6 sm:right-6 sm:w-[420px]" />
       </ToastPrimitive.Provider>
     </ToastContext.Provider>
   );
