@@ -47,6 +47,26 @@ type RoomRepository interface {
 	ListPriceRules(ctx context.Context, roomID int64) ([]models.PriceRule, error)
 	// ListSettings trả các cấu hình hệ thống theo khoá.
 	ListSettings(ctx context.Context) (map[string]string, error)
+	// Transact chạy fn trong một giao dịch; các hàm ghi bên trong dùng chung giao dịch đó.
+	Transact(ctx context.Context, fn func(ctx context.Context) error) error
+	// ListAdminBranches trả mọi cơ sở, kể cả đang ẩn.
+	ListAdminBranches(ctx context.Context) ([]models.AdminBranch, error)
+	// InsertBranch thêm cơ sở. Trùng slug trả models.ErrConflict.
+	InsertBranch(ctx context.Context, branch models.AdminBranchInput) error
+	// UpdateBranch sửa cơ sở theo slug; không có slug trả models.ErrNotFound.
+	UpdateBranch(ctx context.Context, slug string, branch models.AdminBranchInput) error
+	// FindBranchID trả models.ErrNotFound khi không có cơ sở với slug này.
+	FindBranchID(ctx context.Context, slug string) (int64, error)
+	// ListAdminRooms trả mọi phòng, kể cả đang ẩn, kèm giá chung.
+	ListAdminRooms(ctx context.Context) ([]models.AdminRoom, error)
+	// InsertRoom thêm phòng vào cơ sở và trả id. Trùng slug hoặc mã phòng trong cơ sở trả models.ErrConflict.
+	InsertRoom(ctx context.Context, branchID int64, room models.AdminRoomInput) (int64, error)
+	// UpdateRoom sửa phòng theo slug; không có slug trả models.ErrNotFound.
+	UpdateRoom(ctx context.Context, slug string, room models.AdminRoomInput) error
+	// FindRoomID trả models.ErrNotFound khi không có phòng với slug này.
+	FindRoomID(ctx context.Context, slug string) (int64, error)
+	// UpsertBasePrice ghi giá chung của phòng: sửa quy tắc base có sẵn, hoặc thêm mới nếu chưa có.
+	UpsertBasePrice(ctx context.Context, roomID int64, nightVND int64, hourFirstVND, hourNextVND *int64) error
 }
 
 // BookingRepository lưu đơn đặt phòng. Mọi hàm chạy trong giao dịch của Transact khi được gọi từ đó.

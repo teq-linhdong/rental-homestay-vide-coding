@@ -72,6 +72,17 @@ func (q *Queries) CountRooms(ctx context.Context, arg CountRoomsParams) (int64, 
 	return total, err
 }
 
+const findBranchID = `-- name: FindBranchID :one
+SELECT id FROM branches WHERE slug = $1::text
+`
+
+func (q *Queries) FindBranchID(ctx context.Context, slug string) (int64, error) {
+	row := q.db.QueryRow(ctx, findBranchID, slug)
+	var id int64
+	err := row.Scan(&id)
+	return id, err
+}
+
 const findPublicRoomID = `-- name: FindPublicRoomID :one
 SELECT r.id
 FROM rooms r
@@ -87,6 +98,17 @@ WHERE r.slug = $1::text
 
 func (q *Queries) FindPublicRoomID(ctx context.Context, slug string) (int64, error) {
 	row := q.db.QueryRow(ctx, findPublicRoomID, slug)
+	var id int64
+	err := row.Scan(&id)
+	return id, err
+}
+
+const findRoomID = `-- name: FindRoomID :one
+SELECT id FROM rooms WHERE slug = $1::text
+`
+
+func (q *Queries) FindRoomID(ctx context.Context, slug string) (int64, error) {
+	row := q.db.QueryRow(ctx, findRoomID, slug)
 	var id int64
 	err := row.Scan(&id)
 	return id, err
@@ -167,6 +189,91 @@ func (q *Queries) GetRoomBySlug(ctx context.Context, slug string) (GetRoomBySlug
 	return i, err
 }
 
+const insertBasePriceRule = `-- name: InsertBasePriceRule :exec
+INSERT INTO price_rules (room_id, kind, night_vnd, hour_first_vnd, hour_next_vnd, priority, label)
+VALUES ($1::bigint, 'base', $2::bigint,
+        $3::bigint, $4::bigint, 0, 'Giá chung')
+`
+
+type InsertBasePriceRuleParams struct {
+	RoomID       int64
+	NightVnd     int64
+	HourFirstVnd pgtype.Int8
+	HourNextVnd  pgtype.Int8
+}
+
+func (q *Queries) InsertBasePriceRule(ctx context.Context, arg InsertBasePriceRuleParams) error {
+	_, err := q.db.Exec(ctx, insertBasePriceRule,
+		arg.RoomID,
+		arg.NightVnd,
+		arg.HourFirstVnd,
+		arg.HourNextVnd,
+	)
+	return err
+}
+
+const insertBranch = `-- name: InsertBranch :exec
+INSERT INTO branches (slug, name, district, address, map_url, is_active)
+VALUES ($1::text, $2::text, $3::text, $4::text, $5::text, $6::boolean)
+`
+
+type InsertBranchParams struct {
+	Slug     string
+	Name     string
+	District string
+	Address  string
+	MapUrl   pgtype.Text
+	IsActive bool
+}
+
+func (q *Queries) InsertBranch(ctx context.Context, arg InsertBranchParams) error {
+	_, err := q.db.Exec(ctx, insertBranch,
+		arg.Slug,
+		arg.Name,
+		arg.District,
+		arg.Address,
+		arg.MapUrl,
+		arg.IsActive,
+	)
+	return err
+}
+
+const insertRoom = `-- name: InsertRoom :one
+INSERT INTO rooms (branch_id, slug, code, name, description, max_guests, included_guests, extra_guest_fee_vnd, is_active)
+VALUES ($1::bigint, $2::text, $3::text, $4::text, $5::text,
+        $6::integer, $7::integer, $8::bigint, $9::boolean)
+RETURNING id
+`
+
+type InsertRoomParams struct {
+	BranchID         int64
+	Slug             string
+	Code             string
+	Name             string
+	Description      string
+	MaxGuests        int32
+	IncludedGuests   int32
+	ExtraGuestFeeVnd int64
+	IsActive         bool
+}
+
+func (q *Queries) InsertRoom(ctx context.Context, arg InsertRoomParams) (int64, error) {
+	row := q.db.QueryRow(ctx, insertRoom,
+		arg.BranchID,
+		arg.Slug,
+		arg.Code,
+		arg.Name,
+		arg.Description,
+		arg.MaxGuests,
+		arg.IncludedGuests,
+		arg.ExtraGuestFeeVnd,
+		arg.IsActive,
+	)
+	var id int64
+	err := row.Scan(&id)
+	return id, err
+}
+
 const listActiveOccupancies = `-- name: ListActiveOccupancies :many
 SELECT start_at, end_at
 FROM room_occupancies
@@ -198,6 +305,112 @@ func (q *Queries) ListActiveOccupancies(ctx context.Context, arg ListActiveOccup
 	for rows.Next() {
 		var i ListActiveOccupanciesRow
 		if err := rows.Scan(&i.StartAt, &i.EndAt); err != nil {
+			return nil, err
+		}
+		items = append(items, i)
+	}
+	if err := rows.Err(); err != nil {
+		return nil, err
+	}
+	return items, nil
+}
+
+const listAdminBranches = `-- name: ListAdminBranches :many
+SELECT slug, name, district, address, map_url, is_active
+FROM branches
+ORDER BY name, id
+`
+
+type ListAdminBranchesRow struct {
+	Slug     string
+	Name     string
+	District string
+	Address  string
+	MapUrl   pgtype.Text
+	IsActive bool
+}
+
+// Mọi cơ sở, kể cả cơ sở đang ẩn, cho màn quản trị.
+func (q *Queries) ListAdminBranches(ctx context.Context) ([]ListAdminBranchesRow, error) {
+	rows, err := q.db.Query(ctx, listAdminBranches)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	var items []ListAdminBranchesRow
+	for rows.Next() {
+		var i ListAdminBranchesRow
+		if err := rows.Scan(
+			&i.Slug,
+			&i.Name,
+			&i.District,
+			&i.Address,
+			&i.MapUrl,
+			&i.IsActive,
+		); err != nil {
+			return nil, err
+		}
+		items = append(items, i)
+	}
+	if err := rows.Err(); err != nil {
+		return nil, err
+	}
+	return items, nil
+}
+
+const listAdminRooms = `-- name: ListAdminRooms :many
+SELECT r.slug, b.slug AS branch_slug, r.code, r.name, r.description, r.max_guests, r.included_guests,
+       r.extra_guest_fee_vnd, r.is_active, p.night_vnd, p.hour_first_vnd, p.hour_next_vnd,
+       (SELECT count(*)::int FROM room_images i WHERE i.room_id = r.id) AS image_count
+FROM rooms r
+JOIN branches b ON b.id = r.branch_id
+LEFT JOIN price_rules p
+    ON p.room_id = r.id AND p.kind = 'base' AND p.weekdays IS NULL
+   AND p.date_from IS NULL AND p.date_to IS NULL AND p.priority = 0
+ORDER BY b.name, r.code, r.id
+`
+
+type ListAdminRoomsRow struct {
+	Slug             string
+	BranchSlug       string
+	Code             string
+	Name             string
+	Description      string
+	MaxGuests        int32
+	IncludedGuests   int32
+	ExtraGuestFeeVnd int64
+	IsActive         bool
+	NightVnd         pgtype.Int8
+	HourFirstVnd     pgtype.Int8
+	HourNextVnd      pgtype.Int8
+	ImageCount       int32
+}
+
+// Mọi phòng, kể cả phòng đang ẩn, kèm giá chung (quy tắc base không theo thứ, không theo ngày).
+func (q *Queries) ListAdminRooms(ctx context.Context) ([]ListAdminRoomsRow, error) {
+	rows, err := q.db.Query(ctx, listAdminRooms)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	var items []ListAdminRoomsRow
+	for rows.Next() {
+		var i ListAdminRoomsRow
+		if err := rows.Scan(
+			&i.Slug,
+			&i.BranchSlug,
+			&i.Code,
+			&i.Name,
+			&i.Description,
+			&i.MaxGuests,
+			&i.IncludedGuests,
+			&i.ExtraGuestFeeVnd,
+			&i.IsActive,
+			&i.NightVnd,
+			&i.HourFirstVnd,
+			&i.HourNextVnd,
+			&i.ImageCount,
+		); err != nil {
 			return nil, err
 		}
 		items = append(items, i)
@@ -686,4 +899,110 @@ func (q *Queries) ListSettings(ctx context.Context) ([]ListSettingsRow, error) {
 		return nil, err
 	}
 	return items, nil
+}
+
+const updateBasePriceRule = `-- name: UpdateBasePriceRule :execrows
+UPDATE price_rules
+SET night_vnd = $1::bigint,
+    hour_first_vnd = $2::bigint,
+    hour_next_vnd = $3::bigint,
+    updated_at = now()
+WHERE room_id = $4::bigint AND kind = 'base' AND weekdays IS NULL
+  AND date_from IS NULL AND date_to IS NULL AND priority = 0
+`
+
+type UpdateBasePriceRuleParams struct {
+	NightVnd     int64
+	HourFirstVnd pgtype.Int8
+	HourNextVnd  pgtype.Int8
+	RoomID       int64
+}
+
+func (q *Queries) UpdateBasePriceRule(ctx context.Context, arg UpdateBasePriceRuleParams) (int64, error) {
+	result, err := q.db.Exec(ctx, updateBasePriceRule,
+		arg.NightVnd,
+		arg.HourFirstVnd,
+		arg.HourNextVnd,
+		arg.RoomID,
+	)
+	if err != nil {
+		return 0, err
+	}
+	return result.RowsAffected(), nil
+}
+
+const updateBranch = `-- name: UpdateBranch :execrows
+UPDATE branches
+SET name = $1::text,
+    district = $2::text,
+    address = $3::text,
+    map_url = $4::text,
+    is_active = $5::boolean,
+    updated_at = now()
+WHERE slug = $6::text
+`
+
+type UpdateBranchParams struct {
+	Name     string
+	District string
+	Address  string
+	MapUrl   pgtype.Text
+	IsActive bool
+	Slug     string
+}
+
+func (q *Queries) UpdateBranch(ctx context.Context, arg UpdateBranchParams) (int64, error) {
+	result, err := q.db.Exec(ctx, updateBranch,
+		arg.Name,
+		arg.District,
+		arg.Address,
+		arg.MapUrl,
+		arg.IsActive,
+		arg.Slug,
+	)
+	if err != nil {
+		return 0, err
+	}
+	return result.RowsAffected(), nil
+}
+
+const updateRoom = `-- name: UpdateRoom :execrows
+UPDATE rooms
+SET code = $1::text,
+    name = $2::text,
+    description = $3::text,
+    max_guests = $4::integer,
+    included_guests = $5::integer,
+    extra_guest_fee_vnd = $6::bigint,
+    is_active = $7::boolean,
+    updated_at = now()
+WHERE slug = $8::text
+`
+
+type UpdateRoomParams struct {
+	Code             string
+	Name             string
+	Description      string
+	MaxGuests        int32
+	IncludedGuests   int32
+	ExtraGuestFeeVnd int64
+	IsActive         bool
+	Slug             string
+}
+
+func (q *Queries) UpdateRoom(ctx context.Context, arg UpdateRoomParams) (int64, error) {
+	result, err := q.db.Exec(ctx, updateRoom,
+		arg.Code,
+		arg.Name,
+		arg.Description,
+		arg.MaxGuests,
+		arg.IncludedGuests,
+		arg.ExtraGuestFeeVnd,
+		arg.IsActive,
+		arg.Slug,
+	)
+	if err != nil {
+		return 0, err
+	}
+	return result.RowsAffected(), nil
 }

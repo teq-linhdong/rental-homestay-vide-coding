@@ -211,3 +211,73 @@ SELECT
 FROM price_rules p
 WHERE p.room_id = @room_id::bigint OR p.room_id IS NULL
 ORDER BY p.id;
+
+-- name: ListAdminBranches :many
+-- Mọi cơ sở, kể cả cơ sở đang ẩn, cho màn quản trị.
+SELECT slug, name, district, address, map_url, is_active
+FROM branches
+ORDER BY name, id;
+
+-- name: InsertBranch :exec
+INSERT INTO branches (slug, name, district, address, map_url, is_active)
+VALUES (@slug::text, @name::text, @district::text, @address::text, sqlc.narg('map_url')::text, @is_active::boolean);
+
+-- name: UpdateBranch :execrows
+UPDATE branches
+SET name = @name::text,
+    district = @district::text,
+    address = @address::text,
+    map_url = sqlc.narg('map_url')::text,
+    is_active = @is_active::boolean,
+    updated_at = now()
+WHERE slug = @slug::text;
+
+-- name: FindBranchID :one
+SELECT id FROM branches WHERE slug = @slug::text;
+
+-- name: ListAdminRooms :many
+-- Mọi phòng, kể cả phòng đang ẩn, kèm giá chung (quy tắc base không theo thứ, không theo ngày).
+SELECT r.slug, b.slug AS branch_slug, r.code, r.name, r.description, r.max_guests, r.included_guests,
+       r.extra_guest_fee_vnd, r.is_active, p.night_vnd, p.hour_first_vnd, p.hour_next_vnd,
+       (SELECT count(*)::int FROM room_images i WHERE i.room_id = r.id) AS image_count
+FROM rooms r
+JOIN branches b ON b.id = r.branch_id
+LEFT JOIN price_rules p
+    ON p.room_id = r.id AND p.kind = 'base' AND p.weekdays IS NULL
+   AND p.date_from IS NULL AND p.date_to IS NULL AND p.priority = 0
+ORDER BY b.name, r.code, r.id;
+
+-- name: InsertRoom :one
+INSERT INTO rooms (branch_id, slug, code, name, description, max_guests, included_guests, extra_guest_fee_vnd, is_active)
+VALUES (@branch_id::bigint, @slug::text, @code::text, @name::text, @description::text,
+        @max_guests::integer, @included_guests::integer, @extra_guest_fee_vnd::bigint, @is_active::boolean)
+RETURNING id;
+
+-- name: UpdateRoom :execrows
+UPDATE rooms
+SET code = @code::text,
+    name = @name::text,
+    description = @description::text,
+    max_guests = @max_guests::integer,
+    included_guests = @included_guests::integer,
+    extra_guest_fee_vnd = @extra_guest_fee_vnd::bigint,
+    is_active = @is_active::boolean,
+    updated_at = now()
+WHERE slug = @slug::text;
+
+-- name: FindRoomID :one
+SELECT id FROM rooms WHERE slug = @slug::text;
+
+-- name: UpdateBasePriceRule :execrows
+UPDATE price_rules
+SET night_vnd = @night_vnd::bigint,
+    hour_first_vnd = sqlc.narg('hour_first_vnd')::bigint,
+    hour_next_vnd = sqlc.narg('hour_next_vnd')::bigint,
+    updated_at = now()
+WHERE room_id = @room_id::bigint AND kind = 'base' AND weekdays IS NULL
+  AND date_from IS NULL AND date_to IS NULL AND priority = 0;
+
+-- name: InsertBasePriceRule :exec
+INSERT INTO price_rules (room_id, kind, night_vnd, hour_first_vnd, hour_next_vnd, priority, label)
+VALUES (@room_id::bigint, 'base', @night_vnd::bigint,
+        sqlc.narg('hour_first_vnd')::bigint, sqlc.narg('hour_next_vnd')::bigint, 0, 'Giá chung');

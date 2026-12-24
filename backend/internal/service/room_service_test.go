@@ -253,3 +253,44 @@ func TestListRoomsDoesNotPriceBookedRooms(t *testing.T) {
 		t.Errorf("stay = %+v, want kín, 2 đêm, không có giá", stay)
 	}
 }
+
+// Các hàm quản trị không dùng trong test báo cáo; test quản trị dùng fake riêng.
+func (f *fakeRooms) Transact(context.Context, func(context.Context) error) error {
+	return errUnexpectedRepoCall
+}
+
+func (f *fakeRooms) ListAdminBranches(context.Context) ([]models.AdminBranch, error) {
+	return nil, errUnexpectedRepoCall
+}
+
+func (f *fakeRooms) InsertBranch(context.Context, models.AdminBranchInput) error {
+	return errUnexpectedRepoCall
+}
+
+func (f *fakeRooms) UpdateBranch(context.Context, string, models.AdminBranchInput) error {
+	return errUnexpectedRepoCall
+}
+
+func (f *fakeRooms) FindBranchID(context.Context, string) (int64, error) {
+	return 0, errUnexpectedRepoCall
+}
+
+func (f *fakeRooms) ListAdminRooms(context.Context) ([]models.AdminRoom, error) {
+	return nil, errUnexpectedRepoCall
+}
+
+func (f *fakeRooms) InsertRoom(context.Context, int64, models.AdminRoomInput) (int64, error) {
+	return 0, errUnexpectedRepoCall
+}
+
+func (f *fakeRooms) UpdateRoom(context.Context, string, models.AdminRoomInput) error {
+	return errUnexpectedRepoCall
+}
+
+func (f *fakeRooms) FindRoomID(context.Context, string) (int64, error) {
+	return 0, errUnexpectedRepoCall
+}
+
+func (f *fakeRooms) UpsertBasePrice(context.Context, int64, int64, *int64, *int64) error {
+	return errUnexpectedRepoCall
+}

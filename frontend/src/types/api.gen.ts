@@ -461,6 +461,85 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/admin/branches": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Danh sách cơ sở, kể cả cơ sở đang ẩn */
+        get: operations["listAdminBranches"];
+        put?: never;
+        /** Thêm cơ sở */
+        post: operations["createAdminBranch"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/branches/{slug}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Sửa cơ sở hoặc ẩn/hiện cơ sở; không xóa cứng */
+        put: operations["updateAdminBranch"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/rooms": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Danh sách phòng, kể cả phòng đang ẩn và phòng chưa có giá
+         * @description Danh sách đầy đủ để quản trị. Giá hiện tại là quy tắc giá chung của phòng (kind base).
+         */
+        get: operations["listAdminRooms"];
+        put?: never;
+        /**
+         * Thêm phòng và giá chung của phòng
+         * @description Giá giờ đầu và giờ tiếp theo phải cùng có hoặc cùng bỏ trống. Bỏ trống cả hai thì phòng không cho thuê theo giờ.
+         */
+        post: operations["createAdminRoom"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/rooms/{slug}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Sửa phòng, giá chung hoặc ẩn/hiện phòng; không xóa cứng
+         * @description Đổi giá chỉ ảnh hưởng báo giá và đơn mới; đơn đã đặt giữ giá đã chốt.
+         */
+        put: operations["updateAdminRoom"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/admin/calendar": {
         parameters: {
             query?: never;
@@ -871,6 +950,154 @@ export interface components {
         AdminSettingList: {
             items: components["schemas"]["AdminSetting"][];
         };
+        /**
+         * @example {
+         *       "slug": "ho-tay",
+         *       "name": "Hồ Tây",
+         *       "district": "Tây Hồ",
+         *       "address": "12 Nghi Tàm, Tây Hồ, Hà Nội",
+         *       "mapUrl": null,
+         *       "isActive": true
+         *     }
+         */
+        AdminBranch: {
+            slug: components["schemas"]["Slug"];
+            name: string;
+            district: string;
+            address: string;
+            mapUrl: string | null;
+            /** @description false nghĩa là cơ sở đang ẩn; không xóa cứng. */
+            isActive: boolean;
+        };
+        AdminBranchList: {
+            items: components["schemas"]["AdminBranch"][];
+        };
+        /**
+         * @example {
+         *       "slug": "ba-dinh",
+         *       "name": "Ba Đình",
+         *       "district": "Ba Đình",
+         *       "address": "5 Liễu Giai, Ba Đình, Hà Nội",
+         *       "mapUrl": null,
+         *       "isActive": true
+         *     }
+         */
+        AdminBranchCreate: {
+            slug: components["schemas"]["Slug"];
+            name: string;
+            district: string;
+            address: string;
+            mapUrl?: string | null;
+            isActive: boolean;
+        };
+        /**
+         * @example {
+         *       "name": "Hồ Tây",
+         *       "district": "Tây Hồ",
+         *       "address": "12 Nghi Tàm, Tây Hồ, Hà Nội",
+         *       "mapUrl": null,
+         *       "isActive": false
+         *     }
+         */
+        AdminBranchUpdate: {
+            name: string;
+            district: string;
+            address: string;
+            mapUrl?: string | null;
+            isActive: boolean;
+        };
+        /**
+         * @description Phòng trong màn quản trị: gồm cả phòng ẩn và giá chung của phòng.
+         * @example {
+         *       "slug": "phong-ban-cong",
+         *       "branchSlug": "ho-tay",
+         *       "code": "P.201",
+         *       "name": "Phòng Ban Công",
+         *       "description": "Ban công nhìn ra hồ, giường đôi.",
+         *       "maxGuests": 3,
+         *       "includedGuests": 2,
+         *       "extraGuestFeeVnd": 100000,
+         *       "isActive": true,
+         *       "nightPrice": 450000,
+         *       "hourFirstPrice": 160000,
+         *       "hourNextPrice": 60000,
+         *       "imageCount": 5
+         *     }
+         */
+        AdminRoom: {
+            slug: components["schemas"]["Slug"];
+            branchSlug: components["schemas"]["Slug"];
+            code: string;
+            name: string;
+            description: string;
+            maxGuests: number;
+            includedGuests: number;
+            extraGuestFeeVnd: components["schemas"]["Money"];
+            isActive: boolean;
+            nightPrice: components["schemas"]["Money"];
+            hourFirstPrice: number | null;
+            hourNextPrice: number | null;
+            imageCount: number;
+        };
+        AdminRoomList: {
+            items: components["schemas"]["AdminRoom"][];
+        };
+        /**
+         * @example {
+         *       "slug": "phong-studio",
+         *       "branchSlug": "ho-tay",
+         *       "code": "P.105",
+         *       "name": "Phòng Studio",
+         *       "description": "Phòng nhỏ, đủ tiện nghi cơ bản.",
+         *       "maxGuests": 2,
+         *       "includedGuests": 2,
+         *       "extraGuestFeeVnd": 0,
+         *       "isActive": true,
+         *       "nightPrice": 380000,
+         *       "hourFirstPrice": 130000,
+         *       "hourNextPrice": 55000
+         *     }
+         */
+        AdminRoomCreate: {
+            slug: components["schemas"]["Slug"];
+            branchSlug: components["schemas"]["Slug"];
+            code: string;
+            name: string;
+            description: string;
+            maxGuests: number;
+            includedGuests: number;
+            extraGuestFeeVnd: components["schemas"]["Money"];
+            isActive: boolean;
+            nightPrice: number;
+            hourFirstPrice: number | null;
+            hourNextPrice: number | null;
+        };
+        /**
+         * @example {
+         *       "code": "P.201",
+         *       "name": "Phòng Ban Công",
+         *       "description": "Ban công nhìn ra hồ, giường đôi.",
+         *       "maxGuests": 3,
+         *       "includedGuests": 2,
+         *       "extraGuestFeeVnd": 100000,
+         *       "isActive": true,
+         *       "nightPrice": 450000,
+         *       "hourFirstPrice": 160000,
+         *       "hourNextPrice": 60000
+         *     }
+         */
+        AdminRoomUpdate: {
+            code: string;
+            name: string;
+            description: string;
+            maxGuests: number;
+            includedGuests: number;
+            extraGuestFeeVnd: components["schemas"]["Money"];
+            isActive: boolean;
+            nightPrice: number;
+            hourFirstPrice: number | null;
+            hourNextPrice: number | null;
+        };
         AdminSettingUpdate: {
             value: string;
         };
@@ -1141,6 +1368,11 @@ export interface components {
          * @example phong-ban-cong
          */
         RoomSlugPath: components["schemas"]["Slug"];
+        /**
+         * @description Slug của cơ sở.
+         * @example ho-tay
+         */
+        BranchSlugPath: components["schemas"]["Slug"];
         /**
          * @description Slug cơ sở; bỏ trống là mọi cơ sở.
          * @example ho-tay
@@ -2551,6 +2783,170 @@ export interface operations {
             400: components["responses"]["BadRequest"];
             401: components["responses"]["Unauthorized"];
             404: components["responses"]["NotFound"];
+        };
+    };
+    listAdminBranches: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Mọi cơ sở, sắp theo tên */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AdminBranchList"];
+                };
+            };
+            401: components["responses"]["Unauthorized"];
+        };
+    };
+    createAdminBranch: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AdminBranchCreate"];
+            };
+        };
+        responses: {
+            /** @description Đã thêm cơ sở */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AdminBranch"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            409: components["responses"]["Conflict"];
+        };
+    };
+    updateAdminBranch: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /**
+                 * @description Slug của cơ sở.
+                 * @example ho-tay
+                 */
+                slug: components["parameters"]["BranchSlugPath"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AdminBranchUpdate"];
+            };
+        };
+        responses: {
+            /** @description Đã sửa cơ sở */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AdminBranch"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            404: components["responses"]["NotFound"];
+        };
+    };
+    listAdminRooms: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Mọi phòng, sắp theo cơ sở rồi mã phòng */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AdminRoomList"];
+                };
+            };
+            401: components["responses"]["Unauthorized"];
+        };
+    };
+    createAdminRoom: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AdminRoomCreate"];
+            };
+        };
+        responses: {
+            /** @description Đã thêm phòng */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AdminRoom"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
+        };
+    };
+    updateAdminRoom: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /**
+                 * @description Slug của phòng, chỉ chữ thường, số và dấu gạch ngang.
+                 * @example phong-ban-cong
+                 */
+                slug: components["parameters"]["RoomSlugPath"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AdminRoomUpdate"];
+            };
+        };
+        responses: {
+            /** @description Đã sửa phòng */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AdminRoom"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
         };
     };
     getAdminCalendar: {

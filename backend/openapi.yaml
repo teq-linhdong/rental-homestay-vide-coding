@@ -1046,6 +1046,155 @@ paths:
         "404":
           $ref: "#/components/responses/NotFound"
 
+  /api/v1/admin/branches:
+    get:
+      operationId: listAdminBranches
+      summary: Danh sách cơ sở, kể cả cơ sở đang ẩn
+      tags: [admin]
+      security:
+        - adminSession: []
+      responses:
+        "200":
+          description: Mọi cơ sở, sắp theo tên
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AdminBranchList"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+    post:
+      operationId: createAdminBranch
+      summary: Thêm cơ sở
+      tags: [admin]
+      security:
+        - adminSession: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/AdminBranchCreate"
+      responses:
+        "201":
+          description: Đã thêm cơ sở
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AdminBranch"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "409":
+          $ref: "#/components/responses/Conflict"
+
+  /api/v1/admin/branches/{slug}:
+    put:
+      operationId: updateAdminBranch
+      summary: Sửa cơ sở hoặc ẩn/hiện cơ sở; không xóa cứng
+      tags: [admin]
+      security:
+        - adminSession: []
+      parameters:
+        - $ref: "#/components/parameters/BranchSlugPath"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/AdminBranchUpdate"
+      responses:
+        "200":
+          description: Đã sửa cơ sở
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AdminBranch"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "404":
+          $ref: "#/components/responses/NotFound"
+
+  /api/v1/admin/rooms:
+    get:
+      operationId: listAdminRooms
+      summary: Danh sách phòng, kể cả phòng đang ẩn và phòng chưa có giá
+      description: Danh sách đầy đủ để quản trị. Giá hiện tại là quy tắc giá chung của phòng (kind base).
+      tags: [admin]
+      security:
+        - adminSession: []
+      responses:
+        "200":
+          description: Mọi phòng, sắp theo cơ sở rồi mã phòng
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AdminRoomList"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+    post:
+      operationId: createAdminRoom
+      summary: Thêm phòng và giá chung của phòng
+      description: Giá giờ đầu và giờ tiếp theo phải cùng có hoặc cùng bỏ trống. Bỏ trống cả hai thì phòng không cho thuê theo giờ.
+      tags: [admin]
+      security:
+        - adminSession: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/AdminRoomCreate"
+      responses:
+        "201":
+          description: Đã thêm phòng
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AdminRoom"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "409":
+          $ref: "#/components/responses/Conflict"
+
+  /api/v1/admin/rooms/{slug}:
+    put:
+      operationId: updateAdminRoom
+      summary: Sửa phòng, giá chung hoặc ẩn/hiện phòng; không xóa cứng
+      description: Đổi giá chỉ ảnh hưởng báo giá và đơn mới; đơn đã đặt giữ giá đã chốt.
+      tags: [admin]
+      security:
+        - adminSession: []
+      parameters:
+        - $ref: "#/components/parameters/RoomSlugPath"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/AdminRoomUpdate"
+      responses:
+        "200":
+          description: Đã sửa phòng
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AdminRoom"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "409":
+          $ref: "#/components/responses/Conflict"
+
   /api/v1/admin/calendar:
     get:
       operationId: getAdminCalendar
@@ -1168,6 +1317,14 @@ components:
       schema:
         $ref: "#/components/schemas/Slug"
       example: phong-ban-cong
+    BranchSlugPath:
+      name: slug
+      in: path
+      required: true
+      description: Slug của cơ sở.
+      schema:
+        $ref: "#/components/schemas/Slug"
+      example: ho-tay
     BranchQuery:
       name: co-so
       in: query
@@ -2237,6 +2394,266 @@ components:
           type: array
           items:
             $ref: "#/components/schemas/AdminSetting"
+    AdminBranch:
+      type: object
+      additionalProperties: false
+      required: [slug, name, district, address, mapUrl, isActive]
+      properties:
+        slug:
+          $ref: "#/components/schemas/Slug"
+        name:
+          type: string
+        district:
+          type: string
+        address:
+          type: string
+        mapUrl:
+          type: string
+          nullable: true
+        isActive:
+          type: boolean
+          description: false nghĩa là cơ sở đang ẩn; không xóa cứng.
+      example:
+        slug: ho-tay
+        name: Hồ Tây
+        district: Tây Hồ
+        address: 12 Nghi Tàm, Tây Hồ, Hà Nội
+        mapUrl: null
+        isActive: true
+    AdminBranchList:
+      type: object
+      additionalProperties: false
+      required: [items]
+      properties:
+        items:
+          type: array
+          items:
+            $ref: "#/components/schemas/AdminBranch"
+    AdminBranchCreate:
+      type: object
+      additionalProperties: false
+      required: [slug, name, district, address, isActive]
+      properties:
+        slug:
+          $ref: "#/components/schemas/Slug"
+        name:
+          type: string
+          minLength: 1
+          maxLength: 120
+        district:
+          type: string
+          minLength: 1
+          maxLength: 80
+        address:
+          type: string
+          minLength: 1
+          maxLength: 300
+        mapUrl:
+          type: string
+          nullable: true
+          maxLength: 500
+        isActive:
+          type: boolean
+      example:
+        slug: ba-dinh
+        name: Ba Đình
+        district: Ba Đình
+        address: 5 Liễu Giai, Ba Đình, Hà Nội
+        mapUrl: null
+        isActive: true
+    AdminBranchUpdate:
+      type: object
+      additionalProperties: false
+      required: [name, district, address, isActive]
+      properties:
+        name:
+          type: string
+          minLength: 1
+          maxLength: 120
+        district:
+          type: string
+          minLength: 1
+          maxLength: 80
+        address:
+          type: string
+          minLength: 1
+          maxLength: 300
+        mapUrl:
+          type: string
+          nullable: true
+          maxLength: 500
+        isActive:
+          type: boolean
+      example:
+        name: Hồ Tây
+        district: Tây Hồ
+        address: 12 Nghi Tàm, Tây Hồ, Hà Nội
+        mapUrl: null
+        isActive: false
+    AdminRoom:
+      description: "Phòng trong màn quản trị: gồm cả phòng ẩn và giá chung của phòng."
+      type: object
+      additionalProperties: false
+      required: [slug, branchSlug, code, name, description, maxGuests, includedGuests, extraGuestFeeVnd, isActive, nightPrice, hourFirstPrice, hourNextPrice, imageCount]
+      properties:
+        slug:
+          $ref: "#/components/schemas/Slug"
+        branchSlug:
+          $ref: "#/components/schemas/Slug"
+        code:
+          type: string
+        name:
+          type: string
+        description:
+          type: string
+        maxGuests:
+          type: integer
+        includedGuests:
+          type: integer
+        extraGuestFeeVnd:
+          $ref: "#/components/schemas/Money"
+        isActive:
+          type: boolean
+        nightPrice:
+          $ref: "#/components/schemas/Money"
+        hourFirstPrice:
+          type: integer
+          nullable: true
+          minimum: 0
+        hourNextPrice:
+          type: integer
+          nullable: true
+          minimum: 0
+        imageCount:
+          type: integer
+          minimum: 0
+      example:
+        slug: phong-ban-cong
+        branchSlug: ho-tay
+        code: P.201
+        name: Phòng Ban Công
+        description: Ban công nhìn ra hồ, giường đôi.
+        maxGuests: 3
+        includedGuests: 2
+        extraGuestFeeVnd: 100000
+        isActive: true
+        nightPrice: 450000
+        hourFirstPrice: 160000
+        hourNextPrice: 60000
+        imageCount: 5
+    AdminRoomList:
+      type: object
+      additionalProperties: false
+      required: [items]
+      properties:
+        items:
+          type: array
+          items:
+            $ref: "#/components/schemas/AdminRoom"
+    AdminRoomCreate:
+      type: object
+      additionalProperties: false
+      required: [slug, branchSlug, code, name, description, maxGuests, includedGuests, extraGuestFeeVnd, isActive, nightPrice, hourFirstPrice, hourNextPrice]
+      properties:
+        slug:
+          $ref: "#/components/schemas/Slug"
+        branchSlug:
+          $ref: "#/components/schemas/Slug"
+        code:
+          type: string
+          pattern: "^[A-Za-z0-9.-]{1,12}$"
+        name:
+          type: string
+          minLength: 1
+          maxLength: 120
+        description:
+          type: string
+          maxLength: 2000
+        maxGuests:
+          type: integer
+          minimum: 1
+          maximum: 20
+        includedGuests:
+          type: integer
+          minimum: 1
+          maximum: 20
+        extraGuestFeeVnd:
+          $ref: "#/components/schemas/Money"
+        isActive:
+          type: boolean
+        nightPrice:
+          type: integer
+          minimum: 1
+        hourFirstPrice:
+          type: integer
+          nullable: true
+          minimum: 0
+        hourNextPrice:
+          type: integer
+          nullable: true
+          minimum: 0
+      example:
+        slug: phong-studio
+        branchSlug: ho-tay
+        code: P.105
+        name: Phòng Studio
+        description: Phòng nhỏ, đủ tiện nghi cơ bản.
+        maxGuests: 2
+        includedGuests: 2
+        extraGuestFeeVnd: 0
+        isActive: true
+        nightPrice: 380000
+        hourFirstPrice: 130000
+        hourNextPrice: 55000
+    AdminRoomUpdate:
+      type: object
+      additionalProperties: false
+      required: [code, name, description, maxGuests, includedGuests, extraGuestFeeVnd, isActive, nightPrice, hourFirstPrice, hourNextPrice]
+      properties:
+        code:
+          type: string
+          pattern: "^[A-Za-z0-9.-]{1,12}$"
+        name:
+          type: string
+          minLength: 1
+          maxLength: 120
+        description:
+          type: string
+          maxLength: 2000
+        maxGuests:
+          type: integer
+          minimum: 1
+          maximum: 20
+        includedGuests:
+          type: integer
+          minimum: 1
+          maximum: 20
+        extraGuestFeeVnd:
+          $ref: "#/components/schemas/Money"
+        isActive:
+          type: boolean
+        nightPrice:
+          type: integer
+          minimum: 1
+        hourFirstPrice:
+          type: integer
+          nullable: true
+          minimum: 0
+        hourNextPrice:
+          type: integer
+          nullable: true
+          minimum: 0
+      example:
+        code: P.201
+        name: Phòng Ban Công
+        description: Ban công nhìn ra hồ, giường đôi.
+        maxGuests: 3
+        includedGuests: 2
+        extraGuestFeeVnd: 100000
+        isActive: true
+        nightPrice: 450000
+        hourFirstPrice: 160000
+        hourNextPrice: 60000
     AdminSettingUpdate:
       type: object
       additionalProperties: false

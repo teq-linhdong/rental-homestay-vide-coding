@@ -4,10 +4,12 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"math"
 	"time"
 
 	"github.com/jackc/pgx/v5"
 	"github.com/jackc/pgx/v5/pgtype"
+	"github.com/jackc/pgx/v5/pgxpool"
 
 	"happy-home/backend/internal/models"
 	"happy-home/backend/internal/repository/db"
@@ -15,11 +17,238 @@ import (
 
 type roomRepository struct {
 	queries *db.Queries
+	runner  TxRunner
 }
 
-// NewRoomRepository tạo RoomRepository từ một kết nối hoặc pool.
-func NewRoomRepository(conn DBTX) RoomRepository {
-	return &roomRepository{queries: db.New(conn)}
+// NewRoomRepository tạo RoomRepository từ pool. Các hàm ghi quản trị chạy trong giao dịch khi gọi qua Transact.
+func NewRoomRepository(pool *pgxpool.Pool) RoomRepository {
+	return &roomRepository{queries: db.New(pool), runner: NewTxRunner(pool)}
+}
+
+// writer trả truy vấn chạy trên giao dịch hiện tại nếu có, không thì chạy trên pool.
+func (r *roomRepository) writer(ctx context.Context) *db.Queries {
+	if conn, ok := ctx.Value(connKey{}).(DBTX); ok {
+		return db.New(conn)
+	}
+
+	return r.queries
+}
+
+// Transact chạy fn trong một giao dịch; các hàm ghi bên trong dùng chung giao dịch đó.
+func (r *roomRepository) Transact(ctx context.Context, fn func(ctx context.Context) error) error {
+	return r.runner.RunInTx(ctx, func(txCtx context.Context, conn DBTX) error {
+		return fn(context.WithValue(txCtx, connKey{}, conn))
+	})
+}
+
+func (r *roomRepository) ListAdminBranches(ctx context.Context) ([]models.AdminBranch, error) {
+	rows, err := r.queries.ListAdminBranches(ctx)
+	if err != nil {
+		return nil, fmt.Errorf("list admin branches: %w", err)
+	}
+
+	branches := make([]models.AdminBranch, 0, len(rows))
+	for _, row := range rows {
+		branches = append(branches, models.AdminBranch{
+			Slug:     row.Slug,
+			Name:     row.Name,
+			District: row.District,
+			Address:  row.Address,
+			MapURL:   textPtr(row.MapUrl),
+			IsActive: row.IsActive,
+		})
+	}
+
+	return branches, nil
+}
+
+func (r *roomRepository) InsertBranch(ctx context.Context, branch models.AdminBranchInput) error {
+	err := r.writer(ctx).InsertBranch(ctx, db.InsertBranchParams{
+		Slug:     branch.Slug,
+		Name:     branch.Name,
+		District: branch.District,
+		Address:  branch.Address,
+		MapUrl:   textFromPtr(branch.MapURL),
+		IsActive: branch.IsActive,
+	})
+	if hasPgCode(err, pgUniqueViolation) {
+		return fmt.Errorf("insert branch %s: %w", branch.Slug, models.ErrConflict)
+	}
+	if err != nil {
+		return fmt.Errorf("insert branch %s: %w", branch.Slug, err)
+	}
+
+	return nil
+}
+
+func (r *roomRepository) UpdateBranch(ctx context.Context, slug string, branch models.AdminBranchInput) error {
+	affected, err := r.writer(ctx).UpdateBranch(ctx, db.UpdateBranchParams{
+		Slug:     slug,
+		Name:     branch.Name,
+		District: branch.District,
+		Address:  branch.Address,
+		MapUrl:   textFromPtr(branch.MapURL),
+		IsActive: branch.IsActive,
+	})
+	if err != nil {
+		return fmt.Errorf("update branch %s: %w", slug, err)
+	}
+	if affected == 0 {
+		return fmt.Errorf("update branch %s: %w", slug, models.ErrNotFound)
+	}
+
+	return nil
+}
+
+func (r *roomRepository) FindBranchID(ctx context.Context, slug string) (int64, error) {
+	id, err := r.writer(ctx).FindBranchID(ctx, slug)
+	if errors.Is(err, pgx.ErrNoRows) {
+		return 0, fmt.Errorf("find branch %s: %w", slug, models.ErrNotFound)
+	}
+	if err != nil {
+		return 0, fmt.Errorf("find branch %s: %w", slug, err)
+	}
+
+	return id, nil
+}
+
+func (r *roomRepository) ListAdminRooms(ctx context.Context) ([]models.AdminRoom, error) {
+	rows, err := r.queries.ListAdminRooms(ctx)
+	if err != nil {
+		return nil, fmt.Errorf("list admin rooms: %w", err)
+	}
+
+	rooms := make([]models.AdminRoom, 0, len(rows))
+	for _, row := range rows {
+		rooms = append(rooms, models.AdminRoom{
+			Slug:             row.Slug,
+			BranchSlug:       row.BranchSlug,
+			Code:             row.Code,
+			Name:             row.Name,
+			Description:      row.Description,
+			MaxGuests:        int(row.MaxGuests),
+			IncludedGuests:   int(row.IncludedGuests),
+			ExtraGuestFeeVND: row.ExtraGuestFeeVnd,
+			IsActive:         row.IsActive,
+			NightPriceVND:    row.NightVnd.Int64,
+			HourFirstVND:     int64Ptr(row.HourFirstVnd),
+			HourNextVND:      int64Ptr(row.HourNextVnd),
+			ImageCount:       int(row.ImageCount),
+		})
+	}
+
+	return rooms, nil
+}
+
+func (r *roomRepository) InsertRoom(ctx context.Context, branchID int64, room models.AdminRoomInput) (int64, error) {
+	id, err := r.writer(ctx).InsertRoom(ctx, db.InsertRoomParams{
+		BranchID:         branchID,
+		Slug:             room.Slug,
+		Code:             room.Code,
+		Name:             room.Name,
+		Description:      room.Description,
+		MaxGuests:        guestCount(room.MaxGuests),
+		IncludedGuests:   guestCount(room.IncludedGuests),
+		ExtraGuestFeeVnd: room.ExtraGuestFeeVND,
+		IsActive:         room.IsActive,
+	})
+	if hasPgCode(err, pgUniqueViolation) {
+		return 0, fmt.Errorf("insert room %s: %w", room.Slug, models.ErrConflict)
+	}
+	if err != nil {
+		return 0, fmt.Errorf("insert room %s: %w", room.Slug, err)
+	}
+
+	return id, nil
+}
+
+func (r *roomRepository) UpdateRoom(ctx context.Context, slug string, room models.AdminRoomInput) error {
+	affected, err := r.writer(ctx).UpdateRoom(ctx, db.UpdateRoomParams{
+		Slug:             slug,
+		Code:             room.Code,
+		Name:             room.Name,
+		Description:      room.Description,
+		MaxGuests:        guestCount(room.MaxGuests),
+		IncludedGuests:   guestCount(room.IncludedGuests),
+		ExtraGuestFeeVnd: room.ExtraGuestFeeVND,
+		IsActive:         room.IsActive,
+	})
+	if hasPgCode(err, pgUniqueViolation) {
+		return fmt.Errorf("update room %s: %w", slug, models.ErrConflict)
+	}
+	if err != nil {
+		return fmt.Errorf("update room %s: %w", slug, err)
+	}
+	if affected == 0 {
+		return fmt.Errorf("update room %s: %w", slug, models.ErrNotFound)
+	}
+
+	return nil
+}
+
+func (r *roomRepository) FindRoomID(ctx context.Context, slug string) (int64, error) {
+	id, err := r.writer(ctx).FindRoomID(ctx, slug)
+	if errors.Is(err, pgx.ErrNoRows) {
+		return 0, fmt.Errorf("find room %s: %w", slug, models.ErrNotFound)
+	}
+	if err != nil {
+		return 0, fmt.Errorf("find room %s: %w", slug, err)
+	}
+
+	return id, nil
+}
+
+func (r *roomRepository) UpsertBasePrice(ctx context.Context, roomID int64, nightVND int64, hourFirstVND, hourNextVND *int64) error {
+	q := r.writer(ctx)
+	affected, err := q.UpdateBasePriceRule(ctx, db.UpdateBasePriceRuleParams{
+		RoomID:       roomID,
+		NightVnd:     nightVND,
+		HourFirstVnd: int64Param(hourFirstVND),
+		HourNextVnd:  int64Param(hourNextVND),
+	})
+	if err != nil {
+		return fmt.Errorf("update base price of room %d: %w", roomID, err)
+	}
+	if affected > 0 {
+		return nil
+	}
+
+	err = q.InsertBasePriceRule(ctx, db.InsertBasePriceRuleParams{
+		RoomID:       roomID,
+		NightVnd:     nightVND,
+		HourFirstVnd: int64Param(hourFirstVND),
+		HourNextVnd:  int64Param(hourNextVND),
+	})
+	if err != nil {
+		return fmt.Errorf("insert base price of room %d: %w", roomID, err)
+	}
+
+	return nil
+}
+
+func textFromPtr(value *string) pgtype.Text {
+	if value == nil {
+		return pgtype.Text{}
+	}
+
+	return pgtype.Text{String: *value, Valid: true}
+}
+
+func int64Param(value *int64) pgtype.Int8 {
+	if value == nil {
+		return pgtype.Int8{}
+	}
+
+	return pgtype.Int8{Int64: *value, Valid: true}
+}
+
+func int64Ptr(value pgtype.Int8) *int64 {
+	if !value.Valid {
+		return nil
+	}
+	v := value.Int64
+
+	return &v
 }
 
 func (r *roomRepository) ListBranches(ctx context.Context) ([]models.Branch, error) {
@@ -537,4 +766,14 @@ func int64OrNil(value pgtype.Int8) *int64 {
 	v := value.Int64
 
 	return &v
+}
+
+// guestCount đổi số khách sang kiểu cột. Giá trị đã được service kiểm tra trong khoảng 1 đến 20,
+// hàm này chỉ giữ ranh giới an toàn để không tràn số nếu có lỗi gọi.
+func guestCount(value int) int32 {
+	if value < 0 || value > math.MaxInt32 {
+		return 0
+	}
+
+	return int32(value)
 }
