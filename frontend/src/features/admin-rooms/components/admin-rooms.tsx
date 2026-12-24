@@ -128,7 +128,7 @@ export function AdminRooms() {
                 if (!open) setSelectedSlug(null);
               }}
             >
-              <DialogContent className="max-h-[90dvh] overflow-y-auto sm:max-w-xl">
+              <DialogContent className="max-h-[90dvh] overflow-y-auto sm:max-w-4xl">
                 {selected ? (
                   <>
                     <DialogHeader>
@@ -314,12 +314,14 @@ function ActionDialog({
   children,
   disabled,
   compact,
+  wide,
 }: {
   triggerLabel: string;
   title: string;
   children: (close: () => void) => ReactNode;
   disabled?: boolean;
   compact?: boolean;
+  wide?: boolean;
 }) {
   const [open, setOpen] = useState(false);
 
@@ -335,7 +337,9 @@ function ActionDialog({
           {compact ? "Sửa" : triggerLabel}
         </Button>
       </DialogTrigger>
-      <DialogContent className="max-h-[90dvh] overflow-y-auto sm:max-w-xl">
+      <DialogContent
+        className={`max-h-[90dvh] overflow-y-auto ${wide ? "sm:max-w-4xl" : "sm:max-w-xl"}`}
+      >
         <DialogHeader>
           <DialogTitle>{title}</DialogTitle>
           <DialogDescription className="sr-only">{title}</DialogDescription>
