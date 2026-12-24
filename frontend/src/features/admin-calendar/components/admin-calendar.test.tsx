@@ -1,8 +1,10 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
 import { http, HttpResponse } from "msw";
 import { describe, expect, it, vi } from "vitest";
 
+import { setDesktopViewport } from "@/testing/browser-apis";
 import { mockServer } from "@/testing/mock-server";
 
 import { AdminCalendar } from "./admin-calendar";
@@ -89,5 +91,44 @@ describe("AdminCalendar", () => {
 
     expect(await screen.findByRole("alert")).toHaveTextContent("Chọn phòng cần khóa.");
     await waitFor(() => expect(posted).not.toHaveBeenCalled());
+  });
+
+  it("khóa theo khung giờ gửi ngày, giờ bắt đầu và số giờ", async () => {
+    vi.useFakeTimers({ shouldAdvanceTime: true, now: new Date("2027-01-04T03:00:00Z") });
+    setDesktopViewport(true);
+    const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime });
+    let sent: unknown;
+    mockServer.use(
+      http.get(BRANCHES, () => HttpResponse.json([{ slug: "ho-tay", name: "Hồ Tây" }])),
+      http.get(CALENDAR, () => HttpResponse.json(CALENDAR_BODY)),
+      http.post(BLOCKS, async ({ request }) => {
+        sent = await request.json();
+        return HttpResponse.json({}, { status: 201 });
+      }),
+    );
+
+    renderCalendar();
+    await screen.findByLabelText("P.201 Ban Công 2027-01-05: đơn HH-K7P2QM");
+
+    await user.click(screen.getByRole("combobox", { name: "Phòng" }));
+    await user.click(await screen.findByRole("option", { name: "P.201 Ban Công" }));
+    await user.click(screen.getByRole("button", { name: "Khung giờ" }));
+
+    await user.click(screen.getByRole("button", { name: "Ngày" }));
+    await user.click(await screen.findByRole("button", { name: /ngày 8 tháng 01 năm 2027/ }));
+
+    const hours = screen.getByLabelText("Số giờ");
+    await user.clear(hours);
+    await user.type(hours, "3");
+    await user.type(screen.getByLabelText("Lý do"), "Sửa điều hòa");
+    await user.click(screen.getByRole("button", { name: "Khóa" }));
+
+    await waitFor(() =>
+      expect(sent).toEqual({
+        stay: { kind: "hour", date: "2027-01-08", startHour: 10, hours: 3 },
+        reason: "Sửa điều hòa",
+      }),
+    );
+    vi.useRealTimers();
   });
 });

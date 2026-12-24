@@ -27,8 +27,9 @@ export function addDays(date: string, n: number): string {
 }
 
 /**
- * Khoảng chiếm lịch có phủ đêm của ngày day không. Một đêm tính từ trưa ngày đó đến trưa hôm sau,
- * nên ngày trả phòng (trả lúc 12:00) không bị tô, và khung giờ ban ngày vẫn hiện đúng ngày.
+ * Khoảng chiếm lịch có phủ ngày day không. Đơn đêm tính một đêm từ trưa ngày đó đến trưa hôm sau,
+ * nên ngày trả phòng (trả lúc 12:00) không bị tô. Khung giờ bắt đầu trong ngày thì luôn phủ ngày
+ * đó, kể cả khi kết thúc lúc 12:00 hoặc sớm hơn.
  */
 export function itemCoversDay(
   item: Pick<AdminCalendarItem, "startAt" | "endAt">,
@@ -37,6 +38,9 @@ export function itemCoversDay(
   const dayStart = dayjs.tz(day, ISO_DATE_FORMAT, VIETNAM_TIME_ZONE);
   const nextMidnight = dayStart.add(1, "day");
   const noon = dayStart.add(12, "hour");
+  const start = dayjs(item.startAt);
 
-  return dayjs(item.startAt).isBefore(nextMidnight) && dayjs(item.endAt).isAfter(noon);
+  return (
+    start.isBefore(nextMidnight) && (dayjs(item.endAt).isAfter(noon) || !start.isBefore(dayStart))
+  );
 }

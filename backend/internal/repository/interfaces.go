@@ -67,6 +67,12 @@ type BookingRepository interface {
 	RecordSubmission(ctx context.Context, ipHash, phone string, at time.Time) error
 	// InsertBooking ghi đơn, giá từng đêm, lịch sử và chỗ chiếm lịch. Trùng lịch trả models.ErrConflict.
 	InsertBooking(ctx context.Context, booking models.Booking, lines []models.QuoteLine) error
+	// ListSettings trả toàn bộ cấu hình, sắp theo khóa.
+	ListSettings(ctx context.Context) ([]models.Setting, error)
+	// UpdateSetting đổi giá trị một cấu hình; không có khóa trả models.ErrNotFound.
+	UpdateSetting(ctx context.Context, key, value string) (models.Setting, error)
+	// ListAffectedHourBookings trả đơn theo giờ đang giữ lịch nằm ngoài khung giờ và số giờ tối thiểu.
+	ListAffectedHourBookings(ctx context.Context, open, closeHour, minHours int) ([]models.AffectedBooking, error)
 	// ListAdminBookings trả một trang đơn, lọc theo cơ sở và trạng thái nếu khác rỗng, và tổng số đơn khớp.
 	ListAdminBookings(ctx context.Context, branch, status string, limit, offset int) ([]models.AdminBookingItem, int, error)
 	// FindAdminBookingByCode trả models.ErrNotFound khi không có đơn với mã này.

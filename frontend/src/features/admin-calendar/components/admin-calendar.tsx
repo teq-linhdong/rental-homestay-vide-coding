@@ -7,6 +7,7 @@ import { useEffect, useState, type FormEvent } from "react";
 
 import { AdminTopBar } from "@/components/admin-top-bar";
 import { DatePicker } from "@/components/forms/date-picker";
+import { StayKindToggle } from "@/components/forms/stay-kind-toggle";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -24,7 +25,11 @@ import {
   type AdminCalendarItem,
 } from "@/features/admin-calendar/api/get-admin-calendar";
 import { listBranchOptions } from "@/features/admin-calendar/api/list-branches";
-import { createRoomBlock, deleteRoomBlock } from "@/features/admin-calendar/api/room-block";
+import {
+  createRoomBlock,
+  deleteRoomBlock,
+  type RoomBlockStay,
+} from "@/features/admin-calendar/api/room-block";
 import { calendarHref, type CalendarSearch } from "@/features/admin-calendar/utils/calendar-search";
 import {
   addDays,
@@ -90,6 +95,10 @@ export function AdminCalendar({ search }: { search: CalendarSearch }) {
   const [checkIn, setCheckIn] = useState("");
   const [checkOut, setCheckOut] = useState("");
   const [reason, setReason] = useState("");
+  const [stayKind, setStayKind] = useState<"night" | "hour">("night");
+  const [hourDate, setHourDate] = useState("");
+  const [startHour, setStartHour] = useState("10");
+  const [hours, setHours] = useState("2");
   const [formError, setFormError] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
   const [selectedBlockId, setSelectedBlockId] = useState<number | null>(null);
@@ -111,9 +120,25 @@ export function AdminCalendar({ search }: { search: CalendarSearch }) {
       return;
     }
 
-    if (!checkIn || !checkOut || checkOut <= checkIn) {
-      setFormError("Ngày trả phải sau ngày nhận.");
-      return;
+    let stay: RoomBlockStay;
+
+    if (stayKind === "night") {
+      if (!checkIn || !checkOut || checkOut <= checkIn) {
+        setFormError("Ngày trả phải sau ngày nhận.");
+        return;
+      }
+      stay = { kind: "night", checkIn, checkOut };
+    } else {
+      const hourCount = Number(hours);
+      if (!hourDate) {
+        setFormError("Chọn ngày cần khóa.");
+        return;
+      }
+      if (!Number.isInteger(hourCount) || hourCount < 1) {
+        setFormError("Số giờ phải là số nguyên từ 1 trở lên.");
+        return;
+      }
+      stay = { kind: "hour", date: hourDate, startHour: Number(startHour), hours: hourCount };
     }
 
     const trimmed = reason.trim();
@@ -122,7 +147,7 @@ export function AdminCalendar({ search }: { search: CalendarSearch }) {
       return;
     }
 
-    const result = await createRoomBlock({ slug: roomSlug, checkIn, checkOut, reason: trimmed });
+    const result = await createRoomBlock({ slug: roomSlug, stay, reason: trimmed });
 
     if (result.status === "ok") {
       setReason("");
@@ -272,6 +297,16 @@ export function AdminCalendar({ search }: { search: CalendarSearch }) {
           >
             <h2 className="text-lg font-semibold">Khóa hoặc mở ngày</h2>
 
+            <StayKindToggle
+              label="Kiểu khóa"
+              value={stayKind}
+              onChange={setStayKind}
+              options={[
+                { value: "night", label: "Theo đêm" },
+                { value: "hour", label: "Khung giờ" },
+              ]}
+            />
+
             <div className="grid grid-cols-2 gap-3">
               <div className="flex flex-col gap-1.5">
                 <Label htmlFor="cal-co-so-form">Cơ sở</Label>
@@ -320,21 +355,61 @@ export function AdminCalendar({ search }: { search: CalendarSearch }) {
                   }}
                 />
               </div>
-              <DatePicker
-                label="Từ ngày"
-                value={checkIn || undefined}
-                onChange={(value) => {
-                  setCheckIn(value ?? "");
-                }}
-              />
-              <DatePicker
-                label="Đến ngày (không gồm)"
-                value={checkOut || undefined}
-                minDate={checkIn ? addDays(checkIn, 1) : undefined}
-                onChange={(value) => {
-                  setCheckOut(value ?? "");
-                }}
-              />
+              {stayKind === "night" ? (
+                <>
+                  <DatePicker
+                    label="Từ ngày"
+                    value={checkIn || undefined}
+                    onChange={(value) => {
+                      setCheckIn(value ?? "");
+                    }}
+                  />
+                  <DatePicker
+                    label="Đến ngày (không gồm)"
+                    value={checkOut || undefined}
+                    minDate={checkIn ? addDays(checkIn, 1) : undefined}
+                    onChange={(value) => {
+                      setCheckOut(value ?? "");
+                    }}
+                  />
+                </>
+              ) : (
+                <>
+                  <DatePicker
+                    label="Ngày"
+                    value={hourDate || undefined}
+                    onChange={(value) => {
+                      setHourDate(value ?? "");
+                    }}
+                  />
+                  <div className="flex flex-col gap-1.5">
+                    <Label htmlFor="cal-gio-bat-dau">Giờ bắt đầu</Label>
+                    <Select value={startHour} onValueChange={setStartHour}>
+                      <SelectTrigger id="cal-gio-bat-dau" className="h-12 w-full text-base">
+                        <SelectValue />
+                      </SelectTrigger>
+                      <SelectContent>
+                        {Array.from({ length: 24 }, (_, hour) => (
+                          <SelectItem key={hour} value={String(hour)}>
+                            {String(hour).padStart(2, "0")}:00
+                          </SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
+                  </div>
+                  <div className="flex flex-col gap-1.5">
+                    <Label htmlFor="cal-so-gio">Số giờ</Label>
+                    <Input
+                      id="cal-so-gio"
+                      inputMode="numeric"
+                      value={hours}
+                      onChange={(event) => {
+                        setHours(event.target.value);
+                      }}
+                    />
+                  </div>
+                </>
+              )}
             </div>
 
             {formError ? (
@@ -369,9 +444,15 @@ export function AdminCalendar({ search }: { search: CalendarSearch }) {
           <div className="flex flex-col gap-3 rounded-xl border border-border bg-card p-5">
             <h2 className="text-lg font-semibold">Tạo đơn cho khách gọi điện</h2>
             <p className="text-sm text-muted-foreground">
-              Đơn tạo ở đây đi qua cùng luật giữ lịch và giá như đơn trên web. Chọn phòng và ngày,
-              hệ thống báo giá trước khi lưu.
+              Tạo đơn ở trang Đơn đặt phòng bằng nút “Tạo đơn cho khách gọi điện”. Đơn đi qua cùng
+              luật giữ lịch và giá như đơn trên web.
             </p>
+            <Link
+              className="self-start rounded-md border border-border px-3 py-1.5 text-sm hover:bg-secondary"
+              href={paths.adminBookings}
+            >
+              Mở Đơn đặt phòng
+            </Link>
           </div>
         </div>
       </section>

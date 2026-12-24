@@ -630,3 +630,54 @@ func (r *bookingRepository) ListCalendarOccupancies(
 
 	return items, nil
 }
+
+func (r *bookingRepository) ListSettings(ctx context.Context) ([]models.Setting, error) {
+	rows, err := r.queries(ctx).ListSettingRows(ctx)
+	if err != nil {
+		return nil, fmt.Errorf("list settings: %w", err)
+	}
+
+	settings := make([]models.Setting, 0, len(rows))
+	for _, row := range rows {
+		settings = append(settings, settingFromRow(row.Key, row.Value, row.Description, row.UpdatedAt))
+	}
+
+	return settings, nil
+}
+
+func (r *bookingRepository) UpdateSetting(ctx context.Context, key, value string) (models.Setting, error) {
+	row, err := r.queries(ctx).UpdateSettingValue(ctx, db.UpdateSettingValueParams{Key: key, Value: value})
+	if errors.Is(err, pgx.ErrNoRows) {
+		return models.Setting{}, fmt.Errorf("setting %s: %w", key, models.ErrNotFound)
+	}
+
+	if err != nil {
+		return models.Setting{}, fmt.Errorf("update setting: %w", err)
+	}
+
+	return settingFromRow(row.Key, row.Value, row.Description, row.UpdatedAt), nil
+}
+
+func (r *bookingRepository) ListAffectedHourBookings(
+	ctx context.Context, open, closeHour, minHours int,
+) ([]models.AffectedBooking, error) {
+	rows, err := r.queries(ctx).ListHourBookingsOutside(ctx, db.ListHourBookingsOutsideParams{
+		Open:     checkedInt32OrZero(open),
+		Close:    checkedInt32OrZero(closeHour),
+		MinHours: checkedInt32OrZero(minHours),
+	})
+	if err != nil {
+		return nil, fmt.Errorf("list affected bookings: %w", err)
+	}
+
+	items := make([]models.AffectedBooking, 0, len(rows))
+	for _, row := range rows {
+		items = append(items, models.AffectedBooking{Code: row.Code, RoomName: row.RoomName, Status: row.Status})
+	}
+
+	return items, nil
+}
+
+func settingFromRow(key, value, description string, updatedAt pgtype.Timestamptz) models.Setting {
+	return models.Setting{Key: key, Value: value, Description: description, UpdatedAt: updatedAt.Time}
+}

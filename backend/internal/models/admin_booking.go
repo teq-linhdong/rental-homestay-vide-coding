@@ -74,3 +74,18 @@ type RoomBlock struct {
 	StartAt time.Time
 	EndAt   time.Time
 }
+
+// Setting là một dòng trong bảng settings: cấu hình toàn hệ thống.
+type Setting struct {
+	Key         string
+	Value       string
+	Description string
+	UpdatedAt   time.Time
+}
+
+// AffectedBooking là đơn đang giữ lịch nằm ngoài cấu hình mới; chỉ dùng để cảnh báo admin.
+type AffectedBooking struct {
+	Code     string
+	RoomName string
+	Status   string
+}

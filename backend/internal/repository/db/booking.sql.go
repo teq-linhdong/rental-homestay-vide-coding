@@ -413,6 +413,22 @@ func (q *Queries) FindRoomBlock(ctx context.Context, id int64) (FindRoomBlockRow
 	return i, err
 }
 
+const findSettingRow = `-- name: FindSettingRow :one
+SELECT key, value, description, updated_at FROM settings WHERE key = $1
+`
+
+func (q *Queries) FindSettingRow(ctx context.Context, key string) (Setting, error) {
+	row := q.db.QueryRow(ctx, findSettingRow, key)
+	var i Setting
+	err := row.Scan(
+		&i.Key,
+		&i.Value,
+		&i.Description,
+		&i.UpdatedAt,
+	)
+	return i, err
+}
+
 const insertAdminBookingHistory = `-- name: InsertAdminBookingHistory :exec
 INSERT INTO booking_status_history (booking_id, admin_user_id, from_status, to_status, reason, changed_at)
 VALUES ($1, $2, $3, $4, $5::text, $6::timestamptz)
@@ -879,6 +895,49 @@ func (q *Queries) ListCalendarRooms(ctx context.Context, branchID int64) ([]List
 	return items, nil
 }
 
+const listHourBookingsOutside = `-- name: ListHourBookingsOutside :many
+SELECT b.code, b.status, r.name AS room_name
+FROM bookings b
+JOIN rooms r ON r.id = b.room_id
+WHERE b.stay_kind = 'hour'
+  AND b.status IN ('pending', 'confirmed')
+  AND (b.start_hour < $1::int OR b.start_hour + b.hours > $2::int OR b.hours < $3::int)
+ORDER BY b.start_at, b.id
+`
+
+type ListHourBookingsOutsideParams struct {
+	Open     int32
+	Close    int32
+	MinHours int32
+}
+
+type ListHourBookingsOutsideRow struct {
+	Code     string
+	Status   string
+	RoomName string
+}
+
+// Đơn theo giờ đang giữ lịch nằm ngoài khung giờ và số giờ tối thiểu mới.
+func (q *Queries) ListHourBookingsOutside(ctx context.Context, arg ListHourBookingsOutsideParams) ([]ListHourBookingsOutsideRow, error) {
+	rows, err := q.db.Query(ctx, listHourBookingsOutside, arg.Open, arg.Close, arg.MinHours)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	var items []ListHourBookingsOutsideRow
+	for rows.Next() {
+		var i ListHourBookingsOutsideRow
+		if err := rows.Scan(&i.Code, &i.Status, &i.RoomName); err != nil {
+			return nil, err
+		}
+		items = append(items, i)
+	}
+	if err := rows.Err(); err != nil {
+		return nil, err
+	}
+	return items, nil
+}
+
 const listRoomBlocks = `-- name: ListRoomBlocks :many
 SELECT id, block_reason, start_at, end_at
 FROM room_occupancies
@@ -914,6 +973,35 @@ func (q *Queries) ListRoomBlocks(ctx context.Context, arg ListRoomBlocksParams) 
 			&i.BlockReason,
 			&i.StartAt,
 			&i.EndAt,
+		); err != nil {
+			return nil, err
+		}
+		items = append(items, i)
+	}
+	if err := rows.Err(); err != nil {
+		return nil, err
+	}
+	return items, nil
+}
+
+const listSettingRows = `-- name: ListSettingRows :many
+SELECT key, value, description, updated_at FROM settings ORDER BY key
+`
+
+func (q *Queries) ListSettingRows(ctx context.Context) ([]Setting, error) {
+	rows, err := q.db.Query(ctx, listSettingRows)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	var items []Setting
+	for rows.Next() {
+		var i Setting
+		if err := rows.Scan(
+			&i.Key,
+			&i.Value,
+			&i.Description,
+			&i.UpdatedAt,
 		); err != nil {
 			return nil, err
 		}
@@ -969,4 +1057,26 @@ func (q *Queries) UpdateBookingStatus(ctx context.Context, arg UpdateBookingStat
 		return 0, err
 	}
 	return result.RowsAffected(), nil
+}
+
+const updateSettingValue = `-- name: UpdateSettingValue :one
+UPDATE settings SET value = $1::text, updated_at = now() WHERE key = $2::text
+RETURNING key, value, description, updated_at
+`
+
+type UpdateSettingValueParams struct {
+	Value string
+	Key   string
+}
+
+func (q *Queries) UpdateSettingValue(ctx context.Context, arg UpdateSettingValueParams) (Setting, error) {
+	row := q.db.QueryRow(ctx, updateSettingValue, arg.Value, arg.Key)
+	var i Setting
+	err := row.Scan(
+		&i.Key,
+		&i.Value,
+		&i.Description,
+		&i.UpdatedAt,
+	)
+	return i, err
 }

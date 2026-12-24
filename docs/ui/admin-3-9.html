@@ -1,0 +1,176 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<title>Quản trị 3.9, đơn gọi điện, cấu hình, khóa theo giờ</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--primary:#388534;--deep:#1F4D3A;--accent:#7DBB4F;--fg:#1D2A22;--muted:#5E6A62;--bg:#F7F3EA;--card:#FFFFFF;--border:#E3DDD0;--secondary:#E4EFE7;--danger:#B3261E;--success:#2E7D4F}
+*{box-sizing:border-box}
+body{margin:0;background:#EDE8DC;font-family:'Be Vietnam Pro',system-ui,sans-serif;color:var(--fg);font-size:14px}
+.screen{position:relative;width:1280px;height:820px;margin:0 auto 48px;background:var(--bg);display:flex;border:1px solid var(--border);border-radius:16px;overflow:hidden}
+.label{width:1280px;margin:40px auto 10px;font-size:13px;color:var(--muted);font-weight:600;letter-spacing:.02em}
+.side{width:232px;background:var(--deep);color:var(--secondary);padding:24px 16px;display:flex;flex-direction:column;gap:4px}
+.brand{font-weight:700;font-size:18px;color:#fff;padding:0 8px 20px}
+.side a{color:var(--secondary);text-decoration:none;padding:10px 12px;border-radius:10px;display:block}
+.side a.on{background:var(--primary);color:#fff;font-weight:600}
+.side .foot{margin-top:auto;font-size:12px;opacity:.8;padding:8px 12px}
+.main{flex:1;display:flex;flex-direction:column;min-width:0}
+.top{height:64px;background:var(--card);border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;padding:0 28px}
+.top .who{color:var(--muted);font-size:13px}
+.content{padding:28px;overflow:hidden;flex:1;display:flex;flex-direction:column;gap:18px}
+h1{margin:0;font-size:26px}
+h2{margin:0;font-size:18px}
+.muted{color:var(--muted)}
+.btn{display:inline-flex;align-items:center;height:40px;padding:0 16px;border-radius:10px;border:1px solid var(--border);background:var(--card);font:600 14px 'Be Vietnam Pro',sans-serif;color:var(--fg)}
+.btn.p{background:var(--primary);border-color:var(--primary);color:#fff}
+.btn.d{color:var(--danger);border-color:var(--danger);background:var(--card)}
+.btn.s{height:32px;font-size:13px;padding:0 12px}
+.card{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:18px}
+.tabs{display:flex;gap:6px;flex-wrap:wrap}
+.tab{padding:8px 14px;border-radius:999px;border:1px solid var(--border);background:var(--card);font-size:13px}
+.tab.on{background:var(--secondary);border-color:var(--secondary);color:var(--deep);font-weight:600}
+.badge{display:inline-block;padding:3px 10px;border-radius:999px;font-size:12px;font-weight:600}
+.b-pend{background:var(--secondary);color:var(--deep)}
+.b-ok{background:var(--primary);color:#fff}
+.b-done{background:var(--success);color:#fff}
+.b-off{background:var(--muted);color:#fff}
+.b-bad{background:#fff;color:var(--danger);border:1px solid var(--danger)}
+table{width:100%;border-collapse:collapse;background:var(--card);border:1px solid var(--border);border-radius:14px;overflow:hidden}
+th,td{padding:10px 12px;text-align:left;border-top:1px solid var(--border);font-size:13px}
+th{background:var(--secondary);color:var(--deep);font-weight:600;border-top:0}
+.mono{font-family:ui-monospace,monospace;font-size:12px}
+.grid{display:grid;gap:18px}
+.g2{grid-template-columns:1.4fr 1fr}
+.field{display:flex;flex-direction:column;gap:6px;font-size:13px;color:var(--muted)}
+.input{height:40px;border:1px solid var(--border);border-radius:10px;background:#fff;padding:0 12px;font:14px 'Be Vietnam Pro',sans-serif;color:var(--fg);display:flex;align-items:center}
+.cal{display:grid;grid-template-columns:150px repeat(7,1fr);font-size:12px;border:1px solid var(--border);border-radius:12px;overflow:hidden;background:#fff}
+.cal div{padding:8px;border-top:1px solid var(--border);border-left:1px solid var(--border);min-height:40px}
+.cal .h{background:var(--secondary);color:var(--deep);font-weight:600;border-top:0}
+.c-free{background:#fff}
+.c-booked{background:var(--accent);color:var(--fg);font-weight:600}
+.c-pend{background:var(--secondary);color:var(--deep);font-weight:600}
+.c-closed{background:repeating-linear-gradient(45deg,#EDE8DC 0 6px,#fff 6px 12px);color:var(--muted)}
+.hint{font-size:12px;color:var(--muted)}
+.timeline{display:flex;flex-direction:column;gap:12px;font-size:13px}
+.timeline div{padding-left:14px;border-left:2px solid var(--accent)}
+.note{padding:12px;border-radius:10px;background:var(--secondary);color:var(--deep);font-size:13px}
+.danger-box{border:1px solid var(--danger);border-radius:10px;padding:12px;background:#fff}
+.login{flex:1;display:flex;align-items:center;justify-content:center}
+.login .card{width:380px;display:flex;flex-direction:column;gap:14px;padding:28px}
+</style>
+<style>
+.modal-wrap{position:relative;flex:1;background:rgba(31,77,58,.35);display:flex;align-items:center;justify-content:center}
+.modal{width:620px;background:var(--card);border-radius:16px;padding:24px;display:flex;flex-direction:column;gap:14px;box-shadow:0 12px 32px rgba(0,0,0,.18)}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.seg{display:inline-flex;border:1px solid var(--border);border-radius:10px;overflow:hidden}
+.seg span{padding:8px 16px;font-size:13px}
+.seg .on{background:var(--primary);color:#fff;font-weight:600}
+.warn{border:1px solid #C98A1B;background:#FFF8EA;color:#6B4A00;border-radius:10px;padding:12px;font-size:13px}
+.kv{display:grid;grid-template-columns:260px 1fr 110px;gap:12px;align-items:center;padding:12px 0;border-top:1px solid var(--border);font-size:13px}
+.kv:first-child{border-top:0}
+</style>
+</head>
+<body>
+
+<div class="label">A · Tạo đơn cho khách gọi điện (việc 3.9)</div>
+<div class="screen">
+  <div class="side">
+    <div class="brand">Happy Home</div>
+    <a class="on">Đơn đặt phòng</a>
+    <a>Lịch phòng</a><a>Phòng và giá</a><a>Cấu hình</a>
+    <div class="foot">[email quản trị]</div>
+  </div>
+  <div class="main">
+    <div class="top"><h2>Đơn đặt phòng</h2><button class="btn p">+ Tạo đơn cho khách gọi điện</button></div>
+    <div class="content" style="filter:blur(1px);opacity:.55">
+      <table><tr><th>Mã</th><th>Khách</th><th>Phòng</th><th>Lưu trú</th><th>Trạng thái</th></tr>
+      <tr><td class="mono">HH-K7P2QM</td><td>Nguyễn Văn A</td><td>Phòng ban công</td><td>24/12 → 26/12</td><td><span class="badge b-pend">Chờ duyệt</span></td></tr></table>
+    </div>
+  </div>
+  <div class="modal-wrap" style="position:absolute;inset:0;background:rgba(31,77,58,.35);z-index:2">
+    <div class="modal" style="margin:auto">
+      <h2>Tạo đơn cho khách gọi điện</h2>
+      <div class="hint">Đơn đi qua luật giữ lịch và giá như đơn trên web. Email khách không bắt buộc; đơn lưu với email rỗng. Đơn vào danh sách với trạng thái chờ duyệt.</div>
+      <div class="row2">
+        <div class="field">Cơ sở<div class="input">Hồ Tây ▾</div></div>
+        <div class="field">Phòng<div class="input">Phòng ban công ▾</div></div>
+      </div>
+      <div class="seg"><span class="on">Theo đêm</span><span>Theo giờ</span></div>
+      <div class="row2">
+        <div class="field">Ngày nhận phòng<div class="input">24/12/2026</div></div>
+        <div class="field">Ngày trả phòng (không gồm)<div class="input">26/12/2026</div></div>
+      </div>
+      <div class="row2">
+        <div class="field">Họ tên khách<div class="input">Nguyễn Văn A</div></div>
+        <div class="field">Số điện thoại<div class="input">0900 000 000</div></div>
+      </div>
+      <div class="row2">
+        <div class="field">Số khách<div class="input">2</div></div>
+        <div class="field">Email (không bắt buộc)<div class="input muted">Để trống</div></div>
+      </div>
+      <div class="field">Ghi chú của admin<div class="input">Khách gọi lúc 10:00</div></div>
+      <div class="warn" style="display:none">Khoảng đã kín: phòng này đã có đơn hoặc khóa trong khoảng này (trả 409).</div>
+      <div style="display:flex;justify-content:flex-end;gap:10px"><button class="btn">Hủy</button><button class="btn p">Tạo đơn</button></div>
+    </div>
+  </div>
+</div>
+
+<div class="label">B · Cấu hình hệ thống (việc 3.9)</div>
+<div class="screen">
+  <div class="side">
+    <div class="brand">Happy Home</div>
+    <a>Đơn đặt phòng</a><a>Lịch phòng</a><a>Phòng và giá</a><a class="on">Cấu hình</a>
+    <div class="foot">[email quản trị]</div>
+  </div>
+  <div class="main">
+    <div class="top"><h2>Cấu hình</h2><span class="who">Thay đổi chỉ áp dụng cho đơn và báo giá mới</span></div>
+    <div class="content">
+      <div class="card" style="padding:8px 18px">
+        <div class="kv"><div><b>Giờ mở cửa thuê theo giờ</b><div class="hint">hourly_open_hour · 0 đến 23</div></div><div class="input">8</div><button class="btn s">Lưu</button></div>
+        <div class="kv"><div><b>Giờ đóng cửa thuê theo giờ</b><div class="hint">hourly_close_hour · 0 đến 24</div></div><div class="input">21</div><button class="btn s p">Lưu</button></div>
+        <div class="kv"><div><b>Số giờ thuê tối thiểu</b><div class="hint">hourly_min_hours · 1 đến 24</div></div><div class="input">2</div><button class="btn s">Lưu</button></div>
+        <div class="kv"><div><b>Giờ nhận phòng (đơn đêm)</b><div class="hint">check_in_hour · 0 đến 23</div></div><div class="input">14</div><button class="btn s">Lưu</button></div>
+        <div class="kv"><div><b>Giờ trả phòng (đơn đêm)</b><div class="hint">check_out_hour · 0 đến 23</div></div><div class="input">12</div><button class="btn s">Lưu</button></div>
+        <div class="kv"><div><b>Thời gian giữ chỗ (giờ)</b><div class="hint">hold_hours · 1 đến 72</div></div><div class="input">12</div><button class="btn s">Lưu</button></div>
+      </div>
+      <div class="warn">Đã lưu đóng cửa 21:00. Có 1 đơn theo giờ đang giữ lịch nằm ngoài khung mới: <span class="mono">HH-M3QX8D</span> · Phòng ban công · 20:00 đến 22:00 (chờ duyệt). Đơn này vẫn giữ nguyên, không bị hủy.</div>
+    </div>
+  </div>
+</div>
+
+<div class="label">C · Khóa lịch theo khung giờ (việc 3.9)</div>
+<div class="screen">
+  <div class="side">
+    <div class="brand">Happy Home</div>
+    <a>Đơn đặt phòng</a><a class="on">Lịch phòng</a><a>Phòng và giá</a><a>Cấu hình</a>
+    <div class="foot">[email quản trị]</div>
+  </div>
+  <div class="main">
+    <div class="top"><h2>Lịch phòng</h2><span class="who">Cơ sở: Hồ Tây ▾</span></div>
+    <div class="content">
+      <div class="card" style="display:flex;flex-direction:column;gap:12px">
+        <h2 style="font-size:16px">Khóa hoặc mở ngày</h2>
+        <div class="row2">
+          <div class="field">Cơ sở<div class="input">Hồ Tây ▾</div></div>
+          <div class="field">Phòng<div class="input">Phòng ban công ▾</div></div>
+        </div>
+        <div class="seg"><span class="on">Theo đêm</span><span>Khung giờ</span></div>
+        <div class="row2">
+          <div class="field">Ngày<div class="input">25/12/2026</div></div>
+          <div class="field">Giờ bắt đầu · số giờ<div class="input">10:00 · 3 giờ (kết thúc 13:00)</div></div>
+        </div>
+        <div class="field">Lý do<div class="input">Sửa điều hòa</div></div>
+        <div style="display:flex;justify-content:flex-end"><button class="btn p">Khóa</button></div>
+        <div class="hint">Khung giờ chỉ chọn trong khoảng giờ mở cửa và đủ số giờ tối thiểu (lấy từ cấu hình). Đặt giờ tròn.</div>
+      </div>
+      <div class="cal" style="grid-template-columns:150px repeat(3,1fr)">
+        <div class="h">Phòng</div><div class="h">25/12 · 10:00–13:00</div><div class="h">25/12 · 13:00–15:00</div><div class="h">25/12 · 15:00–21:00</div>
+        <div>Phòng ban công</div><div class="c-closed">Đã khóa (sửa điều hòa)</div><div class="c-free"></div><div class="c-pend">Chờ duyệt</div>
+      </div>
+    </div>
+  </div>
+</div>
+</body>
+</html>

@@ -252,3 +252,23 @@ WHERE r.branch_id = @branch_id
   AND o.end_at > @since_at::timestamptz
   AND (o.booking_id IS NULL OR b.status IN ('pending', 'confirmed'))
 ORDER BY o.start_at;
+
+-- name: ListSettingRows :many
+SELECT key, value, description, updated_at FROM settings ORDER BY key;
+
+-- name: FindSettingRow :one
+SELECT key, value, description, updated_at FROM settings WHERE key = @key;
+
+-- name: UpdateSettingValue :one
+UPDATE settings SET value = @value::text, updated_at = now() WHERE key = @key::text
+RETURNING key, value, description, updated_at;
+
+-- name: ListHourBookingsOutside :many
+-- Đơn theo giờ đang giữ lịch nằm ngoài khung giờ và số giờ tối thiểu mới.
+SELECT b.code, b.status, r.name AS room_name
+FROM bookings b
+JOIN rooms r ON r.id = b.room_id
+WHERE b.stay_kind = 'hour'
+  AND b.status IN ('pending', 'confirmed')
+  AND (b.start_hour < @open::int OR b.start_hour + b.hours > @close::int OR b.hours < @min_hours::int)
+ORDER BY b.start_at, b.id;
