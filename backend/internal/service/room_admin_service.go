@@ -1,0 +1,157 @@
+package service
+
+import (
+	"context"
+	"fmt"
+	"strings"
+
+	"happy-home/backend/internal/models"
+)
+
+// ListAdminBranches trả mọi cơ sở, kể cả đang ẩn.
+func (s *roomService) ListAdminBranches(ctx context.Context) ([]models.AdminBranch, error) {
+	branches, err := s.repository.ListAdminBranches(ctx)
+	if err != nil {
+		return nil, fmt.Errorf("list admin branches: %w", err)
+	}
+
+	return branches, nil
+}
+
+// CreateAdminBranch thêm cơ sở và trả lại cơ sở vừa lưu.
+func (s *roomService) CreateAdminBranch(ctx context.Context, branch models.AdminBranchInput) (models.AdminBranch, error) {
+	if err := validateAdminBranch(branch.Name, branch.District, branch.Address); err != nil {
+		return models.AdminBranch{}, err
+	}
+
+	if err := s.repository.InsertBranch(ctx, branch); err != nil {
+		return models.AdminBranch{}, fmt.Errorf("create branch: %w", err)
+	}
+
+	return models.AdminBranch(branch), nil
+}
+
+// UpdateAdminBranch sửa cơ sở theo slug. Ẩn cơ sở là đổi IsActive, không xóa.
+func (s *roomService) UpdateAdminBranch(ctx context.Context, slug string, branch models.AdminBranchInput) (models.AdminBranch, error) {
+	if err := validateAdminBranch(branch.Name, branch.District, branch.Address); err != nil {
+		return models.AdminBranch{}, err
+	}
+
+	if err := s.repository.UpdateBranch(ctx, slug, branch); err != nil {
+		return models.AdminBranch{}, fmt.Errorf("update branch: %w", err)
+	}
+
+	saved := models.AdminBranch(branch)
+	saved.Slug = slug
+
+	return saved, nil
+}
+
+// ListAdminRooms trả mọi phòng, kể cả đang ẩn, kèm giá chung.
+func (s *roomService) ListAdminRooms(ctx context.Context) ([]models.AdminRoom, error) {
+	rooms, err := s.repository.ListAdminRooms(ctx)
+	if err != nil {
+		return nil, fmt.Errorf("list admin rooms: %w", err)
+	}
+
+	return rooms, nil
+}
+
+// CreateAdminRoom thêm phòng và giá chung của phòng trong một giao dịch.
+func (s *roomService) CreateAdminRoom(ctx context.Context, room models.AdminRoomInput) (models.AdminRoom, error) {
+	if err := validateAdminRoom(room); err != nil {
+		return models.AdminRoom{}, err
+	}
+
+	err := s.repository.Transact(ctx, func(txCtx context.Context) error {
+		branchID, err := s.repository.FindBranchID(txCtx, room.BranchSlug)
+		if err != nil {
+			return fmt.Errorf("find branch: %w", err)
+		}
+
+		roomID, err := s.repository.InsertRoom(txCtx, branchID, room)
+		if err != nil {
+			return fmt.Errorf("insert room: %w", err)
+		}
+
+		return s.repository.UpsertBasePrice(txCtx, roomID, room.NightPriceVND, room.HourFirstVND, room.HourNextVND)
+	})
+	if err != nil {
+		return models.AdminRoom{}, fmt.Errorf("create room: %w", err)
+	}
+
+	return s.findAdminRoom(ctx, room.Slug)
+}
+
+// UpdateAdminRoom sửa phòng và giá chung. Đổi giá không chạm đơn đã đặt vì đơn giữ giá đã chốt.
+func (s *roomService) UpdateAdminRoom(ctx context.Context, slug string, room models.AdminRoomInput) (models.AdminRoom, error) {
+	if err := validateAdminRoom(room); err != nil {
+		return models.AdminRoom{}, err
+	}
+
+	err := s.repository.Transact(ctx, func(txCtx context.Context) error {
+		if err := s.repository.UpdateRoom(txCtx, slug, room); err != nil {
+			return fmt.Errorf("update room: %w", err)
+		}
+
+		roomID, err := s.repository.FindRoomID(txCtx, slug)
+		if err != nil {
+			return fmt.Errorf("find room: %w", err)
+		}
+
+		return s.repository.UpsertBasePrice(txCtx, roomID, room.NightPriceVND, room.HourFirstVND, room.HourNextVND)
+	})
+	if err != nil {
+		return models.AdminRoom{}, fmt.Errorf("update room: %w", err)
+	}
+
+	return s.findAdminRoom(ctx, slug)
+}
+
+func (s *roomService) findAdminRoom(ctx context.Context, slug string) (models.AdminRoom, error) {
+	rooms, err := s.repository.ListAdminRooms(ctx)
+	if err != nil {
+		return models.AdminRoom{}, fmt.Errorf("list admin rooms: %w", err)
+	}
+
+	for _, room := range rooms {
+		if room.Slug == slug {
+			return room, nil
+		}
+	}
+
+	return models.AdminRoom{}, fmt.Errorf("find admin room %s: %w", slug, models.ErrNotFound)
+}
+
+// maxRoomGuests là số khách tối đa của một phòng, khớp với hợp đồng API.
+const maxRoomGuests = 20
+
+func validateAdminBranch(name, district, address string) error {
+	if strings.TrimSpace(name) == "" || strings.TrimSpace(district) == "" || strings.TrimSpace(address) == "" {
+		return fmt.Errorf("thiếu tên, quận hoặc địa chỉ cơ sở: %w", models.ErrInvalidInput)
+	}
+
+	return nil
+}
+
+// validateAdminRoom kiểm tra quy tắc nghiệp vụ mà hợp đồng không diễn đạt hết:
+// sức chứa, số khách đã gồm và cặp giá giờ.
+func validateAdminRoom(room models.AdminRoomInput) error {
+	if strings.TrimSpace(room.Name) == "" || strings.TrimSpace(room.Code) == "" {
+		return fmt.Errorf("thiếu tên hoặc mã phòng: %w", models.ErrInvalidInput)
+	}
+	if room.MaxGuests < 1 || room.MaxGuests > maxRoomGuests || room.IncludedGuests < 1 || room.IncludedGuests > room.MaxGuests {
+		return fmt.Errorf("số khách không hợp lệ: %w", models.ErrInvalidInput)
+	}
+	if room.NightPriceVND < 1 || room.ExtraGuestFeeVND < 0 {
+		return fmt.Errorf("giá không hợp lệ: %w", models.ErrInvalidInput)
+	}
+	if (room.HourFirstVND == nil) != (room.HourNextVND == nil) {
+		return fmt.Errorf("giá giờ đầu và giờ tiếp theo phải cùng có hoặc cùng bỏ trống: %w", models.ErrInvalidInput)
+	}
+	if (room.HourFirstVND != nil && *room.HourFirstVND < 0) || (room.HourNextVND != nil && *room.HourNextVND < 0) {
+		return fmt.Errorf("giá giờ không được âm: %w", models.ErrInvalidInput)
+	}
+
+	return nil
+}

@@ -39,6 +39,9 @@ h2{margin:0;font-size:16px}
 .b-ok{background:var(--primary);color:#fff}
 .b-off{background:var(--muted);color:#fff}
 .row{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.field{display:flex;flex-direction:column;gap:4px;font-size:13px;color:var(--muted)}
+.hint{font-size:12px;color:var(--muted)}
+.btn.s{min-height:28px;font-size:12px;padding:0 10px}
 .strip{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;text-align:center;font-size:11px}
 .strip div{padding:6px 0;border-radius:8px;background:var(--card);border:1px solid var(--border)}
 .strip .f{background:#fff}
@@ -122,14 +125,32 @@ h2{margin:0;font-size:16px}
   </div>
 </div>
 
-<div class="label">5 · Phòng và giá</div>
+<div class="label">5 · Phòng và giá (chữ nhỏ, bảng cuộn ngang trong khung; sửa trong tấm trượt)</div>
 <div class="phone">
   <div class="mside"><div class="mhead"><b>Happy Home</b><span>Đăng xuất</span></div><div class="mnav"><span>Đơn</span><span>Lịch</span><span class="on">Phòng</span><span class="off">Cấu hình</span></div></div>
-  <div class="bar"><b>Phòng và giá</b><span style="font-size:13px">+ Thêm</span></div>
+  <div class="bar"><b>Phòng và giá</b><span style="font-size:13px">+ Thêm phòng</span></div>
   <div class="body">
-    <div class="card"><div class="row"><b class="mono" style="font-size:13px">P.201</b><span class="badge b-ok">Đang hiện</span></div><div>Phòng Ban Công · Hồ Tây</div><div class="muted">450.000 / đêm · 160.000 giờ đầu</div></div>
-    <div class="card"><div class="row"><b class="mono" style="font-size:13px">P.105</b><span class="badge b-off">Đang ẩn</span></div><div>Phòng Studio · Hồ Tây</div><div class="muted">380.000 / đêm · chưa có giá theo giờ</div></div>
-    <div class="card" style="border-color:var(--primary)"><h2>Sửa P.201</h2><div class="input">Giá đêm: 450.000</div><div class="input">Giá giờ đầu: 160.000</div><div class="danger" style="color:var(--muted)">Ảnh: tải lên từ máy tính. Đổi giá không ảnh hưởng đơn đã đặt.</div><div class="foot" style="margin-top:4px"><button class="btn">Ẩn</button><button class="btn p">Lưu</button></div></div>
+    <div class="hint">Cơ sở: Hồ Tây · Hoàn Kiếm · Cầu Giấy (ẩn). Chạm Sửa để mở tấm sửa phòng.</div>
+    <div style="overflow-x:auto;border:1px solid var(--border);border-radius:12px;background:#fff">
+      <table style="font-size:12px;min-width:520px;border-radius:12px">
+        <thead><tr><th style="padding:8px 6px">Mã</th><th style="padding:8px 6px">Tên · cơ sở</th><th style="padding:8px 6px">Giá đêm</th><th style="padding:8px 6px">Giờ đầu / sau</th><th style="padding:8px 6px">Hiện</th><th style="padding:8px 6px"></th></tr></thead>
+        <tbody>
+          <tr style="background:var(--secondary)"><td class="mono" style="padding:8px 6px;white-space:nowrap">P.201</td><td style="padding:8px 6px">Ban Công · Hồ Tây</td><td style="padding:8px 6px;white-space:nowrap">450.000</td><td style="padding:8px 6px;white-space:nowrap">160.000 / 60.000</td><td style="padding:8px 6px"><span class="badge b-ok" style="font-size:11px">Hiện</span></td><td style="padding:8px 6px"><button class="btn s" style="height:28px;font-size:12px">Sửa</button></td></tr>
+          <tr><td class="mono" style="padding:8px 6px;white-space:nowrap">P.301</td><td style="padding:8px 6px">Bồn Tắm · Hoàn Kiếm</td><td style="padding:8px 6px;white-space:nowrap">620.000</td><td style="padding:8px 6px;white-space:nowrap">220.000 / 80.000</td><td style="padding:8px 6px"><span class="badge b-ok" style="font-size:11px">Hiện</span></td><td style="padding:8px 6px"><button class="btn s" style="height:28px;font-size:12px">Sửa</button></td></tr>
+          <tr><td class="mono" style="padding:8px 6px;white-space:nowrap">P.105</td><td style="padding:8px 6px">Studio · Hồ Tây</td><td style="padding:8px 6px;white-space:nowrap">380.000</td><td style="padding:8px 6px">—</td><td style="padding:8px 6px"><span class="badge b-off" style="font-size:11px">Ẩn</span></td><td style="padding:8px 6px"><button class="btn s" style="height:28px;font-size:12px">Sửa</button></td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+  <div style="position:absolute;inset:0;background:rgba(29,42,34,.4)"></div>
+  <div style="position:absolute;left:0;right:0;bottom:0;background:var(--card);border-radius:18px 18px 0 0;padding:18px 16px;display:flex;flex-direction:column;gap:10px;max-height:82%;overflow-y:auto">
+    <div class="row"><h2>Sửa P.201</h2><span class="muted">×</span></div>
+    <div class="field">Tên phòng<div class="input">Phòng Ban Công</div></div>
+    <div class="field">Giá đêm (VND)<div class="input">450.000</div></div>
+    <div class="field">Giá giờ đầu (VND)<div class="input">160.000</div></div>
+    <div class="field">Giá mỗi giờ sau (VND)<div class="input">60.000</div></div>
+    <div class="hint">Để trống cả hai giá giờ thì phòng chỉ cho thuê theo đêm. Đổi giá không ảnh hưởng đơn đã đặt.</div>
+    <div class="foot"><button class="btn">Hủy</button><button class="btn p">Lưu</button></div>
   </div>
 </div>
 

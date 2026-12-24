@@ -40,4 +40,16 @@ type RoomService interface {
 	GetRoomQuote(ctx context.Context, slug string, req models.QuoteRequest) (models.Quote, error)
 	// GetRoomAvailability trả lịch kín trong [from, to), là ngày theo giờ Việt Nam.
 	GetRoomAvailability(ctx context.Context, slug string, from, to time.Time) (models.Calendar, error)
+	// ListAdminBranches trả mọi cơ sở, kể cả đang ẩn.
+	ListAdminBranches(ctx context.Context) ([]models.AdminBranch, error)
+	// CreateAdminBranch thêm cơ sở. Trùng slug trả models.ErrConflict.
+	CreateAdminBranch(ctx context.Context, branch models.AdminBranchInput) (models.AdminBranch, error)
+	// UpdateAdminBranch sửa hoặc ẩn cơ sở; không có slug trả models.ErrNotFound.
+	UpdateAdminBranch(ctx context.Context, slug string, branch models.AdminBranchInput) (models.AdminBranch, error)
+	// ListAdminRooms trả mọi phòng, kể cả đang ẩn, kèm giá chung.
+	ListAdminRooms(ctx context.Context) ([]models.AdminRoom, error)
+	// CreateAdminRoom thêm phòng và giá chung. Sai quy tắc trả models.ErrInvalidInput.
+	CreateAdminRoom(ctx context.Context, room models.AdminRoomInput) (models.AdminRoom, error)
+	// UpdateAdminRoom sửa phòng và giá chung; không có slug trả models.ErrNotFound.
+	UpdateAdminRoom(ctx context.Context, slug string, room models.AdminRoomInput) (models.AdminRoom, error)
 }

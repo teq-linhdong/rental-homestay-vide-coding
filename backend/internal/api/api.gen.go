@@ -730,6 +730,42 @@ type AdminBookingReason struct {
 	Reason string `json:"reason"`
 }
 
+// AdminBranch Example: {"address":"12 Nghi Tàm, Tây Hồ, Hà Nội","district":"Tây Hồ","isActive":true,"mapUrl":null,"name":"Hồ Tây","slug":"ho-tay"}
+type AdminBranch struct {
+	Address  string `json:"address"`
+	District string `json:"district"`
+
+	// IsActive false nghĩa là cơ sở đang ẩn; không xóa cứng.
+	IsActive bool    `json:"isActive"`
+	MapUrl   *string `json:"mapUrl"`
+	Name     string  `json:"name"`
+	Slug     Slug    `json:"slug"`
+}
+
+// AdminBranchCreate Example: {"address":"5 Liễu Giai, Ba Đình, Hà Nội","district":"Ba Đình","isActive":true,"mapUrl":null,"name":"Ba Đình","slug":"ba-dinh"}
+type AdminBranchCreate struct {
+	Address  string  `json:"address"`
+	District string  `json:"district"`
+	IsActive bool    `json:"isActive"`
+	MapUrl   *string `json:"mapUrl"`
+	Name     string  `json:"name"`
+	Slug     Slug    `json:"slug"`
+}
+
+// AdminBranchList defines model for AdminBranchList.
+type AdminBranchList struct {
+	Items []AdminBranch `json:"items"`
+}
+
+// AdminBranchUpdate Example: {"address":"12 Nghi Tàm, Tây Hồ, Hà Nội","district":"Tây Hồ","isActive":false,"mapUrl":null,"name":"Hồ Tây"}
+type AdminBranchUpdate struct {
+	Address  string  `json:"address"`
+	District string  `json:"district"`
+	IsActive bool    `json:"isActive"`
+	MapUrl   *string `json:"mapUrl"`
+	Name     string  `json:"name"`
+}
+
 // AdminCalendar defines model for AdminCalendar.
 type AdminCalendar struct {
 	Branch struct {
@@ -776,6 +812,29 @@ type AdminMe struct {
 	Email openapi_types.Email `json:"email"`
 }
 
+// AdminRoom Phòng trong màn quản trị: gồm cả phòng ẩn và giá chung của phòng.
+//
+// Example: {"branchSlug":"ho-tay","code":"P.201","description":"Ban công nhìn ra hồ, giường đôi.","extraGuestFeeVnd":100000,"hourFirstPrice":160000,"hourNextPrice":60000,"imageCount":5,"includedGuests":2,"isActive":true,"maxGuests":3,"name":"Phòng Ban Công","nightPrice":450000,"slug":"phong-ban-cong"}
+type AdminRoom struct {
+	BranchSlug  Slug   `json:"branchSlug"`
+	Code        string `json:"code"`
+	Description string `json:"description"`
+
+	// ExtraGuestFeeVnd Số tiền bằng đồng VND, số nguyên.
+	ExtraGuestFeeVnd Money  `json:"extraGuestFeeVnd"`
+	HourFirstPrice   *int   `json:"hourFirstPrice"`
+	HourNextPrice    *int   `json:"hourNextPrice"`
+	ImageCount       int    `json:"imageCount"`
+	IncludedGuests   int    `json:"includedGuests"`
+	IsActive         bool   `json:"isActive"`
+	MaxGuests        int    `json:"maxGuests"`
+	Name             string `json:"name"`
+
+	// NightPrice Số tiền bằng đồng VND, số nguyên.
+	NightPrice Money `json:"nightPrice"`
+	Slug       Slug  `json:"slug"`
+}
+
 // AdminRoomBlock defines model for AdminRoomBlock.
 type AdminRoomBlock struct {
 	EndAt   time.Time `json:"endAt"`
@@ -793,6 +852,45 @@ type AdminRoomBlockRequest struct {
 // AdminRoomBlockRequest_Stay defines model for AdminRoomBlockRequest.Stay.
 type AdminRoomBlockRequest_Stay struct {
 	union json.RawMessage
+}
+
+// AdminRoomCreate Example: {"branchSlug":"ho-tay","code":"P.105","description":"Phòng nhỏ, đủ tiện nghi cơ bản.","extraGuestFeeVnd":0,"hourFirstPrice":130000,"hourNextPrice":55000,"includedGuests":2,"isActive":true,"maxGuests":2,"name":"Phòng Studio","nightPrice":380000,"slug":"phong-studio"}
+type AdminRoomCreate struct {
+	BranchSlug  Slug   `json:"branchSlug"`
+	Code        string `json:"code"`
+	Description string `json:"description"`
+
+	// ExtraGuestFeeVnd Số tiền bằng đồng VND, số nguyên.
+	ExtraGuestFeeVnd Money  `json:"extraGuestFeeVnd"`
+	HourFirstPrice   *int   `json:"hourFirstPrice"`
+	HourNextPrice    *int   `json:"hourNextPrice"`
+	IncludedGuests   int    `json:"includedGuests"`
+	IsActive         bool   `json:"isActive"`
+	MaxGuests        int    `json:"maxGuests"`
+	Name             string `json:"name"`
+	NightPrice       int    `json:"nightPrice"`
+	Slug             Slug   `json:"slug"`
+}
+
+// AdminRoomList defines model for AdminRoomList.
+type AdminRoomList struct {
+	Items []AdminRoom `json:"items"`
+}
+
+// AdminRoomUpdate Example: {"code":"P.201","description":"Ban công nhìn ra hồ, giường đôi.","extraGuestFeeVnd":100000,"hourFirstPrice":160000,"hourNextPrice":60000,"includedGuests":2,"isActive":true,"maxGuests":3,"name":"Phòng Ban Công","nightPrice":450000}
+type AdminRoomUpdate struct {
+	Code        string `json:"code"`
+	Description string `json:"description"`
+
+	// ExtraGuestFeeVnd Số tiền bằng đồng VND, số nguyên.
+	ExtraGuestFeeVnd Money  `json:"extraGuestFeeVnd"`
+	HourFirstPrice   *int   `json:"hourFirstPrice"`
+	HourNextPrice    *int   `json:"hourNextPrice"`
+	IncludedGuests   int    `json:"includedGuests"`
+	IsActive         bool   `json:"isActive"`
+	MaxGuests        int    `json:"maxGuests"`
+	Name             string `json:"name"`
+	NightPrice       int    `json:"nightPrice"`
 }
 
 // AdminSetting defines model for AdminSetting.
@@ -1267,6 +1365,9 @@ type BranchQuery = Slug
 // BranchRequiredQuery defines model for BranchRequiredQuery.
 type BranchRequiredQuery = Slug
 
+// BranchSlugPath defines model for BranchSlugPath.
+type BranchSlugPath = Slug
+
 // CheckInQuery defines model for CheckInQuery.
 type CheckInQuery = openapi_types.Date
 
@@ -1464,6 +1565,18 @@ type CancelAdminBookingJSONRequestBody = AdminBookingReason
 
 // RejectAdminBookingJSONRequestBody defines body for RejectAdminBooking for application/json ContentType.
 type RejectAdminBookingJSONRequestBody = AdminBookingReason
+
+// CreateAdminBranchJSONRequestBody defines body for CreateAdminBranch for application/json ContentType.
+type CreateAdminBranchJSONRequestBody = AdminBranchCreate
+
+// UpdateAdminBranchJSONRequestBody defines body for UpdateAdminBranch for application/json ContentType.
+type UpdateAdminBranchJSONRequestBody = AdminBranchUpdate
+
+// CreateAdminRoomJSONRequestBody defines body for CreateAdminRoom for application/json ContentType.
+type CreateAdminRoomJSONRequestBody = AdminRoomCreate
+
+// UpdateAdminRoomJSONRequestBody defines body for UpdateAdminRoom for application/json ContentType.
+type UpdateAdminRoomJSONRequestBody = AdminRoomUpdate
 
 // CreateAdminRoomBlockJSONRequestBody defines body for CreateAdminRoomBlock for application/json ContentType.
 type CreateAdminRoomBlockJSONRequestBody = AdminRoomBlockRequest
@@ -2168,6 +2281,15 @@ type ServerInterface interface {
 	// RejectAdminBooking Từ chối đơn đang chờ duyệt, bắt buộc có lý do
 	// (POST /api/v1/admin/bookings/{code}/reject)
 	RejectAdminBooking(c *gin.Context, code BookingCodePath)
+	// ListAdminBranches Danh sách cơ sở, kể cả cơ sở đang ẩn
+	// (GET /api/v1/admin/branches)
+	ListAdminBranches(c *gin.Context)
+	// CreateAdminBranch Thêm cơ sở
+	// (POST /api/v1/admin/branches)
+	CreateAdminBranch(c *gin.Context)
+	// UpdateAdminBranch Sửa cơ sở hoặc ẩn/hiện cơ sở; không xóa cứng
+	// (PUT /api/v1/admin/branches/{slug})
+	UpdateAdminBranch(c *gin.Context, slug BranchSlugPath)
 	// GetAdminCalendar Lịch phòng của một cơ sở trong khoảng ngày
 	// (GET /api/v1/admin/calendar)
 	GetAdminCalendar(c *gin.Context, params GetAdminCalendarParams)
@@ -2177,6 +2299,15 @@ type ServerInterface interface {
 	// DeleteAdminRoomBlock Mở lại khoảng đã khóa
 	// (DELETE /api/v1/admin/room-blocks/{id})
 	DeleteAdminRoomBlock(c *gin.Context, id RoomBlockIdPath)
+	// ListAdminRooms Danh sách phòng, kể cả phòng đang ẩn và phòng chưa có giá
+	// (GET /api/v1/admin/rooms)
+	ListAdminRooms(c *gin.Context)
+	// CreateAdminRoom Thêm phòng và giá chung của phòng
+	// (POST /api/v1/admin/rooms)
+	CreateAdminRoom(c *gin.Context)
+	// UpdateAdminRoom Sửa phòng, giá chung hoặc ẩn/hiện phòng; không xóa cứng
+	// (PUT /api/v1/admin/rooms/{slug})
+	UpdateAdminRoom(c *gin.Context, slug RoomSlugPath)
 	// ListAdminRoomBlocks Các khoảng đã khóa của phòng trong khoảng ngày
 	// (GET /api/v1/admin/rooms/{slug}/blocks)
 	ListAdminRoomBlocks(c *gin.Context, slug RoomSlugPath, params ListAdminRoomBlocksParams)
@@ -2445,6 +2576,57 @@ func (siw *ServerInterfaceWrapper) RejectAdminBooking(c *gin.Context) {
 	siw.Handler.RejectAdminBooking(c, code)
 }
 
+// ListAdminBranches operation middleware
+func (siw *ServerInterfaceWrapper) ListAdminBranches(c *gin.Context) {
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		middleware(c)
+		if c.IsAborted() {
+			return
+		}
+	}
+
+	siw.Handler.ListAdminBranches(c)
+}
+
+// CreateAdminBranch operation middleware
+func (siw *ServerInterfaceWrapper) CreateAdminBranch(c *gin.Context) {
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		middleware(c)
+		if c.IsAborted() {
+			return
+		}
+	}
+
+	siw.Handler.CreateAdminBranch(c)
+}
+
+// UpdateAdminBranch operation middleware
+func (siw *ServerInterfaceWrapper) UpdateAdminBranch(c *gin.Context) {
+
+	var err error
+	_ = err
+
+	// ------------- Path parameter "slug" -------------
+	var slug BranchSlugPath
+
+	err = runtime.BindStyledParameterWithOptions("simple", "slug", c.Param("slug"), &slug, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "string", Format: "", ValueIsUnescaped: true})
+	if err != nil {
+		siw.ErrorHandler(c, fmt.Errorf("Invalid format for parameter slug: %w", err), http.StatusBadRequest)
+		return
+	}
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		middleware(c)
+		if c.IsAborted() {
+			return
+		}
+	}
+
+	siw.Handler.UpdateAdminBranch(c, slug)
+}
+
 // GetAdminCalendar operation middleware
 func (siw *ServerInterfaceWrapper) GetAdminCalendar(c *gin.Context) {
 
@@ -2524,6 +2706,57 @@ func (siw *ServerInterfaceWrapper) DeleteAdminRoomBlock(c *gin.Context) {
 	}
 
 	siw.Handler.DeleteAdminRoomBlock(c, id)
+}
+
+// ListAdminRooms operation middleware
+func (siw *ServerInterfaceWrapper) ListAdminRooms(c *gin.Context) {
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		middleware(c)
+		if c.IsAborted() {
+			return
+		}
+	}
+
+	siw.Handler.ListAdminRooms(c)
+}
+
+// CreateAdminRoom operation middleware
+func (siw *ServerInterfaceWrapper) CreateAdminRoom(c *gin.Context) {
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		middleware(c)
+		if c.IsAborted() {
+			return
+		}
+	}
+
+	siw.Handler.CreateAdminRoom(c)
+}
+
+// UpdateAdminRoom operation middleware
+func (siw *ServerInterfaceWrapper) UpdateAdminRoom(c *gin.Context) {
+
+	var err error
+	_ = err
+
+	// ------------- Path parameter "slug" -------------
+	var slug RoomSlugPath
+
+	err = runtime.BindStyledParameterWithOptions("simple", "slug", c.Param("slug"), &slug, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "string", Format: "", ValueIsUnescaped: true})
+	if err != nil {
+		siw.ErrorHandler(c, fmt.Errorf("Invalid format for parameter slug: %w", err), http.StatusBadRequest)
+		return
+	}
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		middleware(c)
+		if c.IsAborted() {
+			return
+		}
+	}
+
+	siw.Handler.UpdateAdminRoom(c, slug)
 }
 
 // ListAdminRoomBlocks operation middleware
@@ -3063,6 +3296,12 @@ func RegisterHandlersWithOptions(router gin.IRouter, si ServerInterface, options
 	router.POST(options.BaseURL+"/api/v1/admin/rooms/:slug/blocks", wrapper.CreateAdminRoomBlock)
 	router.GET(options.BaseURL+"/api/v1/admin/settings", wrapper.ListAdminSettings)
 	router.PUT(options.BaseURL+"/api/v1/admin/settings/:key", wrapper.UpdateAdminSetting)
+	router.GET(options.BaseURL+"/api/v1/admin/branches", wrapper.ListAdminBranches)
+	router.POST(options.BaseURL+"/api/v1/admin/branches", wrapper.CreateAdminBranch)
+	router.PUT(options.BaseURL+"/api/v1/admin/branches/:slug", wrapper.UpdateAdminBranch)
+	router.GET(options.BaseURL+"/api/v1/admin/rooms", wrapper.ListAdminRooms)
+	router.POST(options.BaseURL+"/api/v1/admin/rooms", wrapper.CreateAdminRoom)
+	router.PUT(options.BaseURL+"/api/v1/admin/rooms/:slug", wrapper.UpdateAdminRoom)
 	router.GET(options.BaseURL+"/api/v1/admin/calendar", wrapper.GetAdminCalendar)
 	router.DELETE(options.BaseURL+"/api/v1/admin/room-blocks/:id", wrapper.DeleteAdminRoomBlock)
 }
@@ -3727,6 +3966,184 @@ func (response RejectAdminBooking415ApplicationProblemPlusJSONResponse) VisitRej
 	return err
 }
 
+type ListAdminBranchesRequestObject struct {
+}
+
+type ListAdminBranchesResponseObject interface {
+	VisitListAdminBranchesResponse(w http.ResponseWriter) error
+}
+
+type ListAdminBranches200JSONResponse AdminBranchList
+
+func (response ListAdminBranches200JSONResponse) VisitListAdminBranchesResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type ListAdminBranches401ApplicationProblemPlusJSONResponse struct {
+	UnauthorizedApplicationProblemPlusJSONResponse
+}
+
+func (response ListAdminBranches401ApplicationProblemPlusJSONResponse) VisitListAdminBranchesResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.UnauthorizedApplicationProblemPlusJSONResponse); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(401)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type CreateAdminBranchRequestObject struct {
+	Body *CreateAdminBranchJSONRequestBody
+}
+
+type CreateAdminBranchResponseObject interface {
+	VisitCreateAdminBranchResponse(w http.ResponseWriter) error
+}
+
+type CreateAdminBranch201JSONResponse AdminBranch
+
+func (response CreateAdminBranch201JSONResponse) VisitCreateAdminBranchResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(201)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type CreateAdminBranch400ApplicationProblemPlusJSONResponse struct {
+	BadRequestApplicationProblemPlusJSONResponse
+}
+
+func (response CreateAdminBranch400ApplicationProblemPlusJSONResponse) VisitCreateAdminBranchResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.BadRequestApplicationProblemPlusJSONResponse); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(400)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type CreateAdminBranch401ApplicationProblemPlusJSONResponse struct {
+	UnauthorizedApplicationProblemPlusJSONResponse
+}
+
+func (response CreateAdminBranch401ApplicationProblemPlusJSONResponse) VisitCreateAdminBranchResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.UnauthorizedApplicationProblemPlusJSONResponse); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(401)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type CreateAdminBranch409ApplicationProblemPlusJSONResponse struct {
+	ConflictApplicationProblemPlusJSONResponse
+}
+
+func (response CreateAdminBranch409ApplicationProblemPlusJSONResponse) VisitCreateAdminBranchResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.ConflictApplicationProblemPlusJSONResponse); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(409)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type UpdateAdminBranchRequestObject struct {
+	Slug BranchSlugPath `json:"slug"`
+	Body *UpdateAdminBranchJSONRequestBody
+}
+
+type UpdateAdminBranchResponseObject interface {
+	VisitUpdateAdminBranchResponse(w http.ResponseWriter) error
+}
+
+type UpdateAdminBranch200JSONResponse AdminBranch
+
+func (response UpdateAdminBranch200JSONResponse) VisitUpdateAdminBranchResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type UpdateAdminBranch400ApplicationProblemPlusJSONResponse struct {
+	BadRequestApplicationProblemPlusJSONResponse
+}
+
+func (response UpdateAdminBranch400ApplicationProblemPlusJSONResponse) VisitUpdateAdminBranchResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.BadRequestApplicationProblemPlusJSONResponse); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(400)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type UpdateAdminBranch401ApplicationProblemPlusJSONResponse struct {
+	UnauthorizedApplicationProblemPlusJSONResponse
+}
+
+func (response UpdateAdminBranch401ApplicationProblemPlusJSONResponse) VisitUpdateAdminBranchResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.UnauthorizedApplicationProblemPlusJSONResponse); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(401)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type UpdateAdminBranch404ApplicationProblemPlusJSONResponse struct {
+	NotFoundApplicationProblemPlusJSONResponse
+}
+
+func (response UpdateAdminBranch404ApplicationProblemPlusJSONResponse) VisitUpdateAdminBranchResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.NotFoundApplicationProblemPlusJSONResponse); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(404)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
 type GetAdminCalendarRequestObject struct {
 	Params GetAdminCalendarParams
 }
@@ -3894,6 +4311,216 @@ func (response DeleteAdminRoomBlock415ApplicationProblemPlusJSONResponse) VisitD
 	}
 	w.Header().Set("Content-Type", "application/problem+json")
 	w.WriteHeader(415)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type ListAdminRoomsRequestObject struct {
+}
+
+type ListAdminRoomsResponseObject interface {
+	VisitListAdminRoomsResponse(w http.ResponseWriter) error
+}
+
+type ListAdminRooms200JSONResponse AdminRoomList
+
+func (response ListAdminRooms200JSONResponse) VisitListAdminRoomsResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type ListAdminRooms401ApplicationProblemPlusJSONResponse struct {
+	UnauthorizedApplicationProblemPlusJSONResponse
+}
+
+func (response ListAdminRooms401ApplicationProblemPlusJSONResponse) VisitListAdminRoomsResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.UnauthorizedApplicationProblemPlusJSONResponse); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(401)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type CreateAdminRoomRequestObject struct {
+	Body *CreateAdminRoomJSONRequestBody
+}
+
+type CreateAdminRoomResponseObject interface {
+	VisitCreateAdminRoomResponse(w http.ResponseWriter) error
+}
+
+type CreateAdminRoom201JSONResponse AdminRoom
+
+func (response CreateAdminRoom201JSONResponse) VisitCreateAdminRoomResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(201)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type CreateAdminRoom400ApplicationProblemPlusJSONResponse struct {
+	BadRequestApplicationProblemPlusJSONResponse
+}
+
+func (response CreateAdminRoom400ApplicationProblemPlusJSONResponse) VisitCreateAdminRoomResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.BadRequestApplicationProblemPlusJSONResponse); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(400)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type CreateAdminRoom401ApplicationProblemPlusJSONResponse struct {
+	UnauthorizedApplicationProblemPlusJSONResponse
+}
+
+func (response CreateAdminRoom401ApplicationProblemPlusJSONResponse) VisitCreateAdminRoomResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.UnauthorizedApplicationProblemPlusJSONResponse); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(401)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type CreateAdminRoom404ApplicationProblemPlusJSONResponse struct {
+	NotFoundApplicationProblemPlusJSONResponse
+}
+
+func (response CreateAdminRoom404ApplicationProblemPlusJSONResponse) VisitCreateAdminRoomResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.NotFoundApplicationProblemPlusJSONResponse); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(404)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type CreateAdminRoom409ApplicationProblemPlusJSONResponse struct {
+	ConflictApplicationProblemPlusJSONResponse
+}
+
+func (response CreateAdminRoom409ApplicationProblemPlusJSONResponse) VisitCreateAdminRoomResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.ConflictApplicationProblemPlusJSONResponse); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(409)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type UpdateAdminRoomRequestObject struct {
+	Slug RoomSlugPath `json:"slug"`
+	Body *UpdateAdminRoomJSONRequestBody
+}
+
+type UpdateAdminRoomResponseObject interface {
+	VisitUpdateAdminRoomResponse(w http.ResponseWriter) error
+}
+
+type UpdateAdminRoom200JSONResponse AdminRoom
+
+func (response UpdateAdminRoom200JSONResponse) VisitUpdateAdminRoomResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type UpdateAdminRoom400ApplicationProblemPlusJSONResponse struct {
+	BadRequestApplicationProblemPlusJSONResponse
+}
+
+func (response UpdateAdminRoom400ApplicationProblemPlusJSONResponse) VisitUpdateAdminRoomResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.BadRequestApplicationProblemPlusJSONResponse); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(400)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type UpdateAdminRoom401ApplicationProblemPlusJSONResponse struct {
+	UnauthorizedApplicationProblemPlusJSONResponse
+}
+
+func (response UpdateAdminRoom401ApplicationProblemPlusJSONResponse) VisitUpdateAdminRoomResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.UnauthorizedApplicationProblemPlusJSONResponse); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(401)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type UpdateAdminRoom404ApplicationProblemPlusJSONResponse struct {
+	NotFoundApplicationProblemPlusJSONResponse
+}
+
+func (response UpdateAdminRoom404ApplicationProblemPlusJSONResponse) VisitUpdateAdminRoomResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.NotFoundApplicationProblemPlusJSONResponse); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(404)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type UpdateAdminRoom409ApplicationProblemPlusJSONResponse struct {
+	ConflictApplicationProblemPlusJSONResponse
+}
+
+func (response UpdateAdminRoom409ApplicationProblemPlusJSONResponse) VisitUpdateAdminRoomResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.ConflictApplicationProblemPlusJSONResponse); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(409)
 	_, err := buf.WriteTo(w)
 	return err
 }
@@ -4932,6 +5559,15 @@ type StrictServerInterface interface {
 	// RejectAdminBooking Từ chối đơn đang chờ duyệt, bắt buộc có lý do
 	// (POST /api/v1/admin/bookings/{code}/reject)
 	RejectAdminBooking(ctx context.Context, request RejectAdminBookingRequestObject) (RejectAdminBookingResponseObject, error)
+	// ListAdminBranches Danh sách cơ sở, kể cả cơ sở đang ẩn
+	// (GET /api/v1/admin/branches)
+	ListAdminBranches(ctx context.Context, request ListAdminBranchesRequestObject) (ListAdminBranchesResponseObject, error)
+	// CreateAdminBranch Thêm cơ sở
+	// (POST /api/v1/admin/branches)
+	CreateAdminBranch(ctx context.Context, request CreateAdminBranchRequestObject) (CreateAdminBranchResponseObject, error)
+	// UpdateAdminBranch Sửa cơ sở hoặc ẩn/hiện cơ sở; không xóa cứng
+	// (PUT /api/v1/admin/branches/{slug})
+	UpdateAdminBranch(ctx context.Context, request UpdateAdminBranchRequestObject) (UpdateAdminBranchResponseObject, error)
 	// GetAdminCalendar Lịch phòng của một cơ sở trong khoảng ngày
 	// (GET /api/v1/admin/calendar)
 	GetAdminCalendar(ctx context.Context, request GetAdminCalendarRequestObject) (GetAdminCalendarResponseObject, error)
@@ -4941,6 +5577,15 @@ type StrictServerInterface interface {
 	// DeleteAdminRoomBlock Mở lại khoảng đã khóa
 	// (DELETE /api/v1/admin/room-blocks/{id})
 	DeleteAdminRoomBlock(ctx context.Context, request DeleteAdminRoomBlockRequestObject) (DeleteAdminRoomBlockResponseObject, error)
+	// ListAdminRooms Danh sách phòng, kể cả phòng đang ẩn và phòng chưa có giá
+	// (GET /api/v1/admin/rooms)
+	ListAdminRooms(ctx context.Context, request ListAdminRoomsRequestObject) (ListAdminRoomsResponseObject, error)
+	// CreateAdminRoom Thêm phòng và giá chung của phòng
+	// (POST /api/v1/admin/rooms)
+	CreateAdminRoom(ctx context.Context, request CreateAdminRoomRequestObject) (CreateAdminRoomResponseObject, error)
+	// UpdateAdminRoom Sửa phòng, giá chung hoặc ẩn/hiện phòng; không xóa cứng
+	// (PUT /api/v1/admin/rooms/{slug})
+	UpdateAdminRoom(ctx context.Context, request UpdateAdminRoomRequestObject) (UpdateAdminRoomResponseObject, error)
 	// ListAdminRoomBlocks Các khoảng đã khóa của phòng trong khoảng ngày
 	// (GET /api/v1/admin/rooms/{slug}/blocks)
 	ListAdminRoomBlocks(ctx context.Context, request ListAdminRoomBlocksRequestObject) (ListAdminRoomBlocksResponseObject, error)
@@ -5314,6 +5959,116 @@ func (sh *strictHandler) RejectAdminBooking(ctx *gin.Context, code BookingCodePa
 	}
 }
 
+// ListAdminBranches operation middleware
+func (sh *strictHandler) ListAdminBranches(ctx *gin.Context) {
+	var request ListAdminBranchesRequestObject
+
+	handler := func(ctx *gin.Context, request any) (any, error) {
+		return sh.ssi.ListAdminBranches(ctx, request.(ListAdminBranchesRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "ListAdminBranches")
+	}
+
+	response, err := handler(ctx, request)
+
+	if err != nil {
+		sh.options.HandlerErrorFunc(ctx, err)
+	} else if validResponse, ok := response.(ListAdminBranchesResponseObject); ok {
+		if err := validResponse.VisitListAdminBranchesResponse(ctx.Writer); err != nil {
+			sh.options.ResponseErrorHandlerFunc(ctx, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(ctx, fmt.Errorf("unexpected response type: %T", response))
+	}
+}
+
+// CreateAdminBranch operation middleware
+func (sh *strictHandler) CreateAdminBranch(ctx *gin.Context) {
+	var request CreateAdminBranchRequestObject
+
+	var body CreateAdminBranchJSONRequestBody
+	var err error
+	// A request validator built on kin-openapi's openapi3filter with
+	// KeepValidatedValue leaves the value it validated on the body. Bind
+	// that value, matching member names exactly, so the handler receives
+	// what was validated instead of a second, case-insensitive decode.
+	if vb, ok := ctx.Request.Body.(interface{ ValidatedValue() any }); !ok || runtime.BindJSONValue(vb.ValidatedValue(), &body) != nil {
+		err = ctx.ShouldBindJSON(&body)
+	} else if binding.Validator != nil {
+		// ShouldBindJSON runs the struct validator after decoding; keep that.
+		err = binding.Validator.ValidateStruct(&body)
+	}
+	if err != nil {
+		sh.options.RequestErrorHandlerFunc(ctx, err)
+		return
+	}
+	request.Body = &body
+
+	handler := func(ctx *gin.Context, request any) (any, error) {
+		return sh.ssi.CreateAdminBranch(ctx, request.(CreateAdminBranchRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "CreateAdminBranch")
+	}
+
+	response, err := handler(ctx, request)
+
+	if err != nil {
+		sh.options.HandlerErrorFunc(ctx, err)
+	} else if validResponse, ok := response.(CreateAdminBranchResponseObject); ok {
+		if err := validResponse.VisitCreateAdminBranchResponse(ctx.Writer); err != nil {
+			sh.options.ResponseErrorHandlerFunc(ctx, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(ctx, fmt.Errorf("unexpected response type: %T", response))
+	}
+}
+
+// UpdateAdminBranch operation middleware
+func (sh *strictHandler) UpdateAdminBranch(ctx *gin.Context, slug BranchSlugPath) {
+	var request UpdateAdminBranchRequestObject
+
+	request.Slug = slug
+
+	var body UpdateAdminBranchJSONRequestBody
+	var err error
+	// A request validator built on kin-openapi's openapi3filter with
+	// KeepValidatedValue leaves the value it validated on the body. Bind
+	// that value, matching member names exactly, so the handler receives
+	// what was validated instead of a second, case-insensitive decode.
+	if vb, ok := ctx.Request.Body.(interface{ ValidatedValue() any }); !ok || runtime.BindJSONValue(vb.ValidatedValue(), &body) != nil {
+		err = ctx.ShouldBindJSON(&body)
+	} else if binding.Validator != nil {
+		// ShouldBindJSON runs the struct validator after decoding; keep that.
+		err = binding.Validator.ValidateStruct(&body)
+	}
+	if err != nil {
+		sh.options.RequestErrorHandlerFunc(ctx, err)
+		return
+	}
+	request.Body = &body
+
+	handler := func(ctx *gin.Context, request any) (any, error) {
+		return sh.ssi.UpdateAdminBranch(ctx, request.(UpdateAdminBranchRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "UpdateAdminBranch")
+	}
+
+	response, err := handler(ctx, request)
+
+	if err != nil {
+		sh.options.HandlerErrorFunc(ctx, err)
+	} else if validResponse, ok := response.(UpdateAdminBranchResponseObject); ok {
+		if err := validResponse.VisitUpdateAdminBranchResponse(ctx.Writer); err != nil {
+			sh.options.ResponseErrorHandlerFunc(ctx, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(ctx, fmt.Errorf("unexpected response type: %T", response))
+	}
+}
+
 // GetAdminCalendar operation middleware
 func (sh *strictHandler) GetAdminCalendar(ctx *gin.Context, params GetAdminCalendarParams) {
 	var request GetAdminCalendarRequestObject
@@ -5383,6 +6138,116 @@ func (sh *strictHandler) DeleteAdminRoomBlock(ctx *gin.Context, id RoomBlockIdPa
 		sh.options.HandlerErrorFunc(ctx, err)
 	} else if validResponse, ok := response.(DeleteAdminRoomBlockResponseObject); ok {
 		if err := validResponse.VisitDeleteAdminRoomBlockResponse(ctx.Writer); err != nil {
+			sh.options.ResponseErrorHandlerFunc(ctx, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(ctx, fmt.Errorf("unexpected response type: %T", response))
+	}
+}
+
+// ListAdminRooms operation middleware
+func (sh *strictHandler) ListAdminRooms(ctx *gin.Context) {
+	var request ListAdminRoomsRequestObject
+
+	handler := func(ctx *gin.Context, request any) (any, error) {
+		return sh.ssi.ListAdminRooms(ctx, request.(ListAdminRoomsRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "ListAdminRooms")
+	}
+
+	response, err := handler(ctx, request)
+
+	if err != nil {
+		sh.options.HandlerErrorFunc(ctx, err)
+	} else if validResponse, ok := response.(ListAdminRoomsResponseObject); ok {
+		if err := validResponse.VisitListAdminRoomsResponse(ctx.Writer); err != nil {
+			sh.options.ResponseErrorHandlerFunc(ctx, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(ctx, fmt.Errorf("unexpected response type: %T", response))
+	}
+}
+
+// CreateAdminRoom operation middleware
+func (sh *strictHandler) CreateAdminRoom(ctx *gin.Context) {
+	var request CreateAdminRoomRequestObject
+
+	var body CreateAdminRoomJSONRequestBody
+	var err error
+	// A request validator built on kin-openapi's openapi3filter with
+	// KeepValidatedValue leaves the value it validated on the body. Bind
+	// that value, matching member names exactly, so the handler receives
+	// what was validated instead of a second, case-insensitive decode.
+	if vb, ok := ctx.Request.Body.(interface{ ValidatedValue() any }); !ok || runtime.BindJSONValue(vb.ValidatedValue(), &body) != nil {
+		err = ctx.ShouldBindJSON(&body)
+	} else if binding.Validator != nil {
+		// ShouldBindJSON runs the struct validator after decoding; keep that.
+		err = binding.Validator.ValidateStruct(&body)
+	}
+	if err != nil {
+		sh.options.RequestErrorHandlerFunc(ctx, err)
+		return
+	}
+	request.Body = &body
+
+	handler := func(ctx *gin.Context, request any) (any, error) {
+		return sh.ssi.CreateAdminRoom(ctx, request.(CreateAdminRoomRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "CreateAdminRoom")
+	}
+
+	response, err := handler(ctx, request)
+
+	if err != nil {
+		sh.options.HandlerErrorFunc(ctx, err)
+	} else if validResponse, ok := response.(CreateAdminRoomResponseObject); ok {
+		if err := validResponse.VisitCreateAdminRoomResponse(ctx.Writer); err != nil {
+			sh.options.ResponseErrorHandlerFunc(ctx, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(ctx, fmt.Errorf("unexpected response type: %T", response))
+	}
+}
+
+// UpdateAdminRoom operation middleware
+func (sh *strictHandler) UpdateAdminRoom(ctx *gin.Context, slug RoomSlugPath) {
+	var request UpdateAdminRoomRequestObject
+
+	request.Slug = slug
+
+	var body UpdateAdminRoomJSONRequestBody
+	var err error
+	// A request validator built on kin-openapi's openapi3filter with
+	// KeepValidatedValue leaves the value it validated on the body. Bind
+	// that value, matching member names exactly, so the handler receives
+	// what was validated instead of a second, case-insensitive decode.
+	if vb, ok := ctx.Request.Body.(interface{ ValidatedValue() any }); !ok || runtime.BindJSONValue(vb.ValidatedValue(), &body) != nil {
+		err = ctx.ShouldBindJSON(&body)
+	} else if binding.Validator != nil {
+		// ShouldBindJSON runs the struct validator after decoding; keep that.
+		err = binding.Validator.ValidateStruct(&body)
+	}
+	if err != nil {
+		sh.options.RequestErrorHandlerFunc(ctx, err)
+		return
+	}
+	request.Body = &body
+
+	handler := func(ctx *gin.Context, request any) (any, error) {
+		return sh.ssi.UpdateAdminRoom(ctx, request.(UpdateAdminRoomRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "UpdateAdminRoom")
+	}
+
+	response, err := handler(ctx, request)
+
+	if err != nil {
+		sh.options.HandlerErrorFunc(ctx, err)
+	} else if validResponse, ok := response.(UpdateAdminRoomResponseObject); ok {
+		if err := validResponse.VisitUpdateAdminRoomResponse(ctx.Writer); err != nil {
 			sh.options.ResponseErrorHandlerFunc(ctx, err)
 		}
 	} else if response != nil {

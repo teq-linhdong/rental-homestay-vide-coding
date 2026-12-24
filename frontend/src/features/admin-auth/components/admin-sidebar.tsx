@@ -36,6 +36,12 @@ const NAV_ITEMS: {
     active: (path) => path.startsWith(paths.adminCalendar),
   },
   {
+    href: paths.adminRooms,
+    label: "Phòng và giá",
+    icon: BedDouble,
+    active: (path) => path.startsWith(paths.adminRooms),
+  },
+  {
     href: paths.adminSettings,
     label: "Cấu hình",
     icon: Settings,
@@ -43,9 +49,7 @@ const NAV_ITEMS: {
   },
 ];
 
-const SOON_ITEMS: { label: string; icon: LucideIcon }[] = [
-  { label: "Phòng và giá", icon: BedDouble },
-];
+const SOON_ITEMS: { label: string; icon: LucideIcon }[] = [];
 
 /**
  * Thanh bên quản trị: nền xanh đậm, mục đang mở được tô sáng, chân có email và đăng xuất.
