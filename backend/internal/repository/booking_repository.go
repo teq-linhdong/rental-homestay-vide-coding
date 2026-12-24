@@ -569,3 +569,59 @@ func (r *bookingRepository) DeactivateRoomBlock(ctx context.Context, id int64) e
 
 	return nil
 }
+
+func (r *bookingRepository) FindCalendarBranch(ctx context.Context, slug string) (models.CalendarBranch, error) {
+	row, err := r.queries(ctx).FindCalendarBranch(ctx, slug)
+	if errors.Is(err, pgx.ErrNoRows) {
+		return models.CalendarBranch{}, fmt.Errorf("branch %s: %w", slug, models.ErrNotFound)
+	}
+
+	if err != nil {
+		return models.CalendarBranch{}, fmt.Errorf("find calendar branch: %w", err)
+	}
+
+	return models.CalendarBranch{ID: row.ID, Slug: row.Slug, Name: row.Name}, nil
+}
+
+func (r *bookingRepository) ListCalendarRooms(ctx context.Context, branchID int64) ([]models.CalendarRoom, error) {
+	rows, err := r.queries(ctx).ListCalendarRooms(ctx, branchID)
+	if err != nil {
+		return nil, fmt.Errorf("list calendar rooms: %w", err)
+	}
+
+	rooms := make([]models.CalendarRoom, 0, len(rows))
+	for _, row := range rows {
+		rooms = append(rooms, models.CalendarRoom{ID: row.ID, Slug: row.Slug, Name: row.Name})
+	}
+
+	return rooms, nil
+}
+
+func (r *bookingRepository) ListCalendarOccupancies(
+	ctx context.Context, branchID int64, start, end time.Time,
+) ([]models.CalendarOccupancy, error) {
+	rows, err := r.queries(ctx).ListCalendarOccupancies(ctx, db.ListCalendarOccupanciesParams{
+		BranchID: branchID,
+		SinceAt:  pgTime(start),
+		UntilAt:  pgTime(end),
+	})
+	if err != nil {
+		return nil, fmt.Errorf("list calendar occupancies: %w", err)
+	}
+
+	items := make([]models.CalendarOccupancy, 0, len(rows))
+	for _, row := range rows {
+		items = append(items, models.CalendarOccupancy{
+			ID:            row.ID,
+			RoomID:        row.RoomID,
+			Kind:          row.Kind,
+			BookingCode:   row.BookingCode,
+			BookingStatus: row.BookingStatus,
+			BlockReason:   row.BlockReason,
+			StartAt:       row.StartAt.Time,
+			EndAt:         row.EndAt.Time,
+		})
+	}
+
+	return items, nil
+}

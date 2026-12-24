@@ -83,6 +83,12 @@ type BookingRepository interface {
 	CreateRoomBlock(ctx context.Context, roomID int64, reason string, start, end time.Time) (models.RoomBlock, error)
 	// ListRoomBlocks trả khóa của phòng giao với [start, end), không trả đơn.
 	ListRoomBlocks(ctx context.Context, roomID int64, start, end time.Time) ([]models.RoomBlock, error)
+	// FindCalendarBranch trả models.ErrNotFound khi cơ sở không có hoặc không hoạt động.
+	FindCalendarBranch(ctx context.Context, slug string) (models.CalendarBranch, error)
+	// ListCalendarRooms trả các phòng đang hoạt động của cơ sở, theo thứ tự tạo.
+	ListCalendarRooms(ctx context.Context, branchID int64) ([]models.CalendarRoom, error)
+	// ListCalendarOccupancies trả khoảng chiếm lịch của cơ sở giao với [start, end): đơn chờ duyệt, đơn đã xác nhận và khóa.
+	ListCalendarOccupancies(ctx context.Context, branchID int64, start, end time.Time) ([]models.CalendarOccupancy, error)
 	// FindRoomBlock trả models.ErrNotFound khi khóa không tồn tại hoặc đã mở.
 	FindRoomBlock(ctx context.Context, id int64) (models.RoomBlock, error)
 	// DeactivateRoomBlock mở khóa; không còn khóa đang hoạt động trả models.ErrNotFound.

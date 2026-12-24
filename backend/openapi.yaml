@@ -965,6 +965,58 @@ paths:
         "415":
           $ref: "#/components/responses/UnsupportedMediaType"
 
+  /api/v1/admin/calendar:
+    get:
+      operationId: getAdminCalendar
+      summary: Lịch phòng của một cơ sở trong khoảng ngày
+      description: >
+        Trả mọi phòng của cơ sở, kèm đơn còn giữ lịch (chờ duyệt, đã xác nhận) và khóa của admin trong khoảng.
+        Đơn đã từ chối, hủy, hết hạn hoặc hoàn thành không còn giữ lịch nên không được trả. Khoảng giao với
+        `tu-ngay` và `den-ngay` đều được trả về; ngày tính theo giờ Việt Nam.
+      tags: [admin]
+      security:
+        - adminSession: []
+      parameters:
+        - $ref: "#/components/parameters/BranchRequiredQuery"
+        - $ref: "#/components/parameters/FromDateQuery"
+        - $ref: "#/components/parameters/ToDateQuery"
+      responses:
+        "200":
+          description: Lịch của cơ sở
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AdminCalendar"
+              example:
+                from: "2026-12-24"
+                to: "2027-01-01"
+                branch:
+                  slug: ho-tay
+                  name: Hồ Tây
+                rooms:
+                  - slug: phong-ban-cong
+                    name: P.201 Ban Công
+                    items:
+                      - kind: booking
+                        startAt: "2026-12-25T07:00:00Z"
+                        endAt: "2026-12-27T05:00:00Z"
+                        bookingCode: HH-K7P2QM
+                        status: pending
+                      - kind: block
+                        startAt: "2026-12-29T07:00:00Z"
+                        endAt: "2026-12-30T05:00:00Z"
+                        blockId: 7
+                        reason: Sửa điều hòa
+                  - slug: phong-202
+                    name: P.202
+                    items: []
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "404":
+          $ref: "#/components/responses/NotFound"
+
   /api/v1/admin/room-blocks/{id}:
     delete:
       operationId: deleteAdminRoomBlock
@@ -1135,6 +1187,14 @@ components:
         minimum: 1
         default: 1
       example: 2
+    BranchRequiredQuery:
+      name: co-so
+      in: query
+      required: true
+      description: Slug cơ sở cần xem lịch.
+      schema:
+        $ref: "#/components/schemas/Slug"
+      example: ho-tay
     FromDateQuery:
       name: tu-ngay
       in: query
@@ -1329,6 +1389,69 @@ components:
         endAt:
           type: string
           format: date-time
+        reason:
+          type: string
+    AdminCalendar:
+      type: object
+      additionalProperties: false
+      required: [from, to, branch, rooms]
+      properties:
+        from:
+          type: string
+          format: date
+        to:
+          type: string
+          format: date
+        branch:
+          type: object
+          additionalProperties: false
+          required: [slug, name]
+          properties:
+            slug:
+              $ref: "#/components/schemas/Slug"
+            name:
+              type: string
+        rooms:
+          type: array
+          items:
+            $ref: "#/components/schemas/AdminCalendarRoom"
+    AdminCalendarRoom:
+      type: object
+      additionalProperties: false
+      required: [slug, name, items]
+      properties:
+        slug:
+          $ref: "#/components/schemas/Slug"
+        name:
+          type: string
+        items:
+          type: array
+          items:
+            $ref: "#/components/schemas/AdminCalendarItem"
+    AdminCalendarItem:
+      description: Một khoảng chiếm lịch. Với kind `booking` có bookingCode và status; với kind `block` có blockId và reason.
+      type: object
+      additionalProperties: false
+      required: [kind, startAt, endAt]
+      properties:
+        kind:
+          type: string
+          enum: [booking, block]
+        startAt:
+          type: string
+          format: date-time
+        endAt:
+          type: string
+          format: date-time
+        bookingCode:
+          type: string
+          pattern: "^HH-[A-Z2-9]{6}$"
+        status:
+          type: string
+          enum: [pending, confirmed]
+        blockId:
+          type: integer
+          format: int64
         reason:
           type: string
     AdminBookingReason:
