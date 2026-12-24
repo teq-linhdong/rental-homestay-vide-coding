@@ -1,6 +1,6 @@
 # Happy Home: Design Doc
 
-- **Cập nhật:** 2026-12-23
+- **Cập nhật:** 2026-12-24
 - **Trạng thái:** giai đoạn 1 đã dựng xong ở máy, CI chưa chạy trên GitHub
 - **Phạm vi chi tiết:** giai đoạn 1. Các giai đoạn sau mới ở mức định hướng.
 
@@ -321,7 +321,6 @@ erDiagram
         bigint id PK
         text email UK
         text password_hash
-        text role
         int failed_attempts
         timestamptz locked_until
     }
@@ -492,7 +491,10 @@ Giai đoạn 2 dựng giao diện trước, chưa có hợp đồng API. Để k
 | Quy tắc giá, cọc, hủy? | Giai đoạn 3 | Chưa có |
 | Có bán trên Airbnb, Booking không? | Giai đoạn 3 | Đã bỏ việc đồng bộ lịch khỏi giai đoạn 3 (đã bỏ khỏi plan). Nếu sau này bán trên đó thì lập plan riêng |
 | Lưu ảnh phòng ở đâu? | Việc 3.10 | Chốt 2026-12-23: Cloudflare R2 (tương thích S3), MinIO khi chạy dev; gói miễn phí đủ cho quy mô dự kiến. Database chỉ lưu khóa của ảnh |
-| Admin có một hay nhiều tài khoản? | Việc 3.8 | Chốt 2026-12-23: nhiều tài khoản, có vai trò |
+| Admin có một hay nhiều tài khoản? | Việc 3.8 | Chốt 2026-12-23: nhiều tài khoản, có vai trò. Đổi 2026-12-24: nhiều tài khoản nhưng **chỉ có một vai trò admin**, không còn cột `role` |
+| Admin đăng nhập bằng gì? | Việc 3.8 | Chốt 2026-12-24: email và mật khẩu. Mọi endpoint admin từ chối khi chưa đăng nhập; có khóa tạm sau nhiều lần sai (`failed_attempts`, `locked_until`) |
+| Admin nhận thông báo qua đâu? | Việc 3.11 | Chốt 2026-12-24: qua email |
+| Màn admin gồm những gì? | Việc 3.9, 3.10 | Chốt 2026-12-24: đơn (xác nhận, từ chối, hủy, hoàn thành; xem danh sách theo trạng thái; tạo đơn cho khách gọi điện); lịch theo phòng (khóa và mở ngày hoặc khung giờ); cơ sở và phòng (thêm, sửa, ẩn, quản lý ảnh, sửa giá); cấu hình trong bảng `settings`; xem lịch sử đổi trạng thái và `audit_events`. Mọi admin có đủ quyền như nhau. Đơn hoàn thành hoặc đã hủy không đổi trạng thái; không xóa cứng; từ chối và hủy bắt buộc có lý do |
 | Phòng và cơ sở xóa cứng hay chỉ ẩn? | Việc 3.10 | Chốt 2026-12-23: chỉ ẩn, không xóa cứng |
 | Số điện thoại khách lưu đầy đủ hay băm? | Việc 3.5 | Chốt 2026-12-23: lưu đầy đủ để tra cứu; không ghi vào log |
 | Giới hạn số lần gửi đơn (theo IP, theo số điện thoại, khoảng thời gian)? | Việc 3.5 | Chốt 2026-12-23: đếm trong bảng `booking_submissions` của Postgres; theo IP băm (HMAC với `IP_HASH_SECRET`) tối đa 10 lần mỗi giờ; theo số điện thoại tối đa 3 đơn đang chờ và 5 lần mỗi 24 giờ. Chỉ các yêu cầu tới bước ghi đơn được tính; yêu cầu bị 409 hoặc 400 bị hoàn tác nên không được đếm |
