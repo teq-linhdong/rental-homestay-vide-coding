@@ -587,6 +587,37 @@ paths:
         "401":
           $ref: "#/components/responses/Unauthorized"
 
+    post:
+      operationId: createAdminBooking
+      summary: Admin tạo đơn cho khách gọi điện, chờ duyệt như đơn trên web
+      description: >
+        Đi qua cùng luật giữ lịch và giá như đơn trên web. Đơn không có email khách (lưu rỗng). Gửi lại cùng
+        `idempotencyKey` thì trả đơn cũ nếu nội dung giống, trả 409 nếu khác hoặc khoảng đã kín.
+      tags: [admin]
+      security:
+        - adminSession: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/AdminBookingCreate"
+      responses:
+        "201":
+          description: Đã tạo đơn, đang chờ duyệt
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/BookingCreated"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "409":
+          $ref: "#/components/responses/Conflict"
+
   /api/v1/admin/bookings/{code}:
     get:
       operationId: getAdminBooking
@@ -966,6 +997,55 @@ paths:
         "415":
           $ref: "#/components/responses/UnsupportedMediaType"
 
+  /api/v1/admin/settings:
+    get:
+      operationId: listAdminSettings
+      summary: Danh sách cấu hình hệ thống
+      tags: [admin]
+      security:
+        - adminSession: []
+      responses:
+        "200":
+          description: Toàn bộ cấu hình trong bảng settings
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AdminSettingList"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+
+  /api/v1/admin/settings/{key}:
+    put:
+      operationId: updateAdminSetting
+      summary: Sửa một cấu hình, ghi nhật ký và báo các đơn bị ảnh hưởng
+      description: >
+        Thay đổi chỉ áp dụng cho đơn mới và báo giá mới; đơn đã đặt giữ nguyên. Không chặn khi đơn sẵn có nằm
+        ngoài cấu hình mới: trả danh sách đơn bị ảnh hưởng để admin xem.
+      tags: [admin]
+      security:
+        - adminSession: []
+      parameters:
+        - $ref: "#/components/parameters/AdminSettingKeyPath"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/AdminSettingUpdate"
+      responses:
+        "200":
+          description: Đã sửa cấu hình
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AdminSettingUpdated"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "404":
+          $ref: "#/components/responses/NotFound"
+
   /api/v1/admin/calendar:
     get:
       operationId: getAdminCalendar
@@ -1044,6 +1124,14 @@ components:
       in: cookie
       name: hh_admin
   parameters:
+    AdminSettingKeyPath:
+      name: key
+      in: path
+      required: true
+      description: Tên cấu hình, ví dụ hourly_open_hour.
+      schema:
+        type: string
+        pattern: "^[a-z_]{1,40}$"
     RoomBlockIdPath:
       name: id
       in: path
@@ -2126,6 +2214,101 @@ components:
           minLength: 8
           maxLength: 64
           description: Gửi lại cùng khóa thì không tạo thêm đơn.
+    AdminSetting:
+      type: object
+      additionalProperties: false
+      required: [key, value, description, updatedAt]
+      properties:
+        key:
+          type: string
+        value:
+          type: string
+        description:
+          type: string
+        updatedAt:
+          type: string
+          format: date-time
+    AdminSettingList:
+      type: object
+      additionalProperties: false
+      required: [items]
+      properties:
+        items:
+          type: array
+          items:
+            $ref: "#/components/schemas/AdminSetting"
+    AdminSettingUpdate:
+      type: object
+      additionalProperties: false
+      required: [value]
+      properties:
+        value:
+          type: string
+          minLength: 1
+          maxLength: 20
+    AffectedBooking:
+      type: object
+      additionalProperties: false
+      required: [code, roomName, status]
+      properties:
+        code:
+          type: string
+          pattern: "^HH-[A-Z2-9]{6}$"
+        roomName:
+          type: string
+        status:
+          type: string
+          enum: [pending, confirmed]
+    AdminSettingUpdated:
+      type: object
+      additionalProperties: false
+      required: [setting, affectedBookings]
+      properties:
+        setting:
+          $ref: "#/components/schemas/AdminSetting"
+        affectedBookings:
+          description: Đơn đang giữ lịch nằm ngoài cấu hình mới. Chỉ cảnh báo, không chặn.
+          type: array
+          items:
+            $ref: "#/components/schemas/AffectedBooking"
+    AdminBookingGuest:
+      type: object
+      additionalProperties: false
+      required: [name, phone, notes]
+      properties:
+        name:
+          type: string
+          minLength: 1
+          maxLength: 100
+        phone:
+          type: string
+          minLength: 8
+          maxLength: 15
+        notes:
+          type: string
+          nullable: true
+          maxLength: 500
+    AdminBookingCreate:
+      type: object
+      additionalProperties: false
+      required: [roomSlug, stay, guests, guest, idempotencyKey]
+      properties:
+        roomSlug:
+          $ref: "#/components/schemas/Slug"
+        stay:
+          oneOf:
+            - $ref: "#/components/schemas/BookingNightStay"
+            - $ref: "#/components/schemas/BookingHourStay"
+        guests:
+          type: integer
+          minimum: 1
+          maximum: 6
+        guest:
+          $ref: "#/components/schemas/AdminBookingGuest"
+        idempotencyKey:
+          type: string
+          minLength: 8
+          maxLength: 64
     BookingLookup:
       type: object
       additionalProperties: false

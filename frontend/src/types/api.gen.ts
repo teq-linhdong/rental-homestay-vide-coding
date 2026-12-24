@@ -275,7 +275,11 @@ export interface paths {
          */
         get: operations["listAdminBookings"];
         put?: never;
-        post?: never;
+        /**
+         * Admin tạo đơn cho khách gọi điện, chờ duyệt như đơn trên web
+         * @description Đi qua cùng luật giữ lịch và giá như đơn trên web. Đơn không có email khách (lưu rỗng). Gửi lại cùng `idempotencyKey` thì trả đơn cũ nếu nội dung giống, trả 409 nếu khác hoặc khoảng đã kín.
+         */
+        post: operations["createAdminBooking"];
         delete?: never;
         options?: never;
         head?: never;
@@ -414,6 +418,43 @@ export interface paths {
          * @description Khóa dùng cùng cách tính giờ như đơn đặt: đơn đêm theo giờ nhận và trả phòng, đơn theo giờ theo khung giờ thuê. Khoảng đã có đơn hoặc khóa khác trả 409.
          */
         post: operations["createAdminRoomBlock"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/settings": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Danh sách cấu hình hệ thống */
+        get: operations["listAdminSettings"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/settings/{key}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Sửa một cấu hình, ghi nhật ký và báo các đơn bị ảnh hưởng
+         * @description Thay đổi chỉ áp dụng cho đơn mới và báo giá mới; đơn đã đặt giữ nguyên. Không chặn khi đơn sẵn có nằm ngoài cấu hình mới: trả danh sách đơn bị ảnh hưởng để admin xem.
+         */
+        put: operations["updateAdminSetting"];
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -820,6 +861,42 @@ export interface components {
             /** @description Gửi lại cùng khóa thì không tạo thêm đơn. */
             idempotencyKey: string;
         };
+        AdminSetting: {
+            key: string;
+            value: string;
+            description: string;
+            /** Format: date-time */
+            updatedAt: string;
+        };
+        AdminSettingList: {
+            items: components["schemas"]["AdminSetting"][];
+        };
+        AdminSettingUpdate: {
+            value: string;
+        };
+        AffectedBooking: {
+            code: string;
+            roomName: string;
+            /** @enum {string} */
+            status: "pending" | "confirmed";
+        };
+        AdminSettingUpdated: {
+            setting: components["schemas"]["AdminSetting"];
+            /** @description Đơn đang giữ lịch nằm ngoài cấu hình mới. Chỉ cảnh báo, không chặn. */
+            affectedBookings: components["schemas"]["AffectedBooking"][];
+        };
+        AdminBookingGuest: {
+            name: string;
+            phone: string;
+            notes: string | null;
+        };
+        AdminBookingCreate: {
+            roomSlug: components["schemas"]["Slug"];
+            stay: components["schemas"]["BookingNightStay"] | components["schemas"]["BookingHourStay"];
+            guests: number;
+            guest: components["schemas"]["AdminBookingGuest"];
+            idempotencyKey: string;
+        };
         BookingLookup: {
             code: string;
             phone: string;
@@ -1042,6 +1119,8 @@ export interface components {
         };
     };
     parameters: {
+        /** @description Tên cấu hình, ví dụ hourly_open_hour. */
+        AdminSettingKeyPath: string;
         /**
          * @description Mã khóa lịch, lấy từ danh sách khóa.
          * @example 7
@@ -1908,6 +1987,34 @@ export interface operations {
             401: components["responses"]["Unauthorized"];
         };
     };
+    createAdminBooking: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AdminBookingCreate"];
+            };
+        };
+        responses: {
+            /** @description Đã tạo đơn, đang chờ duyệt */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BookingCreated"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
+        };
+    };
     getAdminBooking: {
         parameters: {
             query?: never;
@@ -2393,6 +2500,57 @@ export interface operations {
             404: components["responses"]["NotFound"];
             409: components["responses"]["Conflict"];
             415: components["responses"]["UnsupportedMediaType"];
+        };
+    };
+    listAdminSettings: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Toàn bộ cấu hình trong bảng settings */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AdminSettingList"];
+                };
+            };
+            401: components["responses"]["Unauthorized"];
+        };
+    };
+    updateAdminSetting: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Tên cấu hình, ví dụ hourly_open_hour. */
+                key: components["parameters"]["AdminSettingKeyPath"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AdminSettingUpdate"];
+            };
+        };
+        responses: {
+            /** @description Đã sửa cấu hình */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AdminSettingUpdated"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            404: components["responses"]["NotFound"];
         };
     };
     getAdminCalendar: {

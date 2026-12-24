@@ -320,3 +320,125 @@ func toHistoryEntry(entry models.BookingHistoryEntry) api.AdminBookingHistoryEnt
 
 	return out
 }
+
+// CreateAdminBooking admin tạo đơn cho khách gọi điện. Đơn không có email, chờ duyệt như đơn trên web.
+func (h *BookingHandler) CreateAdminBooking(
+	ctx context.Context, request api.CreateAdminBookingRequestObject,
+) (api.CreateAdminBookingResponseObject, error) {
+	actor, err := adminFromContext(ctx)
+	if err != nil {
+		return nil, err
+	}
+
+	if request.Body == nil {
+		return nil, fmt.Errorf("thiếu nội dung: %w", models.ErrInvalidInput)
+	}
+
+	body := request.Body
+
+	quote, err := adminStayToQuote(body.Stay)
+	if err != nil {
+		return nil, err
+	}
+
+	note := ""
+	if body.Guest.Notes != nil {
+		note = *body.Guest.Notes
+	}
+
+	created, err := h.service.CreateAdminBooking(ctx, actor, models.BookingRequest{
+		RoomSlug:       body.RoomSlug,
+		Quote:          quote,
+		Guests:         body.Guests,
+		CustomerName:   body.Guest.Name,
+		CustomerPhone:  body.Guest.Phone,
+		Note:           note,
+		IdempotencyKey: body.IdempotencyKey,
+	})
+	if err != nil {
+		return nil, err
+	}
+
+	return api.CreateAdminBooking201JSONResponse{
+		Code:   created.Code,
+		Status: api.BookingCreatedStatusPending,
+	}, nil
+}
+
+// adminStayToQuote đổi kiểu lưu trú của đơn admin sang kiểu của đơn trên web; hai hợp đồng có cùng hình dạng.
+func adminStayToQuote(stay api.AdminBookingCreate_Stay) (models.QuoteRequest, error) {
+	raw, err := stay.MarshalJSON()
+	if err != nil {
+		return models.QuoteRequest{}, fmt.Errorf("read stay: %w", models.ErrInvalidInput)
+	}
+
+	var webStay api.BookingRequest_Stay
+	if err := json.Unmarshal(raw, &webStay); err != nil {
+		return models.QuoteRequest{}, fmt.Errorf("read stay: %w", models.ErrInvalidInput)
+	}
+
+	return toQuoteRequest(webStay)
+}
+
+// ListAdminSettings trả toàn bộ cấu hình hệ thống.
+func (h *BookingHandler) ListAdminSettings(
+	ctx context.Context, _ api.ListAdminSettingsRequestObject,
+) (api.ListAdminSettingsResponseObject, error) {
+	if _, err := adminFromContext(ctx); err != nil {
+		return nil, err
+	}
+
+	settings, err := h.service.ListSettings(ctx)
+	if err != nil {
+		return nil, err
+	}
+
+	items := make([]api.AdminSetting, 0, len(settings))
+	for _, setting := range settings {
+		items = append(items, toAdminSetting(setting))
+	}
+
+	return api.ListAdminSettings200JSONResponse{Items: items}, nil
+}
+
+// UpdateAdminSetting sửa một cấu hình và trả các đơn theo giờ đang giữ lịch nằm ngoài cấu hình mới.
+func (h *BookingHandler) UpdateAdminSetting(
+	ctx context.Context, request api.UpdateAdminSettingRequestObject,
+) (api.UpdateAdminSettingResponseObject, error) {
+	actor, err := adminFromContext(ctx)
+	if err != nil {
+		return nil, err
+	}
+
+	if request.Body == nil {
+		return nil, fmt.Errorf("thiếu nội dung: %w", models.ErrInvalidInput)
+	}
+
+	setting, affected, err := h.service.UpdateSetting(ctx, actor, request.Key, request.Body.Value)
+	if err != nil {
+		return nil, err
+	}
+
+	items := make([]api.AffectedBooking, 0, len(affected))
+	for _, booking := range affected {
+		items = append(items, api.AffectedBooking{
+			Code:     booking.Code,
+			RoomName: booking.RoomName,
+			Status:   api.AffectedBookingStatus(booking.Status),
+		})
+	}
+
+	return api.UpdateAdminSetting200JSONResponse{
+		Setting:          toAdminSetting(setting),
+		AffectedBookings: items,
+	}, nil
+}
+
+func toAdminSetting(setting models.Setting) api.AdminSetting {
+	return api.AdminSetting{
+		Key:         setting.Key,
+		Value:       setting.Value,
+		Description: setting.Description,
+		UpdatedAt:   setting.UpdatedAt,
+	}
+}

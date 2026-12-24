@@ -6,6 +6,7 @@ import (
 	"crypto/rand"
 	"crypto/sha256"
 	"encoding/hex"
+	"encoding/json"
 	"errors"
 	"fmt"
 	"strings"
@@ -33,6 +34,11 @@ type BookingService interface {
 	CreateBooking(ctx context.Context, req models.BookingRequest) (models.Booking, error)
 	// LookupBooking trả đơn khi mã và số điện thoại khớp; không khớp trả models.ErrNotFound.
 	LookupBooking(ctx context.Context, code, phone string) (models.Booking, error)
+	// CreateAdminBooking admin tạo đơn cho khách gọi điện: không tính giới hạn gửi đơn, ghi nhật ký.
+	CreateAdminBooking(ctx context.Context, actor models.Admin, req models.BookingRequest) (models.Booking, error)
+	// ListSettings trả toàn bộ cấu hình; UpdateSetting đổi một cấu hình và trả các đơn đang giữ lịch nằm ngoài cấu hình mới.
+	ListSettings(ctx context.Context) ([]models.Setting, error)
+	UpdateSetting(ctx context.Context, actor models.Admin, key, value string) (models.Setting, []models.AffectedBooking, error)
 	// ListRoomBlocks, CreateRoomBlock, DeleteRoomBlock quản lý khóa lịch của admin.
 	ListRoomBlocks(ctx context.Context, slug string, from, to time.Time) ([]models.RoomBlock, error)
 	// AdminCalendar trả lịch của cơ sở trong khoảng ngày; cơ sở không có trả models.ErrNotFound.
@@ -68,6 +74,17 @@ func NewBookingService(
 }
 
 func (s *bookingService) CreateBooking(ctx context.Context, req models.BookingRequest) (models.Booking, error) {
+	return s.createBooking(ctx, req, nil)
+}
+
+// CreateAdminBooking dùng chung luật giữ lịch và giá với đơn trên web, chỉ bỏ giới hạn gửi đơn của khách.
+func (s *bookingService) CreateAdminBooking(
+	ctx context.Context, actor models.Admin, req models.BookingRequest,
+) (models.Booking, error) {
+	return s.createBooking(ctx, req, &actor)
+}
+
+func (s *bookingService) createBooking(ctx context.Context, req models.BookingRequest, actor *models.Admin) (models.Booking, error) {
 	req.CustomerPhone = strings.TrimSpace(req.CustomerPhone)
 
 	detail, err := s.rooms.GetRoom(ctx, req.RoomSlug)
@@ -111,12 +128,14 @@ func (s *bookingService) CreateBooking(ctx context.Context, req models.BookingRe
 			return fmt.Errorf("find by key: %w", err)
 		}
 
-		if err := s.checkRateLimits(ctx, ipHash, req.CustomerPhone, now); err != nil {
-			return err
-		}
+		if actor == nil {
+			if err := s.checkRateLimits(ctx, ipHash, req.CustomerPhone, now); err != nil {
+				return err
+			}
 
-		if err := s.bookings.RecordSubmission(ctx, ipHash, req.CustomerPhone, now); err != nil {
-			return fmt.Errorf("record submission: %w", err)
+			if err := s.bookings.RecordSubmission(ctx, ipHash, req.CustomerPhone, now); err != nil {
+				return fmt.Errorf("record submission: %w", err)
+			}
 		}
 
 		stay, err := priceStay(ctx, s.rooms, req.RoomSlug, req.Quote)
@@ -137,13 +156,44 @@ func (s *bookingService) CreateBooking(ctx context.Context, req models.BookingRe
 		hold := now.Add(time.Duration(holdHours) * time.Hour)
 		booking = newBooking(code, stay, req, hold)
 
-		return s.bookings.InsertBooking(ctx, booking, stay.Quote.Lines)
+		if err := s.bookings.InsertBooking(ctx, booking, stay.Quote.Lines); err != nil {
+			return err
+		}
+
+		if actor == nil {
+			return nil
+		}
+
+		return s.recordCreateAudit(ctx, *actor, booking)
 	})
 	if err != nil {
 		return models.Booking{}, err
 	}
 
 	return booking, nil
+}
+
+// recordCreateAudit ghi ai tạo đơn và khi nào; không ghi thông tin khách vào nhật ký.
+func (s *bookingService) recordCreateAudit(ctx context.Context, actor models.Admin, booking models.Booking) error {
+	after, err := json.Marshal(map[string]any{
+		"code":     booking.Code,
+		"stayKind": booking.StayKind,
+		"startAt":  booking.StartAt.UTC().Format(time.RFC3339),
+		"endAt":    booking.EndAt.UTC().Format(time.RFC3339),
+		"totalVnd": booking.TotalVND,
+	})
+	if err != nil {
+		return fmt.Errorf("encode audit: %w", err)
+	}
+
+	return s.bookings.InsertAuditEvent(ctx, models.AuditEvent{
+		AdminID:  actor.ID,
+		Entity:   "booking",
+		EntityID: booking.Code,
+		Action:   "create",
+		After:    after,
+		At:       s.clock.Now(),
+	})
 }
 
 func (s *bookingService) LookupBooking(ctx context.Context, code, phone string) (models.Booking, error) {
