@@ -6,4 +6,5 @@ type Handlers struct {
 	*HealthHandler
 	*RoomHandler
 	*BookingHandler
+	*AdminHandler
 }

@@ -16,6 +16,7 @@ Mỗi trang là một file HTML tĩnh, mở thẳng bằng trình duyệt, khôn
 | Chính sách hủy phòng (bản nháp, chờ duyệt bố cục) | [HTML](refund-policy-desktop.html) | [HTML](refund-policy-mobile.html) |
 | Chính sách bảo mật (bản nháp, chờ duyệt bố cục, việc 2.19) | [HTML](privacy-policy-desktop.html) | [HTML](privacy-policy-mobile.html) |
 | Sơ đồ trang và theme | [HTML](foundations.html) · [ảnh](screenshots/foundations.png) | |
+| Quản trị: đăng nhập, đơn, chi tiết đơn, lịch, phòng và giá (bản nháp, chờ duyệt, việc 3.8–3.10) | [HTML](admin-desktop.html) (5 màn hình trong một file) | [HTML](admin-mobile.html) (5 màn hình trong một file) |
 
 ## Lưu ý
 

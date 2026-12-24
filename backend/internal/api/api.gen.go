@@ -386,6 +386,17 @@ func (e GetRoomQuoteParamsKieu) Valid() bool {
 	}
 }
 
+// AdminLogin defines model for AdminLogin.
+type AdminLogin struct {
+	Email    openapi_types.Email `json:"email"`
+	Password string              `json:"password"`
+}
+
+// AdminMe defines model for AdminMe.
+type AdminMe struct {
+	Email openapi_types.Email `json:"email"`
+}
+
 // Amenity defines model for Amenity.
 type Amenity struct {
 	Label string `json:"label"`
@@ -871,6 +882,12 @@ type ServiceUnavailable = Problem
 // TooManyRequests Định dạng lỗi theo RFC 9457
 type TooManyRequests = Problem
 
+// Unauthorized Định dạng lỗi theo RFC 9457
+type Unauthorized = Problem
+
+// UnsupportedMediaType Định dạng lỗi theo RFC 9457
+type UnsupportedMediaType = Problem
+
 // ListRoomsParams defines parameters for ListRooms.
 type ListRoomsParams struct {
 	// CoSo Slug cơ sở; bỏ trống là mọi cơ sở.
@@ -951,6 +968,9 @@ type GetRoomQuoteParams struct {
 
 // GetRoomQuoteParamsKieu defines parameters for GetRoomQuote.
 type GetRoomQuoteParamsKieu string
+
+// CreateAdminSessionJSONRequestBody defines body for CreateAdminSession for application/json ContentType.
+type CreateAdminSessionJSONRequestBody = AdminLogin
 
 // CreateBookingJSONRequestBody defines body for CreateBooking for application/json ContentType.
 type CreateBookingJSONRequestBody = BookingRequest
@@ -1374,6 +1394,15 @@ func (t *RoomStay) UnmarshalJSON(b []byte) error {
 
 // ServerInterface represents all server handlers.
 type ServerInterface interface {
+	// GetAdminMe Tài khoản admin đang đăng nhập
+	// (GET /api/v1/admin/me)
+	GetAdminMe(c *gin.Context)
+	// DeleteAdminSession Đăng xuất, hủy phiên hiện tại
+	// (DELETE /api/v1/admin/session)
+	DeleteAdminSession(c *gin.Context)
+	// CreateAdminSession Đăng nhập admin bằng email và mật khẩu
+	// (POST /api/v1/admin/session)
+	CreateAdminSession(c *gin.Context)
 	// ListAmenities Tiện nghi dùng để lọc
 	// (GET /api/v1/amenities)
 	ListAmenities(c *gin.Context)
@@ -1417,6 +1446,45 @@ type ServerInterfaceWrapper struct {
 }
 
 type MiddlewareFunc func(c *gin.Context)
+
+// GetAdminMe operation middleware
+func (siw *ServerInterfaceWrapper) GetAdminMe(c *gin.Context) {
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		middleware(c)
+		if c.IsAborted() {
+			return
+		}
+	}
+
+	siw.Handler.GetAdminMe(c)
+}
+
+// DeleteAdminSession operation middleware
+func (siw *ServerInterfaceWrapper) DeleteAdminSession(c *gin.Context) {
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		middleware(c)
+		if c.IsAborted() {
+			return
+		}
+	}
+
+	siw.Handler.DeleteAdminSession(c)
+}
+
+// CreateAdminSession operation middleware
+func (siw *ServerInterfaceWrapper) CreateAdminSession(c *gin.Context) {
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		middleware(c)
+		if c.IsAborted() {
+			return
+		}
+	}
+
+	siw.Handler.CreateAdminSession(c)
+}
 
 // ListAmenities operation middleware
 func (siw *ServerInterfaceWrapper) ListAmenities(c *gin.Context) {
@@ -1807,6 +1875,23 @@ func RegisterHandlersWithOptions(router gin.IRouter, si ServerInterface, options
 	router.GET(options.BaseURL+"/api/v1/rooms/:slug/quote", wrapper.GetRoomQuote)
 	router.POST(options.BaseURL+"/api/v1/bookings", wrapper.CreateBooking)
 	router.POST(options.BaseURL+"/api/v1/bookings/lookup", wrapper.LookupBooking)
+	router.DELETE(options.BaseURL+"/api/v1/admin/session", wrapper.DeleteAdminSession)
+	router.POST(options.BaseURL+"/api/v1/admin/session", wrapper.CreateAdminSession)
+	router.GET(options.BaseURL+"/api/v1/admin/me", wrapper.GetAdminMe)
+}
+
+type AdminSessionClearedResponseHeaders struct {
+	SetCookie *string
+}
+type AdminSessionClearedResponse struct {
+	Headers AdminSessionClearedResponseHeaders
+}
+
+type AdminSessionSetResponseHeaders struct {
+	SetCookie *string
+}
+type AdminSessionSetResponse struct {
+	Headers AdminSessionSetResponseHeaders
 }
 
 type BadRequestApplicationProblemPlusJSONResponse Problem
@@ -1822,6 +1907,190 @@ type NotImplementedApplicationProblemPlusJSONResponse Problem
 type ServiceUnavailableApplicationProblemPlusJSONResponse Problem
 
 type TooManyRequestsApplicationProblemPlusJSONResponse Problem
+
+type UnauthorizedApplicationProblemPlusJSONResponse Problem
+
+type UnsupportedMediaTypeApplicationProblemPlusJSONResponse Problem
+
+type GetAdminMeRequestObject struct {
+}
+
+type GetAdminMeResponseObject interface {
+	VisitGetAdminMeResponse(w http.ResponseWriter) error
+}
+
+type GetAdminMe200JSONResponse AdminMe
+
+func (response GetAdminMe200JSONResponse) VisitGetAdminMeResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type GetAdminMe401ApplicationProblemPlusJSONResponse struct {
+	UnauthorizedApplicationProblemPlusJSONResponse
+}
+
+func (response GetAdminMe401ApplicationProblemPlusJSONResponse) VisitGetAdminMeResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.UnauthorizedApplicationProblemPlusJSONResponse); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(401)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type DeleteAdminSessionRequestObject struct {
+}
+
+type DeleteAdminSessionResponseObject interface {
+	VisitDeleteAdminSessionResponse(w http.ResponseWriter) error
+}
+
+type DeleteAdminSession204Response = AdminSessionClearedResponse
+
+func (response DeleteAdminSession204Response) VisitDeleteAdminSessionResponse(w http.ResponseWriter) error {
+	if response.Headers.SetCookie != nil {
+		{
+			v, err := runtime.StyleParamWithOptions("simple", false, "Set-Cookie", *response.Headers.SetCookie, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationHeader, Type: "string", Format: ""})
+			if err != nil {
+				return fmt.Errorf("error styling response header Set-Cookie: %w", err)
+			}
+			w.Header().Set("Set-Cookie", v)
+		}
+	}
+	w.WriteHeader(204)
+	return nil
+}
+
+type DeleteAdminSession401ApplicationProblemPlusJSONResponse struct {
+	UnauthorizedApplicationProblemPlusJSONResponse
+}
+
+func (response DeleteAdminSession401ApplicationProblemPlusJSONResponse) VisitDeleteAdminSessionResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.UnauthorizedApplicationProblemPlusJSONResponse); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(401)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type DeleteAdminSession415ApplicationProblemPlusJSONResponse struct {
+	UnsupportedMediaTypeApplicationProblemPlusJSONResponse
+}
+
+func (response DeleteAdminSession415ApplicationProblemPlusJSONResponse) VisitDeleteAdminSessionResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.UnsupportedMediaTypeApplicationProblemPlusJSONResponse); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(415)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type CreateAdminSessionRequestObject struct {
+	Body *CreateAdminSessionJSONRequestBody
+}
+
+type CreateAdminSessionResponseObject interface {
+	VisitCreateAdminSessionResponse(w http.ResponseWriter) error
+}
+
+type CreateAdminSession204Response = AdminSessionSetResponse
+
+func (response CreateAdminSession204Response) VisitCreateAdminSessionResponse(w http.ResponseWriter) error {
+	if response.Headers.SetCookie != nil {
+		{
+			v, err := runtime.StyleParamWithOptions("simple", false, "Set-Cookie", *response.Headers.SetCookie, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationHeader, Type: "string", Format: ""})
+			if err != nil {
+				return fmt.Errorf("error styling response header Set-Cookie: %w", err)
+			}
+			w.Header().Set("Set-Cookie", v)
+		}
+	}
+	w.WriteHeader(204)
+	return nil
+}
+
+type CreateAdminSession400ApplicationProblemPlusJSONResponse struct {
+	BadRequestApplicationProblemPlusJSONResponse
+}
+
+func (response CreateAdminSession400ApplicationProblemPlusJSONResponse) VisitCreateAdminSessionResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.BadRequestApplicationProblemPlusJSONResponse); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(400)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type CreateAdminSession401ApplicationProblemPlusJSONResponse struct {
+	UnauthorizedApplicationProblemPlusJSONResponse
+}
+
+func (response CreateAdminSession401ApplicationProblemPlusJSONResponse) VisitCreateAdminSessionResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.UnauthorizedApplicationProblemPlusJSONResponse); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(401)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type CreateAdminSession415ApplicationProblemPlusJSONResponse struct {
+	UnsupportedMediaTypeApplicationProblemPlusJSONResponse
+}
+
+func (response CreateAdminSession415ApplicationProblemPlusJSONResponse) VisitCreateAdminSessionResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.UnsupportedMediaTypeApplicationProblemPlusJSONResponse); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(415)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type CreateAdminSession429ApplicationProblemPlusJSONResponse struct {
+	TooManyRequestsApplicationProblemPlusJSONResponse
+}
+
+func (response CreateAdminSession429ApplicationProblemPlusJSONResponse) VisitCreateAdminSessionResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.TooManyRequestsApplicationProblemPlusJSONResponse); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(429)
+	_, err := buf.WriteTo(w)
+	return err
+}
 
 type ListAmenitiesRequestObject struct {
 }
@@ -2408,6 +2677,15 @@ func (response GetReadiness503ApplicationProblemPlusJSONResponse) VisitGetReadin
 
 // StrictServerInterface represents all server handlers.
 type StrictServerInterface interface {
+	// GetAdminMe Tài khoản admin đang đăng nhập
+	// (GET /api/v1/admin/me)
+	GetAdminMe(ctx context.Context, request GetAdminMeRequestObject) (GetAdminMeResponseObject, error)
+	// DeleteAdminSession Đăng xuất, hủy phiên hiện tại
+	// (DELETE /api/v1/admin/session)
+	DeleteAdminSession(ctx context.Context, request DeleteAdminSessionRequestObject) (DeleteAdminSessionResponseObject, error)
+	// CreateAdminSession Đăng nhập admin bằng email và mật khẩu
+	// (POST /api/v1/admin/session)
+	CreateAdminSession(ctx context.Context, request CreateAdminSessionRequestObject) (CreateAdminSessionResponseObject, error)
 	// ListAmenities Tiện nghi dùng để lọc
 	// (GET /api/v1/amenities)
 	ListAmenities(ctx context.Context, request ListAmenitiesRequestObject) (ListAmenitiesResponseObject, error)
@@ -2501,6 +2779,96 @@ type strictHandler struct {
 	ssi         StrictServerInterface
 	middlewares []StrictMiddlewareFunc
 	options     StrictGinServerOptions
+}
+
+// GetAdminMe operation middleware
+func (sh *strictHandler) GetAdminMe(ctx *gin.Context) {
+	var request GetAdminMeRequestObject
+
+	handler := func(ctx *gin.Context, request any) (any, error) {
+		return sh.ssi.GetAdminMe(ctx, request.(GetAdminMeRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "GetAdminMe")
+	}
+
+	response, err := handler(ctx, request)
+
+	if err != nil {
+		sh.options.HandlerErrorFunc(ctx, err)
+	} else if validResponse, ok := response.(GetAdminMeResponseObject); ok {
+		if err := validResponse.VisitGetAdminMeResponse(ctx.Writer); err != nil {
+			sh.options.ResponseErrorHandlerFunc(ctx, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(ctx, fmt.Errorf("unexpected response type: %T", response))
+	}
+}
+
+// DeleteAdminSession operation middleware
+func (sh *strictHandler) DeleteAdminSession(ctx *gin.Context) {
+	var request DeleteAdminSessionRequestObject
+
+	handler := func(ctx *gin.Context, request any) (any, error) {
+		return sh.ssi.DeleteAdminSession(ctx, request.(DeleteAdminSessionRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "DeleteAdminSession")
+	}
+
+	response, err := handler(ctx, request)
+
+	if err != nil {
+		sh.options.HandlerErrorFunc(ctx, err)
+	} else if validResponse, ok := response.(DeleteAdminSessionResponseObject); ok {
+		if err := validResponse.VisitDeleteAdminSessionResponse(ctx.Writer); err != nil {
+			sh.options.ResponseErrorHandlerFunc(ctx, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(ctx, fmt.Errorf("unexpected response type: %T", response))
+	}
+}
+
+// CreateAdminSession operation middleware
+func (sh *strictHandler) CreateAdminSession(ctx *gin.Context) {
+	var request CreateAdminSessionRequestObject
+
+	var body CreateAdminSessionJSONRequestBody
+	var err error
+	// A request validator built on kin-openapi's openapi3filter with
+	// KeepValidatedValue leaves the value it validated on the body. Bind
+	// that value, matching member names exactly, so the handler receives
+	// what was validated instead of a second, case-insensitive decode.
+	if vb, ok := ctx.Request.Body.(interface{ ValidatedValue() any }); !ok || runtime.BindJSONValue(vb.ValidatedValue(), &body) != nil {
+		err = ctx.ShouldBindJSON(&body)
+	} else if binding.Validator != nil {
+		// ShouldBindJSON runs the struct validator after decoding; keep that.
+		err = binding.Validator.ValidateStruct(&body)
+	}
+	if err != nil {
+		sh.options.RequestErrorHandlerFunc(ctx, err)
+		return
+	}
+	request.Body = &body
+
+	handler := func(ctx *gin.Context, request any) (any, error) {
+		return sh.ssi.CreateAdminSession(ctx, request.(CreateAdminSessionRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "CreateAdminSession")
+	}
+
+	response, err := handler(ctx, request)
+
+	if err != nil {
+		sh.options.HandlerErrorFunc(ctx, err)
+	} else if validResponse, ok := response.(CreateAdminSessionResponseObject); ok {
+		if err := validResponse.VisitCreateAdminSessionResponse(ctx.Writer); err != nil {
+			sh.options.ResponseErrorHandlerFunc(ctx, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(ctx, fmt.Errorf("unexpected response type: %T", response))
+	}
 }
 
 // ListAmenities operation middleware

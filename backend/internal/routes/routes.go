@@ -11,10 +11,11 @@ import (
 	"happy-home/backend/internal/api"
 	"happy-home/backend/internal/middleware"
 	"happy-home/backend/internal/problem"
+	"happy-home/backend/internal/service"
 )
 
-// New nối các handler theo hợp đồng API với middleware dùng chung.
-func New(handlers api.StrictServerInterface, logger *slog.Logger) (http.Handler, error) {
+// New nối các handler theo hợp đồng API với middleware dùng chung. Mọi đường dẫn /api/v1/admin đều qua RequireAdmin.
+func New(handlers api.StrictServerInterface, admins service.AdminService, logger *slog.Logger) (http.Handler, error) {
 	gin.SetMode(gin.ReleaseMode)
 
 	router := gin.New()
@@ -29,7 +30,10 @@ func New(handlers api.StrictServerInterface, logger *slog.Logger) (http.Handler,
 		return nil, fmt.Errorf("set trusted proxies: %w", err)
 	}
 
-	router.Use(middleware.RequestID, middleware.ClientIP, middleware.Logger(logger), middleware.Recovery(logger))
+	router.Use(
+		middleware.RequestID, middleware.ClientIP, middleware.Logger(logger), middleware.Recovery(logger),
+		middleware.RequireAdmin(admins, logger),
+	)
 	router.NoRoute(func(c *gin.Context) { problem.Write(c, logger, http.StatusNotFound, "") })
 	router.NoMethod(func(c *gin.Context) { problem.Write(c, logger, http.StatusMethodNotAllowed, "") })
 

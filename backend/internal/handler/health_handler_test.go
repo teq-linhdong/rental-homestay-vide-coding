@@ -14,7 +14,17 @@ import (
 	"happy-home/backend/internal/handler"
 	"happy-home/backend/internal/models"
 	"happy-home/backend/internal/routes"
+	"happy-home/backend/internal/service"
 )
+
+// unusedAdmins không được gọi trong test sức khỏe: mọi yêu cầu đều không có phiên.
+type unusedAdmins struct {
+	service.AdminService
+}
+
+func (unusedAdmins) Authenticate(context.Context, string) (models.Admin, error) {
+	return models.Admin{}, models.ErrUnauthorized
+}
 
 type checkFunc func() error
 
@@ -25,7 +35,7 @@ func get(t *testing.T, path string, check checkFunc) *httptest.ResponseRecorder 
 
 	logger := slog.New(slog.DiscardHandler)
 
-	router, err := routes.New(handler.Handlers{HealthHandler: handler.NewHealthHandler(check, logger)}, logger)
+	router, err := routes.New(handler.Handlers{HealthHandler: handler.NewHealthHandler(check, logger)}, unusedAdmins{}, logger)
 	if err != nil {
 		t.Fatalf("routes.New() error = %v", err)
 	}

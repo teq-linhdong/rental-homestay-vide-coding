@@ -28,6 +28,7 @@ Lý do của các quyết định nằm ở `docs/design.md`. Nếu yêu cầu m
 - Commit theo Conventional Commits: `feat(booking): ...`, `fix(room): ...`.
 - Xong mỗi bước (một mã việc trong `docs/plan/`, hoặc một yêu cầu thay đổi riêng) thì tạo ngay một commit, sau khi `make check` đạt. Không gộp nhiều bước vào một commit, không để dồn thay đổi chưa commit sang bước sau.
 - Cùng commit đó cập nhật docs liên quan: trạng thái việc trong `docs/plan/`, quyết định mới trong `docs/design.md`, và `.claude/rules/` hay skill nếu quy ước đổi.
-- Mỗi lần đổi giao diện (bản vẽ trong `docs/ui/` hoặc code trang) thì cập nhật cả `docs/ui/README.md`, mục 11 của `docs/design.md` và canvas thiết kế trên Claude (artifact "Happy Home – bố cục giao diện (2.2)") trong cùng lần làm việc, để các nơi nói cùng một điều. Canvas cập nhật artboard tương ứng, thêm artboard nếu trang mới.
+- Thứ tự khi đổi giao diện: (1) bản vẽ trong `docs/ui/` được duyệt, (2) canvas thiết kế trên Claude (artifact "Happy Home – bố cục giao diện (2.2)") được cập nhật, (3) mới đến code trang. Không viết code giao diện khi canvas chưa khớp bản vẽ đã duyệt. Canvas cập nhật artboard tương ứng, thêm artboard nếu trang mới.
+- Mỗi lần đổi giao diện thì cập nhật cả `docs/ui/README.md`, mục 11 của `docs/design.md` và canvas trong cùng lần làm việc, để các nơi nói cùng một điều.
 - Không push thẳng lên `main`.
 - Tên nhánh: bắt đầu bằng một tiền tố `feat`, `fix`, `docs`, `chore`, `update` hoặc `refactor`, rồi `/`, rồi mô tả bằng tiếng Anh viết thường, nối bằng dấu gạch ngang. Ví dụ: `feat/room-list-filter`, `fix/booking-date-range`, `docs/branch-naming-rule`.

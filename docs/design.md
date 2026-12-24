@@ -46,7 +46,7 @@ Server Component ── gọi nội bộ ─────────────
 - **Log ghi ra stdout**, không ghi file. `internal/logs` chứa code tạo logger. Container bị thay thì file log mất theo, còn stdout được nền tảng deploy thu thập.
 - **Có thêm** `api` (code sinh từ hợp đồng), `database` (kết nối, migration) và `cmd/migrate`.
 - **Không có `utils`.** Nội dung của nó được tách thành `problem` và `requestid`, để logger và service không phụ thuộc gián tiếp vào Gin.
-- **Chưa tạo** `validation` và `middleware/auth.go`. Chúng được thêm cùng endpoint đầu tiên nhận dữ liệu và chức năng đăng nhập admin.
+- **Đã tạo** `middleware/auth.go` ở việc 3.8: chặn mọi đường dẫn `/api/v1/admin` không có phiên, và kiểm tra Content-Type khi ghi. **Chưa tạo** `validation`: kiểm tra đầu vào hiện nằm ở handler và service, trả `models.ErrInvalidInput`.
 
 **Gin chỉ nằm ở** `routes`, `middleware`, `problem` và code sinh từ hợp đồng. Handler nhận `context.Context` và kiểu từ hợp đồng. `ContextWithFallback` phải luôn bật: thiếu nó, khách ngắt kết nối không hủy được truy vấn database.
 
@@ -376,6 +376,10 @@ Phòng cho thuê theo đêm (mặc định, như cũ) và thêm thuê theo giờ
 - **Dữ liệu:** `RoomSummary.hourlyPriceFrom` (giá thấp nhất cho số giờ tối thiểu); `RoomDetail.hourly` (khung giờ, số giờ tối thiểu, giá giờ đầu và giờ tiếp theo) và `bookedHours` (ngày → các giờ 0–23 đã kín). Đơn gửi đi mang `stay` là `night` hoặc `hour` thay cho `checkIn`/`checkOut`. Logic khung giờ ở `utils/hourly.ts`.
 - **Chưa làm / hạn chế ở giai đoạn 2:** lịch đêm chưa làm mờ ngày bị một đơn giờ chiếm (API sẽ từ chối khi gửi đơn); bộ lọc giá `gia` vẫn là giá một đêm, chưa có khoảng giá riêng cho giờ; bản vẽ trong `docs/ui/` chưa có nút "Theo giờ" (cập nhật canvas rồi xuất lại).
 
+### Quản trị (bản nháp, chờ duyệt, 2026-12-24)
+
+Bản vẽ [admin-desktop.html](ui/admin-desktop.html) và [admin-mobile.html](ui/admin-mobile.html) gồm năm màn hình: đăng nhập (3.8), danh sách đơn, chi tiết đơn với thao tác xác nhận, từ chối, hủy và hoàn thành (3.9), lịch phòng với khóa ngày và tạo đơn gọi điện (3.9), phòng và giá với ảnh (3.10). Giao diện quản trị dùng cùng bảng màu và font với trang khách, bố cục có thanh bên trên máy tính và thanh dưới trên điện thoại. Chưa có quyết định nào về màu hay bố cục quản trị ngoài bản vẽ này. Bản vẽ được duyệt ngày 2026-12-24. Trang đăng nhập `/admin/dang-nhap` đã được làm theo màn 1 của bản vẽ. Chưa đưa các artboard quản trị vào canvas.
+
 ### Bố cục (việc 2.2, duyệt ngày 2026-12-18)
 
 Bản vẽ cho máy tính và điện thoại lưu trong repo ở [docs/ui/](ui/README.md): HTML mở thẳng bằng trình duyệt, kèm ảnh chụp. Bản gốc để chỉnh sửa là [canvas thiết kế](https://claude.ai/artifact/4AEMN85Gn4EqtG6KvfhfNt); sửa canvas xong thì xuất lại vào `docs/ui/`. Chữ trong ngoặc vuông như `[giá]` là chỗ chờ nội dung thật. Mỗi lần đổi giao diện, canvas được cập nhật cùng lúc với bản trong repo.
@@ -494,6 +498,8 @@ Giai đoạn 2 dựng giao diện trước, chưa có hợp đồng API. Để k
 | Admin có một hay nhiều tài khoản? | Việc 3.8 | Chốt 2026-12-23: nhiều tài khoản, có vai trò. Đổi 2026-12-24: nhiều tài khoản nhưng **chỉ có một vai trò admin**, không còn cột `role` |
 | Admin đăng nhập bằng gì? | Việc 3.8 | Chốt 2026-12-24: email và mật khẩu. Mọi endpoint admin từ chối khi chưa đăng nhập; có khóa tạm sau nhiều lần sai (`failed_attempts`, `locked_until`) |
 | Admin nhận thông báo qua đâu? | Việc 3.11 | Chốt 2026-12-24: qua email |
+| Phiên đăng nhập admin lưu và gửi thế nào? | Việc 3.8 | Chốt 2026-12-24 khi làm 3.8: cookie `hh_admin` HttpOnly, Secure, SameSite=Strict, sống 12 giờ; database chỉ lưu SHA-256 của token. Chống CSRF bằng SameSite và bắt buộc `Content-Type: application/json` cho mọi yêu cầu ghi trong `/api/v1/admin` |
+| Mật khẩu admin băm thế nào, khóa khi đăng nhập sai ra sao? | Việc 3.8 | Chốt 2026-12-24 khi làm 3.8: argon2id theo tham số tối thiểu của OWASP; sai 5 lần liên tiếp thì khóa 15 phút, trong thời gian khóa trả 429 kể cả khi đúng mật khẩu |
 | Màn admin gồm những gì? | Việc 3.9, 3.10 | Chốt 2026-12-24: đơn (xác nhận, từ chối, hủy, hoàn thành; xem danh sách theo trạng thái; tạo đơn cho khách gọi điện); lịch theo phòng (khóa và mở ngày hoặc khung giờ); cơ sở và phòng (thêm, sửa, ẩn, quản lý ảnh, sửa giá); cấu hình trong bảng `settings`; xem lịch sử đổi trạng thái và `audit_events`. Mọi admin có đủ quyền như nhau. Đơn hoàn thành hoặc đã hủy không đổi trạng thái; không xóa cứng; từ chối và hủy bắt buộc có lý do |
 | Phòng và cơ sở xóa cứng hay chỉ ẩn? | Việc 3.10 | Chốt 2026-12-23: chỉ ẩn, không xóa cứng |
 | Số điện thoại khách lưu đầy đủ hay băm? | Việc 3.5 | Chốt 2026-12-23: lưu đầy đủ để tra cứu; không ghi vào log |

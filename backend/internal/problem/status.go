@@ -13,6 +13,8 @@ func StatusFor(err error) (status int, detail string, ok bool) {
 	switch {
 	case errors.Is(err, models.ErrInvalidInput):
 		return http.StatusBadRequest, "Yêu cầu không hợp lệ", true
+	case errors.Is(err, models.ErrUnauthorized):
+		return http.StatusUnauthorized, "Cần đăng nhập hoặc thông tin đăng nhập không đúng", true
 	case errors.Is(err, models.ErrNotFound):
 		return http.StatusNotFound, "Không tìm thấy", true
 	case errors.Is(err, models.ErrConflict):

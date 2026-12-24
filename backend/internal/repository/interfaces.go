@@ -8,6 +8,21 @@ import (
 	"happy-home/backend/internal/models"
 )
 
+// AdminRepository lưu tài khoản admin và phiên đăng nhập. Phiên lưu hash của token, không lưu token.
+type AdminRepository interface {
+	// CreateAdmin ghi tài khoản mới và trả về id của nó.
+	CreateAdmin(ctx context.Context, email, passwordHash string) (int64, error)
+	// FindAccountByEmail trả models.ErrNotFound khi không có tài khoản với email này.
+	FindAccountByEmail(ctx context.Context, email string) (models.AdminAccount, error)
+	// RecordFailedLogin tăng số lần sai; khi đạt threshold thì khóa đến lockedUntil.
+	RecordFailedLogin(ctx context.Context, adminID int64, threshold int, lockedUntil time.Time) error
+	ResetFailedLogins(ctx context.Context, adminID int64) error
+	CreateSession(ctx context.Context, adminID int64, tokenHash string, expiresAt time.Time) error
+	// FindAdminBySession trả models.ErrNotFound khi phiên không tồn tại, đã hết hạn, hoặc tài khoản bị tắt.
+	FindAdminBySession(ctx context.Context, tokenHash string, now time.Time) (models.Admin, error)
+	DeleteSession(ctx context.Context, tokenHash string) error
+}
+
 // HealthRepository kiểm tra kết nối tới database.
 type HealthRepository interface {
 	Ping(ctx context.Context) error
