@@ -56,9 +56,19 @@ const (
 // AuditEvent là một dòng nhật ký thao tác của admin. Before và After là JSON, rỗng khi không có.
 type AuditEvent struct {
 	AdminID  int64
+	Entity   string
 	EntityID string
 	Action   string
 	Before   []byte
 	After    []byte
 	At       time.Time
+}
+
+// RoomBlock là khoảng phòng bị admin khóa, không gắn với đơn nào. Khoảng là [StartAt, EndAt).
+type RoomBlock struct {
+	ID      int64
+	RoomID  int64
+	Reason  string
+	StartAt time.Time
+	EndAt   time.Time
 }

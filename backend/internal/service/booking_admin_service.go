@@ -201,6 +201,7 @@ func (s *bookingService) recordAudit(ctx context.Context, change models.StatusCh
 
 	return s.bookings.InsertAuditEvent(ctx, models.AuditEvent{
 		AdminID:  change.Actor.ID,
+		Entity:   "booking",
 		EntityID: change.Code,
 		Action:   "status." + change.To,
 		Before:   before,

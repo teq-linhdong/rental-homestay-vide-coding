@@ -390,6 +390,53 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/admin/rooms/{slug}/blocks": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /**
+                 * @description Slug của phòng, chỉ chữ thường, số và dấu gạch ngang.
+                 * @example phong-ban-cong
+                 */
+                slug: components["parameters"]["RoomSlugPath"];
+            };
+            cookie?: never;
+        };
+        /**
+         * Các khoảng đã khóa của phòng trong khoảng ngày
+         * @description Chỉ trả khóa do admin tạo, không trả đơn. Khoảng giao với `tu-ngay` và `den-ngay` đều được trả về.
+         */
+        get: operations["listAdminRoomBlocks"];
+        put?: never;
+        /**
+         * Khóa một khoảng đêm hoặc khung giờ của phòng
+         * @description Khóa dùng cùng cách tính giờ như đơn đặt: đơn đêm theo giờ nhận và trả phòng, đơn theo giờ theo khung giờ thuê. Khoảng đã có đơn hoặc khóa khác trả 409.
+         */
+        post: operations["createAdminRoomBlock"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/room-blocks/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Mở lại khoảng đã khóa */
+        delete: operations["deleteAdminRoomBlock"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -402,6 +449,19 @@ export interface components {
         AdminMe: {
             /** Format: email */
             email: string;
+        };
+        AdminRoomBlockRequest: {
+            stay: components["schemas"]["BookingNightStay"] | components["schemas"]["BookingHourStay"];
+            reason: string;
+        };
+        AdminRoomBlock: {
+            /** Format: int64 */
+            id: number;
+            /** Format: date-time */
+            startAt: string;
+            /** Format: date-time */
+            endAt: string;
+            reason: string;
         };
         AdminBookingReason: {
             /** @description Lý do bắt buộc khi từ chối hoặc hủy, hiện cho admin xem trong lịch sử. */
@@ -929,6 +989,11 @@ export interface components {
         };
     };
     parameters: {
+        /**
+         * @description Mã khóa lịch, lấy từ danh sách khóa.
+         * @example 7
+         */
+        RoomBlockIdPath: number;
         /**
          * @description Mã đơn, dạng `HH-XXXXXX`.
          * @example HH-K7P2QM
@@ -2112,6 +2177,136 @@ export interface operations {
             };
             401: components["responses"]["Unauthorized"];
             404: components["responses"]["NotFound"];
+        };
+    };
+    listAdminRoomBlocks: {
+        parameters: {
+            query: {
+                /**
+                 * @description Ngày đầu của khoảng cần xem (gồm).
+                 * @example 2026-12-24
+                 */
+                "tu-ngay": components["parameters"]["FromDateQuery"];
+                /**
+                 * @description Ngày cuối của khoảng cần xem (không gồm). Tối đa 366 ngày sau `tu-ngay`.
+                 * @example 2027-01-24
+                 */
+                "den-ngay": components["parameters"]["ToDateQuery"];
+            };
+            header?: never;
+            path: {
+                /**
+                 * @description Slug của phòng, chỉ chữ thường, số và dấu gạch ngang.
+                 * @example phong-ban-cong
+                 */
+                slug: components["parameters"]["RoomSlugPath"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Danh sách khóa */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example [
+                     *       {
+                     *         "id": 7,
+                     *         "startAt": "2027-01-02T07:00:00Z",
+                     *         "endAt": "2027-01-03T05:00:00Z",
+                     *         "reason": "Sửa điều hòa"
+                     *       }
+                     *     ]
+                     */
+                    "application/json": components["schemas"]["AdminRoomBlock"][];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            404: components["responses"]["NotFound"];
+        };
+    };
+    createAdminRoomBlock: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /**
+                 * @description Slug của phòng, chỉ chữ thường, số và dấu gạch ngang.
+                 * @example phong-ban-cong
+                 */
+                slug: components["parameters"]["RoomSlugPath"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                /**
+                 * @example {
+                 *       "stay": {
+                 *         "kind": "night",
+                 *         "checkIn": "2027-01-02",
+                 *         "checkOut": "2027-01-04"
+                 *       },
+                 *       "reason": "Sửa điều hòa"
+                 *     }
+                 */
+                "application/json": components["schemas"]["AdminRoomBlockRequest"];
+            };
+        };
+        responses: {
+            /** @description Đã khóa */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "id": 7,
+                     *       "startAt": "2027-01-02T07:00:00Z",
+                     *       "endAt": "2027-01-04T05:00:00Z",
+                     *       "reason": "Sửa điều hòa"
+                     *     }
+                     */
+                    "application/json": components["schemas"]["AdminRoomBlock"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
+            415: components["responses"]["UnsupportedMediaType"];
+        };
+    };
+    deleteAdminRoomBlock: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /**
+                 * @description Mã khóa lịch, lấy từ danh sách khóa.
+                 * @example 7
+                 */
+                id: components["parameters"]["RoomBlockIdPath"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Đã mở lại */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            401: components["responses"]["Unauthorized"];
+            404: components["responses"]["NotFound"];
+            415: components["responses"]["UnsupportedMediaType"];
         };
     };
 }

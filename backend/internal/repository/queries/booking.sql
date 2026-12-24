@@ -182,7 +182,7 @@ VALUES (@booking_id, @admin_user_id, @from_status, @to_status, sqlc.narg('reason
 -- name: InsertAuditEvent :exec
 INSERT INTO audit_events (admin_user_id, entity, entity_id, action, before, after, created_at)
 VALUES (
-    @admin_user_id, 'booking', @entity_id, @action,
+    @admin_user_id, @entity, @entity_id, @action,
     sqlc.narg('before')::jsonb, sqlc.narg('after')::jsonb, @created_at::timestamptz
 );
 
@@ -192,3 +192,24 @@ FROM booking_status_history h
 LEFT JOIN admin_users a ON a.id = h.admin_user_id
 WHERE h.booking_id = @booking_id
 ORDER BY h.changed_at, h.id;
+
+-- name: InsertRoomBlock :one
+-- Khóa lịch do admin tạo: occupancy không gắn đơn. Trùng với đơn hoặc khóa khác bị exclusion constraint chặn.
+INSERT INTO room_occupancies (room_id, block_reason, start_at, end_at, active)
+VALUES (@room_id, @reason, @start_at::timestamptz, @end_at::timestamptz, true)
+RETURNING id;
+
+-- name: ListRoomBlocks :many
+SELECT id, block_reason, start_at, end_at
+FROM room_occupancies
+WHERE room_id = @room_id AND booking_id IS NULL AND active
+  AND start_at < @end_at::timestamptz AND end_at > @start_at::timestamptz
+ORDER BY start_at;
+
+-- name: FindRoomBlock :one
+SELECT id, room_id, block_reason, start_at, end_at
+FROM room_occupancies
+WHERE id = @id AND booking_id IS NULL AND active;
+
+-- name: DeactivateRoomBlock :execrows
+UPDATE room_occupancies SET active = false WHERE id = @id AND booking_id IS NULL AND active;

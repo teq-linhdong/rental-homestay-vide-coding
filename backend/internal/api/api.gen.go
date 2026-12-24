@@ -663,6 +663,25 @@ type AdminMe struct {
 	Email openapi_types.Email `json:"email"`
 }
 
+// AdminRoomBlock defines model for AdminRoomBlock.
+type AdminRoomBlock struct {
+	EndAt   time.Time `json:"endAt"`
+	Id      int64     `json:"id"`
+	Reason  string    `json:"reason"`
+	StartAt time.Time `json:"startAt"`
+}
+
+// AdminRoomBlockRequest defines model for AdminRoomBlockRequest.
+type AdminRoomBlockRequest struct {
+	Reason string                     `json:"reason"`
+	Stay   AdminRoomBlockRequest_Stay `json:"stay"`
+}
+
+// AdminRoomBlockRequest_Stay defines model for AdminRoomBlockRequest.Stay.
+type AdminRoomBlockRequest_Stay struct {
+	union json.RawMessage
+}
+
 // Amenity defines model for Amenity.
 type Amenity struct {
 	Label string `json:"label"`
@@ -1121,6 +1140,9 @@ type PageQuery = int
 // PriceRangeQuery defines model for PriceRangeQuery.
 type PriceRangeQuery string
 
+// RoomBlockIdPath defines model for RoomBlockIdPath.
+type RoomBlockIdPath = int64
+
 // RoomSlugPath defines model for RoomSlugPath.
 type RoomSlugPath = Slug
 
@@ -1174,6 +1196,15 @@ type ListAdminBookingsParams struct {
 
 // ListAdminBookingsParamsTrangthai defines parameters for ListAdminBookings.
 type ListAdminBookingsParamsTrangthai string
+
+// ListAdminRoomBlocksParams defines parameters for ListAdminRoomBlocks.
+type ListAdminRoomBlocksParams struct {
+	// TuNgay Ngày đầu của khoảng cần xem (gồm).
+	TuNgay FromDateQuery `form:"tu-ngay" json:"tu-ngay"`
+
+	// DenNgay Ngày cuối của khoảng cần xem (không gồm). Tối đa 366 ngày sau `tu-ngay`.
+	DenNgay ToDateQuery `form:"den-ngay" json:"den-ngay"`
+}
 
 // ListRoomsParams defines parameters for ListRooms.
 type ListRoomsParams struct {
@@ -1261,6 +1292,9 @@ type CancelAdminBookingJSONRequestBody = AdminBookingReason
 
 // RejectAdminBookingJSONRequestBody defines body for RejectAdminBooking for application/json ContentType.
 type RejectAdminBookingJSONRequestBody = AdminBookingReason
+
+// CreateAdminRoomBlockJSONRequestBody defines body for CreateAdminRoomBlock for application/json ContentType.
+type CreateAdminRoomBlockJSONRequestBody = AdminRoomBlockRequest
 
 // CreateAdminSessionJSONRequestBody defines body for CreateAdminSession for application/json ContentType.
 type CreateAdminSessionJSONRequestBody = AdminLogin
@@ -1391,6 +1425,68 @@ func (t AdminBookingListItem_Stay) MarshalJSON() ([]byte, error) {
 }
 
 func (t *AdminBookingListItem_Stay) UnmarshalJSON(b []byte) error {
+	err := t.union.UnmarshalJSON(b)
+	return err
+}
+
+// AsBookingNightStay returns the union data inside the AdminRoomBlockRequest_Stay as a BookingNightStay
+func (t AdminRoomBlockRequest_Stay) AsBookingNightStay() (BookingNightStay, error) {
+	var body BookingNightStay
+	err := runtime.JSONUnmarshal(t.union, &body)
+	return body, err
+}
+
+// FromBookingNightStay overwrites any union data inside the AdminRoomBlockRequest_Stay as the provided BookingNightStay
+func (t *AdminRoomBlockRequest_Stay) FromBookingNightStay(v BookingNightStay) error {
+	b, err := runtime.JSONMarshal(v)
+	t.union = b
+	return err
+}
+
+// MergeBookingNightStay performs a merge with any union data inside the AdminRoomBlockRequest_Stay, using the provided BookingNightStay
+func (t *AdminRoomBlockRequest_Stay) MergeBookingNightStay(v BookingNightStay) error {
+	b, err := runtime.JSONMarshal(v)
+	if err != nil {
+		return err
+	}
+
+	merged, err := runtime.JSONMerge(t.union, b)
+	t.union = merged
+	return err
+}
+
+// AsBookingHourStay returns the union data inside the AdminRoomBlockRequest_Stay as a BookingHourStay
+func (t AdminRoomBlockRequest_Stay) AsBookingHourStay() (BookingHourStay, error) {
+	var body BookingHourStay
+	err := runtime.JSONUnmarshal(t.union, &body)
+	return body, err
+}
+
+// FromBookingHourStay overwrites any union data inside the AdminRoomBlockRequest_Stay as the provided BookingHourStay
+func (t *AdminRoomBlockRequest_Stay) FromBookingHourStay(v BookingHourStay) error {
+	b, err := runtime.JSONMarshal(v)
+	t.union = b
+	return err
+}
+
+// MergeBookingHourStay performs a merge with any union data inside the AdminRoomBlockRequest_Stay, using the provided BookingHourStay
+func (t *AdminRoomBlockRequest_Stay) MergeBookingHourStay(v BookingHourStay) error {
+	b, err := runtime.JSONMarshal(v)
+	if err != nil {
+		return err
+	}
+
+	merged, err := runtime.JSONMerge(t.union, b)
+	t.union = merged
+	return err
+}
+
+func (t AdminRoomBlockRequest_Stay) MarshalJSON() ([]byte, error) {
+	b, err := t.union.MarshalJSON()
+	return b, err
+}
+
+func (t *AdminRoomBlockRequest_Stay) UnmarshalJSON(b []byte) error {
 	err := t.union.UnmarshalJSON(b)
 	return err
 }
@@ -1835,6 +1931,15 @@ type ServerInterface interface {
 	// GetAdminMe Tài khoản admin đang đăng nhập
 	// (GET /api/v1/admin/me)
 	GetAdminMe(c *gin.Context)
+	// DeleteAdminRoomBlock Mở lại khoảng đã khóa
+	// (DELETE /api/v1/admin/room-blocks/{id})
+	DeleteAdminRoomBlock(c *gin.Context, id RoomBlockIdPath)
+	// ListAdminRoomBlocks Các khoảng đã khóa của phòng trong khoảng ngày
+	// (GET /api/v1/admin/rooms/{slug}/blocks)
+	ListAdminRoomBlocks(c *gin.Context, slug RoomSlugPath, params ListAdminRoomBlocksParams)
+	// CreateAdminRoomBlock Khóa một khoảng đêm hoặc khung giờ của phòng
+	// (POST /api/v1/admin/rooms/{slug}/blocks)
+	CreateAdminRoomBlock(c *gin.Context, slug RoomSlugPath)
 	// DeleteAdminSession Đăng xuất, hủy phiên hiện tại
 	// (DELETE /api/v1/admin/session)
 	DeleteAdminSession(c *gin.Context)
@@ -2081,6 +2186,100 @@ func (siw *ServerInterfaceWrapper) GetAdminMe(c *gin.Context) {
 	}
 
 	siw.Handler.GetAdminMe(c)
+}
+
+// DeleteAdminRoomBlock operation middleware
+func (siw *ServerInterfaceWrapper) DeleteAdminRoomBlock(c *gin.Context) {
+
+	var err error
+	_ = err
+
+	// ------------- Path parameter "id" -------------
+	var id RoomBlockIdPath
+
+	err = runtime.BindStyledParameterWithOptions("simple", "id", c.Param("id"), &id, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "integer", Format: "int64", ValueIsUnescaped: true})
+	if err != nil {
+		siw.ErrorHandler(c, fmt.Errorf("Invalid format for parameter id: %w", err), http.StatusBadRequest)
+		return
+	}
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		middleware(c)
+		if c.IsAborted() {
+			return
+		}
+	}
+
+	siw.Handler.DeleteAdminRoomBlock(c, id)
+}
+
+// ListAdminRoomBlocks operation middleware
+func (siw *ServerInterfaceWrapper) ListAdminRoomBlocks(c *gin.Context) {
+
+	var err error
+	_ = err
+
+	// ------------- Path parameter "slug" -------------
+	var slug RoomSlugPath
+
+	err = runtime.BindStyledParameterWithOptions("simple", "slug", c.Param("slug"), &slug, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "string", Format: "", ValueIsUnescaped: true})
+	if err != nil {
+		siw.ErrorHandler(c, fmt.Errorf("Invalid format for parameter slug: %w", err), http.StatusBadRequest)
+		return
+	}
+
+	// Parameter object where we will unmarshal all parameters from the context
+	var params ListAdminRoomBlocksParams
+
+	// ------------- Required query parameter "tu-ngay" -------------
+
+	err = runtime.BindQueryParameterWithOptions("form", true, true, "tu-ngay", c.Request.URL.Query(), &params.TuNgay, runtime.BindQueryParameterOptions{Type: "string", Format: "date"})
+	if err != nil {
+		siw.ErrorHandler(c, fmt.Errorf("Invalid format for parameter tu-ngay: %w", err), http.StatusBadRequest)
+		return
+	}
+
+	// ------------- Required query parameter "den-ngay" -------------
+
+	err = runtime.BindQueryParameterWithOptions("form", true, true, "den-ngay", c.Request.URL.Query(), &params.DenNgay, runtime.BindQueryParameterOptions{Type: "string", Format: "date"})
+	if err != nil {
+		siw.ErrorHandler(c, fmt.Errorf("Invalid format for parameter den-ngay: %w", err), http.StatusBadRequest)
+		return
+	}
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		middleware(c)
+		if c.IsAborted() {
+			return
+		}
+	}
+
+	siw.Handler.ListAdminRoomBlocks(c, slug, params)
+}
+
+// CreateAdminRoomBlock operation middleware
+func (siw *ServerInterfaceWrapper) CreateAdminRoomBlock(c *gin.Context) {
+
+	var err error
+	_ = err
+
+	// ------------- Path parameter "slug" -------------
+	var slug RoomSlugPath
+
+	err = runtime.BindStyledParameterWithOptions("simple", "slug", c.Param("slug"), &slug, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "string", Format: "", ValueIsUnescaped: true})
+	if err != nil {
+		siw.ErrorHandler(c, fmt.Errorf("Invalid format for parameter slug: %w", err), http.StatusBadRequest)
+		return
+	}
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		middleware(c)
+		if c.IsAborted() {
+			return
+		}
+	}
+
+	siw.Handler.CreateAdminRoomBlock(c, slug)
 }
 
 // DeleteAdminSession operation middleware
@@ -2508,6 +2707,9 @@ func RegisterHandlersWithOptions(router gin.IRouter, si ServerInterface, options
 	router.POST(options.BaseURL+"/api/v1/admin/bookings/:code/cancel", wrapper.CancelAdminBooking)
 	router.POST(options.BaseURL+"/api/v1/admin/bookings/:code/complete", wrapper.CompleteAdminBooking)
 	router.GET(options.BaseURL+"/api/v1/admin/bookings/:code/history", wrapper.ListAdminBookingHistory)
+	router.GET(options.BaseURL+"/api/v1/admin/rooms/:slug/blocks", wrapper.ListAdminRoomBlocks)
+	router.POST(options.BaseURL+"/api/v1/admin/rooms/:slug/blocks", wrapper.CreateAdminRoomBlock)
+	router.DELETE(options.BaseURL+"/api/v1/admin/room-blocks/:id", wrapper.DeleteAdminRoomBlock)
 }
 
 type AdminSessionClearedResponseHeaders struct {
@@ -3117,6 +3319,244 @@ func (response GetAdminMe401ApplicationProblemPlusJSONResponse) VisitGetAdminMeR
 	}
 	w.Header().Set("Content-Type", "application/problem+json")
 	w.WriteHeader(401)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type DeleteAdminRoomBlockRequestObject struct {
+	Id RoomBlockIdPath `json:"id"`
+}
+
+type DeleteAdminRoomBlockResponseObject interface {
+	VisitDeleteAdminRoomBlockResponse(w http.ResponseWriter) error
+}
+
+type DeleteAdminRoomBlock204Response struct {
+}
+
+func (response DeleteAdminRoomBlock204Response) VisitDeleteAdminRoomBlockResponse(w http.ResponseWriter) error {
+	w.WriteHeader(204)
+	return nil
+}
+
+type DeleteAdminRoomBlock401ApplicationProblemPlusJSONResponse struct {
+	UnauthorizedApplicationProblemPlusJSONResponse
+}
+
+func (response DeleteAdminRoomBlock401ApplicationProblemPlusJSONResponse) VisitDeleteAdminRoomBlockResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.UnauthorizedApplicationProblemPlusJSONResponse); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(401)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type DeleteAdminRoomBlock404ApplicationProblemPlusJSONResponse struct {
+	NotFoundApplicationProblemPlusJSONResponse
+}
+
+func (response DeleteAdminRoomBlock404ApplicationProblemPlusJSONResponse) VisitDeleteAdminRoomBlockResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.NotFoundApplicationProblemPlusJSONResponse); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(404)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type DeleteAdminRoomBlock415ApplicationProblemPlusJSONResponse struct {
+	UnsupportedMediaTypeApplicationProblemPlusJSONResponse
+}
+
+func (response DeleteAdminRoomBlock415ApplicationProblemPlusJSONResponse) VisitDeleteAdminRoomBlockResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.UnsupportedMediaTypeApplicationProblemPlusJSONResponse); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(415)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type ListAdminRoomBlocksRequestObject struct {
+	Slug   RoomSlugPath `json:"slug"`
+	Params ListAdminRoomBlocksParams
+}
+
+type ListAdminRoomBlocksResponseObject interface {
+	VisitListAdminRoomBlocksResponse(w http.ResponseWriter) error
+}
+
+type ListAdminRoomBlocks200JSONResponse []AdminRoomBlock
+
+func (response ListAdminRoomBlocks200JSONResponse) VisitListAdminRoomBlocksResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type ListAdminRoomBlocks400ApplicationProblemPlusJSONResponse struct {
+	BadRequestApplicationProblemPlusJSONResponse
+}
+
+func (response ListAdminRoomBlocks400ApplicationProblemPlusJSONResponse) VisitListAdminRoomBlocksResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.BadRequestApplicationProblemPlusJSONResponse); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(400)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type ListAdminRoomBlocks401ApplicationProblemPlusJSONResponse struct {
+	UnauthorizedApplicationProblemPlusJSONResponse
+}
+
+func (response ListAdminRoomBlocks401ApplicationProblemPlusJSONResponse) VisitListAdminRoomBlocksResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.UnauthorizedApplicationProblemPlusJSONResponse); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(401)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type ListAdminRoomBlocks404ApplicationProblemPlusJSONResponse struct {
+	NotFoundApplicationProblemPlusJSONResponse
+}
+
+func (response ListAdminRoomBlocks404ApplicationProblemPlusJSONResponse) VisitListAdminRoomBlocksResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.NotFoundApplicationProblemPlusJSONResponse); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(404)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type CreateAdminRoomBlockRequestObject struct {
+	Slug RoomSlugPath `json:"slug"`
+	Body *CreateAdminRoomBlockJSONRequestBody
+}
+
+type CreateAdminRoomBlockResponseObject interface {
+	VisitCreateAdminRoomBlockResponse(w http.ResponseWriter) error
+}
+
+type CreateAdminRoomBlock201JSONResponse AdminRoomBlock
+
+func (response CreateAdminRoomBlock201JSONResponse) VisitCreateAdminRoomBlockResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(201)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type CreateAdminRoomBlock400ApplicationProblemPlusJSONResponse struct {
+	BadRequestApplicationProblemPlusJSONResponse
+}
+
+func (response CreateAdminRoomBlock400ApplicationProblemPlusJSONResponse) VisitCreateAdminRoomBlockResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.BadRequestApplicationProblemPlusJSONResponse); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(400)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type CreateAdminRoomBlock401ApplicationProblemPlusJSONResponse struct {
+	UnauthorizedApplicationProblemPlusJSONResponse
+}
+
+func (response CreateAdminRoomBlock401ApplicationProblemPlusJSONResponse) VisitCreateAdminRoomBlockResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.UnauthorizedApplicationProblemPlusJSONResponse); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(401)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type CreateAdminRoomBlock404ApplicationProblemPlusJSONResponse struct {
+	NotFoundApplicationProblemPlusJSONResponse
+}
+
+func (response CreateAdminRoomBlock404ApplicationProblemPlusJSONResponse) VisitCreateAdminRoomBlockResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.NotFoundApplicationProblemPlusJSONResponse); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(404)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type CreateAdminRoomBlock409ApplicationProblemPlusJSONResponse struct {
+	ConflictApplicationProblemPlusJSONResponse
+}
+
+func (response CreateAdminRoomBlock409ApplicationProblemPlusJSONResponse) VisitCreateAdminRoomBlockResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.ConflictApplicationProblemPlusJSONResponse); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(409)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type CreateAdminRoomBlock415ApplicationProblemPlusJSONResponse struct {
+	UnsupportedMediaTypeApplicationProblemPlusJSONResponse
+}
+
+func (response CreateAdminRoomBlock415ApplicationProblemPlusJSONResponse) VisitCreateAdminRoomBlockResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.UnsupportedMediaTypeApplicationProblemPlusJSONResponse); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(415)
 	_, err := buf.WriteTo(w)
 	return err
 }
@@ -3873,6 +4313,15 @@ type StrictServerInterface interface {
 	// GetAdminMe Tài khoản admin đang đăng nhập
 	// (GET /api/v1/admin/me)
 	GetAdminMe(ctx context.Context, request GetAdminMeRequestObject) (GetAdminMeResponseObject, error)
+	// DeleteAdminRoomBlock Mở lại khoảng đã khóa
+	// (DELETE /api/v1/admin/room-blocks/{id})
+	DeleteAdminRoomBlock(ctx context.Context, request DeleteAdminRoomBlockRequestObject) (DeleteAdminRoomBlockResponseObject, error)
+	// ListAdminRoomBlocks Các khoảng đã khóa của phòng trong khoảng ngày
+	// (GET /api/v1/admin/rooms/{slug}/blocks)
+	ListAdminRoomBlocks(ctx context.Context, request ListAdminRoomBlocksRequestObject) (ListAdminRoomBlocksResponseObject, error)
+	// CreateAdminRoomBlock Khóa một khoảng đêm hoặc khung giờ của phòng
+	// (POST /api/v1/admin/rooms/{slug}/blocks)
+	CreateAdminRoomBlock(ctx context.Context, request CreateAdminRoomBlockRequestObject) (CreateAdminRoomBlockResponseObject, error)
 	// DeleteAdminSession Đăng xuất, hủy phiên hiện tại
 	// (DELETE /api/v1/admin/session)
 	DeleteAdminSession(ctx context.Context, request DeleteAdminSessionRequestObject) (DeleteAdminSessionResponseObject, error)
@@ -4209,6 +4658,103 @@ func (sh *strictHandler) GetAdminMe(ctx *gin.Context) {
 		sh.options.HandlerErrorFunc(ctx, err)
 	} else if validResponse, ok := response.(GetAdminMeResponseObject); ok {
 		if err := validResponse.VisitGetAdminMeResponse(ctx.Writer); err != nil {
+			sh.options.ResponseErrorHandlerFunc(ctx, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(ctx, fmt.Errorf("unexpected response type: %T", response))
+	}
+}
+
+// DeleteAdminRoomBlock operation middleware
+func (sh *strictHandler) DeleteAdminRoomBlock(ctx *gin.Context, id RoomBlockIdPath) {
+	var request DeleteAdminRoomBlockRequestObject
+
+	request.Id = id
+
+	handler := func(ctx *gin.Context, request any) (any, error) {
+		return sh.ssi.DeleteAdminRoomBlock(ctx, request.(DeleteAdminRoomBlockRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "DeleteAdminRoomBlock")
+	}
+
+	response, err := handler(ctx, request)
+
+	if err != nil {
+		sh.options.HandlerErrorFunc(ctx, err)
+	} else if validResponse, ok := response.(DeleteAdminRoomBlockResponseObject); ok {
+		if err := validResponse.VisitDeleteAdminRoomBlockResponse(ctx.Writer); err != nil {
+			sh.options.ResponseErrorHandlerFunc(ctx, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(ctx, fmt.Errorf("unexpected response type: %T", response))
+	}
+}
+
+// ListAdminRoomBlocks operation middleware
+func (sh *strictHandler) ListAdminRoomBlocks(ctx *gin.Context, slug RoomSlugPath, params ListAdminRoomBlocksParams) {
+	var request ListAdminRoomBlocksRequestObject
+
+	request.Slug = slug
+	request.Params = params
+
+	handler := func(ctx *gin.Context, request any) (any, error) {
+		return sh.ssi.ListAdminRoomBlocks(ctx, request.(ListAdminRoomBlocksRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "ListAdminRoomBlocks")
+	}
+
+	response, err := handler(ctx, request)
+
+	if err != nil {
+		sh.options.HandlerErrorFunc(ctx, err)
+	} else if validResponse, ok := response.(ListAdminRoomBlocksResponseObject); ok {
+		if err := validResponse.VisitListAdminRoomBlocksResponse(ctx.Writer); err != nil {
+			sh.options.ResponseErrorHandlerFunc(ctx, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(ctx, fmt.Errorf("unexpected response type: %T", response))
+	}
+}
+
+// CreateAdminRoomBlock operation middleware
+func (sh *strictHandler) CreateAdminRoomBlock(ctx *gin.Context, slug RoomSlugPath) {
+	var request CreateAdminRoomBlockRequestObject
+
+	request.Slug = slug
+
+	var body CreateAdminRoomBlockJSONRequestBody
+	var err error
+	// A request validator built on kin-openapi's openapi3filter with
+	// KeepValidatedValue leaves the value it validated on the body. Bind
+	// that value, matching member names exactly, so the handler receives
+	// what was validated instead of a second, case-insensitive decode.
+	if vb, ok := ctx.Request.Body.(interface{ ValidatedValue() any }); !ok || runtime.BindJSONValue(vb.ValidatedValue(), &body) != nil {
+		err = ctx.ShouldBindJSON(&body)
+	} else if binding.Validator != nil {
+		// ShouldBindJSON runs the struct validator after decoding; keep that.
+		err = binding.Validator.ValidateStruct(&body)
+	}
+	if err != nil {
+		sh.options.RequestErrorHandlerFunc(ctx, err)
+		return
+	}
+	request.Body = &body
+
+	handler := func(ctx *gin.Context, request any) (any, error) {
+		return sh.ssi.CreateAdminRoomBlock(ctx, request.(CreateAdminRoomBlockRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "CreateAdminRoomBlock")
+	}
+
+	response, err := handler(ctx, request)
+
+	if err != nil {
+		sh.options.HandlerErrorFunc(ctx, err)
+	} else if validResponse, ok := response.(CreateAdminRoomBlockResponseObject); ok {
+		if err := validResponse.VisitCreateAdminRoomBlockResponse(ctx.Writer); err != nil {
 			sh.options.ResponseErrorHandlerFunc(ctx, err)
 		}
 	} else if response != nil {

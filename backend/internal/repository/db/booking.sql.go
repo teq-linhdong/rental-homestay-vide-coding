@@ -69,6 +69,18 @@ func (q *Queries) CountSubmissionsByPhone(ctx context.Context, arg CountSubmissi
 	return column_1, err
 }
 
+const deactivateRoomBlock = `-- name: DeactivateRoomBlock :execrows
+UPDATE room_occupancies SET active = false WHERE id = $1 AND booking_id IS NULL AND active
+`
+
+func (q *Queries) DeactivateRoomBlock(ctx context.Context, id int64) (int64, error) {
+	result, err := q.db.Exec(ctx, deactivateRoomBlock, id)
+	if err != nil {
+		return 0, err
+	}
+	return result.RowsAffected(), nil
+}
+
 const expireOverdueHolds = `-- name: ExpireOverdueHolds :exec
 WITH expired AS (
     UPDATE bookings
@@ -348,6 +360,33 @@ func (q *Queries) FindBookingByIdempotencyKey(ctx context.Context, idempotencyKe
 	return i, err
 }
 
+const findRoomBlock = `-- name: FindRoomBlock :one
+SELECT id, room_id, block_reason, start_at, end_at
+FROM room_occupancies
+WHERE id = $1 AND booking_id IS NULL AND active
+`
+
+type FindRoomBlockRow struct {
+	ID          int64
+	RoomID      int64
+	BlockReason pgtype.Text
+	StartAt     pgtype.Timestamptz
+	EndAt       pgtype.Timestamptz
+}
+
+func (q *Queries) FindRoomBlock(ctx context.Context, id int64) (FindRoomBlockRow, error) {
+	row := q.db.QueryRow(ctx, findRoomBlock, id)
+	var i FindRoomBlockRow
+	err := row.Scan(
+		&i.ID,
+		&i.RoomID,
+		&i.BlockReason,
+		&i.StartAt,
+		&i.EndAt,
+	)
+	return i, err
+}
+
 const insertAdminBookingHistory = `-- name: InsertAdminBookingHistory :exec
 INSERT INTO booking_status_history (booking_id, admin_user_id, from_status, to_status, reason, changed_at)
 VALUES ($1, $2, $3, $4, $5::text, $6::timestamptz)
@@ -377,13 +416,14 @@ func (q *Queries) InsertAdminBookingHistory(ctx context.Context, arg InsertAdmin
 const insertAuditEvent = `-- name: InsertAuditEvent :exec
 INSERT INTO audit_events (admin_user_id, entity, entity_id, action, before, after, created_at)
 VALUES (
-    $1, 'booking', $2, $3,
-    $4::jsonb, $5::jsonb, $6::timestamptz
+    $1, $2, $3, $4,
+    $5::jsonb, $6::jsonb, $7::timestamptz
 )
 `
 
 type InsertAuditEventParams struct {
 	AdminUserID int64
+	Entity      string
 	EntityID    string
 	Action      string
 	Before      []byte
@@ -394,6 +434,7 @@ type InsertAuditEventParams struct {
 func (q *Queries) InsertAuditEvent(ctx context.Context, arg InsertAuditEventParams) error {
 	_, err := q.db.Exec(ctx, insertAuditEvent,
 		arg.AdminUserID,
+		arg.Entity,
 		arg.EntityID,
 		arg.Action,
 		arg.Before,
@@ -534,6 +575,32 @@ func (q *Queries) InsertBookingSubmission(ctx context.Context, arg InsertBooking
 	return err
 }
 
+const insertRoomBlock = `-- name: InsertRoomBlock :one
+INSERT INTO room_occupancies (room_id, block_reason, start_at, end_at, active)
+VALUES ($1, $2, $3::timestamptz, $4::timestamptz, true)
+RETURNING id
+`
+
+type InsertRoomBlockParams struct {
+	RoomID  int64
+	Reason  pgtype.Text
+	StartAt pgtype.Timestamptz
+	EndAt   pgtype.Timestamptz
+}
+
+// Khóa lịch do admin tạo: occupancy không gắn đơn. Trùng với đơn hoặc khóa khác bị exclusion constraint chặn.
+func (q *Queries) InsertRoomBlock(ctx context.Context, arg InsertRoomBlockParams) (int64, error) {
+	row := q.db.QueryRow(ctx, insertRoomBlock,
+		arg.RoomID,
+		arg.Reason,
+		arg.StartAt,
+		arg.EndAt,
+	)
+	var id int64
+	err := row.Scan(&id)
+	return id, err
+}
+
 const listAdminBookings = `-- name: ListAdminBookings :many
 SELECT
     b.code,
@@ -637,6 +704,52 @@ func (q *Queries) ListBookingStatusHistory(ctx context.Context, bookingID int64)
 			&i.Reason,
 			&i.AdminEmail,
 			&i.ChangedAt,
+		); err != nil {
+			return nil, err
+		}
+		items = append(items, i)
+	}
+	if err := rows.Err(); err != nil {
+		return nil, err
+	}
+	return items, nil
+}
+
+const listRoomBlocks = `-- name: ListRoomBlocks :many
+SELECT id, block_reason, start_at, end_at
+FROM room_occupancies
+WHERE room_id = $1 AND booking_id IS NULL AND active
+  AND start_at < $2::timestamptz AND end_at > $3::timestamptz
+ORDER BY start_at
+`
+
+type ListRoomBlocksParams struct {
+	RoomID  int64
+	EndAt   pgtype.Timestamptz
+	StartAt pgtype.Timestamptz
+}
+
+type ListRoomBlocksRow struct {
+	ID          int64
+	BlockReason pgtype.Text
+	StartAt     pgtype.Timestamptz
+	EndAt       pgtype.Timestamptz
+}
+
+func (q *Queries) ListRoomBlocks(ctx context.Context, arg ListRoomBlocksParams) ([]ListRoomBlocksRow, error) {
+	rows, err := q.db.Query(ctx, listRoomBlocks, arg.RoomID, arg.EndAt, arg.StartAt)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	var items []ListRoomBlocksRow
+	for rows.Next() {
+		var i ListRoomBlocksRow
+		if err := rows.Scan(
+			&i.ID,
+			&i.BlockReason,
+			&i.StartAt,
+			&i.EndAt,
 		); err != nil {
 			return nil, err
 		}

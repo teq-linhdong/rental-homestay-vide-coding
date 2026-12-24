@@ -79,6 +79,14 @@ type BookingRepository interface {
 	InsertStatusHistory(ctx context.Context, change models.StatusChange) error
 	// InsertAuditEvent ghi một dòng nhật ký thao tác của admin.
 	InsertAuditEvent(ctx context.Context, event models.AuditEvent) error
+	// CreateRoomBlock ghi khóa lịch. Khoảng giao đơn hoặc khóa khác trả models.ErrConflict.
+	CreateRoomBlock(ctx context.Context, roomID int64, reason string, start, end time.Time) (models.RoomBlock, error)
+	// ListRoomBlocks trả khóa của phòng giao với [start, end), không trả đơn.
+	ListRoomBlocks(ctx context.Context, roomID int64, start, end time.Time) ([]models.RoomBlock, error)
+	// FindRoomBlock trả models.ErrNotFound khi khóa không tồn tại hoặc đã mở.
+	FindRoomBlock(ctx context.Context, id int64) (models.RoomBlock, error)
+	// DeactivateRoomBlock mở khóa; không còn khóa đang hoạt động trả models.ErrNotFound.
+	DeactivateRoomBlock(ctx context.Context, id int64) error
 	// ListBookingStatusHistory trả lịch sử đổi trạng thái của đơn, cũ trước mới sau.
 	ListBookingStatusHistory(ctx context.Context, bookingID int64) ([]models.BookingHistoryEntry, error)
 }
