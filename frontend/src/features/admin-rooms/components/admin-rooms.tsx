@@ -219,29 +219,29 @@ function RoomTable({
 
   return (
     <div className="overflow-x-auto rounded-xl border border-border bg-card">
-      <table className="w-full text-left text-sm">
+      <table className="w-full text-left text-xs sm:text-sm">
         <caption className="sr-only">Danh sách phòng và giá</caption>
         <thead className="bg-secondary text-primary-deep">
           <tr>
-            <th scope="col" className="px-3 py-2 font-semibold">
+            <th scope="col" className="px-2 py-2 font-semibold whitespace-nowrap sm:px-3">
               Mã
             </th>
-            <th scope="col" className="px-3 py-2 font-semibold">
+            <th scope="col" className="px-2 py-2 font-semibold whitespace-nowrap sm:px-3">
               Tên · cơ sở
             </th>
-            <th scope="col" className="px-3 py-2 font-semibold">
+            <th scope="col" className="px-2 py-2 font-semibold whitespace-nowrap sm:px-3">
               Giá đêm
             </th>
-            <th scope="col" className="px-3 py-2 font-semibold">
+            <th scope="col" className="px-2 py-2 font-semibold whitespace-nowrap sm:px-3">
               Giờ đầu / giờ sau
             </th>
-            <th scope="col" className="px-3 py-2 font-semibold">
+            <th scope="col" className="px-2 py-2 font-semibold whitespace-nowrap sm:px-3">
               Ảnh
             </th>
-            <th scope="col" className="px-3 py-2 font-semibold">
+            <th scope="col" className="px-2 py-2 font-semibold whitespace-nowrap sm:px-3">
               Hiện
             </th>
-            <th scope="col" className="px-3 py-2">
+            <th scope="col" className="px-2 py-2 whitespace-nowrap sm:px-3">
               <span className="sr-only">Thao tác</span>
             </th>
           </tr>
@@ -258,21 +258,25 @@ function RoomTable({
                 className={isSelected ? "bg-secondary/60" : undefined}
                 data-selected={isSelected}
               >
-                <td className="px-3 py-3 font-mono text-xs">{room.code}</td>
-                <td className="px-3 py-3">
+                <td className="px-2 py-3 font-mono text-xs whitespace-nowrap sm:px-3">
+                  {room.code}
+                </td>
+                <td className="min-w-40 px-2 py-3 sm:px-3">
                   {room.name} <span className="text-muted-foreground">· {branchName}</span>
                 </td>
-                <td className="px-3 py-3">{formatVnd(room.nightPrice)}</td>
-                <td className="px-3 py-3">
+                <td className="px-2 py-3 whitespace-nowrap sm:px-3">
+                  {formatVnd(room.nightPrice)}
+                </td>
+                <td className="px-2 py-3 whitespace-nowrap sm:px-3">
                   {room.hourFirstPrice === null || room.hourNextPrice === null
                     ? "—"
                     : `${formatVnd(room.hourFirstPrice)} / ${formatVnd(room.hourNextPrice)}`}
                 </td>
-                <td className="px-3 py-3">{room.imageCount}</td>
-                <td className="px-3 py-3">
+                <td className="px-2 py-3 whitespace-nowrap sm:px-3">{room.imageCount}</td>
+                <td className="px-2 py-3 whitespace-nowrap sm:px-3">
                   <StatusBadge active={room.isActive} />
                 </td>
-                <td className="px-3 py-3 text-right">
+                <td className="px-2 py-3 text-right whitespace-nowrap sm:px-3">
                   <Button
                     type="button"
                     variant="outline"
@@ -298,8 +302,8 @@ function StatusBadge({ active }: { active: boolean }) {
     <span
       className={
         active
-          ? "rounded-full bg-secondary px-2.5 py-1 text-xs font-medium text-primary-deep"
-          : "rounded-full bg-muted px-2.5 py-1 text-xs font-medium text-muted-foreground"
+          ? "rounded-full bg-secondary px-2.5 py-1 text-xs font-medium whitespace-nowrap text-primary-deep"
+          : "rounded-full bg-muted px-2.5 py-1 text-xs font-medium whitespace-nowrap text-muted-foreground"
       }
     >
       {active ? "Đang hiện" : "Đang ẩn"}
