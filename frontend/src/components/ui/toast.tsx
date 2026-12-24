@@ -18,7 +18,10 @@ type ToastTone = "success" | "error";
 
 type ToastInput = { tone: ToastTone; title: string };
 
-type ToastItem = ToastInput & { id: number };
+/** Thời lượng hiệu ứng thoát, khớp với duration-200 ở class của thẻ. */
+const EXIT_MS = 200;
+
+type ToastItem = ToastInput & { id: number; isOpen: boolean };
 
 type ToastContextValue = { notify: (input: ToastInput) => void };
 
@@ -32,12 +35,24 @@ export function ToastProvider({ children }: { children: ReactNode }) {
   const notify = useCallback((input: ToastInput) => {
     nextId.current += 1;
     const id = nextId.current;
-    setItems((current) => [...current, { ...input, id }]);
+    setItems((current) => [...current, { ...input, id, isOpen: true }]);
   }, []);
 
   const remove = useCallback((id: number) => {
     setItems((current) => current.filter((item) => item.id !== id));
   }, []);
+
+  // Đóng: đánh dấu để chạy hiệu ứng thoát, rồi gỡ sau đúng thời lượng đó (200ms, xem class bên dưới).
+  // Không dựa vào animationend vì khi bật giảm chuyển động thì không có animation nào chạy.
+  const close = useCallback(
+    (id: number) => {
+      setItems((current) =>
+        current.map((item) => (item.id === id ? { ...item, isOpen: false } : item)),
+      );
+      window.setTimeout(() => remove(id), EXIT_MS);
+    },
+    [remove],
+  );
 
   const value = useMemo(() => ({ notify }), [notify]);
 
@@ -48,12 +63,15 @@ export function ToastProvider({ children }: { children: ReactNode }) {
         {items.map((item) => (
           <ToastPrimitive.Root
             key={item.id}
-            open
+            open={item.isOpen}
             onOpenChange={(open) => {
-              if (!open) remove(item.id);
+              if (!open) close(item.id);
             }}
             className={cn(
               "flex w-full items-center gap-3 rounded-xl border-2 px-5 py-4 text-base font-semibold shadow-xl",
+              "data-[state=open]:animate-in data-[state=open]:duration-300 data-[state=open]:fade-in-0 data-[state=open]:slide-in-from-right-full",
+              "data-[state=closed]:animate-out data-[state=closed]:duration-200 data-[state=closed]:fade-out-0 data-[state=closed]:slide-out-to-right-full",
+              "motion-reduce:animate-none",
               item.tone === "success"
                 ? "border-primary bg-primary text-primary-foreground"
                 : "border-destructive bg-destructive text-white",
