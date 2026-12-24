@@ -1,12 +1,14 @@
 "use client";
 
 import { zodResolver } from "@hookform/resolvers/zod";
+import { useRouter } from "next/navigation";
 import { useState, type FormEvent } from "react";
 import { useForm } from "react-hook-form";
 
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { paths } from "@/config/paths";
 import { login, type LoginResult } from "@/features/admin-auth/api/login";
 import { loginSchema, type LoginValues } from "@/features/admin-auth/utils/login-schema";
 
@@ -18,7 +20,7 @@ const MESSAGES: Record<Exclude<LoginResult["status"], "ok">, string> = {
 
 export function AdminLoginForm() {
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
-  const [isSignedIn, setIsSignedIn] = useState(false);
+  const router = useRouter();
 
   const form = useForm<LoginValues>({
     resolver: zodResolver(loginSchema),
@@ -31,8 +33,8 @@ export function AdminLoginForm() {
     const result = await login(values);
 
     if (result.status === "ok") {
-      setIsSignedIn(true);
       form.reset({ email: "", password: "" });
+      router.replace(paths.adminBookings);
 
       return;
     }
@@ -43,14 +45,6 @@ export function AdminLoginForm() {
   const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
     void submitValid(event);
   };
-
-  if (isSignedIn) {
-    return (
-      <p role="status" className="text-base">
-        Đăng nhập thành công. Trang quản lý đơn sẽ có ở việc 3.9.
-      </p>
-    );
-  }
 
   return (
     <form onSubmit={handleSubmit} noValidate className="flex w-full flex-col gap-5">

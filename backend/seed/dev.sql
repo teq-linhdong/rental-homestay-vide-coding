@@ -1,10 +1,11 @@
 -- Dữ liệu mẫu cho máy phát triển và test (việc 3.2). Không chạy trên production.
 -- Chạy lại được. CẢNH BÁO: TRUNCATE ... CASCADE cũng xóa đơn đặt phòng và lịch đã kín trong database dev.
+-- Cũng xóa booking_submissions để giới hạn số lần gửi đơn theo IP không còn tính các lần chạy trước.
 -- Lệnh: make db-seed
 
 BEGIN;
 
-TRUNCATE room_amenities, room_images, price_rules, rooms, amenities, branches RESTART IDENTITY CASCADE;
+TRUNCATE room_amenities, room_images, price_rules, rooms, amenities, branches, booking_submissions RESTART IDENTITY CASCADE;
 
 INSERT INTO branches (slug, name, district, address, map_url, lat, lng, sort_order) VALUES
     ('ho-tay', 'Hồ Tây', 'Tây Hồ', '12 Nghi Tàm, Tây Hồ, Hà Nội', NULL, 21.0583, 105.82, 1),

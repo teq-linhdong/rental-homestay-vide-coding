@@ -20,7 +20,10 @@ export async function getCurrentAdmin(): Promise<AdminResult<CurrentAdmin>> {
 /** Hủy phiên hiện tại và xóa cookie ở trình duyệt. */
 export async function logoutAdmin(): Promise<AdminResult<null>> {
   try {
-    const { response } = await browserApiClient.DELETE("/api/v1/admin/session");
+    // Mọi yêu cầu ghi trong /api/v1/admin phải có Content-Type application/json, kể cả khi không có thân.
+    const { response } = await browserApiClient.DELETE("/api/v1/admin/session", {
+      headers: { "Content-Type": "application/json" },
+    });
 
     if (!response.ok) return toFailure(response.status);
 

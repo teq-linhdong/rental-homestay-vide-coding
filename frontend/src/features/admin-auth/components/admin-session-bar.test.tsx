@@ -40,7 +40,11 @@ describe("AdminSessionBar", () => {
   });
 
   it("đăng xuất rồi chuyển về trang đăng nhập", async () => {
-    const logout = vi.fn(() => new HttpResponse(null, { status: 204 }));
+    const logout = vi.fn(({ request }: { request: Request }) => {
+      // Thiếu header này API trả 415 và đăng xuất không thành công.
+      expect(request.headers.get("content-type")).toBe("application/json");
+      return new HttpResponse(null, { status: 204 });
+    });
     mockServer.use(
       http.get(`${ORIGIN}/api/v1/admin/me`, () =>
         HttpResponse.json({ email: "quan-tri@example.com" }),
