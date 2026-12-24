@@ -1,18 +1,24 @@
 import { type AdminResult, toFailure } from "@/lib/admin-result";
 import { browserApiClient } from "@/lib/browser-api-client";
 
-/** Khóa cả ngày: các đêm từ checkIn đến checkOut (không gồm). Lý do là bắt buộc. */
+export type RoomBlockStay =
+  | { kind: "night"; checkIn: string; checkOut: string }
+  | { kind: "hour"; date: string; startHour: number; hours: number };
+
+/**
+ * Khóa phòng: theo đêm (các đêm từ checkIn đến checkOut, không gồm) hoặc theo khung giờ trong một ngày.
+ * Lý do là bắt buộc. Giờ được API tính như đơn đặt phòng.
+ */
 export async function createRoomBlock(input: {
   slug: string;
-  checkIn: string;
-  checkOut: string;
+  stay: RoomBlockStay;
   reason: string;
 }): Promise<AdminResult<null>> {
   try {
     const { response } = await browserApiClient.POST("/api/v1/admin/rooms/{slug}/blocks", {
       params: { path: { slug: input.slug } },
       body: {
-        stay: { kind: "night", checkIn: input.checkIn, checkOut: input.checkOut },
+        stay: input.stay,
         reason: input.reason,
       },
     });

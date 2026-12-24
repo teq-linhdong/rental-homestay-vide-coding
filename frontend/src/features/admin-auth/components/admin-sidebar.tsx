@@ -35,11 +35,16 @@ const NAV_ITEMS: {
     icon: CalendarDays,
     active: (path) => path.startsWith(paths.adminCalendar),
   },
+  {
+    href: paths.adminSettings,
+    label: "Cấu hình",
+    icon: Settings,
+    active: (path) => path.startsWith(paths.adminSettings),
+  },
 ];
 
 const SOON_ITEMS: { label: string; icon: LucideIcon }[] = [
   { label: "Phòng và giá", icon: BedDouble },
-  { label: "Cấu hình", icon: Settings },
 ];
 
 /**

@@ -22,6 +22,7 @@ import {
   type AdminBookingStatus,
 } from "@/features/admin-bookings/api/list-admin-bookings";
 import { listBranchOptions } from "@/features/admin-bookings/api/list-branches";
+import { CreatePhoneBookingDialog } from "@/features/admin-bookings/components/create-phone-booking-dialog";
 import {
   formatDateTime,
   formatStay,
@@ -74,7 +75,8 @@ export function AdminBookingList({ search }: AdminBookingListProps) {
       <AdminTopBar
         left="Đơn đặt phòng"
         right={
-          <div className="flex items-center gap-2">
+          <div className="flex flex-wrap items-center justify-end gap-2">
+            <CreatePhoneBookingDialog branches={branchesQuery.data ?? []} />
             <Label htmlFor="co-so-don">Cơ sở:</Label>
             <Select
               value={search.branch ?? ALL_BRANCHES}
