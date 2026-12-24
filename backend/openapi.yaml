@@ -548,6 +548,320 @@ paths:
         "401":
           $ref: "#/components/responses/Unauthorized"
 
+  /api/v1/admin/bookings:
+    get:
+      operationId: listAdminBookings
+      summary: Danh sách đơn, lọc theo trạng thái
+      description: >
+        Sắp xếp đơn mới tạo lên đầu. Mỗi trang 20 đơn. Bỏ trống trạng thái là lấy tất cả.
+      tags: [admin]
+      security:
+        - adminSession: []
+      parameters:
+        - $ref: "#/components/parameters/AdminBookingStatusQuery"
+        - $ref: "#/components/parameters/PageQuery"
+      responses:
+        "200":
+          description: Một trang đơn
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AdminBookingListPage"
+              example:
+                items:
+                  - code: HH-K7P2QM
+                    status: pending
+                    roomName: Phòng Ban Công
+                    stay:
+                      kind: night
+                      checkIn: "2026-12-24"
+                      checkOut: "2026-12-26"
+                    customerName: Nguyễn Văn A
+                    createdAt: "2026-12-23T00:00:00Z"
+                page: 1
+                pageSize: 20
+                total: 1
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+
+  /api/v1/admin/bookings/{code}:
+    get:
+      operationId: getAdminBooking
+      summary: Chi tiết một đơn, gồm thông tin khách
+      tags: [admin]
+      security:
+        - adminSession: []
+      parameters:
+        - $ref: "#/components/parameters/BookingCodePath"
+      responses:
+        "200":
+          description: Thông tin đơn
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AdminBookingDetail"
+              example:
+                code: HH-K7P2QM
+                status: pending
+                branchName: Cơ sở Hà Nội
+                roomName: Phòng Ban Công
+                stay:
+                  kind: night
+                  checkIn: "2026-12-24"
+                  checkOut: "2026-12-26"
+                guests: 2
+                totalPrice: 970000
+                customer:
+                  name: Nguyễn Văn A
+                  phone: "0900000000"
+                  email: a@example.com
+                  notes: null
+                holdExpiresAt: "2026-12-23T12:00:00Z"
+                createdAt: "2026-12-23T00:00:00Z"
+                updatedAt: "2026-12-23T00:00:00Z"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "404":
+          $ref: "#/components/responses/NotFound"
+
+  /api/v1/admin/bookings/{code}/confirm:
+    post:
+      operationId: confirmAdminBooking
+      summary: Xác nhận đơn đang chờ duyệt
+      description: >
+        Chỉ đơn đang chờ duyệt được xác nhận. Đơn có hạn giữ chỗ đã qua thì trả 409 và đơn chuyển
+        sang hết hạn trước khi trả lời.
+      tags: [admin]
+      security:
+        - adminSession: []
+      parameters:
+        - $ref: "#/components/parameters/BookingCodePath"
+      responses:
+        "200":
+          description: Đơn sau khi xác nhận
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AdminBookingDetail"
+              example:
+                code: HH-K7P2QM
+                status: confirmed
+                branchName: Cơ sở Hà Nội
+                roomName: Phòng Ban Công
+                stay:
+                  kind: night
+                  checkIn: "2026-12-24"
+                  checkOut: "2026-12-26"
+                guests: 2
+                totalPrice: 970000
+                customer:
+                  name: Nguyễn Văn A
+                  phone: "0900000000"
+                  email: a@example.com
+                  notes: null
+                holdExpiresAt: null
+                createdAt: "2026-12-23T00:00:00Z"
+                updatedAt: "2026-12-23T01:00:00Z"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "409":
+          $ref: "#/components/responses/InvalidStatusChange"
+        "415":
+          $ref: "#/components/responses/UnsupportedMediaType"
+
+  /api/v1/admin/bookings/{code}/reject:
+    post:
+      operationId: rejectAdminBooking
+      summary: Từ chối đơn đang chờ duyệt, bắt buộc có lý do
+      tags: [admin]
+      security:
+        - adminSession: []
+      parameters:
+        - $ref: "#/components/parameters/BookingCodePath"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/AdminBookingReason"
+            example:
+              reason: Phòng đã có lịch sửa chữa
+      responses:
+        "200":
+          description: Đơn sau khi từ chối
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AdminBookingDetail"
+              example:
+                code: HH-K7P2QM
+                status: rejected
+                branchName: Cơ sở Hà Nội
+                roomName: Phòng Ban Công
+                stay:
+                  kind: night
+                  checkIn: "2026-12-24"
+                  checkOut: "2026-12-26"
+                guests: 2
+                totalPrice: 970000
+                customer:
+                  name: Nguyễn Văn A
+                  phone: "0900000000"
+                  email: a@example.com
+                  notes: null
+                holdExpiresAt: null
+                createdAt: "2026-12-23T00:00:00Z"
+                updatedAt: "2026-12-23T01:00:00Z"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "409":
+          $ref: "#/components/responses/InvalidStatusChange"
+        "415":
+          $ref: "#/components/responses/UnsupportedMediaType"
+
+  /api/v1/admin/bookings/{code}/cancel:
+    post:
+      operationId: cancelAdminBooking
+      summary: Hủy đơn đang chờ duyệt hoặc đã xác nhận, bắt buộc có lý do
+      description: >
+        Hủy đơn đã xác nhận thì nhả lịch ngay. Đơn đã hoàn thành, đã hủy, đã từ chối hoặc đã hết hạn
+        không hủy được.
+      tags: [admin]
+      security:
+        - adminSession: []
+      parameters:
+        - $ref: "#/components/parameters/BookingCodePath"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/AdminBookingReason"
+            example:
+              reason: Khách báo đổi lịch
+      responses:
+        "200":
+          description: Đơn sau khi hủy
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AdminBookingDetail"
+              example:
+                code: HH-K7P2QM
+                status: cancelled
+                branchName: Cơ sở Hà Nội
+                roomName: Phòng Ban Công
+                stay:
+                  kind: night
+                  checkIn: "2026-12-24"
+                  checkOut: "2026-12-26"
+                guests: 2
+                totalPrice: 970000
+                customer:
+                  name: Nguyễn Văn A
+                  phone: "0900000000"
+                  email: a@example.com
+                  notes: null
+                holdExpiresAt: null
+                createdAt: "2026-12-23T00:00:00Z"
+                updatedAt: "2026-12-23T02:00:00Z"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "409":
+          $ref: "#/components/responses/InvalidStatusChange"
+        "415":
+          $ref: "#/components/responses/UnsupportedMediaType"
+
+  /api/v1/admin/bookings/{code}/complete:
+    post:
+      operationId: completeAdminBooking
+      summary: Đánh dấu đơn đã xác nhận là hoàn thành
+      tags: [admin]
+      security:
+        - adminSession: []
+      parameters:
+        - $ref: "#/components/parameters/BookingCodePath"
+      responses:
+        "200":
+          description: Đơn sau khi hoàn thành
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AdminBookingDetail"
+              example:
+                code: HH-K7P2QM
+                status: completed
+                branchName: Cơ sở Hà Nội
+                roomName: Phòng Ban Công
+                stay:
+                  kind: night
+                  checkIn: "2026-12-24"
+                  checkOut: "2026-12-26"
+                guests: 2
+                totalPrice: 970000
+                customer:
+                  name: Nguyễn Văn A
+                  phone: "0900000000"
+                  email: a@example.com
+                  notes: null
+                holdExpiresAt: null
+                createdAt: "2026-12-23T00:00:00Z"
+                updatedAt: "2026-12-27T09:00:00Z"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "409":
+          $ref: "#/components/responses/InvalidStatusChange"
+        "415":
+          $ref: "#/components/responses/UnsupportedMediaType"
+
+  /api/v1/admin/bookings/{code}/history:
+    get:
+      operationId: listAdminBookingHistory
+      summary: Lịch sử đổi trạng thái của một đơn, cũ trước mới sau
+      tags: [admin]
+      security:
+        - adminSession: []
+      parameters:
+        - $ref: "#/components/parameters/BookingCodePath"
+      responses:
+        "200":
+          description: Các lần đổi trạng thái
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/AdminBookingHistoryEntry"
+              example:
+                - fromStatus: null
+                  toStatus: pending
+                  reason: null
+                  adminEmail: null
+                  changedAt: "2026-12-23T00:00:00Z"
+                - fromStatus: pending
+                  toStatus: confirmed
+                  reason: null
+                  adminEmail: admin@example.com
+                  changedAt: "2026-12-23T01:00:00Z"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "404":
+          $ref: "#/components/responses/NotFound"
+
 components:
   securitySchemes:
     adminSession:
@@ -555,6 +869,24 @@ components:
       in: cookie
       name: hh_admin
   parameters:
+    BookingCodePath:
+      name: code
+      in: path
+      required: true
+      description: Mã đơn, dạng `HH-XXXXXX`.
+      schema:
+        type: string
+        pattern: "^HH-[A-Z2-9]{6}$"
+      example: HH-K7P2QM
+    AdminBookingStatusQuery:
+      name: trangthai
+      in: query
+      required: false
+      description: Lọc theo trạng thái; bỏ trống là lấy tất cả.
+      schema:
+        type: string
+        enum: [pending, confirmed, rejected, cancelled, expired, completed]
+      example: pending
     RoomSlugPath:
       name: slug
       in: path
@@ -792,6 +1124,17 @@ components:
           schema:
             type: string
           example: "hh_admin=; Path=/; Max-Age=0; HttpOnly; Secure; SameSite=Strict"
+    InvalidStatusChange:
+      description: Đơn không ở trạng thái cho phép thao tác này
+      content:
+        application/problem+json:
+          schema:
+            $ref: "#/components/schemas/Problem"
+          example:
+            type: about:blank
+            title: Conflict
+            status: 409
+            detail: Đơn đã hoàn thành, không đổi trạng thái được nữa
     NotImplemented:
       description: >
         Chưa có xử lý thật. Tạm thời, sẽ xóa khi việc tương ứng xong.
@@ -827,6 +1170,132 @@ components:
         email:
           type: string
           format: email
+    AdminBookingReason:
+      type: object
+      additionalProperties: false
+      required: [reason]
+      properties:
+        reason:
+          type: string
+          minLength: 1
+          maxLength: 500
+          description: Lý do bắt buộc khi từ chối hoặc hủy, hiện cho admin xem trong lịch sử.
+    AdminBookingCustomer:
+      type: object
+      additionalProperties: false
+      required: [name, phone, email]
+      properties:
+        name:
+          type: string
+        phone:
+          type: string
+        email:
+          type: string
+          description: Rỗng khi admin tạo đơn qua điện thoại và khách không để lại email.
+        notes:
+          type: string
+          nullable: true
+    AdminBookingDetail:
+      description: Thông tin đơn đầy đủ dành cho admin, gồm thông tin khách.
+      type: object
+      additionalProperties: false
+      required: [code, status, branchName, roomName, stay, guests, totalPrice, customer, createdAt, updatedAt]
+      properties:
+        code:
+          type: string
+          pattern: "^HH-[A-Z2-9]{6}$"
+        status:
+          type: string
+          enum: [pending, confirmed, rejected, cancelled, expired, completed]
+        branchName:
+          type: string
+        roomName:
+          type: string
+        stay:
+          oneOf:
+            - $ref: "#/components/schemas/BookingNightStay"
+            - $ref: "#/components/schemas/BookingHourStay"
+        guests:
+          type: integer
+          minimum: 1
+        totalPrice:
+          $ref: "#/components/schemas/Money"
+        customer:
+          $ref: "#/components/schemas/AdminBookingCustomer"
+        holdExpiresAt:
+          type: string
+          format: date-time
+          nullable: true
+          description: Hạn giữ chỗ, chỉ có khi đơn đang chờ duyệt.
+        createdAt:
+          type: string
+          format: date-time
+        updatedAt:
+          type: string
+          format: date-time
+    AdminBookingListItem:
+      type: object
+      additionalProperties: false
+      required: [code, status, roomName, stay, customerName, createdAt]
+      properties:
+        code:
+          type: string
+          pattern: "^HH-[A-Z2-9]{6}$"
+        status:
+          type: string
+          enum: [pending, confirmed, rejected, cancelled, expired, completed]
+        roomName:
+          type: string
+        stay:
+          oneOf:
+            - $ref: "#/components/schemas/BookingNightStay"
+            - $ref: "#/components/schemas/BookingHourStay"
+        customerName:
+          type: string
+        createdAt:
+          type: string
+          format: date-time
+    AdminBookingListPage:
+      type: object
+      additionalProperties: false
+      required: [items, page, pageSize, total]
+      properties:
+        items:
+          type: array
+          items:
+            $ref: "#/components/schemas/AdminBookingListItem"
+        page:
+          type: integer
+          minimum: 1
+        pageSize:
+          type: integer
+          const: 20
+        total:
+          type: integer
+          minimum: 0
+    AdminBookingHistoryEntry:
+      type: object
+      additionalProperties: false
+      required: [fromStatus, toStatus, changedAt]
+      properties:
+        fromStatus:
+          type: string
+          nullable: true
+          enum: [pending, confirmed, rejected, cancelled, expired, completed]
+          description: Rỗng với lần tạo đơn đầu tiên.
+        toStatus:
+          type: string
+          enum: [pending, confirmed, rejected, cancelled, expired, completed]
+        reason:
+          type: string
+          nullable: true
+        adminEmail:
+          type: string
+          nullable: true
+          description: Rỗng khi hệ thống tự đổi, ví dụ đơn tự hết hạn.
+        changedAt:
+          type: string
+          format: date-time
     HealthStatus:
       type: object
       additionalProperties: false

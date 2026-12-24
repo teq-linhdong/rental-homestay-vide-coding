@@ -67,4 +67,18 @@ type BookingRepository interface {
 	RecordSubmission(ctx context.Context, ipHash, phone string, at time.Time) error
 	// InsertBooking ghi đơn, giá từng đêm, lịch sử và chỗ chiếm lịch. Trùng lịch trả models.ErrConflict.
 	InsertBooking(ctx context.Context, booking models.Booking, lines []models.QuoteLine) error
+	// ListAdminBookings trả một trang đơn, lọc theo trạng thái nếu status khác rỗng, và tổng số đơn khớp.
+	ListAdminBookings(ctx context.Context, status string, limit, offset int) ([]models.AdminBookingItem, int, error)
+	// FindAdminBookingByCode trả models.ErrNotFound khi không có đơn với mã này.
+	FindAdminBookingByCode(ctx context.Context, code string) (models.AdminBooking, error)
+	// UpdateBookingStatus đổi trạng thái khi đơn còn ở from; trả false nếu không khớp dòng nào.
+	UpdateBookingStatus(ctx context.Context, id int64, from, to string, at time.Time) (bool, error)
+	// ReleaseBookingOccupancy nhả lịch của đơn, để khoảng đó đặt được lại.
+	ReleaseBookingOccupancy(ctx context.Context, bookingID int64) error
+	// InsertStatusHistory ghi một lần đổi trạng thái vào lịch sử.
+	InsertStatusHistory(ctx context.Context, change models.StatusChange) error
+	// InsertAuditEvent ghi một dòng nhật ký thao tác của admin.
+	InsertAuditEvent(ctx context.Context, event models.AuditEvent) error
+	// ListBookingStatusHistory trả lịch sử đổi trạng thái của đơn, cũ trước mới sau.
+	ListBookingStatusHistory(ctx context.Context, bookingID int64) ([]models.BookingHistoryEntry, error)
 }

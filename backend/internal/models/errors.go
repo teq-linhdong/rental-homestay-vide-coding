@@ -20,3 +20,6 @@ var ErrUnauthorized = errors.New("unauthorized")
 
 // ErrInvalidInput báo rằng tham số của khách không hợp lệ, như sắp xếp hoặc khoảng giá không có trong danh sách.
 var ErrInvalidInput = errors.New("invalid input")
+
+// ErrInvalidTransition báo rằng đơn không ở trạng thái cho phép thao tác, như xác nhận đơn đã hủy.
+var ErrInvalidTransition = errors.New("invalid status transition")

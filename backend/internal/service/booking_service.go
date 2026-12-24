@@ -33,6 +33,18 @@ type BookingService interface {
 	CreateBooking(ctx context.Context, req models.BookingRequest) (models.Booking, error)
 	// LookupBooking trả đơn khi mã và số điện thoại khớp; không khớp trả models.ErrNotFound.
 	LookupBooking(ctx context.Context, code, phone string) (models.Booking, error)
+	// ListAdminBookings trả một trang đơn cho admin. Trang vượt quá số trang thật thì trả trang cuối.
+	ListAdminBookings(ctx context.Context, status string, page int) (models.AdminBookingPage, error)
+	// GetAdminBooking trả đơn đầy đủ cho admin; không có đơn trả models.ErrNotFound.
+	GetAdminBooking(ctx context.Context, code string) (models.AdminBooking, error)
+	// ConfirmBooking, RejectBooking, CancelBooking, CompleteBooking đổi trạng thái do admin thực hiện.
+	// Đơn không ở trạng thái cho phép trả models.ErrInvalidTransition.
+	ConfirmBooking(ctx context.Context, actor models.Admin, code string) (models.AdminBooking, error)
+	RejectBooking(ctx context.Context, actor models.Admin, code, reason string) (models.AdminBooking, error)
+	CancelBooking(ctx context.Context, actor models.Admin, code, reason string) (models.AdminBooking, error)
+	CompleteBooking(ctx context.Context, actor models.Admin, code string) (models.AdminBooking, error)
+	// ListBookingHistory trả lịch sử đổi trạng thái của đơn, cũ trước mới sau.
+	ListBookingHistory(ctx context.Context, code string) ([]models.BookingHistoryEntry, error)
 }
 
 type bookingService struct {
