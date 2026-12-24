@@ -98,7 +98,7 @@ th{background:var(--secondary);color:var(--deep);font-weight:600;border-top:0}
         <div class="input" style="width:320px;color:var(--muted)">Tìm theo mã đơn hoặc số điện thoại</div>
       </div>
       <div class="tabs">
-        <span class="tab on">Chờ duyệt (3)</span><span class="tab">Đã xác nhận</span><span class="tab">Hoàn thành</span><span class="tab">Đã hủy</span><span class="tab">Hết hạn</span><span class="tab">Tất cả</span>
+        <span class="tab on">Chờ duyệt (3)</span><span class="tab">Đã xác nhận</span><span class="tab">Hoàn thành</span><span class="tab">Đã hủy</span><span class="tab">Đã từ chối</span><span class="tab">Hết hạn</span><span class="tab">Tất cả</span>
       </div>
       <table>
         <thead><tr><th>Mã</th><th>Khách</th><th>Phòng</th><th>Lưu trú</th><th>Tổng</th><th>Trạng thái</th><th>Tạo lúc</th><th></th></tr></thead>
@@ -156,16 +156,15 @@ th{background:var(--secondary);color:var(--deep);font-weight:600;border-top:0}
             <table><tbody>
               <tr><td>26/01 · đêm</td><td style="text-align:right">450.000</td></tr>
               <tr><td>27/01 · đêm</td><td style="text-align:right">450.000</td></tr>
-              <tr><td>Phụ thu khách (không có)</td><td style="text-align:right">0</td></tr>
               <tr><td><b>Tổng</b></td><td style="text-align:right"><b>900.000</b></td></tr>
             </tbody></table>
           </div>
         </div>
         <div style="display:flex;flex-direction:column;gap:18px">
           <div class="card">
-            <h2 style="margin-bottom:10px">Từ chối đơn</h2>
+            <h2 style="margin-bottom:10px">Từ chối hoặc hủy đơn</h2>
             <div class="danger-box">
-              <div class="muted" style="margin-bottom:8px">Lý do (bắt buộc). Lý do sẽ gửi cho khách qua email.</div>
+              <div class="muted" style="margin-bottom:8px">Lý do (bắt buộc). Khi từ chối, lý do sẽ gửi cho khách qua email.</div>
               <div class="input" style="height:64px;align-items:flex-start;padding-top:10px">[nhập lý do]</div>
             </div>
             <div class="hint" style="margin-top:10px">Đơn đã xác nhận, hoàn thành hoặc hủy thì không đổi trạng thái nữa.</div>
