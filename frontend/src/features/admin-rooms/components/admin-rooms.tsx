@@ -218,7 +218,7 @@ function RoomTable({
   }
 
   return (
-    <div className="overflow-x-auto rounded-xl border border-border bg-card">
+    <div className="relative overflow-x-auto rounded-xl border border-border bg-card">
       <table className="w-full text-left text-xs sm:text-sm">
         <caption className="sr-only">Danh sách phòng và giá</caption>
         <thead className="bg-secondary text-primary-deep">
