@@ -44,8 +44,10 @@ export function AdminSessionBar() {
   const me = meQuery.data;
 
   return (
-    <div className="flex flex-col gap-1 text-sm">
-      {me?.status === "ok" ? <p className="truncate opacity-80">{me.data.email}</p> : null}
+    <div className="flex flex-row items-center gap-3 text-sm md:flex-col md:items-stretch md:gap-1">
+      {me?.status === "ok" ? (
+        <p className="truncate opacity-80 max-md:hidden">{me.data.email}</p>
+      ) : null}
       <button
         type="button"
         className="self-start rounded-md px-2 py-1 font-semibold hover:bg-white/10 disabled:opacity-50"
