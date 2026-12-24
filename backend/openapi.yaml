@@ -862,6 +862,103 @@ paths:
         "404":
           $ref: "#/components/responses/NotFound"
 
+  /api/v1/admin/rooms/{slug}/blocks:
+    parameters:
+      - $ref: "#/components/parameters/RoomSlugPath"
+    get:
+      operationId: listAdminRoomBlocks
+      summary: Các khoảng đã khóa của phòng trong khoảng ngày
+      description: >
+        Chỉ trả khóa do admin tạo, không trả đơn. Khoảng giao với `tu-ngay` và `den-ngay` đều được trả về.
+      tags: [admin]
+      security:
+        - adminSession: []
+      parameters:
+        - $ref: "#/components/parameters/FromDateQuery"
+        - $ref: "#/components/parameters/ToDateQuery"
+      responses:
+        "200":
+          description: Danh sách khóa
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/AdminRoomBlock"
+              example:
+                - id: 7
+                  startAt: "2027-01-02T07:00:00Z"
+                  endAt: "2027-01-03T05:00:00Z"
+                  reason: Sửa điều hòa
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "404":
+          $ref: "#/components/responses/NotFound"
+    post:
+      operationId: createAdminRoomBlock
+      summary: Khóa một khoảng đêm hoặc khung giờ của phòng
+      description: >
+        Khóa dùng cùng cách tính giờ như đơn đặt: đơn đêm theo giờ nhận và trả phòng, đơn theo giờ theo khung
+        giờ thuê. Khoảng đã có đơn hoặc khóa khác trả 409.
+      tags: [admin]
+      security:
+        - adminSession: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/AdminRoomBlockRequest"
+            example:
+              stay:
+                kind: night
+                checkIn: "2027-01-02"
+                checkOut: "2027-01-04"
+              reason: Sửa điều hòa
+      responses:
+        "201":
+          description: Đã khóa
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AdminRoomBlock"
+              example:
+                id: 7
+                startAt: "2027-01-02T07:00:00Z"
+                endAt: "2027-01-04T05:00:00Z"
+                reason: Sửa điều hòa
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "409":
+          $ref: "#/components/responses/Conflict"
+        "415":
+          $ref: "#/components/responses/UnsupportedMediaType"
+
+  /api/v1/admin/room-blocks/{id}:
+    delete:
+      operationId: deleteAdminRoomBlock
+      summary: Mở lại khoảng đã khóa
+      tags: [admin]
+      security:
+        - adminSession: []
+      parameters:
+        - $ref: "#/components/parameters/RoomBlockIdPath"
+      responses:
+        "204":
+          description: Đã mở lại
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "415":
+          $ref: "#/components/responses/UnsupportedMediaType"
+
 components:
   securitySchemes:
     adminSession:
@@ -869,6 +966,16 @@ components:
       in: cookie
       name: hh_admin
   parameters:
+    RoomBlockIdPath:
+      name: id
+      in: path
+      required: true
+      description: Mã khóa lịch, lấy từ danh sách khóa.
+      schema:
+        type: integer
+        format: int64
+        minimum: 1
+      example: 7
     BookingCodePath:
       name: code
       in: path
@@ -1170,6 +1277,35 @@ components:
         email:
           type: string
           format: email
+    AdminRoomBlockRequest:
+      type: object
+      additionalProperties: false
+      required: [stay, reason]
+      properties:
+        stay:
+          oneOf:
+            - $ref: "#/components/schemas/BookingNightStay"
+            - $ref: "#/components/schemas/BookingHourStay"
+        reason:
+          type: string
+          minLength: 1
+          maxLength: 200
+    AdminRoomBlock:
+      type: object
+      additionalProperties: false
+      required: [id, startAt, endAt, reason]
+      properties:
+        id:
+          type: integer
+          format: int64
+        startAt:
+          type: string
+          format: date-time
+        endAt:
+          type: string
+          format: date-time
+        reason:
+          type: string
     AdminBookingReason:
       type: object
       additionalProperties: false

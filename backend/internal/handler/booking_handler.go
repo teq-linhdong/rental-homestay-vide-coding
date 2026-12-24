@@ -92,6 +92,11 @@ func toQuoteRequest(stay api.BookingRequest_Stay) (models.QuoteRequest, error) {
 		return models.QuoteRequest{}, fmt.Errorf("read stay: %w", models.ErrInvalidInput)
 	}
 
+	return quoteFromRaw(raw)
+}
+
+// quoteFromRaw đọc stay JSON theo trường kind và đổi sang yêu cầu báo giá; dùng chung cho đặt phòng và khóa lịch.
+func quoteFromRaw(raw []byte) (models.QuoteRequest, error) {
 	var probe struct {
 		Kind string `json:"kind"`
 	}
@@ -101,14 +106,14 @@ func toQuoteRequest(stay api.BookingRequest_Stay) (models.QuoteRequest, error) {
 
 	switch probe.Kind {
 	case models.StayNight:
-		night, err := stay.AsBookingNightStay()
+		night, err := nightStayOf(raw)
 		if err != nil {
 			return models.QuoteRequest{}, fmt.Errorf("night stay: %w", models.ErrInvalidInput)
 		}
 
 		return models.QuoteRequest{Kind: models.StayNight, CheckIn: night.CheckIn.Time, CheckOut: night.CheckOut.Time}, nil
 	case models.StayHour:
-		hour, err := stay.AsBookingHourStay()
+		hour, err := hourStayOf(raw)
 		if err != nil {
 			return models.QuoteRequest{}, fmt.Errorf("hour stay: %w", models.ErrInvalidInput)
 		}
@@ -148,4 +153,19 @@ func toBookingDetail(booking models.Booking) (api.BookingDetail, error) {
 	})
 
 	return out, err
+}
+
+// nightStayOf và hourStayOf đọc stay JSON đã biết kind thành đúng kiểu của hợp đồng.
+func nightStayOf(raw []byte) (api.BookingNightStay, error) {
+	var night api.BookingNightStay
+	err := json.Unmarshal(raw, &night)
+
+	return night, err
+}
+
+func hourStayOf(raw []byte) (api.BookingHourStay, error) {
+	var hour api.BookingHourStay
+	err := json.Unmarshal(raw, &hour)
+
+	return hour, err
 }

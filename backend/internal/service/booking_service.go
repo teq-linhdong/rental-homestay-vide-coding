@@ -33,6 +33,10 @@ type BookingService interface {
 	CreateBooking(ctx context.Context, req models.BookingRequest) (models.Booking, error)
 	// LookupBooking trả đơn khi mã và số điện thoại khớp; không khớp trả models.ErrNotFound.
 	LookupBooking(ctx context.Context, code, phone string) (models.Booking, error)
+	// ListRoomBlocks, CreateRoomBlock, DeleteRoomBlock quản lý khóa lịch của admin.
+	ListRoomBlocks(ctx context.Context, slug string, from, to time.Time) ([]models.RoomBlock, error)
+	CreateRoomBlock(ctx context.Context, actor models.Admin, slug string, stay models.QuoteRequest, reason string) (models.RoomBlock, error)
+	DeleteRoomBlock(ctx context.Context, actor models.Admin, id int64) error
 	// ListAdminBookings trả một trang đơn cho admin. Trang vượt quá số trang thật thì trả trang cuối.
 	ListAdminBookings(ctx context.Context, status string, page int) (models.AdminBookingPage, error)
 	// GetAdminBooking trả đơn đầy đủ cho admin; không có đơn trả models.ErrNotFound.

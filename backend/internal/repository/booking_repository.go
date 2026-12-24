@@ -436,6 +436,7 @@ func (r *bookingRepository) InsertStatusHistory(ctx context.Context, change mode
 func (r *bookingRepository) InsertAuditEvent(ctx context.Context, event models.AuditEvent) error {
 	err := r.queries(ctx).InsertAuditEvent(ctx, db.InsertAuditEventParams{
 		AdminUserID: event.AdminID,
+		Entity:      event.Entity,
 		EntityID:    event.EntityID,
 		Action:      event.Action,
 		Before:      event.Before,
@@ -478,4 +479,82 @@ func checkedInt32OrZero(v int) int32 {
 	}
 
 	return int32(v)
+}
+
+func (r *bookingRepository) CreateRoomBlock(
+	ctx context.Context, roomID int64, reason string, start, end time.Time,
+) (models.RoomBlock, error) {
+	id, err := r.queries(ctx).InsertRoomBlock(ctx, db.InsertRoomBlockParams{
+		RoomID:  roomID,
+		Reason:  pgtype.Text{String: reason, Valid: true},
+		StartAt: pgTime(start),
+		EndAt:   pgTime(end),
+	})
+	if hasPgCode(err, pgExclusionViolation) {
+		return models.RoomBlock{}, fmt.Errorf("khoảng khóa đã có đơn hoặc khóa khác: %w", models.ErrConflict)
+	}
+
+	if err != nil {
+		return models.RoomBlock{}, fmt.Errorf("insert room block: %w", err)
+	}
+
+	return models.RoomBlock{ID: id, RoomID: roomID, Reason: reason, StartAt: start, EndAt: end}, nil
+}
+
+func (r *bookingRepository) ListRoomBlocks(
+	ctx context.Context, roomID int64, start, end time.Time,
+) ([]models.RoomBlock, error) {
+	rows, err := r.queries(ctx).ListRoomBlocks(ctx, db.ListRoomBlocksParams{
+		RoomID:  roomID,
+		StartAt: pgTime(start),
+		EndAt:   pgTime(end),
+	})
+	if err != nil {
+		return nil, fmt.Errorf("list room blocks: %w", err)
+	}
+
+	blocks := make([]models.RoomBlock, 0, len(rows))
+	for _, row := range rows {
+		blocks = append(blocks, models.RoomBlock{
+			ID:      row.ID,
+			RoomID:  roomID,
+			Reason:  row.BlockReason.String,
+			StartAt: row.StartAt.Time,
+			EndAt:   row.EndAt.Time,
+		})
+	}
+
+	return blocks, nil
+}
+
+func (r *bookingRepository) FindRoomBlock(ctx context.Context, id int64) (models.RoomBlock, error) {
+	row, err := r.queries(ctx).FindRoomBlock(ctx, id)
+	if errors.Is(err, pgx.ErrNoRows) {
+		return models.RoomBlock{}, fmt.Errorf("room block %d: %w", id, models.ErrNotFound)
+	}
+
+	if err != nil {
+		return models.RoomBlock{}, fmt.Errorf("find room block: %w", err)
+	}
+
+	return models.RoomBlock{
+		ID:      row.ID,
+		RoomID:  row.RoomID,
+		Reason:  row.BlockReason.String,
+		StartAt: row.StartAt.Time,
+		EndAt:   row.EndAt.Time,
+	}, nil
+}
+
+func (r *bookingRepository) DeactivateRoomBlock(ctx context.Context, id int64) error {
+	affected, err := r.queries(ctx).DeactivateRoomBlock(ctx, id)
+	if err != nil {
+		return fmt.Errorf("deactivate room block: %w", err)
+	}
+
+	if affected == 0 {
+		return fmt.Errorf("room block %d: %w", id, models.ErrNotFound)
+	}
+
+	return nil
 }
