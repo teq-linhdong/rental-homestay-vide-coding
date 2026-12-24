@@ -494,7 +494,7 @@ Giai đoạn 2 dựng giao diện trước, chưa có hợp đồng API. Để k
 | Admin có một hay nhiều tài khoản? | Việc 3.8 | Chốt 2026-12-23: nhiều tài khoản, có vai trò. Đổi 2026-12-24: nhiều tài khoản nhưng **chỉ có một vai trò admin**, không còn cột `role` |
 | Admin đăng nhập bằng gì? | Việc 3.8 | Chốt 2026-12-24: email và mật khẩu. Mọi endpoint admin từ chối khi chưa đăng nhập; có khóa tạm sau nhiều lần sai (`failed_attempts`, `locked_until`) |
 | Admin nhận thông báo qua đâu? | Việc 3.11 | Chốt 2026-12-24: qua email |
-| Màn admin gồm những gì? | Việc 3.9, 3.10 | Chưa chốt; thảo luận sau |
+| Màn admin gồm những gì? | Việc 3.9, 3.10 | Chốt 2026-12-24: đơn (xác nhận, từ chối, hủy, hoàn thành; xem danh sách theo trạng thái; tạo đơn cho khách gọi điện); lịch theo phòng (khóa và mở ngày hoặc khung giờ); cơ sở và phòng (thêm, sửa, ẩn, quản lý ảnh, sửa giá); cấu hình trong bảng `settings`; xem lịch sử đổi trạng thái và `audit_events`. Mọi admin có đủ quyền như nhau. Đơn hoàn thành hoặc đã hủy không đổi trạng thái; không xóa cứng; từ chối và hủy bắt buộc có lý do |
 | Phòng và cơ sở xóa cứng hay chỉ ẩn? | Việc 3.10 | Chốt 2026-12-23: chỉ ẩn, không xóa cứng |
 | Số điện thoại khách lưu đầy đủ hay băm? | Việc 3.5 | Chốt 2026-12-23: lưu đầy đủ để tra cứu; không ghi vào log |
 | Giới hạn số lần gửi đơn (theo IP, theo số điện thoại, khoảng thời gian)? | Việc 3.5 | Chốt 2026-12-23: đếm trong bảng `booking_submissions` của Postgres; theo IP băm (HMAC với `IP_HASH_SECRET`) tối đa 10 lần mỗi giờ; theo số điện thoại tối đa 3 đơn đang chờ và 5 lần mỗi 24 giờ. Chỉ các yêu cầu tới bước ghi đơn được tính; yêu cầu bị 409 hoặc 400 bị hoàn tác nên không được đếm |
