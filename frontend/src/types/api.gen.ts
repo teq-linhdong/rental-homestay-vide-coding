@@ -224,10 +224,57 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/admin/session": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Đăng nhập admin bằng email và mật khẩu
+         * @description Cookie phiên được đặt trong header Set-Cookie. Mọi yêu cầu ghi trong /api/v1/admin phải gửi Content-Type application/json.
+         */
+        post: operations["createAdminSession"];
+        /** Đăng xuất, hủy phiên hiện tại */
+        delete: operations["deleteAdminSession"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/me": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Tài khoản admin đang đăng nhập */
+        get: operations["getAdminMe"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
+        AdminLogin: {
+            /** Format: email */
+            email: string;
+            password: string;
+        };
+        AdminMe: {
+            /** Format: email */
+            email: string;
+        };
         HealthStatus: {
             /** @enum {string} */
             status: "ok";
@@ -596,6 +643,64 @@ export interface components {
                  */
                 "application/problem+json": components["schemas"]["Problem"];
             };
+        };
+        /** @description Chưa đăng nhập, thông tin sai hoặc phiên đã hết hạn */
+        Unauthorized: {
+            headers: {
+                [name: string]: unknown;
+            };
+            content: {
+                /**
+                 * @example {
+                 *       "type": "about:blank",
+                 *       "title": "Unauthorized",
+                 *       "status": 401,
+                 *       "detail": "Cần đăng nhập hoặc thông tin đăng nhập không đúng"
+                 *     }
+                 */
+                "application/problem+json": components["schemas"]["Problem"];
+            };
+        };
+        /** @description Yêu cầu ghi trong khu quản trị phải gửi application/json */
+        UnsupportedMediaType: {
+            headers: {
+                [name: string]: unknown;
+            };
+            content: {
+                /**
+                 * @example {
+                 *       "type": "about:blank",
+                 *       "title": "Unsupported Media Type",
+                 *       "status": 415,
+                 *       "detail": "Yêu cầu phải có Content-Type application/json"
+                 *     }
+                 */
+                "application/problem+json": components["schemas"]["Problem"];
+            };
+        };
+        /** @description Đăng nhập thành công, cookie phiên được đặt */
+        AdminSessionSet: {
+            headers: {
+                /**
+                 * @description Cookie phiên, HttpOnly, Secure, SameSite=Strict
+                 * @example hh_admin=abc123; Path=/; Max-Age=43200; HttpOnly; Secure; SameSite=Strict
+                 */
+                "Set-Cookie"?: string;
+                [name: string]: unknown;
+            };
+            content?: never;
+        };
+        /** @description Đã đăng xuất, cookie phiên được xóa */
+        AdminSessionCleared: {
+            headers: {
+                /**
+                 * @description Cookie phiên với Max-Age=0 để trình duyệt xóa
+                 * @example hh_admin=; Path=/; Max-Age=0; HttpOnly; Secure; SameSite=Strict
+                 */
+                "Set-Cookie"?: string;
+                [name: string]: unknown;
+            };
+            content?: never;
         };
         /** @description Chưa có xử lý thật. Tạm thời, sẽ xóa khi việc tương ứng xong. */
         NotImplemented: {
@@ -1335,6 +1440,72 @@ export interface operations {
             400: components["responses"]["BadRequest"];
             404: components["responses"]["NotFound"];
             429: components["responses"]["TooManyRequests"];
+        };
+    };
+    createAdminSession: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                /**
+                 * @example {
+                 *       "email": "admin@example.com",
+                 *       "password": "mat-khau-mau"
+                 *     }
+                 */
+                "application/json": components["schemas"]["AdminLogin"];
+            };
+        };
+        responses: {
+            204: components["responses"]["AdminSessionSet"];
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            415: components["responses"]["UnsupportedMediaType"];
+            429: components["responses"]["TooManyRequests"];
+        };
+    };
+    deleteAdminSession: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            204: components["responses"]["AdminSessionCleared"];
+            401: components["responses"]["Unauthorized"];
+            415: components["responses"]["UnsupportedMediaType"];
+        };
+    };
+    getAdminMe: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Thông tin tài khoản đang đăng nhập */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "email": "admin@example.com"
+                     *     }
+                     */
+                    "application/json": components["schemas"]["AdminMe"];
+                };
+            };
+            401: components["responses"]["Unauthorized"];
         };
     };
 }

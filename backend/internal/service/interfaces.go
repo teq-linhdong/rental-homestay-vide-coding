@@ -8,6 +8,19 @@ import (
 	"happy-home/backend/internal/models"
 )
 
+// AdminService là đăng nhập và phiên của quản trị viên.
+type AdminService interface {
+	// Login trả token phiên khi email và mật khẩu đúng. Sai thì trả models.ErrUnauthorized;
+	// tài khoản đang bị khóa tạm thì trả models.ErrRateLimited.
+	Login(ctx context.Context, email, password string) (token string, err error)
+	// Logout hủy phiên ứng với token. Token không tồn tại vẫn không báo lỗi.
+	Logout(ctx context.Context, token string) error
+	// Authenticate trả admin đang đăng nhập, hoặc models.ErrUnauthorized khi token không hợp lệ.
+	Authenticate(ctx context.Context, token string) (models.Admin, error)
+	// CreateAdmin tạo tài khoản admin mới. Dùng bởi lệnh quản trị, không có endpoint công khai.
+	CreateAdmin(ctx context.Context, email, password string) error
+}
+
 // HealthService báo trạng thái hệ thống.
 type HealthService interface {
 	// CheckReadiness trả về models.ErrDatabaseUnavailable khi database không phản hồi.

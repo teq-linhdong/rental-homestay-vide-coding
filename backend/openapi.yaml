@@ -14,6 +14,8 @@ tags:
     description: Phòng, lịch trống và giá
   - name: bookings
     description: Gửi yêu cầu đặt phòng
+  - name: admin
+    description: Quản trị, cần đăng nhập
 paths:
   /livez:
     get:
@@ -485,7 +487,73 @@ paths:
         "429":
           $ref: "#/components/responses/TooManyRequests"
 
+  /api/v1/admin/session:
+    post:
+      operationId: createAdminSession
+      summary: Đăng nhập admin bằng email và mật khẩu
+      description: >
+        Cookie phiên được đặt trong header Set-Cookie. Mọi yêu cầu ghi trong /api/v1/admin phải gửi
+        Content-Type application/json.
+      tags: [admin]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/AdminLogin"
+            example:
+              email: admin@example.com
+              password: mat-khau-mau
+      responses:
+        "204":
+          $ref: "#/components/responses/AdminSessionSet"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "415":
+          $ref: "#/components/responses/UnsupportedMediaType"
+        "429":
+          $ref: "#/components/responses/TooManyRequests"
+    delete:
+      operationId: deleteAdminSession
+      summary: Đăng xuất, hủy phiên hiện tại
+      tags: [admin]
+      security:
+        - adminSession: []
+      responses:
+        "204":
+          $ref: "#/components/responses/AdminSessionCleared"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "415":
+          $ref: "#/components/responses/UnsupportedMediaType"
+
+  /api/v1/admin/me:
+    get:
+      operationId: getAdminMe
+      summary: Tài khoản admin đang đăng nhập
+      tags: [admin]
+      security:
+        - adminSession: []
+      responses:
+        "200":
+          description: Thông tin tài khoản đang đăng nhập
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AdminMe"
+              example:
+                email: admin@example.com
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+
 components:
+  securitySchemes:
+    adminSession:
+      type: apiKey
+      in: cookie
+      name: hh_admin
   parameters:
     RoomSlugPath:
       name: slug
@@ -686,6 +754,44 @@ components:
             title: Too Many Requests
             status: 429
             detail: Bạn đã gửi quá nhiều yêu cầu, vui lòng thử lại sau
+    Unauthorized:
+      description: Chưa đăng nhập, thông tin sai hoặc phiên đã hết hạn
+      content:
+        application/problem+json:
+          schema:
+            $ref: "#/components/schemas/Problem"
+          example:
+            type: about:blank
+            title: Unauthorized
+            status: 401
+            detail: Cần đăng nhập hoặc thông tin đăng nhập không đúng
+    UnsupportedMediaType:
+      description: Yêu cầu ghi trong khu quản trị phải gửi application/json
+      content:
+        application/problem+json:
+          schema:
+            $ref: "#/components/schemas/Problem"
+          example:
+            type: about:blank
+            title: Unsupported Media Type
+            status: 415
+            detail: Yêu cầu phải có Content-Type application/json
+    AdminSessionSet:
+      description: Đăng nhập thành công, cookie phiên được đặt
+      headers:
+        Set-Cookie:
+          description: Cookie phiên, HttpOnly, Secure, SameSite=Strict
+          schema:
+            type: string
+          example: "hh_admin=abc123; Path=/; Max-Age=43200; HttpOnly; Secure; SameSite=Strict"
+    AdminSessionCleared:
+      description: Đã đăng xuất, cookie phiên được xóa
+      headers:
+        Set-Cookie:
+          description: Cookie phiên với Max-Age=0 để trình duyệt xóa
+          schema:
+            type: string
+          example: "hh_admin=; Path=/; Max-Age=0; HttpOnly; Secure; SameSite=Strict"
     NotImplemented:
       description: >
         Chưa có xử lý thật. Tạm thời, sẽ xóa khi việc tương ứng xong.
@@ -700,6 +806,27 @@ components:
             detail: Chưa triển khai
 
   schemas:
+    AdminLogin:
+      type: object
+      additionalProperties: false
+      required: [email, password]
+      properties:
+        email:
+          type: string
+          format: email
+          maxLength: 254
+        password:
+          type: string
+          minLength: 1
+          maxLength: 256
+    AdminMe:
+      type: object
+      additionalProperties: false
+      required: [email]
+      properties:
+        email:
+          type: string
+          format: email
     HealthStatus:
       type: object
       additionalProperties: false

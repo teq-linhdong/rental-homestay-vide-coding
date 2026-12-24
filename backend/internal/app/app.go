@@ -29,11 +29,19 @@ func New(ctx context.Context, cfg config.Config, logger *slog.Logger) (*App, err
 		return nil, err
 	}
 
+	adminHandler, admins, err := newAdminModule(pool, logger)
+	if err != nil {
+		pool.Close()
+
+		return nil, err
+	}
+
 	router, err := routes.New(handler.Handlers{
 		HealthHandler:  newHealthModule(pool, logger),
 		RoomHandler:    newRoomModule(pool, logger),
 		BookingHandler: newBookingModule(pool, logger, cfg.IPHashSecret),
-	}, logger)
+		AdminHandler:   adminHandler,
+	}, admins, logger)
 	if err != nil {
 		pool.Close()
 

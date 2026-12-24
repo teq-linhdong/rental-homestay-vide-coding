@@ -46,7 +46,7 @@ Server Component ── gọi nội bộ ─────────────
 - **Log ghi ra stdout**, không ghi file. `internal/logs` chứa code tạo logger. Container bị thay thì file log mất theo, còn stdout được nền tảng deploy thu thập.
 - **Có thêm** `api` (code sinh từ hợp đồng), `database` (kết nối, migration) và `cmd/migrate`.
 - **Không có `utils`.** Nội dung của nó được tách thành `problem` và `requestid`, để logger và service không phụ thuộc gián tiếp vào Gin.
-- **Chưa tạo** `validation` và `middleware/auth.go`. Chúng được thêm cùng endpoint đầu tiên nhận dữ liệu và chức năng đăng nhập admin.
+- **Đã tạo** `middleware/auth.go` ở việc 3.8: chặn mọi đường dẫn `/api/v1/admin` không có phiên, và kiểm tra Content-Type khi ghi. **Chưa tạo** `validation`: kiểm tra đầu vào hiện nằm ở handler và service, trả `models.ErrInvalidInput`.
 
 **Gin chỉ nằm ở** `routes`, `middleware`, `problem` và code sinh từ hợp đồng. Handler nhận `context.Context` và kiểu từ hợp đồng. `ContextWithFallback` phải luôn bật: thiếu nó, khách ngắt kết nối không hủy được truy vấn database.
 
@@ -494,6 +494,8 @@ Giai đoạn 2 dựng giao diện trước, chưa có hợp đồng API. Để k
 | Admin có một hay nhiều tài khoản? | Việc 3.8 | Chốt 2026-12-23: nhiều tài khoản, có vai trò. Đổi 2026-12-24: nhiều tài khoản nhưng **chỉ có một vai trò admin**, không còn cột `role` |
 | Admin đăng nhập bằng gì? | Việc 3.8 | Chốt 2026-12-24: email và mật khẩu. Mọi endpoint admin từ chối khi chưa đăng nhập; có khóa tạm sau nhiều lần sai (`failed_attempts`, `locked_until`) |
 | Admin nhận thông báo qua đâu? | Việc 3.11 | Chốt 2026-12-24: qua email |
+| Phiên đăng nhập admin lưu và gửi thế nào? | Việc 3.8 | Chốt 2026-12-24 khi làm 3.8: cookie `hh_admin` HttpOnly, Secure, SameSite=Strict, sống 12 giờ; database chỉ lưu SHA-256 của token. Chống CSRF bằng SameSite và bắt buộc `Content-Type: application/json` cho mọi yêu cầu ghi trong `/api/v1/admin` |
+| Mật khẩu admin băm thế nào, khóa khi đăng nhập sai ra sao? | Việc 3.8 | Chốt 2026-12-24 khi làm 3.8: argon2id theo tham số tối thiểu của OWASP; sai 5 lần liên tiếp thì khóa 15 phút, trong thời gian khóa trả 429 kể cả khi đúng mật khẩu |
 | Màn admin gồm những gì? | Việc 3.9, 3.10 | Chốt 2026-12-24: đơn (xác nhận, từ chối, hủy, hoàn thành; xem danh sách theo trạng thái; tạo đơn cho khách gọi điện); lịch theo phòng (khóa và mở ngày hoặc khung giờ); cơ sở và phòng (thêm, sửa, ẩn, quản lý ảnh, sửa giá); cấu hình trong bảng `settings`; xem lịch sử đổi trạng thái và `audit_events`. Mọi admin có đủ quyền như nhau. Đơn hoàn thành hoặc đã hủy không đổi trạng thái; không xóa cứng; từ chối và hủy bắt buộc có lý do |
 | Phòng và cơ sở xóa cứng hay chỉ ẩn? | Việc 3.10 | Chốt 2026-12-23: chỉ ẩn, không xóa cứng |
 | Số điện thoại khách lưu đầy đủ hay băm? | Việc 3.5 | Chốt 2026-12-23: lưu đầy đủ để tra cứu; không ghi vào log |

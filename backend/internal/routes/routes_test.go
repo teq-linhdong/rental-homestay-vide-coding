@@ -43,7 +43,7 @@ func serve(
 
 	var output bytes.Buffer
 
-	router, err := routes.New(stubHandlers{liveness: liveness}, logs.New(&output, slog.LevelInfo))
+	router, err := routes.New(stubHandlers{liveness: liveness}, rejectingAdmins{}, logs.New(&output, slog.LevelInfo))
 	if err != nil {
 		t.Fatalf("New() error = %v", err)
 	}
@@ -162,7 +162,7 @@ func TestRouterMapsBusinessErrors(t *testing.T) {
 
 			var output bytes.Buffer
 
-			router, err := routes.New(failingBranches{err: test.err}, logs.New(&output, slog.LevelInfo))
+			router, err := routes.New(failingBranches{err: test.err}, rejectingAdmins{}, logs.New(&output, slog.LevelInfo))
 			if err != nil {
 				t.Fatalf("New() error = %v", err)
 			}
