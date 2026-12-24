@@ -360,6 +360,23 @@ func (q *Queries) FindBookingByIdempotencyKey(ctx context.Context, idempotencyKe
 	return i, err
 }
 
+const findCalendarBranch = `-- name: FindCalendarBranch :one
+SELECT id, slug, name FROM branches WHERE slug = $1 AND is_active
+`
+
+type FindCalendarBranchRow struct {
+	ID   int64
+	Slug string
+	Name string
+}
+
+func (q *Queries) FindCalendarBranch(ctx context.Context, slug string) (FindCalendarBranchRow, error) {
+	row := q.db.QueryRow(ctx, findCalendarBranch, slug)
+	var i FindCalendarBranchRow
+	err := row.Scan(&i.ID, &i.Slug, &i.Name)
+	return i, err
+}
+
 const findRoomBlock = `-- name: FindRoomBlock :one
 SELECT id, room_id, block_reason, start_at, end_at
 FROM room_occupancies
@@ -737,6 +754,104 @@ func (q *Queries) ListBookingStatusHistory(ctx context.Context, bookingID int64)
 			&i.AdminEmail,
 			&i.ChangedAt,
 		); err != nil {
+			return nil, err
+		}
+		items = append(items, i)
+	}
+	if err := rows.Err(); err != nil {
+		return nil, err
+	}
+	return items, nil
+}
+
+const listCalendarOccupancies = `-- name: ListCalendarOccupancies :many
+SELECT
+    o.id,
+    r.id AS room_id,
+    CASE WHEN o.booking_id IS NULL THEN 'block' ELSE 'booking' END::text AS kind,
+    COALESCE(b.code, '')::text AS booking_code,
+    COALESCE(b.status, '')::text AS booking_status,
+    COALESCE(o.block_reason, '')::text AS block_reason,
+    o.start_at,
+    o.end_at
+FROM room_occupancies o
+JOIN rooms r ON r.id = o.room_id
+LEFT JOIN bookings b ON b.id = o.booking_id
+WHERE r.branch_id = $1
+  AND o.active
+  AND o.start_at < $2::timestamptz
+  AND o.end_at > $3::timestamptz
+  AND (o.booking_id IS NULL OR b.status IN ('pending', 'confirmed'))
+ORDER BY o.start_at
+`
+
+type ListCalendarOccupanciesParams struct {
+	BranchID int64
+	UntilAt  pgtype.Timestamptz
+	SinceAt  pgtype.Timestamptz
+}
+
+type ListCalendarOccupanciesRow struct {
+	ID            int64
+	RoomID        int64
+	Kind          string
+	BookingCode   string
+	BookingStatus string
+	BlockReason   string
+	StartAt       pgtype.Timestamptz
+	EndAt         pgtype.Timestamptz
+}
+
+// Đơn chờ duyệt và đã xác nhận giữ lịch; khóa của admin không gắn đơn.
+func (q *Queries) ListCalendarOccupancies(ctx context.Context, arg ListCalendarOccupanciesParams) ([]ListCalendarOccupanciesRow, error) {
+	rows, err := q.db.Query(ctx, listCalendarOccupancies, arg.BranchID, arg.UntilAt, arg.SinceAt)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	var items []ListCalendarOccupanciesRow
+	for rows.Next() {
+		var i ListCalendarOccupanciesRow
+		if err := rows.Scan(
+			&i.ID,
+			&i.RoomID,
+			&i.Kind,
+			&i.BookingCode,
+			&i.BookingStatus,
+			&i.BlockReason,
+			&i.StartAt,
+			&i.EndAt,
+		); err != nil {
+			return nil, err
+		}
+		items = append(items, i)
+	}
+	if err := rows.Err(); err != nil {
+		return nil, err
+	}
+	return items, nil
+}
+
+const listCalendarRooms = `-- name: ListCalendarRooms :many
+SELECT id, slug, name FROM rooms WHERE branch_id = $1 AND is_active ORDER BY id
+`
+
+type ListCalendarRoomsRow struct {
+	ID   int64
+	Slug string
+	Name string
+}
+
+func (q *Queries) ListCalendarRooms(ctx context.Context, branchID int64) ([]ListCalendarRoomsRow, error) {
+	rows, err := q.db.Query(ctx, listCalendarRooms, branchID)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	var items []ListCalendarRoomsRow
+	for rows.Next() {
+		var i ListCalendarRoomsRow
+		if err := rows.Scan(&i.ID, &i.Slug, &i.Name); err != nil {
 			return nil, err
 		}
 		items = append(items, i)

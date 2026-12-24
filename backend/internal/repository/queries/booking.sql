@@ -219,3 +219,30 @@ SELECT stay_date, amount_vnd
 FROM booking_price_lines
 WHERE booking_id = @booking_id
 ORDER BY line_no;
+
+-- name: FindCalendarBranch :one
+SELECT id, slug, name FROM branches WHERE slug = @slug AND is_active;
+
+-- name: ListCalendarRooms :many
+SELECT id, slug, name FROM rooms WHERE branch_id = @branch_id AND is_active ORDER BY id;
+
+-- name: ListCalendarOccupancies :many
+-- Đơn chờ duyệt và đã xác nhận giữ lịch; khóa của admin không gắn đơn.
+SELECT
+    o.id,
+    r.id AS room_id,
+    CASE WHEN o.booking_id IS NULL THEN 'block' ELSE 'booking' END::text AS kind,
+    COALESCE(b.code, '')::text AS booking_code,
+    COALESCE(b.status, '')::text AS booking_status,
+    COALESCE(o.block_reason, '')::text AS block_reason,
+    o.start_at,
+    o.end_at
+FROM room_occupancies o
+JOIN rooms r ON r.id = o.room_id
+LEFT JOIN bookings b ON b.id = o.booking_id
+WHERE r.branch_id = @branch_id
+  AND o.active
+  AND o.start_at < @until_at::timestamptz
+  AND o.end_at > @since_at::timestamptz
+  AND (o.booking_id IS NULL OR b.status IN ('pending', 'confirmed'))
+ORDER BY o.start_at;

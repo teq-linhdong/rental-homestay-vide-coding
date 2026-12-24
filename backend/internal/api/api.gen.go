@@ -137,6 +137,42 @@ func (e AdminBookingListItemStatus) Valid() bool {
 	}
 }
 
+// Defines values for AdminCalendarItemKind.
+const (
+	Block   AdminCalendarItemKind = "block"
+	Booking AdminCalendarItemKind = "booking"
+)
+
+// Valid indicates whether the value is a known member of the AdminCalendarItemKind enum.
+func (e AdminCalendarItemKind) Valid() bool {
+	switch e {
+	case Block:
+		return true
+	case Booking:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for AdminCalendarItemStatus.
+const (
+	AdminCalendarItemStatusConfirmed AdminCalendarItemStatus = "confirmed"
+	AdminCalendarItemStatusPending   AdminCalendarItemStatus = "pending"
+)
+
+// Valid indicates whether the value is a known member of the AdminCalendarItemStatus enum.
+func (e AdminCalendarItemStatus) Valid() bool {
+	switch e {
+	case AdminCalendarItemStatusConfirmed:
+		return true
+	case AdminCalendarItemStatusPending:
+		return true
+	default:
+		return false
+	}
+}
+
 // Defines values for BookingCreatedStatus.
 const (
 	BookingCreatedStatusPending BookingCreatedStatus = "pending"
@@ -655,6 +691,41 @@ type AdminBookingReason struct {
 	Reason string `json:"reason"`
 }
 
+// AdminCalendar defines model for AdminCalendar.
+type AdminCalendar struct {
+	Branch struct {
+		Name string `json:"name"`
+		Slug Slug   `json:"slug"`
+	} `json:"branch"`
+	From  openapi_types.Date  `json:"from"`
+	Rooms []AdminCalendarRoom `json:"rooms"`
+	To    openapi_types.Date  `json:"to"`
+}
+
+// AdminCalendarItem Một khoảng chiếm lịch. Với kind `booking` có bookingCode và status; với kind `block` có blockId và reason.
+type AdminCalendarItem struct {
+	BlockId     *int64                   `json:"blockId,omitempty"`
+	BookingCode *string                  `json:"bookingCode,omitempty"`
+	EndAt       time.Time                `json:"endAt"`
+	Kind        AdminCalendarItemKind    `json:"kind"`
+	Reason      *string                  `json:"reason,omitempty"`
+	StartAt     time.Time                `json:"startAt"`
+	Status      *AdminCalendarItemStatus `json:"status,omitempty"`
+}
+
+// AdminCalendarItemKind defines model for AdminCalendarItem.Kind.
+type AdminCalendarItemKind string
+
+// AdminCalendarItemStatus defines model for AdminCalendarItem.Status.
+type AdminCalendarItemStatus string
+
+// AdminCalendarRoom defines model for AdminCalendarRoom.
+type AdminCalendarRoom struct {
+	Items []AdminCalendarItem `json:"items"`
+	Name  string              `json:"name"`
+	Slug  Slug                `json:"slug"`
+}
+
 // AdminLogin defines model for AdminLogin.
 type AdminLogin struct {
 	Email    openapi_types.Email `json:"email"`
@@ -1116,6 +1187,9 @@ type BookingCodePath = string
 // BranchQuery defines model for BranchQuery.
 type BranchQuery = Slug
 
+// BranchRequiredQuery defines model for BranchRequiredQuery.
+type BranchRequiredQuery = Slug
+
 // CheckInQuery defines model for CheckInQuery.
 type CheckInQuery = openapi_types.Date
 
@@ -1199,6 +1273,18 @@ type ListAdminBookingsParams struct {
 
 // ListAdminBookingsParamsTrangthai defines parameters for ListAdminBookings.
 type ListAdminBookingsParamsTrangthai string
+
+// GetAdminCalendarParams defines parameters for GetAdminCalendar.
+type GetAdminCalendarParams struct {
+	// CoSo Slug cơ sở cần xem lịch.
+	CoSo BranchRequiredQuery `form:"co-so" json:"co-so"`
+
+	// TuNgay Ngày đầu của khoảng cần xem (gồm).
+	TuNgay FromDateQuery `form:"tu-ngay" json:"tu-ngay"`
+
+	// DenNgay Ngày cuối của khoảng cần xem (không gồm). Tối đa 366 ngày sau `tu-ngay`.
+	DenNgay ToDateQuery `form:"den-ngay" json:"den-ngay"`
+}
 
 // ListAdminRoomBlocksParams defines parameters for ListAdminRoomBlocks.
 type ListAdminRoomBlocksParams struct {
@@ -1931,6 +2017,9 @@ type ServerInterface interface {
 	// RejectAdminBooking Từ chối đơn đang chờ duyệt, bắt buộc có lý do
 	// (POST /api/v1/admin/bookings/{code}/reject)
 	RejectAdminBooking(c *gin.Context, code BookingCodePath)
+	// GetAdminCalendar Lịch phòng của một cơ sở trong khoảng ngày
+	// (GET /api/v1/admin/calendar)
+	GetAdminCalendar(c *gin.Context, params GetAdminCalendarParams)
 	// GetAdminMe Tài khoản admin đang đăng nhập
 	// (GET /api/v1/admin/me)
 	GetAdminMe(c *gin.Context)
@@ -2176,6 +2265,49 @@ func (siw *ServerInterfaceWrapper) RejectAdminBooking(c *gin.Context) {
 	}
 
 	siw.Handler.RejectAdminBooking(c, code)
+}
+
+// GetAdminCalendar operation middleware
+func (siw *ServerInterfaceWrapper) GetAdminCalendar(c *gin.Context) {
+
+	var err error
+	_ = err
+
+	// Parameter object where we will unmarshal all parameters from the context
+	var params GetAdminCalendarParams
+
+	// ------------- Required query parameter "co-so" -------------
+
+	err = runtime.BindQueryParameterWithOptions("form", true, true, "co-so", c.Request.URL.Query(), &params.CoSo, runtime.BindQueryParameterOptions{Type: "string", Format: ""})
+	if err != nil {
+		siw.ErrorHandler(c, fmt.Errorf("Invalid format for parameter co-so: %w", err), http.StatusBadRequest)
+		return
+	}
+
+	// ------------- Required query parameter "tu-ngay" -------------
+
+	err = runtime.BindQueryParameterWithOptions("form", true, true, "tu-ngay", c.Request.URL.Query(), &params.TuNgay, runtime.BindQueryParameterOptions{Type: "string", Format: "date"})
+	if err != nil {
+		siw.ErrorHandler(c, fmt.Errorf("Invalid format for parameter tu-ngay: %w", err), http.StatusBadRequest)
+		return
+	}
+
+	// ------------- Required query parameter "den-ngay" -------------
+
+	err = runtime.BindQueryParameterWithOptions("form", true, true, "den-ngay", c.Request.URL.Query(), &params.DenNgay, runtime.BindQueryParameterOptions{Type: "string", Format: "date"})
+	if err != nil {
+		siw.ErrorHandler(c, fmt.Errorf("Invalid format for parameter den-ngay: %w", err), http.StatusBadRequest)
+		return
+	}
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		middleware(c)
+		if c.IsAborted() {
+			return
+		}
+	}
+
+	siw.Handler.GetAdminCalendar(c, params)
 }
 
 // GetAdminMe operation middleware
@@ -2712,6 +2844,7 @@ func RegisterHandlersWithOptions(router gin.IRouter, si ServerInterface, options
 	router.GET(options.BaseURL+"/api/v1/admin/bookings/:code/history", wrapper.ListAdminBookingHistory)
 	router.GET(options.BaseURL+"/api/v1/admin/rooms/:slug/blocks", wrapper.ListAdminRoomBlocks)
 	router.POST(options.BaseURL+"/api/v1/admin/rooms/:slug/blocks", wrapper.CreateAdminRoomBlock)
+	router.GET(options.BaseURL+"/api/v1/admin/calendar", wrapper.GetAdminCalendar)
 	router.DELETE(options.BaseURL+"/api/v1/admin/room-blocks/:id", wrapper.DeleteAdminRoomBlock)
 }
 
@@ -3285,6 +3418,76 @@ func (response RejectAdminBooking415ApplicationProblemPlusJSONResponse) VisitRej
 	}
 	w.Header().Set("Content-Type", "application/problem+json")
 	w.WriteHeader(415)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type GetAdminCalendarRequestObject struct {
+	Params GetAdminCalendarParams
+}
+
+type GetAdminCalendarResponseObject interface {
+	VisitGetAdminCalendarResponse(w http.ResponseWriter) error
+}
+
+type GetAdminCalendar200JSONResponse AdminCalendar
+
+func (response GetAdminCalendar200JSONResponse) VisitGetAdminCalendarResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type GetAdminCalendar400ApplicationProblemPlusJSONResponse struct {
+	BadRequestApplicationProblemPlusJSONResponse
+}
+
+func (response GetAdminCalendar400ApplicationProblemPlusJSONResponse) VisitGetAdminCalendarResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.BadRequestApplicationProblemPlusJSONResponse); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(400)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type GetAdminCalendar401ApplicationProblemPlusJSONResponse struct {
+	UnauthorizedApplicationProblemPlusJSONResponse
+}
+
+func (response GetAdminCalendar401ApplicationProblemPlusJSONResponse) VisitGetAdminCalendarResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.UnauthorizedApplicationProblemPlusJSONResponse); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(401)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type GetAdminCalendar404ApplicationProblemPlusJSONResponse struct {
+	NotFoundApplicationProblemPlusJSONResponse
+}
+
+func (response GetAdminCalendar404ApplicationProblemPlusJSONResponse) VisitGetAdminCalendarResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.NotFoundApplicationProblemPlusJSONResponse); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(404)
 	_, err := buf.WriteTo(w)
 	return err
 }
@@ -4313,6 +4516,9 @@ type StrictServerInterface interface {
 	// RejectAdminBooking Từ chối đơn đang chờ duyệt, bắt buộc có lý do
 	// (POST /api/v1/admin/bookings/{code}/reject)
 	RejectAdminBooking(ctx context.Context, request RejectAdminBookingRequestObject) (RejectAdminBookingResponseObject, error)
+	// GetAdminCalendar Lịch phòng của một cơ sở trong khoảng ngày
+	// (GET /api/v1/admin/calendar)
+	GetAdminCalendar(ctx context.Context, request GetAdminCalendarRequestObject) (GetAdminCalendarResponseObject, error)
 	// GetAdminMe Tài khoản admin đang đăng nhập
 	// (GET /api/v1/admin/me)
 	GetAdminMe(ctx context.Context, request GetAdminMeRequestObject) (GetAdminMeResponseObject, error)
@@ -4637,6 +4843,32 @@ func (sh *strictHandler) RejectAdminBooking(ctx *gin.Context, code BookingCodePa
 		sh.options.HandlerErrorFunc(ctx, err)
 	} else if validResponse, ok := response.(RejectAdminBookingResponseObject); ok {
 		if err := validResponse.VisitRejectAdminBookingResponse(ctx.Writer); err != nil {
+			sh.options.ResponseErrorHandlerFunc(ctx, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(ctx, fmt.Errorf("unexpected response type: %T", response))
+	}
+}
+
+// GetAdminCalendar operation middleware
+func (sh *strictHandler) GetAdminCalendar(ctx *gin.Context, params GetAdminCalendarParams) {
+	var request GetAdminCalendarRequestObject
+
+	request.Params = params
+
+	handler := func(ctx *gin.Context, request any) (any, error) {
+		return sh.ssi.GetAdminCalendar(ctx, request.(GetAdminCalendarRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "GetAdminCalendar")
+	}
+
+	response, err := handler(ctx, request)
+
+	if err != nil {
+		sh.options.HandlerErrorFunc(ctx, err)
+	} else if validResponse, ok := response.(GetAdminCalendarResponseObject); ok {
+		if err := validResponse.VisitGetAdminCalendarResponse(ctx.Writer); err != nil {
 			sh.options.ResponseErrorHandlerFunc(ctx, err)
 		}
 	} else if response != nil {

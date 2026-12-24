@@ -420,6 +420,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/admin/calendar": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Lịch phòng của một cơ sở trong khoảng ngày
+         * @description Trả mọi phòng của cơ sở, kèm đơn còn giữ lịch (chờ duyệt, đã xác nhận) và khóa của admin trong khoảng. Đơn đã từ chối, hủy, hết hạn hoặc hoàn thành không còn giữ lịch nên không được trả. Khoảng giao với `tu-ngay` và `den-ngay` đều được trả về; ngày tính theo giờ Việt Nam.
+         */
+        get: operations["getAdminCalendar"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/admin/room-blocks/{id}": {
         parameters: {
             query?: never;
@@ -462,6 +482,37 @@ export interface components {
             /** Format: date-time */
             endAt: string;
             reason: string;
+        };
+        AdminCalendar: {
+            /** Format: date */
+            from: string;
+            /** Format: date */
+            to: string;
+            branch: {
+                slug: components["schemas"]["Slug"];
+                name: string;
+            };
+            rooms: components["schemas"]["AdminCalendarRoom"][];
+        };
+        AdminCalendarRoom: {
+            slug: components["schemas"]["Slug"];
+            name: string;
+            items: components["schemas"]["AdminCalendarItem"][];
+        };
+        /** @description Một khoảng chiếm lịch. Với kind `booking` có bookingCode và status; với kind `block` có blockId và reason. */
+        AdminCalendarItem: {
+            /** @enum {string} */
+            kind: "booking" | "block";
+            /** Format: date-time */
+            startAt: string;
+            /** Format: date-time */
+            endAt: string;
+            bookingCode?: string;
+            /** @enum {string} */
+            status?: "pending" | "confirmed";
+            /** Format: int64 */
+            blockId?: number;
+            reason?: string;
         };
         AdminBookingReason: {
             /** @description Lý do bắt buộc khi từ chối hoặc hủy, hiện cho admin xem trong lịch sử. */
@@ -1062,6 +1113,11 @@ export interface components {
          * @example 2
          */
         PageQuery: number;
+        /**
+         * @description Slug cơ sở cần xem lịch.
+         * @example ho-tay
+         */
+        BranchRequiredQuery: components["schemas"]["Slug"];
         /**
          * @description Ngày đầu của khoảng cần xem (gồm).
          * @example 2026-12-24
@@ -2332,6 +2388,82 @@ export interface operations {
             404: components["responses"]["NotFound"];
             409: components["responses"]["Conflict"];
             415: components["responses"]["UnsupportedMediaType"];
+        };
+    };
+    getAdminCalendar: {
+        parameters: {
+            query: {
+                /**
+                 * @description Slug cơ sở cần xem lịch.
+                 * @example ho-tay
+                 */
+                "co-so": components["parameters"]["BranchRequiredQuery"];
+                /**
+                 * @description Ngày đầu của khoảng cần xem (gồm).
+                 * @example 2026-12-24
+                 */
+                "tu-ngay": components["parameters"]["FromDateQuery"];
+                /**
+                 * @description Ngày cuối của khoảng cần xem (không gồm). Tối đa 366 ngày sau `tu-ngay`.
+                 * @example 2027-01-24
+                 */
+                "den-ngay": components["parameters"]["ToDateQuery"];
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Lịch của cơ sở */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "from": "2026-12-24",
+                     *       "to": "2027-01-01",
+                     *       "branch": {
+                     *         "slug": "ho-tay",
+                     *         "name": "Hồ Tây"
+                     *       },
+                     *       "rooms": [
+                     *         {
+                     *           "slug": "phong-ban-cong",
+                     *           "name": "P.201 Ban Công",
+                     *           "items": [
+                     *             {
+                     *               "kind": "booking",
+                     *               "startAt": "2026-12-25T07:00:00Z",
+                     *               "endAt": "2026-12-27T05:00:00Z",
+                     *               "bookingCode": "HH-K7P2QM",
+                     *               "status": "pending"
+                     *             },
+                     *             {
+                     *               "kind": "block",
+                     *               "startAt": "2026-12-29T07:00:00Z",
+                     *               "endAt": "2026-12-30T05:00:00Z",
+                     *               "blockId": 7,
+                     *               "reason": "Sửa điều hòa"
+                     *             }
+                     *           ]
+                     *         },
+                     *         {
+                     *           "slug": "phong-202",
+                     *           "name": "P.202",
+                     *           "items": []
+                     *         }
+                     *       ]
+                     *     }
+                     */
+                    "application/json": components["schemas"]["AdminCalendar"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            404: components["responses"]["NotFound"];
         };
     };
     deleteAdminRoomBlock: {

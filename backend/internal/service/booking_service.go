@@ -35,6 +35,8 @@ type BookingService interface {
 	LookupBooking(ctx context.Context, code, phone string) (models.Booking, error)
 	// ListRoomBlocks, CreateRoomBlock, DeleteRoomBlock quản lý khóa lịch của admin.
 	ListRoomBlocks(ctx context.Context, slug string, from, to time.Time) ([]models.RoomBlock, error)
+	// AdminCalendar trả lịch của cơ sở trong khoảng ngày; cơ sở không có trả models.ErrNotFound.
+	AdminCalendar(ctx context.Context, branchSlug string, from, to time.Time) (models.AdminCalendar, error)
 	CreateRoomBlock(ctx context.Context, actor models.Admin, slug string, stay models.QuoteRequest, reason string) (models.RoomBlock, error)
 	DeleteRoomBlock(ctx context.Context, actor models.Admin, id int64) error
 	// ListAdminBookings trả một trang đơn cho admin. Trang vượt quá số trang thật thì trả trang cuối.

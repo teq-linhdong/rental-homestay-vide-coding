@@ -16,6 +16,12 @@ export default function AdminPanelLayout({ children }: { children: ReactNode }) 
           >
             Đơn đặt phòng
           </Link>
+          <Link
+            href={paths.adminCalendar}
+            className="rounded-md px-3 py-2 font-semibold text-primary-deep hover:bg-secondary"
+          >
+            Lịch phòng
+          </Link>
         </nav>
         <div className="md:mt-auto">
           <AdminSessionBar />
