@@ -484,6 +484,8 @@ export interface components {
             stay: components["schemas"]["BookingNightStay"] | components["schemas"]["BookingHourStay"];
             guests: number;
             totalPrice: components["schemas"]["Money"];
+            /** @description Giá từng đêm của đơn theo đêm. Đơn theo giờ không có dòng nào, chỉ có tổng. */
+            lines: components["schemas"]["QuoteNightLine"][];
             customer: components["schemas"]["AdminBookingCustomer"];
             /**
              * Format: date-time
@@ -1879,6 +1881,16 @@ export interface operations {
                      *       },
                      *       "guests": 2,
                      *       "totalPrice": 970000,
+                     *       "lines": [
+                     *         {
+                     *           "stayDate": "2026-12-24",
+                     *           "amount": 485000
+                     *         },
+                     *         {
+                     *           "stayDate": "2026-12-25",
+                     *           "amount": 485000
+                     *         }
+                     *       ],
                      *       "customer": {
                      *         "name": "Nguyễn Văn A",
                      *         "phone": "0900000000",
@@ -1931,6 +1943,16 @@ export interface operations {
                      *       },
                      *       "guests": 2,
                      *       "totalPrice": 970000,
+                     *       "lines": [
+                     *         {
+                     *           "stayDate": "2026-12-24",
+                     *           "amount": 485000
+                     *         },
+                     *         {
+                     *           "stayDate": "2026-12-25",
+                     *           "amount": 485000
+                     *         }
+                     *       ],
                      *       "customer": {
                      *         "name": "Nguyễn Văn A",
                      *         "phone": "0900000000",
@@ -1994,6 +2016,16 @@ export interface operations {
                      *       },
                      *       "guests": 2,
                      *       "totalPrice": 970000,
+                     *       "lines": [
+                     *         {
+                     *           "stayDate": "2026-12-24",
+                     *           "amount": 485000
+                     *         },
+                     *         {
+                     *           "stayDate": "2026-12-25",
+                     *           "amount": 485000
+                     *         }
+                     *       ],
                      *       "customer": {
                      *         "name": "Nguyễn Văn A",
                      *         "phone": "0900000000",
@@ -2058,6 +2090,16 @@ export interface operations {
                      *       },
                      *       "guests": 2,
                      *       "totalPrice": 970000,
+                     *       "lines": [
+                     *         {
+                     *           "stayDate": "2026-12-24",
+                     *           "amount": 485000
+                     *         },
+                     *         {
+                     *           "stayDate": "2026-12-25",
+                     *           "amount": 485000
+                     *         }
+                     *       ],
                      *       "customer": {
                      *         "name": "Nguyễn Văn A",
                      *         "phone": "0900000000",
@@ -2113,6 +2155,16 @@ export interface operations {
                      *       },
                      *       "guests": 2,
                      *       "totalPrice": 970000,
+                     *       "lines": [
+                     *         {
+                     *           "stayDate": "2026-12-24",
+                     *           "amount": 485000
+                     *         },
+                     *         {
+                     *           "stayDate": "2026-12-25",
+                     *           "amount": 485000
+                     *         }
+                     *       ],
                      *       "customer": {
                      *         "name": "Nguyễn Văn A",
                      *         "phone": "0900000000",

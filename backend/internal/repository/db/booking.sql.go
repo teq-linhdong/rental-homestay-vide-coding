@@ -673,6 +673,38 @@ func (q *Queries) ListAdminBookings(ctx context.Context, arg ListAdminBookingsPa
 	return items, nil
 }
 
+const listBookingPriceLinesByBooking = `-- name: ListBookingPriceLinesByBooking :many
+SELECT stay_date, amount_vnd
+FROM booking_price_lines
+WHERE booking_id = $1
+ORDER BY line_no
+`
+
+type ListBookingPriceLinesByBookingRow struct {
+	StayDate  pgtype.Date
+	AmountVnd int64
+}
+
+func (q *Queries) ListBookingPriceLinesByBooking(ctx context.Context, bookingID int64) ([]ListBookingPriceLinesByBookingRow, error) {
+	rows, err := q.db.Query(ctx, listBookingPriceLinesByBooking, bookingID)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	var items []ListBookingPriceLinesByBookingRow
+	for rows.Next() {
+		var i ListBookingPriceLinesByBookingRow
+		if err := rows.Scan(&i.StayDate, &i.AmountVnd); err != nil {
+			return nil, err
+		}
+		items = append(items, i)
+	}
+	if err := rows.Err(); err != nil {
+		return nil, err
+	}
+	return items, nil
+}
+
 const listBookingStatusHistory = `-- name: ListBookingStatusHistory :many
 SELECT h.from_status, h.to_status, h.reason, a.email AS admin_email, h.changed_at
 FROM booking_status_history h

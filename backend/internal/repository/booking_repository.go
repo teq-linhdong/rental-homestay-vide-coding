@@ -385,11 +385,22 @@ func (r *bookingRepository) FindAdminBookingByCode(ctx context.Context, code str
 		booking.HoldExpiresAt = &t
 	}
 
+	priceRows, err := r.queries(ctx).ListBookingPriceLinesByBooking(ctx, row.ID)
+	if err != nil {
+		return models.AdminBooking{}, fmt.Errorf("list admin booking price lines: %w", err)
+	}
+
+	lines := make([]models.QuoteLine, 0, len(priceRows))
+	for _, line := range priceRows {
+		lines = append(lines, models.QuoteLine{StayDate: line.StayDate.Time, Amount: line.AmountVnd})
+	}
+
 	return models.AdminBooking{
 		Booking:    booking,
 		BranchName: row.BranchName,
 		CreatedAt:  row.CreatedAt.Time,
 		UpdatedAt:  row.UpdatedAt.Time,
+		Lines:      lines,
 	}, nil
 }
 

@@ -613,6 +613,11 @@ paths:
                   checkOut: "2026-12-26"
                 guests: 2
                 totalPrice: 970000
+                lines:
+                  - stayDate: "2026-12-24"
+                    amount: 485000
+                  - stayDate: "2026-12-25"
+                    amount: 485000
                 customer:
                   name: Nguyễn Văn A
                   phone: "0900000000"
@@ -656,6 +661,11 @@ paths:
                   checkOut: "2026-12-26"
                 guests: 2
                 totalPrice: 970000
+                lines:
+                  - stayDate: "2026-12-24"
+                    amount: 485000
+                  - stayDate: "2026-12-25"
+                    amount: 485000
                 customer:
                   name: Nguyễn Văn A
                   phone: "0900000000"
@@ -708,6 +718,11 @@ paths:
                   checkOut: "2026-12-26"
                 guests: 2
                 totalPrice: 970000
+                lines:
+                  - stayDate: "2026-12-24"
+                    amount: 485000
+                  - stayDate: "2026-12-25"
+                    amount: 485000
                 customer:
                   name: Nguyễn Văn A
                   phone: "0900000000"
@@ -765,6 +780,11 @@ paths:
                   checkOut: "2026-12-26"
                 guests: 2
                 totalPrice: 970000
+                lines:
+                  - stayDate: "2026-12-24"
+                    amount: 485000
+                  - stayDate: "2026-12-25"
+                    amount: 485000
                 customer:
                   name: Nguyễn Văn A
                   phone: "0900000000"
@@ -811,6 +831,11 @@ paths:
                   checkOut: "2026-12-26"
                 guests: 2
                 totalPrice: 970000
+                lines:
+                  - stayDate: "2026-12-24"
+                    amount: 485000
+                  - stayDate: "2026-12-25"
+                    amount: 485000
                 customer:
                   name: Nguyễn Văn A
                   phone: "0900000000"
@@ -1335,7 +1360,7 @@ components:
       description: Thông tin đơn đầy đủ dành cho admin, gồm thông tin khách.
       type: object
       additionalProperties: false
-      required: [code, status, branchName, roomName, stay, guests, totalPrice, customer, createdAt, updatedAt]
+      required: [code, status, branchName, roomName, stay, guests, totalPrice, lines, customer, createdAt, updatedAt]
       properties:
         code:
           type: string
@@ -1356,6 +1381,11 @@ components:
           minimum: 1
         totalPrice:
           $ref: "#/components/schemas/Money"
+        lines:
+          type: array
+          description: Giá từng đêm của đơn theo đêm. Đơn theo giờ không có dòng nào, chỉ có tổng.
+          items:
+            $ref: "#/components/schemas/QuoteNightLine"
         customer:
           $ref: "#/components/schemas/AdminBookingCustomer"
         holdExpiresAt:
