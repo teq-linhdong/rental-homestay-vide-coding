@@ -115,30 +115,39 @@ export function AdminRooms() {
           <>
             <BranchList branches={branches} onSaved={refresh} />
 
-            <div className="grid gap-6 xl:grid-cols-[1.6fr_1fr] xl:items-start">
-              <RoomTable
-                rooms={rooms}
-                branches={branches}
-                selectedSlug={selectedSlug}
-                onSelect={setSelectedSlug}
-              />
+            <RoomTable
+              rooms={rooms}
+              branches={branches}
+              selectedSlug={selectedSlug}
+              onSelect={setSelectedSlug}
+            />
 
-              <div className="rounded-xl border border-border bg-card p-5">
+            <Dialog
+              open={selected !== null}
+              onOpenChange={(open) => {
+                if (!open) setSelectedSlug(null);
+              }}
+            >
+              <DialogContent className="max-h-[90dvh] overflow-y-auto sm:max-w-xl">
                 {selected ? (
-                  <RoomForm
-                    key={selected.slug}
-                    mode="edit"
-                    branches={branches}
-                    room={selected}
-                    onSaved={refresh}
-                  />
-                ) : (
-                  <p className="text-sm text-muted-foreground">
-                    Chọn một phòng trong danh sách để sửa.
-                  </p>
-                )}
-              </div>
-            </div>
+                  <>
+                    <DialogHeader>
+                      <DialogTitle>Sửa phòng {selected.code}</DialogTitle>
+                      <DialogDescription className="sr-only">
+                        Sửa thông tin và giá của phòng {selected.code}
+                      </DialogDescription>
+                    </DialogHeader>
+                    <RoomForm
+                      key={selected.slug}
+                      mode="edit"
+                      branches={branches}
+                      room={selected}
+                      onSaved={refresh}
+                    />
+                  </>
+                ) : null}
+              </DialogContent>
+            </Dialog>
           </>
         ) : null}
       </section>

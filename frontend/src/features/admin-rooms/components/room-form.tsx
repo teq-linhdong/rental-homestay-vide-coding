@@ -84,10 +84,6 @@ export function RoomForm({ mode, branches, room, onSaved }: RoomFormProps) {
       onSubmit={(event) => void handleSubmit(submit)(event)}
       className="flex flex-col gap-4"
     >
-      <h2 className="text-lg font-semibold">
-        {mode === "create" ? "Thêm phòng" : `Sửa phòng ${room.code}`}
-      </h2>
-
       {mode === "create" ? (
         <div className="grid gap-4 sm:grid-cols-2">
           <div className="flex flex-col gap-2">
