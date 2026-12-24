@@ -1,11 +1,17 @@
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { http, HttpResponse } from "msw";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 
 import { mockServer } from "@/testing/mock-server";
 
 import { AdminLoginForm } from "./admin-login-form";
+
+const { replace } = vi.hoisted(() => ({ replace: vi.fn() }));
+
+vi.mock("next/navigation", () => ({
+  useRouter: () => ({ replace, push: vi.fn() }),
+}));
 
 const SESSION = "http://localhost:3000/api/v1/admin/session";
 
@@ -18,13 +24,14 @@ async function fillAndSubmit(password = "mat-khau-dung") {
 }
 
 describe("AdminLoginForm", () => {
-  it("báo đăng nhập thành công khi API trả 204", async () => {
+  it("chuyển sang danh sách đơn khi API trả 204", async () => {
+    replace.mockClear();
     mockServer.use(http.post(SESSION, () => new HttpResponse(null, { status: 204 })));
     render(<AdminLoginForm />);
 
     await fillAndSubmit();
 
-    expect(await screen.findByRole("status")).toHaveTextContent("Đăng nhập thành công");
+    await vi.waitFor(() => expect(replace).toHaveBeenCalledWith("/admin/don"));
   });
 
   it("báo sai thông tin khi API trả 401", async () => {

@@ -8,6 +8,8 @@ type AdminBooking struct {
 	BranchName string
 	CreatedAt  time.Time
 	UpdatedAt  time.Time
+	// Lines là giá từng đêm đã chốt lúc đặt; đơn theo giờ không có dòng nào.
+	Lines []QuoteLine
 }
 
 // AdminBookingItem là một dòng trong danh sách đơn của admin.

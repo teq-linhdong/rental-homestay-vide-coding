@@ -213,3 +213,9 @@ WHERE id = @id AND booking_id IS NULL AND active;
 
 -- name: DeactivateRoomBlock :execrows
 UPDATE room_occupancies SET active = false WHERE id = @id AND booking_id IS NULL AND active;
+
+-- name: ListBookingPriceLinesByBooking :many
+SELECT stay_date, amount_vnd
+FROM booking_price_lines
+WHERE booking_id = @booking_id
+ORDER BY line_no;

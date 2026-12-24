@@ -584,10 +584,13 @@ type AdminBookingDetail struct {
 	Guests     int                  `json:"guests"`
 
 	// HoldExpiresAt Hạn giữ chỗ, chỉ có khi đơn đang chờ duyệt.
-	HoldExpiresAt *time.Time               `json:"holdExpiresAt"`
-	RoomName      string                   `json:"roomName"`
-	Status        AdminBookingDetailStatus `json:"status"`
-	Stay          AdminBookingDetail_Stay  `json:"stay"`
+	HoldExpiresAt *time.Time `json:"holdExpiresAt"`
+
+	// Lines Giá từng đêm của đơn theo đêm. Đơn theo giờ không có dòng nào, chỉ có tổng.
+	Lines    []QuoteNightLine         `json:"lines"`
+	RoomName string                   `json:"roomName"`
+	Status   AdminBookingDetailStatus `json:"status"`
+	Stay     AdminBookingDetail_Stay  `json:"stay"`
 
 	// TotalPrice Số tiền bằng đồng VND, số nguyên.
 	TotalPrice Money     `json:"totalPrice"`

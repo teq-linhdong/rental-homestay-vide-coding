@@ -253,3 +253,33 @@ func TestListFiltersByStatusAndCountsTotal(t *testing.T) {
 		t.Errorf("trạng thái lạ: error = %v, want models.ErrInvalidInput", err)
 	}
 }
+
+// TestAdminDetailShowsNightPriceLines: chi tiết đơn theo đêm có giá từng đêm, tổng bằng giá đã chốt.
+func TestAdminDetailShowsNightPriceLines(t *testing.T) {
+	t.Parallel()
+
+	svc, _, _, _ := newAdminBookingFixture(t)
+	pending := createPendingBooking(t, svc, "key-admin-0009", "0900000109", utcDay(2027, 7, 1), utcDay(2027, 7, 3))
+
+	detail, err := svc.GetAdminBooking(t.Context(), pending.Code)
+	if err != nil {
+		t.Fatalf("GetAdminBooking() error = %v", err)
+	}
+
+	if len(detail.Lines) != 2 {
+		t.Fatalf("len(Lines) = %d, want 2 đêm", len(detail.Lines))
+	}
+
+	var sum int64
+	for _, line := range detail.Lines {
+		sum += line.Amount
+	}
+
+	if sum != detail.TotalVND {
+		t.Errorf("tổng các dòng = %d, want TotalVND %d", sum, detail.TotalVND)
+	}
+
+	if !detail.Lines[0].StayDate.Equal(utcDay(2027, 7, 1)) {
+		t.Errorf("đêm đầu = %s, want 2027-07-01", detail.Lines[0].StayDate)
+	}
+}

@@ -201,6 +201,18 @@ func adminFromContext(ctx context.Context) (models.Admin, error) {
 	return session.Admin, nil
 }
 
+// toNightLines đổi giá từng đêm sang hợp đồng. Luôn trả mảng khác nil để JSON là [] chứ không phải null.
+func toNightLines(lines []models.QuoteLine) []api.QuoteNightLine {
+	out := make([]api.QuoteNightLine, 0, len(lines))
+	for _, line := range lines {
+		out = append(out, api.QuoteNightLine{
+			StayDate: openapi_types.Date{Time: line.StayDate},
+			Amount:   int(line.Amount),
+		})
+	}
+	return out
+}
+
 func toAdminBookingDetail(booking models.AdminBooking) (api.AdminBookingDetail, error) {
 	out := api.AdminBookingDetail{
 		Code:       booking.Code,
@@ -209,6 +221,7 @@ func toAdminBookingDetail(booking models.AdminBooking) (api.AdminBookingDetail, 
 		RoomName:   booking.RoomName,
 		Guests:     booking.Guests,
 		TotalPrice: int(booking.TotalVND),
+		Lines:      toNightLines(booking.Lines),
 		Customer: api.AdminBookingCustomer{
 			Name:  booking.CustomerName,
 			Phone: booking.CustomerPhone,

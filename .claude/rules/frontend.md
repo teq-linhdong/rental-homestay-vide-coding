@@ -13,6 +13,7 @@ Import một chiều: phần dùng chung → `features` → `app`.
 - Component, hook và kiểu của một nghiệp vụ nằm trong tính năng của nó, kể cả khi nhiều nơi dùng. Nơi khác nhận qua props hoặc `children` từ `app`.
 - Phần dùng chung không chứa nghiệp vụ cụ thể như phòng hay đặt phòng.
 - Không tạo barrel file (`index.ts` gom export). Import thẳng file cần dùng.
+- Trang khách nằm trong `app/(site)` (header, footer, thanh tab). Khu quản trị `app/admin` có khung riêng. Layout gốc chỉ có `html`, `body` và provider; không thêm khung vào layout gốc.
 - Dùng đường dẫn tuyệt đối `@/`.
 - Tính năng chỉ tạo thư mục con khi cần: `api/`, `components/`, `hooks/`, `mocks/` (giai đoạn 2), `types/`, `utils/`.
 
