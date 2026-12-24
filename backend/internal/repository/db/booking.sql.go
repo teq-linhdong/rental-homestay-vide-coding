@@ -12,12 +12,21 @@ import (
 )
 
 const countAdminBookings = `-- name: CountAdminBookings :one
-SELECT count(*)::bigint FROM bookings
-WHERE $1::text IS NULL OR status = $1::text
+SELECT count(*)::bigint
+FROM bookings b
+JOIN rooms r ON r.id = b.room_id
+JOIN branches br ON br.id = r.branch_id
+WHERE ($1::text IS NULL OR b.status = $1::text)
+  AND ($2::text IS NULL OR br.slug = $2::text)
 `
 
-func (q *Queries) CountAdminBookings(ctx context.Context, status pgtype.Text) (int64, error) {
-	row := q.db.QueryRow(ctx, countAdminBookings, status)
+type CountAdminBookingsParams struct {
+	Status pgtype.Text
+	Branch pgtype.Text
+}
+
+func (q *Queries) CountAdminBookings(ctx context.Context, arg CountAdminBookingsParams) (int64, error) {
+	row := q.db.QueryRow(ctx, countAdminBookings, arg.Status, arg.Branch)
 	var column_1 int64
 	err := row.Scan(&column_1)
 	return column_1, err
@@ -633,13 +642,16 @@ SELECT
     b.created_at
 FROM bookings b
 JOIN rooms r ON r.id = b.room_id
-WHERE $1::text IS NULL OR b.status = $1::text
+JOIN branches br ON br.id = r.branch_id
+WHERE ($1::text IS NULL OR b.status = $1::text)
+  AND ($2::text IS NULL OR br.slug = $2::text)
 ORDER BY b.created_at DESC, b.id DESC
-LIMIT $3::int OFFSET $2::int
+LIMIT $4::int OFFSET $3::int
 `
 
 type ListAdminBookingsParams struct {
 	Status     pgtype.Text
+	Branch     pgtype.Text
 	PageOffset int32
 	PageSize   int32
 }
@@ -659,7 +671,12 @@ type ListAdminBookingsRow struct {
 }
 
 func (q *Queries) ListAdminBookings(ctx context.Context, arg ListAdminBookingsParams) ([]ListAdminBookingsRow, error) {
-	rows, err := q.db.Query(ctx, listAdminBookings, arg.Status, arg.PageOffset, arg.PageSize)
+	rows, err := q.db.Query(ctx, listAdminBookings,
+		arg.Status,
+		arg.Branch,
+		arg.PageOffset,
+		arg.PageSize,
+	)
 	if err != nil {
 		return nil, err
 	}

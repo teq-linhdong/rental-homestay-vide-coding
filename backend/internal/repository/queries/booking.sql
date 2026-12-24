@@ -113,8 +113,12 @@ VALUES (@room_id, @booking_id, @start_at::timestamptz, @end_at::timestamptz, tru
 SELECT pg_advisory_xact_lock(hashtextextended(@key::text, 0));
 
 -- name: CountAdminBookings :one
-SELECT count(*)::bigint FROM bookings
-WHERE sqlc.narg('status')::text IS NULL OR status = sqlc.narg('status')::text;
+SELECT count(*)::bigint
+FROM bookings b
+JOIN rooms r ON r.id = b.room_id
+JOIN branches br ON br.id = r.branch_id
+WHERE (sqlc.narg('status')::text IS NULL OR b.status = sqlc.narg('status')::text)
+  AND (sqlc.narg('branch')::text IS NULL OR br.slug = sqlc.narg('branch')::text);
 
 -- name: ListAdminBookings :many
 SELECT
@@ -131,7 +135,9 @@ SELECT
     b.created_at
 FROM bookings b
 JOIN rooms r ON r.id = b.room_id
-WHERE sqlc.narg('status')::text IS NULL OR b.status = sqlc.narg('status')::text
+JOIN branches br ON br.id = r.branch_id
+WHERE (sqlc.narg('status')::text IS NULL OR b.status = sqlc.narg('status')::text)
+  AND (sqlc.narg('branch')::text IS NULL OR br.slug = sqlc.narg('branch')::text)
 ORDER BY b.created_at DESC, b.id DESC
 LIMIT @page_size::int OFFSET @page_offset::int;
 

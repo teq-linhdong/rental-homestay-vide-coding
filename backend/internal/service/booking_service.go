@@ -39,8 +39,8 @@ type BookingService interface {
 	AdminCalendar(ctx context.Context, branchSlug string, from, to time.Time) (models.AdminCalendar, error)
 	CreateRoomBlock(ctx context.Context, actor models.Admin, slug string, stay models.QuoteRequest, reason string) (models.RoomBlock, error)
 	DeleteRoomBlock(ctx context.Context, actor models.Admin, id int64) error
-	// ListAdminBookings trả một trang đơn cho admin. Trang vượt quá số trang thật thì trả trang cuối.
-	ListAdminBookings(ctx context.Context, status string, page int) (models.AdminBookingPage, error)
+	// ListAdminBookings trả một trang đơn cho admin, lọc theo cơ sở và trạng thái nếu khác rỗng. Trang vượt quá số trang thật thì trả trang cuối.
+	ListAdminBookings(ctx context.Context, branch, status string, page int) (models.AdminBookingPage, error)
 	// GetAdminBooking trả đơn đầy đủ cho admin; không có đơn trả models.ErrNotFound.
 	GetAdminBooking(ctx context.Context, code string) (models.AdminBooking, error)
 	// ConfirmBooking, RejectBooking, CancelBooking, CompleteBooking đổi trạng thái do admin thực hiện.

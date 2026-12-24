@@ -1267,6 +1267,9 @@ type ListAdminBookingsParams struct {
 	// Trangthai Lọc theo trạng thái; bỏ trống là lấy tất cả.
 	Trangthai *ListAdminBookingsParamsTrangthai `form:"trangthai,omitempty" json:"trangthai,omitempty"`
 
+	// CoSo Slug cơ sở; bỏ trống là mọi cơ sở.
+	CoSo *BranchQuery `form:"co-so,omitempty" json:"co-so,omitempty"`
+
 	// Trang Trang thứ mấy, từ 1. Trang vượt quá số trang thật thì API trả trang cuối.
 	Trang *PageQuery `form:"trang,omitempty" json:"trang,omitempty"`
 }
@@ -1996,7 +1999,7 @@ func (t *RoomStay) UnmarshalJSON(b []byte) error {
 
 // ServerInterface represents all server handlers.
 type ServerInterface interface {
-	// ListAdminBookings Danh sách đơn, lọc theo trạng thái
+	// ListAdminBookings Danh sách đơn, lọc theo cơ sở và trạng thái
 	// (GET /api/v1/admin/bookings)
 	ListAdminBookings(c *gin.Context, params ListAdminBookingsParams)
 	// GetAdminBooking Chi tiết một đơn, gồm thông tin khách
@@ -2096,6 +2099,14 @@ func (siw *ServerInterfaceWrapper) ListAdminBookings(c *gin.Context) {
 	err = runtime.BindQueryParameterWithOptions("form", true, false, "trangthai", c.Request.URL.Query(), &params.Trangthai, runtime.BindQueryParameterOptions{Type: "string", Format: ""})
 	if err != nil {
 		siw.ErrorHandler(c, fmt.Errorf("Invalid format for parameter trangthai: %w", err), http.StatusBadRequest)
+		return
+	}
+
+	// ------------- Optional query parameter "co-so" -------------
+
+	err = runtime.BindQueryParameterWithOptions("form", true, false, "co-so", c.Request.URL.Query(), &params.CoSo, runtime.BindQueryParameterOptions{Type: "string", Format: ""})
+	if err != nil {
+		siw.ErrorHandler(c, fmt.Errorf("Invalid format for parameter co-so: %w", err), http.StatusBadRequest)
 		return
 	}
 
@@ -4495,7 +4506,7 @@ func (response GetReadiness503ApplicationProblemPlusJSONResponse) VisitGetReadin
 
 // StrictServerInterface represents all server handlers.
 type StrictServerInterface interface {
-	// ListAdminBookings Danh sách đơn, lọc theo trạng thái
+	// ListAdminBookings Danh sách đơn, lọc theo cơ sở và trạng thái
 	// (GET /api/v1/admin/bookings)
 	ListAdminBookings(ctx context.Context, request ListAdminBookingsRequestObject) (ListAdminBookingsResponseObject, error)
 	// GetAdminBooking Chi tiết một đơn, gồm thông tin khách

@@ -1,5 +1,5 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { render, screen } from "@testing-library/react";
+import { render, screen, waitFor } from "@testing-library/react";
 import { http, HttpResponse } from "msw";
 import { describe, expect, it, vi } from "vitest";
 
@@ -14,17 +14,33 @@ vi.mock("next/navigation", () => ({
 }));
 
 const LIST = "http://localhost:3000/api/v1/admin/bookings";
+const BRANCHES = "http://localhost:3000/api/v1/branches";
 
-function renderList(status?: "pending") {
+function renderList(status?: "pending", branch?: string) {
   const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
   render(
     <QueryClientProvider client={client}>
-      <AdminBookingList search={{ status, page: 1 }} />
+      <AdminBookingList search={{ branch, status, page: 1 }} />
     </QueryClientProvider>,
   );
 }
 
 describe("AdminBookingList", () => {
+  it("lọc đơn theo cơ sở đang chọn trên URL", async () => {
+    const requested = vi.fn();
+    mockServer.use(
+      http.get(BRANCHES, () => HttpResponse.json([{ slug: "ho-tay", name: "Hồ Tây" }])),
+      http.get(LIST, ({ request }) => {
+        requested(new URL(request.url).searchParams.get("co-so"));
+        return HttpResponse.json({ items: [], page: 1, pageSize: 20, total: 0 });
+      }),
+    );
+    renderList(undefined, "ho-tay");
+
+    expect(await screen.findByText("Chưa có đơn nào trong mục này.")).toBeInTheDocument();
+    await waitFor(() => expect(requested).toHaveBeenCalledWith("ho-tay"));
+  });
+
   it("hiện đơn kèm mã, khách, phòng và đánh dấu tab đang chọn", async () => {
     mockServer.use(
       http.get(LIST, () =>
@@ -48,7 +64,8 @@ describe("AdminBookingList", () => {
     renderList("pending");
 
     expect(await screen.findByText("HH-7K2Q")).toBeInTheDocument();
-    expect(screen.getByText("Khách A · P.201")).toBeInTheDocument();
+    expect(screen.getByRole("cell", { name: "Khách A" })).toBeInTheDocument();
+    expect(screen.getByRole("cell", { name: "P.201" })).toBeInTheDocument();
     expect(screen.getByRole("link", { name: "Chờ duyệt" })).toHaveAttribute("aria-current", "page");
   });
 

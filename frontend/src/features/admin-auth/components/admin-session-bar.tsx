@@ -4,7 +4,6 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 
-import { Button } from "@/components/ui/button";
 import { paths } from "@/config/paths";
 import { getCurrentAdmin, logoutAdmin } from "@/features/admin-auth/api/admin-session";
 
@@ -45,21 +44,18 @@ export function AdminSessionBar() {
   const me = meQuery.data;
 
   return (
-    <div className="flex flex-col gap-2 text-sm">
-      {me?.status === "ok" ? (
-        <p className="truncate text-muted-foreground">{me.data.email}</p>
-      ) : null}
-      <Button
+    <div className="flex flex-col gap-1 text-sm">
+      {me?.status === "ok" ? <p className="truncate opacity-80">{me.data.email}</p> : null}
+      <button
         type="button"
-        variant="ghost"
-        className="justify-start"
+        className="self-start rounded-md px-2 py-1 font-semibold hover:bg-white/10 disabled:opacity-50"
         disabled={logout.isPending}
         onClick={() => logout.mutate()}
       >
         Đăng xuất
-      </Button>
+      </button>
       {message ? (
-        <p role="alert" className="text-destructive">
+        <p role="alert" className="text-white">
           {message}
         </p>
       ) : null}

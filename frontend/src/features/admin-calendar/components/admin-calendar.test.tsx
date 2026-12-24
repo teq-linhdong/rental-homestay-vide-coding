@@ -71,7 +71,7 @@ describe("AdminCalendar", () => {
     expect(screen.getByLabelText("P.201 Ban Công 2027-01-07: trống")).toBeInTheDocument();
   });
 
-  it("không gửi khóa khi thiếu lý do", async () => {
+  it("không gửi khóa khi chưa chọn phòng", async () => {
     const posted = vi.fn();
     mockServer.use(
       http.get(BRANCHES, () => HttpResponse.json([{ slug: "ho-tay", name: "Hồ Tây" }])),
@@ -85,14 +85,9 @@ describe("AdminCalendar", () => {
     renderCalendar();
     await screen.findByLabelText("P.201 Ban Công 2027-01-05: đơn HH-K7P2QM");
 
-    fireEvent.change(screen.getByLabelText("Phòng"), { target: { value: "phong-ban-cong" } });
-    fireEvent.change(screen.getByLabelText("Từ ngày"), { target: { value: "2027-01-12" } });
-    fireEvent.change(screen.getByLabelText("Đến ngày (không gồm)"), {
-      target: { value: "2027-01-13" },
-    });
     fireEvent.click(screen.getByRole("button", { name: "Khóa" }));
 
-    expect(await screen.findByRole("alert")).toHaveTextContent("Nhập lý do khóa.");
+    expect(await screen.findByRole("alert")).toHaveTextContent("Chọn phòng cần khóa.");
     await waitFor(() => expect(posted).not.toHaveBeenCalled());
   });
 });

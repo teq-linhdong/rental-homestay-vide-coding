@@ -5,14 +5,28 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect } from "react";
 
+import { AdminTopBar } from "@/components/admin-top-bar";
 import { Badge } from "@/components/ui/badge";
+import { Label } from "@/components/ui/label";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 import { paths } from "@/config/paths";
 import {
   listAdminBookings,
   type AdminBookingPage,
   type AdminBookingStatus,
 } from "@/features/admin-bookings/api/list-admin-bookings";
-import { formatStay, STATUS_LABELS } from "@/features/admin-bookings/utils/booking-display";
+import { listBranchOptions } from "@/features/admin-bookings/api/list-branches";
+import {
+  formatDateTime,
+  formatStay,
+  STATUS_LABELS,
+} from "@/features/admin-bookings/utils/booking-display";
 import {
   bookingListHref,
   type BookingListSearch,
@@ -33,11 +47,19 @@ type AdminBookingListProps = {
   search: BookingListSearch;
 };
 
+/** Giá trị của mục "Tất cả cơ sở" trong dropdown; Radix không nhận chuỗi rỗng làm giá trị mục. */
+const ALL_BRANCHES = "all";
+
 export function AdminBookingList({ search }: AdminBookingListProps) {
   const router = useRouter();
   const query = useQuery({
-    queryKey: ["admin-bookings", search.status ?? "all", search.page],
-    queryFn: () => listAdminBookings({ status: search.status, page: search.page }),
+    queryKey: ["admin-bookings", search.branch ?? "all", search.status ?? "all", search.page],
+    queryFn: () =>
+      listAdminBookings({ branch: search.branch, status: search.status, page: search.page }),
+  });
+  const branchesQuery = useQuery({
+    queryKey: ["admin-branches"],
+    queryFn: listBranchOptions,
   });
 
   const isUnauthorized = query.data?.status === "unauthorized";
@@ -48,33 +70,66 @@ export function AdminBookingList({ search }: AdminBookingListProps) {
   }, [isUnauthorized, router]);
 
   return (
-    <section aria-labelledby="admin-don-tieu-de" className="flex flex-col gap-4">
-      <h1 id="admin-don-tieu-de" className="text-2xl font-semibold tracking-tight">
-        Đơn đặt phòng
-      </h1>
-
-      <nav aria-label="Lọc theo trạng thái" className="flex flex-wrap gap-2">
-        {TABS.map((tab) => {
-          const isActive = tab.status === search.status;
-          return (
-            <Link
-              key={tab.label}
-              href={bookingListHref({ status: tab.status })}
-              aria-current={isActive ? "page" : undefined}
-              className={
-                isActive
-                  ? "rounded-full bg-secondary px-4 py-2 text-sm font-semibold text-primary-deep"
-                  : "rounded-full border border-border bg-card px-4 py-2 text-sm"
-              }
+    <>
+      <AdminTopBar
+        left="Đơn đặt phòng"
+        right={
+          <div className="flex items-center gap-2">
+            <Label htmlFor="co-so-don">Cơ sở:</Label>
+            <Select
+              value={search.branch ?? ALL_BRANCHES}
+              onValueChange={(value) => {
+                router.push(
+                  bookingListHref({
+                    branch: value === ALL_BRANCHES ? undefined : value,
+                    status: search.status,
+                  }),
+                );
+              }}
             >
-              {tab.label}
-            </Link>
-          );
-        })}
-      </nav>
+              <SelectTrigger id="co-so-don" className="h-9 w-auto min-w-40 text-sm">
+                <SelectValue placeholder="Tất cả cơ sở" />
+              </SelectTrigger>
+              <SelectContent align="end">
+                <SelectItem value={ALL_BRANCHES}>Tất cả cơ sở</SelectItem>
+                {(branchesQuery.data ?? []).map((option) => (
+                  <SelectItem key={option.slug} value={option.slug}>
+                    {option.name}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+          </div>
+        }
+      />
+      <section aria-labelledby="admin-don-tieu-de" className="flex flex-col gap-4 p-7">
+        <h1 id="admin-don-tieu-de" className="text-2xl font-semibold tracking-tight">
+          Đơn đặt phòng
+        </h1>
 
-      <ListBody isPending={query.isPending} result={query.data} search={search} />
-    </section>
+        <nav aria-label="Lọc theo trạng thái" className="flex flex-wrap gap-2">
+          {TABS.map((tab) => {
+            const isActive = tab.status === search.status;
+            return (
+              <Link
+                key={tab.label}
+                href={bookingListHref({ branch: search.branch, status: tab.status })}
+                aria-current={isActive ? "page" : undefined}
+                className={
+                  isActive
+                    ? "rounded-full bg-secondary px-4 py-2 text-sm font-semibold text-primary-deep"
+                    : "rounded-full border border-border bg-card px-4 py-2 text-sm"
+                }
+              >
+                {tab.label}
+              </Link>
+            );
+          })}
+        </nav>
+
+        <ListBody isPending={query.isPending} result={query.data} search={search} />
+      </section>
+    </>
   );
 }
 
@@ -111,25 +166,43 @@ function ListBody({ isPending, result, search }: ListBodyProps) {
 
   return (
     <>
-      <ul className="flex flex-col gap-3">
-        {items.map((item) => (
-          <li key={item.code}>
-            <Link
-              href={paths.adminBooking(item.code)}
-              className="flex flex-col gap-2 rounded-xl border border-border bg-card p-4 hover:border-primary"
-            >
-              <div className="flex items-center justify-between gap-2">
-                <span className="font-mono text-sm font-semibold">{item.code}</span>
-                <Badge variant="secondary">{STATUS_LABELS[item.status]}</Badge>
-              </div>
-              <span>
-                {item.customerName} · {item.roomName}
-              </span>
-              <span className="text-sm text-muted-foreground">{formatStay(item.stay)}</span>
-            </Link>
-          </li>
-        ))}
-      </ul>
+      <div className="overflow-x-auto rounded-xl border border-border bg-card">
+        <table className="w-full min-w-[40rem] text-left text-sm">
+          <thead className="bg-secondary text-primary-deep">
+            <tr>
+              <th className="px-3 py-2.5 font-semibold">Mã</th>
+              <th className="px-3 py-2.5 font-semibold">Khách</th>
+              <th className="px-3 py-2.5 font-semibold">Phòng</th>
+              <th className="px-3 py-2.5 font-semibold">Lưu trú</th>
+              <th className="px-3 py-2.5 font-semibold">Trạng thái</th>
+              <th className="px-3 py-2.5 font-semibold">Tạo lúc</th>
+            </tr>
+          </thead>
+          <tbody>
+            {items.map((item) => (
+              <tr key={item.code} className="border-t border-border hover:bg-background">
+                <td className="px-3 py-2.5">
+                  <Link
+                    href={paths.adminBooking(item.code)}
+                    className="font-mono font-semibold whitespace-nowrap text-primary-deep hover:underline"
+                  >
+                    {item.code}
+                  </Link>
+                </td>
+                <td className="px-3 py-2.5">{item.customerName}</td>
+                <td className="px-3 py-2.5">{item.roomName}</td>
+                <td className="px-3 py-2.5 whitespace-nowrap">{formatStay(item.stay)}</td>
+                <td className="px-3 py-2.5">
+                  <Badge variant="secondary">{STATUS_LABELS[item.status]}</Badge>
+                </td>
+                <td className="px-3 py-2.5 text-muted-foreground">
+                  {formatDateTime(item.createdAt)}
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
 
       <nav aria-label="Phân trang" className="flex items-center justify-between gap-2 text-sm">
         {page > 1 ? (

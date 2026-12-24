@@ -231,7 +231,7 @@ func TestListFiltersByStatusAndCountsTotal(t *testing.T) {
 		t.Fatalf("ConfirmBooking() error = %v", err)
 	}
 
-	pendingOnly, err := svc.ListAdminBookings(t.Context(), models.BookingPending, 1)
+	pendingOnly, err := svc.ListAdminBookings(t.Context(), "", models.BookingPending, 1)
 	if err != nil {
 		t.Fatalf("ListAdminBookings(pending) error = %v", err)
 	}
@@ -240,7 +240,7 @@ func TestListFiltersByStatusAndCountsTotal(t *testing.T) {
 		t.Errorf("đơn chờ duyệt = %+v, want đúng 1 đơn pending", pendingOnly)
 	}
 
-	all, err := svc.ListAdminBookings(t.Context(), "", 1)
+	all, err := svc.ListAdminBookings(t.Context(), "", "", 1)
 	if err != nil {
 		t.Fatalf("ListAdminBookings(all) error = %v", err)
 	}
@@ -249,7 +249,26 @@ func TestListFiltersByStatusAndCountsTotal(t *testing.T) {
 		t.Errorf("tổng = %d, want 2", all.Total)
 	}
 
-	if _, err := svc.ListAdminBookings(t.Context(), "khong-co", 1); !errors.Is(err, models.ErrInvalidInput) {
+	// Hai đơn đều ở phòng mẫu thuộc cơ sở ho-tay; cơ sở khác không có đơn nào.
+	inBranch, err := svc.ListAdminBookings(t.Context(), "ho-tay", "", 1)
+	if err != nil {
+		t.Fatalf("ListAdminBookings(ho-tay) error = %v", err)
+	}
+
+	if inBranch.Total != 2 {
+		t.Errorf("tổng của cơ sở ho-tay = %d, want 2", inBranch.Total)
+	}
+
+	otherBranch, err := svc.ListAdminBookings(t.Context(), "hoan-kiem", "", 1)
+	if err != nil {
+		t.Fatalf("ListAdminBookings(hoan-kiem) error = %v", err)
+	}
+
+	if otherBranch.Total != 0 {
+		t.Errorf("tổng của cơ sở hoan-kiem = %d, want 0", otherBranch.Total)
+	}
+
+	if _, err := svc.ListAdminBookings(t.Context(), "", "khong-co", 1); !errors.Is(err, models.ErrInvalidInput) {
 		t.Errorf("trạng thái lạ: error = %v, want models.ErrInvalidInput", err)
 	}
 }

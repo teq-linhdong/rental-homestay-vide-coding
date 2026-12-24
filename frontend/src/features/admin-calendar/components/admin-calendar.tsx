@@ -1,13 +1,22 @@
 "use client";
 
-import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { useQueries, useQuery, useQueryClient } from "@tanstack/react-query";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useState, type FormEvent } from "react";
 
+import { AdminTopBar } from "@/components/admin-top-bar";
+import { DatePicker } from "@/components/forms/date-picker";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 import { paths } from "@/config/paths";
 import {
   getAdminCalendar,
@@ -24,7 +33,16 @@ import {
   weekDays,
   weekStartOf,
 } from "@/features/admin-calendar/utils/calendar-week";
+import { roomOptionsFor, type RoomOption } from "@/features/admin-calendar/utils/room-options";
 import { todayInVietnam } from "@/utils/date";
+
+/** Nền ô đã khóa: sọc chéo theo màu của theme. */
+const HATCH = {
+  backgroundImage: "repeating-linear-gradient(45deg, var(--muted) 0 4px, var(--card) 4px 8px)",
+};
+
+/** Giá trị của mục "Tất cả cơ sở" trong dropdown; Radix không nhận chuỗi rỗng làm giá trị mục. */
+const ALL_BRANCHES = "all";
 
 const WEEKDAY_LABELS = ["T2", "T3", "T4", "T5", "T6", "T7", "CN"];
 
@@ -49,9 +67,25 @@ export function AdminCalendar({ search }: { search: CalendarSearch }) {
   });
 
   const calendarResult = calendarQuery.data;
+  // Danh sách phòng cho form khóa lấy từ mọi cơ sở, để chọn cơ sở khác trong form mà không đổi trang.
+  const branchCalendarQueries = useQueries({
+    queries: (branchesQuery.data ?? []).map((option) => ({
+      queryKey: ["admin-calendar", option.slug, week],
+      queryFn: () => getAdminCalendar({ branch: option.slug, from: week, to: nextWeek }),
+    })),
+  });
+
+  const roomOptions: RoomOption[] = branchCalendarQueries.flatMap((query, index) => {
+    const branchSlug = branchesQuery.data?.[index]?.slug;
+    if (!branchSlug || query.data?.status !== "ok") return [];
+
+    return query.data.data.rooms.map((room) => ({ slug: room.slug, name: room.name, branchSlug }));
+  });
+
   const calendar: AdminCalendarData | undefined =
     calendarResult?.status === "ok" ? calendarResult.data : undefined;
 
+  const [formBranch, setFormBranch] = useState("");
   const [roomSlug, setRoomSlug] = useState("");
   const [checkIn, setCheckIn] = useState("");
   const [checkOut, setCheckOut] = useState("");
@@ -132,193 +166,216 @@ export function AdminCalendar({ search }: { search: CalendarSearch }) {
     setFormError("Không mở lại được. Thử lại sau.");
   }
 
-  return (
-    <section className="flex flex-col gap-5">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <h1 className="text-2xl font-semibold">Lịch phòng</h1>
-        <div className="flex flex-wrap items-center gap-2 text-sm">
-          <Link
-            className="rounded-md border border-border px-3 py-1.5 hover:bg-secondary"
-            href={calendarHref({ branch, week: addDays(week, -7) })}
-          >
-            ‹ Tuần trước
-          </Link>
-          <span className="rounded-full bg-secondary px-3 py-1.5 font-semibold text-primary-deep">
-            {dayMonth(days[0] ?? week)} – {dayMonth(days[6] ?? week)}
-          </span>
-          <Link
-            className="rounded-md border border-border px-3 py-1.5 hover:bg-secondary"
-            href={calendarHref({ branch, week: nextWeek })}
-          >
-            Tuần sau ›
-          </Link>
-        </div>
-      </div>
-
-      <label className="flex items-center gap-2 text-sm">
-        Cơ sở
-        <select
-          className="rounded-md border border-border bg-card px-2 py-1"
-          value={branch ?? ""}
-          onChange={(event) => {
-            router.push(calendarHref({ branch: event.target.value, week }));
-          }}
-        >
+  const branchSelect = (
+    <div className="flex items-center gap-2">
+      <Label htmlFor="co-so-lich">Cơ sở:</Label>
+      <Select
+        value={branch ?? ""}
+        onValueChange={(value) => {
+          router.push(calendarHref({ branch: value, week }));
+        }}
+      >
+        <SelectTrigger id="co-so-lich" className="h-9 w-auto min-w-40 text-sm">
+          <SelectValue placeholder="Chọn cơ sở" />
+        </SelectTrigger>
+        <SelectContent align="end">
           {(branchesQuery.data ?? []).map((option) => (
-            <option key={option.slug} value={option.slug}>
+            <SelectItem key={option.slug} value={option.slug}>
               {option.name}
-            </option>
+            </SelectItem>
           ))}
-        </select>
-      </label>
+        </SelectContent>
+      </Select>
+    </div>
+  );
 
-      {calendarResult?.status === "error" || calendarResult?.status === "not_found" ? (
-        <p role="alert" className="text-sm text-destructive">
-          Không tải được lịch. Thử lại sau.
-        </p>
-      ) : null}
-
-      {calendar ? (
-        <div className="overflow-x-auto rounded-xl border border-border bg-card">
-          <div className="grid min-w-[44rem] grid-cols-[9rem_repeat(7,1fr)] text-sm">
-            <div className="bg-secondary p-2 font-semibold text-primary-deep">Phòng</div>
-            {days.map((day, i) => (
-              <div
-                key={day}
-                className="bg-secondary p-2 text-center font-semibold text-primary-deep"
-              >
-                {WEEKDAY_LABELS[i]} {day.slice(8, 10)}
-              </div>
-            ))}
-            {calendar.rooms.map((room) => (
-              <RoomRow
-                key={room.slug}
-                name={room.name}
-                items={room.items}
-                days={days}
-                selectedBlockId={selectedBlockId}
-                onSelectBlock={setSelectedBlockId}
-              />
-            ))}
-          </div>
-        </div>
-      ) : null}
-
-      <div className="flex flex-wrap items-center gap-4 text-sm text-muted-foreground">
-        <span className="flex items-center gap-2">
-          <span className="size-4 rounded bg-secondary" aria-hidden="true" /> Đã xác nhận
-        </span>
-        <span className="flex items-center gap-2">
-          <span className="size-4 rounded bg-accent" aria-hidden="true" /> Chờ duyệt
-        </span>
-        <span className="flex items-center gap-2">
-          <span className="size-4 rounded bg-muted" aria-hidden="true" /> Đã khóa
-        </span>
-        <span>Ô trống để trắng</span>
-      </div>
-
-      <div className="grid gap-5 md:grid-cols-2">
-        <form
-          aria-label="Khóa hoặc mở ngày"
-          className="flex flex-col gap-4 rounded-xl border border-border bg-card p-5"
-          onSubmit={(event: FormEvent<HTMLFormElement>) => {
-            event.preventDefault();
-            void submitBlock();
-          }}
-        >
-          <h2 className="text-lg font-semibold">Khóa hoặc mở ngày</h2>
-
-          <div className="grid grid-cols-2 gap-3">
-            <div className="flex flex-col gap-1.5">
-              <Label htmlFor="cal-room">Phòng</Label>
-              <select
-                id="cal-room"
-                className="h-10 rounded-md border border-border bg-card px-2"
-                value={roomSlug}
-                onChange={(event) => {
-                  setRoomSlug(event.target.value);
-                }}
-              >
-                <option value="">Chọn phòng</option>
-                {(calendar?.rooms ?? []).map((room) => (
-                  <option key={room.slug} value={room.slug}>
-                    {room.name}
-                  </option>
-                ))}
-              </select>
-            </div>
-            <div className="flex flex-col gap-1.5">
-              <Label htmlFor="cal-reason">Lý do</Label>
-              <Input
-                id="cal-reason"
-                value={reason}
-                onChange={(event) => {
-                  setReason(event.target.value);
-                }}
-              />
-            </div>
-            <div className="flex flex-col gap-1.5">
-              <Label htmlFor="cal-from">Từ ngày</Label>
-              <Input
-                id="cal-from"
-                type="date"
-                value={checkIn}
-                onChange={(event) => {
-                  setCheckIn(event.target.value);
-                }}
-              />
-            </div>
-            <div className="flex flex-col gap-1.5">
-              <Label htmlFor="cal-to">Đến ngày (không gồm)</Label>
-              <Input
-                id="cal-to"
-                type="date"
-                value={checkOut}
-                onChange={(event) => {
-                  setCheckOut(event.target.value);
-                }}
-              />
-            </div>
-          </div>
-
-          {formError ? (
-            <p role="alert" className="text-sm text-destructive">
-              {formError}
-            </p>
-          ) : null}
-          {notice ? (
-            <p role="status" className="text-sm text-primary-deep">
-              {notice}
-            </p>
-          ) : null}
-
-          <div className="flex gap-2">
-            <Button
-              type="button"
-              variant="outline"
-              disabled={!selectedBlock}
-              onClick={() => {
-                void unblock();
-              }}
+  return (
+    <>
+      <AdminTopBar left="Lịch phòng" right={branchSelect} />
+      <section className="flex flex-col gap-5 p-7">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <h1 className="text-2xl font-semibold">Lịch phòng</h1>
+          <div className="flex flex-wrap items-center gap-2 text-sm">
+            <Link
+              className="rounded-md border border-border px-3 py-1.5 hover:bg-secondary"
+              href={calendarHref({ branch, week: addDays(week, -7) })}
             >
-              Mở lại
-            </Button>
-            <Button type="submit">Khóa</Button>
+              ‹ Tuần trước
+            </Link>
+            <span className="rounded-full bg-secondary px-3 py-1.5 font-semibold text-primary-deep">
+              {dayMonth(days[0] ?? week)} – {dayMonth(days[6] ?? week)}
+            </span>
+            <Link
+              className="rounded-md border border-border px-3 py-1.5 hover:bg-secondary"
+              href={calendarHref({ branch, week: nextWeek })}
+            >
+              Tuần sau ›
+            </Link>
           </div>
-          <p className="text-xs text-muted-foreground">
-            Bấm vào ô “Đã khóa” trong lịch để chọn khóa cần mở lại.
-          </p>
-        </form>
-
-        <div className="flex flex-col gap-3 rounded-xl border border-border bg-card p-5">
-          <h2 className="text-lg font-semibold">Tạo đơn cho khách gọi điện</h2>
-          <p className="text-sm text-muted-foreground">
-            Chưa có. Đơn tạo tại đây sẽ đi qua cùng luật giữ lịch và giá như đơn trên web (việc
-            riêng, chưa làm).
-          </p>
         </div>
-      </div>
-    </section>
+
+        {calendarResult?.status === "error" || calendarResult?.status === "not_found" ? (
+          <p role="alert" className="text-sm text-destructive">
+            Không tải được lịch. Thử lại sau.
+          </p>
+        ) : null}
+
+        {calendar ? (
+          <div className="max-h-[32rem] overflow-auto rounded-xl border border-border bg-card">
+            <div className="grid min-w-[44rem] grid-cols-[9rem_repeat(7,1fr)] text-sm">
+              <div className="sticky top-0 left-0 z-20 bg-secondary p-2 font-semibold text-primary-deep">
+                Phòng
+              </div>
+              {days.map((day, i) => (
+                <div
+                  key={day}
+                  className="sticky top-0 z-10 bg-secondary p-2 text-center font-semibold text-primary-deep"
+                >
+                  {WEEKDAY_LABELS[i]} {day.slice(8, 10)}
+                </div>
+              ))}
+              {calendar.rooms.map((room) => (
+                <RoomRow
+                  key={room.slug}
+                  name={room.name}
+                  items={room.items}
+                  days={days}
+                  selectedBlockId={selectedBlockId}
+                  onSelectBlock={setSelectedBlockId}
+                />
+              ))}
+            </div>
+          </div>
+        ) : null}
+
+        <div className="flex flex-wrap items-center gap-4 text-sm text-muted-foreground">
+          <span className="flex items-center gap-2">
+            <span className="size-4 rounded bg-secondary" aria-hidden="true" /> Đã xác nhận
+          </span>
+          <span className="flex items-center gap-2">
+            <span className="size-4 rounded bg-accent/30" aria-hidden="true" /> Chờ duyệt
+          </span>
+          <span className="flex items-center gap-2">
+            <span className="size-4 rounded" style={HATCH} aria-hidden="true" /> Đã khóa
+          </span>
+          <span>Ô trống để trắng</span>
+        </div>
+
+        <div className="grid gap-5 md:grid-cols-2">
+          <form
+            aria-label="Khóa hoặc mở ngày"
+            className="flex flex-col gap-4 rounded-xl border border-border bg-card p-5"
+            onSubmit={(event: FormEvent<HTMLFormElement>) => {
+              event.preventDefault();
+              void submitBlock();
+            }}
+          >
+            <h2 className="text-lg font-semibold">Khóa hoặc mở ngày</h2>
+
+            <div className="grid grid-cols-2 gap-3">
+              <div className="flex flex-col gap-1.5">
+                <Label htmlFor="cal-co-so-form">Cơ sở</Label>
+                <Select
+                  value={formBranch || ALL_BRANCHES}
+                  onValueChange={(value) => {
+                    setFormBranch(value === ALL_BRANCHES ? "" : value);
+                    setRoomSlug("");
+                  }}
+                >
+                  <SelectTrigger id="cal-co-so-form" className="h-12 w-full text-base">
+                    <SelectValue placeholder="Tất cả cơ sở" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value={ALL_BRANCHES}>Tất cả cơ sở</SelectItem>
+                    {(branchesQuery.data ?? []).map((option) => (
+                      <SelectItem key={option.slug} value={option.slug}>
+                        {option.name}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              </div>
+              <div className="flex flex-col gap-1.5">
+                <Label htmlFor="cal-room">Phòng</Label>
+                <Select value={roomSlug} onValueChange={setRoomSlug}>
+                  <SelectTrigger id="cal-room" className="h-12 w-full text-base">
+                    <SelectValue placeholder="Chọn phòng" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {roomOptionsFor(roomOptions, formBranch).map((room) => (
+                      <SelectItem key={room.slug} value={room.slug}>
+                        {room.name}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              </div>
+              <div className="flex flex-col gap-1.5">
+                <Label htmlFor="cal-reason">Lý do</Label>
+                <Input
+                  id="cal-reason"
+                  value={reason}
+                  onChange={(event) => {
+                    setReason(event.target.value);
+                  }}
+                />
+              </div>
+              <DatePicker
+                label="Từ ngày"
+                value={checkIn || undefined}
+                onChange={(value) => {
+                  setCheckIn(value ?? "");
+                }}
+              />
+              <DatePicker
+                label="Đến ngày (không gồm)"
+                value={checkOut || undefined}
+                minDate={checkIn ? addDays(checkIn, 1) : undefined}
+                onChange={(value) => {
+                  setCheckOut(value ?? "");
+                }}
+              />
+            </div>
+
+            {formError ? (
+              <p role="alert" className="text-sm text-destructive">
+                {formError}
+              </p>
+            ) : null}
+            {notice ? (
+              <p role="status" className="text-sm text-primary-deep">
+                {notice}
+              </p>
+            ) : null}
+
+            <div className="flex gap-2">
+              <Button
+                type="button"
+                variant="outline"
+                disabled={!selectedBlock}
+                onClick={() => {
+                  void unblock();
+                }}
+              >
+                Mở lại
+              </Button>
+              <Button type="submit">Khóa</Button>
+            </div>
+            <p className="text-xs text-muted-foreground">
+              Bấm vào ô “Đã khóa” trong lịch để chọn khóa cần mở lại.
+            </p>
+          </form>
+
+          <div className="flex flex-col gap-3 rounded-xl border border-border bg-card p-5">
+            <h2 className="text-lg font-semibold">Tạo đơn cho khách gọi điện</h2>
+            <p className="text-sm text-muted-foreground">
+              Đơn tạo ở đây đi qua cùng luật giữ lịch và giá như đơn trên web. Chọn phòng và ngày,
+              hệ thống báo giá trước khi lưu.
+            </p>
+          </div>
+        </div>
+      </section>
+    </>
   );
 }
 
@@ -337,7 +394,9 @@ function RoomRow({
 }) {
   return (
     <>
-      <div className="flex items-center border-t border-border p-2 font-semibold">{name}</div>
+      <div className="sticky left-0 z-10 flex items-center border-t border-border bg-card p-2 font-semibold">
+        {name}
+      </div>
       {days.map((day) => {
         const item = items.find((candidate) => itemCoversDay(candidate, day));
 
@@ -361,7 +420,8 @@ function RoomRow({
                 type="button"
                 aria-pressed={selected}
                 aria-label={`${name} ${day}: đã khóa`}
-                className={`h-full min-h-9 w-full rounded bg-muted px-1 text-xs text-muted-foreground ${selected ? "ring-2 ring-primary" : ""}`}
+                className={`h-full min-h-9 w-full rounded px-1 text-xs text-muted-foreground ${selected ? "ring-2 ring-primary" : ""}`}
+                style={HATCH}
                 onClick={() => {
                   if (id !== null) onSelectBlock(id);
                 }}
@@ -378,7 +438,7 @@ function RoomRow({
           <div key={day} className="border-t border-l border-border p-1">
             <div
               aria-label={`${name} ${day}: đơn ${item.bookingCode ?? ""}`}
-              className={`flex min-h-9 items-center justify-center rounded px-1 text-xs font-semibold ${confirmed ? "bg-secondary text-primary-deep" : "bg-accent text-accent-foreground"}`}
+              className={`flex min-h-9 items-center justify-center rounded px-1 text-xs font-semibold ${confirmed ? "bg-secondary text-primary-deep" : "bg-accent/30 text-accent-foreground"}`}
             >
               {item.bookingCode}
             </div>

@@ -38,7 +38,7 @@ func needsReason(to string) bool {
 }
 
 func (s *bookingService) ListAdminBookings(
-	ctx context.Context, status string, page int,
+	ctx context.Context, branch, status string, page int,
 ) (models.AdminBookingPage, error) {
 	if status != "" && !isBookingStatus(status) {
 		return models.AdminBookingPage{}, fmt.Errorf("trạng thái %q: %w", status, models.ErrInvalidInput)
@@ -52,7 +52,7 @@ func (s *bookingService) ListAdminBookings(
 		return models.AdminBookingPage{}, err
 	}
 
-	items, total, err := s.bookings.ListAdminBookings(ctx, status, adminPageSize, (page-1)*adminPageSize)
+	items, total, err := s.bookings.ListAdminBookings(ctx, branch, status, adminPageSize, (page-1)*adminPageSize)
 	if err != nil {
 		return models.AdminBookingPage{}, err
 	}
@@ -60,7 +60,7 @@ func (s *bookingService) ListAdminBookings(
 	lastPage := max(1, int(math.Ceil(float64(total)/adminPageSize)))
 	if page > lastPage {
 		page = lastPage
-		items, _, err = s.bookings.ListAdminBookings(ctx, status, adminPageSize, (page-1)*adminPageSize)
+		items, _, err = s.bookings.ListAdminBookings(ctx, branch, status, adminPageSize, (page-1)*adminPageSize)
 		if err != nil {
 			return models.AdminBookingPage{}, err
 		}
