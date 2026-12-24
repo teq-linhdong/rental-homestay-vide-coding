@@ -12,4 +12,7 @@ export const paths = {
   cancellationPolicy: "/chinh-sach/huy-phong",
   privacyPolicy: "/chinh-sach/bao-mat",
   status: "/status",
+  adminLogin: "/admin/dang-nhap",
+  adminBookings: "/admin/don",
+  adminBooking: (code: string) => `/admin/don/${encodeURIComponent(code)}`,
 } as const;
