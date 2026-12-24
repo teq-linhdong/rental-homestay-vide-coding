@@ -15,6 +15,7 @@ export const paths = {
   adminLogin: "/admin/dang-nhap",
   adminBookings: "/admin/don",
   adminCalendar: "/admin/lich",
+  adminRooms: "/admin/phong-va-gia",
   adminSettings: "/admin/cau-hinh",
   adminBooking: (code: string) => `/admin/don/${encodeURIComponent(code)}`,
 } as const;
