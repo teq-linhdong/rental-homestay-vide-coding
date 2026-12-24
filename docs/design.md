@@ -376,6 +376,10 @@ Phòng cho thuê theo đêm (mặc định, như cũ) và thêm thuê theo giờ
 - **Dữ liệu:** `RoomSummary.hourlyPriceFrom` (giá thấp nhất cho số giờ tối thiểu); `RoomDetail.hourly` (khung giờ, số giờ tối thiểu, giá giờ đầu và giờ tiếp theo) và `bookedHours` (ngày → các giờ 0–23 đã kín). Đơn gửi đi mang `stay` là `night` hoặc `hour` thay cho `checkIn`/`checkOut`. Logic khung giờ ở `utils/hourly.ts`.
 - **Chưa làm / hạn chế ở giai đoạn 2:** lịch đêm chưa làm mờ ngày bị một đơn giờ chiếm (API sẽ từ chối khi gửi đơn); bộ lọc giá `gia` vẫn là giá một đêm, chưa có khoảng giá riêng cho giờ; bản vẽ trong `docs/ui/` chưa có nút "Theo giờ" (cập nhật canvas rồi xuất lại).
 
+### Quản trị (bản nháp, chờ duyệt, 2026-12-24)
+
+Bản vẽ [admin-desktop.html](ui/admin-desktop.html) và [admin-mobile.html](ui/admin-mobile.html) gồm năm màn hình: đăng nhập (3.8), danh sách đơn, chi tiết đơn với thao tác xác nhận, từ chối, hủy và hoàn thành (3.9), lịch phòng với khóa ngày và tạo đơn gọi điện (3.9), phòng và giá với ảnh (3.10). Giao diện quản trị dùng cùng bảng màu và font với trang khách, bố cục có thanh bên trên máy tính và thanh dưới trên điện thoại. Chưa có quyết định nào về màu hay bố cục quản trị ngoài bản vẽ này. Bản vẽ được duyệt ngày 2026-12-24. Trang đăng nhập `/admin/dang-nhap` đã được làm theo màn 1 của bản vẽ. Chưa đưa các artboard quản trị vào canvas.
+
 ### Bố cục (việc 2.2, duyệt ngày 2026-12-18)
 
 Bản vẽ cho máy tính và điện thoại lưu trong repo ở [docs/ui/](ui/README.md): HTML mở thẳng bằng trình duyệt, kèm ảnh chụp. Bản gốc để chỉnh sửa là [canvas thiết kế](https://claude.ai/artifact/4AEMN85Gn4EqtG6KvfhfNt); sửa canvas xong thì xuất lại vào `docs/ui/`. Chữ trong ngoặc vuông như `[giá]` là chỗ chờ nội dung thật. Mỗi lần đổi giao diện, canvas được cập nhật cùng lúc với bản trong repo.
