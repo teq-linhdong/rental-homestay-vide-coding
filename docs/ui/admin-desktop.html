@@ -91,7 +91,7 @@ th{background:var(--secondary);color:var(--deep);font-weight:600;border-top:0}
     <div class="foot">[email quản trị] · Đăng xuất</div>
   </nav>
   <div class="main">
-    <div class="top"><span class="muted">Đơn đặt phòng</span><span class="who">Cơ sở: Tất cả</span></div>
+    <div class="top"><span class="muted">Đơn đặt phòng</span><span class="who">Cơ sở: <span class="input" style="display:inline-flex;justify-content:space-between;gap:12px;min-width:170px;height:36px;align-items:center">Tất cả cơ sở <span>▾</span></span></span></div>
     <div class="content">
       <div style="display:flex;justify-content:space-between;align-items:center">
         <h1>Đơn đặt phòng</h1>
@@ -195,7 +195,7 @@ th{background:var(--secondary);color:var(--deep);font-weight:600;border-top:0}
     <div class="foot">[email quản trị] · Đăng xuất</div>
   </nav>
   <div class="main">
-    <div class="top"><span class="muted">Lịch phòng</span><span class="who">Cơ sở: Hồ Tây</span></div>
+    <div class="top"><span class="muted">Lịch phòng</span><span class="who">Cơ sở: <span class="input" style="display:inline-flex;justify-content:space-between;gap:12px;min-width:170px;height:36px;align-items:center">Hồ Tây <span>▾</span></span></span></div>
     <div class="content">
       <div style="display:flex;justify-content:space-between;align-items:center">
         <h1>Lịch phòng</h1>
@@ -218,15 +218,16 @@ th{background:var(--secondary);color:var(--deep);font-weight:600;border-top:0}
         <div class="card">
           <h2 style="margin-bottom:10px">Khóa hoặc mở ngày</h2>
           <div class="grid" style="grid-template-columns:1fr 1fr;gap:12px">
+            <div class="field">Cơ sở<div class="input">Tất cả cơ sở</div></div>
             <div class="field">Phòng<div class="input">P.202</div></div>
+            <div class="field">Lý do<div class="input">[lý do khóa]</div></div>
             <div class="field">Từ ngày<div class="input">31/01</div></div>
             <div class="field">Đến ngày (không gồm)<div class="input">02/02</div></div>
-            <div class="field">Khung giờ (tùy chọn)<div class="input">Cả ngày</div></div>
           </div>
           <div style="display:flex;gap:8px;margin-top:14px"><button class="btn">Mở lại</button><button class="btn p">Khóa</button></div>
         </div>
         <div class="card">
-          <h2 style="margin-bottom:10px">Tạo đơn cho khách gọi điện</h2>
+          <h2 style="margin-bottom:10px">Tạo đơn cho khách gọi điện (chưa làm)</h2>
           <div class="hint">Đơn tạo ở đây đi qua cùng luật giữ lịch và giá như đơn trên web. Chọn phòng và ngày, hệ thống báo giá trước khi lưu.</div>
           <div style="margin-top:12px"><button class="btn p">Tạo đơn mới</button></div>
         </div>

@@ -551,14 +551,15 @@ paths:
   /api/v1/admin/bookings:
     get:
       operationId: listAdminBookings
-      summary: Danh sách đơn, lọc theo trạng thái
+      summary: Danh sách đơn, lọc theo cơ sở và trạng thái
       description: >
-        Sắp xếp đơn mới tạo lên đầu. Mỗi trang 20 đơn. Bỏ trống trạng thái là lấy tất cả.
+        Sắp xếp đơn mới tạo lên đầu. Mỗi trang 20 đơn. Bỏ trống trạng thái là lấy tất cả; bỏ trống cơ sở là lấy đơn của mọi cơ sở.
       tags: [admin]
       security:
         - adminSession: []
       parameters:
         - $ref: "#/components/parameters/AdminBookingStatusQuery"
+        - $ref: "#/components/parameters/BranchQuery"
         - $ref: "#/components/parameters/PageQuery"
       responses:
         "200":

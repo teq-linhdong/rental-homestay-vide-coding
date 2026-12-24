@@ -270,8 +270,8 @@ export interface paths {
             cookie?: never;
         };
         /**
-         * Danh sách đơn, lọc theo trạng thái
-         * @description Sắp xếp đơn mới tạo lên đầu. Mỗi trang 20 đơn. Bỏ trống trạng thái là lấy tất cả.
+         * Danh sách đơn, lọc theo cơ sở và trạng thái
+         * @description Sắp xếp đơn mới tạo lên đầu. Mỗi trang 20 đơn. Bỏ trống trạng thái là lấy tất cả; bỏ trống cơ sở là lấy đơn của mọi cơ sở.
          */
         get: operations["listAdminBookings"];
         put?: never;
@@ -1857,6 +1857,11 @@ export interface operations {
                  * @example pending
                  */
                 trangthai?: components["parameters"]["AdminBookingStatusQuery"];
+                /**
+                 * @description Slug cơ sở; bỏ trống là mọi cơ sở.
+                 * @example ho-tay
+                 */
+                "co-so"?: components["parameters"]["BranchQuery"];
                 /**
                  * @description Trang thứ mấy, từ 1. Trang vượt quá số trang thật thì API trả trang cuối.
                  * @example 2

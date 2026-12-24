@@ -12,7 +12,7 @@ import (
 	"happy-home/backend/internal/models"
 )
 
-// ListAdminBookings trả một trang đơn, lọc theo trạng thái nếu có.
+// ListAdminBookings trả một trang đơn, lọc theo cơ sở và trạng thái nếu có.
 func (h *BookingHandler) ListAdminBookings(
 	ctx context.Context, request api.ListAdminBookingsRequestObject,
 ) (api.ListAdminBookingsResponseObject, error) {
@@ -25,12 +25,17 @@ func (h *BookingHandler) ListAdminBookings(
 		status = string(*request.Params.Trangthai)
 	}
 
+	branch := ""
+	if request.Params.CoSo != nil {
+		branch = *request.Params.CoSo
+	}
+
 	page := 1
 	if request.Params.Trang != nil {
 		page = *request.Params.Trang
 	}
 
-	result, err := h.service.ListAdminBookings(ctx, status, page)
+	result, err := h.service.ListAdminBookings(ctx, branch, status, page)
 	if err != nil {
 		return nil, err
 	}

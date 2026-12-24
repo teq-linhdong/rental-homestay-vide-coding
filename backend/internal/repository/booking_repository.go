@@ -307,17 +307,22 @@ func hasPgCode(err error, code string) bool {
 }
 
 func (r *bookingRepository) ListAdminBookings(
-	ctx context.Context, status string, limit, offset int,
+	ctx context.Context, branch, status string, limit, offset int,
 ) ([]models.AdminBookingItem, int, error) {
 	filter := pgtype.Text{String: status, Valid: status != ""}
+	branchFilter := pgtype.Text{String: branch, Valid: branch != ""}
 
-	total, err := r.queries(ctx).CountAdminBookings(ctx, filter)
+	total, err := r.queries(ctx).CountAdminBookings(ctx, db.CountAdminBookingsParams{
+		Status: filter,
+		Branch: branchFilter,
+	})
 	if err != nil {
 		return nil, 0, fmt.Errorf("count admin bookings: %w", err)
 	}
 
 	rows, err := r.queries(ctx).ListAdminBookings(ctx, db.ListAdminBookingsParams{
 		Status:     filter,
+		Branch:     branchFilter,
 		PageSize:   checkedInt32OrZero(limit),
 		PageOffset: checkedInt32OrZero(offset),
 	})
