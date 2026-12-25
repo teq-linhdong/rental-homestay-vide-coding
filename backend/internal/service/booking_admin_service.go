@@ -150,7 +150,8 @@ func (s *bookingService) changeAdminStatus(
 			return fmt.Errorf("đơn %s vừa đổi trạng thái: %w", code, models.ErrConflict)
 		}
 
-		if needsReason(to) {
+		// Từ chối, hủy và hoàn thành đều không còn giữ lịch; chỉ đơn đã xác nhận mới giữ.
+		if to != models.BookingConfirmed {
 			if err := s.bookings.ReleaseBookingOccupancy(txCtx, booking.ID); err != nil {
 				return err
 			}

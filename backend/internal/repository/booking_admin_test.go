@@ -152,6 +152,28 @@ func TestCancelConfirmedFreesRoom(t *testing.T) {
 	}
 }
 
+// TestCompletedBookingFreesRoom: hoàn thành đơn không giữ lịch nữa, nên khoảng đó đặt lại được.
+// Lịch admin và tìm phòng trống đều coi đơn hoàn thành là không giữ lịch.
+func TestCompletedBookingFreesRoom(t *testing.T) {
+	t.Parallel()
+
+	svc, _, admin, _ := newAdminBookingFixture(t)
+	pending := createPendingBooking(t, svc, "key-admin-0009", "0900000109", utcDay(2027, 8, 1), utcDay(2027, 8, 3))
+
+	if _, err := svc.ConfirmBooking(t.Context(), admin, pending.Code); err != nil {
+		t.Fatalf("ConfirmBooking() error = %v", err)
+	}
+
+	if _, err := svc.CompleteBooking(t.Context(), admin, pending.Code); err != nil {
+		t.Fatalf("CompleteBooking() error = %v", err)
+	}
+
+	ctx := clientip.NewContext(t.Context(), "203.0.113.94")
+	if _, err := svc.CreateBooking(ctx, nightRequest("key-admin-0010", "0900000110", utcDay(2027, 8, 1), utcDay(2027, 8, 3))); err != nil {
+		t.Errorf("sau khi hoàn thành đơn, đặt lại cùng ngày: error = %v, want thành công", err)
+	}
+}
+
 // TestFinishedBookingCannotChangeStatus: đơn đã hoàn thành hoặc đã hủy không đổi trạng thái nữa.
 func TestFinishedBookingCannotChangeStatus(t *testing.T) {
 	t.Parallel()
