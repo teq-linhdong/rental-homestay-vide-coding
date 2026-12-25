@@ -1,6 +1,7 @@
 "use client";
 
 import { zodResolver } from "@hookform/resolvers/zod";
+import { useQueryClient } from "@tanstack/react-query";
 import { useRouter } from "next/navigation";
 import { useState, type FormEvent } from "react";
 import { useForm } from "react-hook-form";
@@ -21,6 +22,7 @@ const MESSAGES: Record<Exclude<LoginResult["status"], "ok">, string> = {
 export function AdminLoginForm() {
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const router = useRouter();
+  const queryClient = useQueryClient();
 
   const form = useForm<LoginValues>({
     resolver: zodResolver(loginSchema),
@@ -34,6 +36,9 @@ export function AdminLoginForm() {
 
     if (result.status === "ok") {
       form.reset({ email: "", password: "" });
+      // Cache có thể còn kết quả 401 từ lúc chưa có phiên (vừa đăng xuất, hết hạn phiên);
+      // giữ lại thì khung quản trị đá ngược về trang này.
+      queryClient.clear();
       router.replace(paths.adminBookings);
 
       return;
