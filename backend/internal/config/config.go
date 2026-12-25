@@ -15,6 +15,14 @@ type Config struct {
 	IPHashSecret string
 	LogLevel     slog.Level
 	Storage      StorageConfig
+	Mail         MailConfig
+}
+
+// MailConfig là thông tin gửi email qua Resend.
+type MailConfig struct {
+	APIKey string
+	// From là địa chỉ người gửi đã xác minh trên Resend, ví dụ "Happy Home <dat-phong@domain.vn>".
+	From string
 }
 
 // StorageConfig là kho lưu ảnh tương thích S3: Cloudflare R2 khi chạy thật, MinIO khi chạy dev.
@@ -54,7 +62,11 @@ func Load(getenv func(string) string) (Config, error) {
 		SecretAccessKey: getenv("STORAGE_SECRET_ACCESS_KEY"),
 		PublicBaseURL:   getenv("STORAGE_PUBLIC_BASE_URL"),
 	}
+	cfg.Mail = MailConfig{APIKey: getenv("MAIL_API_KEY"), From: getenv("MAIL_FROM")}
+
 	for name, value := range map[string]string{
+		"MAIL_API_KEY":              cfg.Mail.APIKey,
+		"MAIL_FROM":                 cfg.Mail.From,
 		"STORAGE_ENDPOINT":          cfg.Storage.Endpoint,
 		"STORAGE_BUCKET":            cfg.Storage.Bucket,
 		"STORAGE_ACCESS_KEY_ID":     cfg.Storage.AccessKeyID,

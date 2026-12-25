@@ -156,7 +156,14 @@ func (s *bookingService) createBooking(ctx context.Context, req models.BookingRe
 		hold := now.Add(time.Duration(holdHours) * time.Hour)
 		booking = newBooking(code, stay, req, hold)
 
-		if err := s.bookings.InsertBooking(ctx, booking, stay.Quote.Lines); err != nil {
+		id, err := s.bookings.InsertBooking(ctx, booking, stay.Quote.Lines)
+		if err != nil {
+			return err
+		}
+		booking.ID = id
+
+		// Thông báo ghi cùng giao dịch với đơn: nếu đơn không lưu được thì không có email nào được xếp hàng.
+		if err := s.enqueueBookingCreated(ctx, booking, actor == nil); err != nil {
 			return err
 		}
 
@@ -171,6 +178,31 @@ func (s *bookingService) createBooking(ctx context.Context, req models.BookingRe
 	}
 
 	return booking, nil
+}
+
+// enqueueBookingCreated xếp email báo đơn mới cho admin và, với đơn trên web, email xác nhận đã nhận cho khách.
+func (s *bookingService) enqueueBookingCreated(ctx context.Context, booking models.Booking, fromCustomer bool) error {
+	recipients, err := s.bookings.ListActiveAdminEmails(ctx)
+	if err != nil {
+		return fmt.Errorf("list admin emails: %w", err)
+	}
+
+	for _, notification := range adminBookingNotifications(booking, recipients) {
+		if err := s.bookings.EnqueueNotification(ctx, notification); err != nil {
+			return err
+		}
+	}
+
+	if !fromCustomer {
+		return nil
+	}
+
+	notification, ok := customerBookingNotification(booking, models.NotificationBookingReceivedCustomer, "")
+	if !ok {
+		return nil
+	}
+
+	return s.bookings.EnqueueNotification(ctx, notification)
 }
 
 // recordCreateAudit ghi ai tạo đơn và khi nào; không ghi thông tin khách vào nhật ký.
