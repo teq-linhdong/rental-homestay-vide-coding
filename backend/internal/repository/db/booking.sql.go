@@ -938,6 +938,102 @@ func (q *Queries) ListHourBookingsOutside(ctx context.Context, arg ListHourBooki
 	return items, nil
 }
 
+const listOverdueHoldsForUpdate = `-- name: ListOverdueHoldsForUpdate :many
+SELECT
+    b.id,
+    b.code,
+    b.room_id,
+    r.name AS room_name,
+    b.stay_kind,
+    b.booking_date,
+    b.check_in,
+    b.check_out,
+    b.start_hour,
+    b.hours,
+    b.start_at,
+    b.end_at,
+    b.guests,
+    b.customer_name,
+    b.customer_phone,
+    b.customer_email,
+    b.note,
+    b.total_vnd,
+    b.status,
+    b.idempotency_key,
+    b.hold_expires_at
+FROM bookings b
+JOIN rooms r ON r.id = b.room_id
+WHERE b.status = 'pending' AND b.hold_expires_at <= $1::timestamptz
+FOR UPDATE OF b
+`
+
+type ListOverdueHoldsForUpdateRow struct {
+	ID             int64
+	Code           string
+	RoomID         int64
+	RoomName       string
+	StayKind       string
+	BookingDate    pgtype.Date
+	CheckIn        pgtype.Date
+	CheckOut       pgtype.Date
+	StartHour      pgtype.Int2
+	Hours          pgtype.Int2
+	StartAt        pgtype.Timestamptz
+	EndAt          pgtype.Timestamptz
+	Guests         int32
+	CustomerName   string
+	CustomerPhone  string
+	CustomerEmail  string
+	Note           string
+	TotalVnd       int64
+	Status         string
+	IdempotencyKey string
+	HoldExpiresAt  pgtype.Timestamptz
+}
+
+// Đơn chờ duyệt quá hạn giữ chỗ, khóa dòng đến khi giao dịch kết thúc để không chạy đua với việc xác nhận của admin.
+func (q *Queries) ListOverdueHoldsForUpdate(ctx context.Context, now pgtype.Timestamptz) ([]ListOverdueHoldsForUpdateRow, error) {
+	rows, err := q.db.Query(ctx, listOverdueHoldsForUpdate, now)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	var items []ListOverdueHoldsForUpdateRow
+	for rows.Next() {
+		var i ListOverdueHoldsForUpdateRow
+		if err := rows.Scan(
+			&i.ID,
+			&i.Code,
+			&i.RoomID,
+			&i.RoomName,
+			&i.StayKind,
+			&i.BookingDate,
+			&i.CheckIn,
+			&i.CheckOut,
+			&i.StartHour,
+			&i.Hours,
+			&i.StartAt,
+			&i.EndAt,
+			&i.Guests,
+			&i.CustomerName,
+			&i.CustomerPhone,
+			&i.CustomerEmail,
+			&i.Note,
+			&i.TotalVnd,
+			&i.Status,
+			&i.IdempotencyKey,
+			&i.HoldExpiresAt,
+		); err != nil {
+			return nil, err
+		}
+		items = append(items, i)
+	}
+	if err := rows.Err(); err != nil {
+		return nil, err
+	}
+	return items, nil
+}
+
 const listRoomBlocks = `-- name: ListRoomBlocks :many
 SELECT id, block_reason, start_at, end_at
 FROM room_occupancies

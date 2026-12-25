@@ -13,6 +13,35 @@ UPDATE room_occupancies
 SET active = false
 WHERE booking_id IN (SELECT id FROM expired);
 
+-- name: ListOverdueHoldsForUpdate :many
+-- Đơn chờ duyệt quá hạn giữ chỗ, khóa dòng đến khi giao dịch kết thúc để không chạy đua với việc xác nhận của admin.
+SELECT
+    b.id,
+    b.code,
+    b.room_id,
+    r.name AS room_name,
+    b.stay_kind,
+    b.booking_date,
+    b.check_in,
+    b.check_out,
+    b.start_hour,
+    b.hours,
+    b.start_at,
+    b.end_at,
+    b.guests,
+    b.customer_name,
+    b.customer_phone,
+    b.customer_email,
+    b.note,
+    b.total_vnd,
+    b.status,
+    b.idempotency_key,
+    b.hold_expires_at
+FROM bookings b
+JOIN rooms r ON r.id = b.room_id
+WHERE b.status = 'pending' AND b.hold_expires_at <= @now::timestamptz
+FOR UPDATE OF b;
+
 -- name: FindBookingByIdempotencyKey :one
 SELECT
     b.id,
