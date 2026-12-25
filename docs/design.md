@@ -1,6 +1,6 @@
 # Happy Home: Design Doc
 
-- **Cập nhật:** 2026-12-24
+- **Cập nhật:** 2026-12-25
 - **Trạng thái:** giai đoạn 1 đã dựng xong ở máy, CI chưa chạy trên GitHub
 - **Phạm vi chi tiết:** giai đoạn 1. Các giai đoạn sau mới ở mức định hướng.
 
@@ -215,13 +215,14 @@ chờ duyệt ─┬─> đã xác nhận ─┬─> hoàn thành
 | `confirmed` (đã xác nhận) | Chủ nhà nhận đơn; khách sẽ đến theo lịch. | Có | Có | Có: hoàn thành, hủy |
 | `rejected` (từ chối) | Chủ nhà không nhận đơn. Bắt buộc có lý do, lý do gửi cho khách. | Không | Có, kèm lý do | Không |
 | `cancelled` (đã hủy) | Đơn bị hủy sau khi đang chờ duyệt hoặc đã xác nhận. Bắt buộc có lý do, lưu trong lịch sử. | Không | Có, không kèm lý do | Không |
-| `expired` (hết hạn) | Đơn chờ duyệt quá `hold_expires_at` mà chưa được xử lý. Hệ thống chuyển khi có đơn mới, admin không đặt tay được. Không xác nhận được đơn đã hết hạn. | Không | Không | Không |
+| `expired` (hết hạn) | Đơn chờ duyệt quá `hold_expires_at` mà chưa được xử lý. Hệ thống chuyển khi có đơn mới, admin không đặt tay được. Không xác nhận được đơn đã hết hạn. | Không | Có, không kèm lý do (chốt 2026-12-25) | Không |
 | `completed` (hoàn thành) | Khách đã lưu trú xong; đơn kết thúc bình thường. | Không | Có | Không |
 
 Quy ước:
 - Trạng thái kết thúc (`rejected`, `cancelled`, `expired`, `completed`) không đổi nữa. Mọi lần đổi ghi một dòng vào `booking_status_history` (kèm `admin_user_id`, hoặc null nếu hệ thống đổi) và `audit_events`.
 - Từ chối và hủy khác nhau ở điều kiện đi vào: từ chối chỉ từ chờ duyệt, hủy đi được từ chờ duyệt hoặc đã xác nhận.
-- Đơn chờ duyệt hết hạn được nhả lịch trước mỗi lần nhận đơn mới (xem mục "Đơn chờ duyệt hết hạn" ở trên).
+- Đơn chờ duyệt hết hạn được nhả lịch trước mỗi lần nhận đơn mới (xem mục "Đơn chờ duyệt hết hạn" ở trên). Việc chuyển sang hết hạn và xếp email cho khách nằm trong cùng một giao dịch.
+- Chốt 2026-12-25: đơn có email khách thì mọi lần chuyển sang hết hạn đều gửi email cho khách. Đơn không có email (đơn admin tạo qua điện thoại) thì không gửi, theo cùng quy tắc với các trạng thái khác.
 
 ### Sơ đồ quan hệ (đề xuất, chưa chốt)
 
@@ -495,7 +496,7 @@ Bản vẽ cho máy tính và điện thoại lưu trong repo ở [docs/ui/](ui/
 - **Thanh điều hướng dưới trên điện thoại:** Trang chủ, Phòng, Tìm phòng (nút nổi ở giữa), Câu hỏi, Liên hệ. Ẩn ở chi tiết phòng và đặt phòng, nơi thanh giá và nút đặt nằm cuối màn hình thay chỗ. Không có mục "Đơn của tôi" như Lahomes vì chưa có tài khoản khách.
 - **Đặt phòng 3 bước:** thông tin khách, xem lại, đã gửi kèm mã đơn. Lỗi "phòng vừa có người đặt" giữ nguyên thông tin đã nhập.
   - Quyết định ngày 2026-12-22: **email bắt buộc** (kênh gửi xác nhận và đổi trạng thái đơn, xem việc 3.10; khách chưa có tài khoản nên không tra cứu đơn được ở nơi khác). Trang đã gửi ghi chủ nhà gọi xác nhận trong **1 giờ**; con số này khác với thời gian giữ chỗ đơn chờ duyệt (câu hỏi mở, đề xuất 12 giờ). Khi gửi lỗi, thông báo hiện hotline `site.contact.phone` để khách gọi trực tiếp (số thật chưa có, hiện "đang cập nhật").
-  - Chưa quyết, làm sau: nội dung chính sách cọc, hủy và hiển thị trên trang đã gửi; cách khách biết đơn bị từ chối hoặc hết hạn; có trang tra cứu đơn bằng mã hay không. Chưa làm: cuộn tới ô lỗi đầu tiên khi bấm tiếp tục; xử lý link `/dat-phong` cũ hết hiệu lực.
+  - Chưa quyết, làm sau: nội dung chính sách cọc, hủy và hiển thị trên trang đã gửi; có trang tra cứu đơn bằng mã hay không. Cách khách biết đơn bị từ chối hoặc hết hạn: email, chốt 2026-12-25 (xem mục 10). Chưa làm: cuộn tới ô lỗi đầu tiên khi bấm tiếp tục; xử lý link `/dat-phong` cũ hết hiệu lực.
 
 ### Theme (duyệt ngày 2026-12-18, đổi theo tông Lahomes cùng ngày)
 
