@@ -378,7 +378,59 @@ Phòng cho thuê theo đêm (mặc định, như cũ) và thêm thuê theo giờ
 
 ### Quản trị (đã duyệt 2026-12-24)
 
-Bản vẽ [admin-desktop.html](ui/admin-desktop.html) và [admin-mobile.html](ui/admin-mobile.html) gồm năm màn hình: đăng nhập (3.8), danh sách đơn, chi tiết đơn với thao tác xác nhận, từ chối, hủy và hoàn thành (3.9), lịch phòng với khóa ngày và tạo đơn gọi điện (3.9), phòng và giá với ảnh (3.11). Giao diện quản trị dùng cùng bảng màu và font với trang khách, bố cục có thanh bên dính trên máy tính, thu gọn được còn biểu tượng; trên điện thoại thanh điều hướng nằm ở đầu trang (logo, đăng xuất và hàng mục cuộn ngang), thay cho thanh dưới của bản vẽ ban đầu vì chiếm quá nhiều chiều cao. Chưa có quyết định nào về màu hay bố cục quản trị ngoài bản vẽ này. Bản vẽ được duyệt ngày 2026-12-24. Canvas đã có artboard đăng nhập, danh sách đơn và chi tiết đơn (máy tính và điện thoại). Trang đăng nhập `/admin/dang-nhap` đã làm theo màn 1 của bản vẽ. Trang danh sách `/admin/don` và chi tiết `/admin/don/[code]` đã làm theo màn 2 và 3: tab trạng thái (có tab Đã từ chối), phân trang trên URL, thao tác theo trạng thái, giá từng đêm đã chốt, lịch sử. Đăng nhập thành công chuyển thẳng sang `/admin/don`. Chân khung quản trị có email admin đang đăng nhập và nút Đăng xuất (`DELETE /api/v1/admin/session`, gửi kèm `Content-Type: application/json` như mọi yêu cầu ghi trong `/api/v1/admin`). Khu quản trị có khung riêng, không có header, footer và thanh tab của trang khách (xem mục 12). Bản vẽ bổ sung [admin-3-9.html](ui/admin-3-9.html) (duyệt 2026-12-24) gồm ba màn: tạo đơn cho khách gọi điện (nằm ở trang đơn đặt phòng, không ở lịch; email không bắt buộc), cấu hình hệ thống (sáu khóa trong bảng `settings`, mỗi dòng có ô giá trị và nút lưu; khi thu hẹp khung giờ thuê theo giờ thì hiện cảnh báo liệt kê đơn bị ảnh hưởng, không chặn), và khóa lịch theo khung giờ (công tắc Theo đêm / Khung giờ trong panel khóa). Khung quản trị theo canvas: thanh bên xanh đậm, mục đang mở được tô sáng, mục chưa làm (phòng và giá, cấu hình) mờ; mỗi trang có thanh tiêu đề trên cùng. Danh sách đơn là bảng; chưa có cột Tổng vì danh sách chưa trả giá tổng (cần đổi hợp đồng nếu muốn có). Danh sách đơn có dropdown cơ sở trên thanh tiêu đề (mặc định là tất cả cơ sở), lọc qua tham số `co-so` của `GET /api/v1/admin/bookings`, giữ trên URL cùng bộ lọc trạng thái. Thanh tiêu đề của đơn và lịch có dropdown cơ sở, bản vẽ đã cập nhật theo. Form khóa ngày có cơ sở (lọc danh sách phòng) và lý do; khung giờ đã bỏ khỏi bản vẽ vì chưa làm, và mục tạo đơn gọi điện ghi "(chưa làm)". Lịch phòng theo tuần (`/admin/lich`) đã làm: một lần gọi `GET /api/v1/admin/calendar` theo cơ sở, đơn chờ duyệt và đơn đã xác nhận giữ lịch, khóa của admin hiện trên lưới; khóa cả ngày và mở lại khóa đã chọn. Phòng và giá (3.11) đã có artboard trên canvas, máy tính và điện thoại. Code đã làm ở `/admin/phong-va-gia` (cơ sở, danh sách phòng, thêm và sửa phòng, ẩn/hiện); ảnh chưa làm. Bố cục đã chỉnh so với bản vẽ duyệt ngày 2026-12-24, nên bản vẽ và canvas đã cập nhật cùng ngày: bảng phòng chiếm toàn bộ chiều rộng; bấm Sửa mở form trong hộp thoại rộng (sm:max-w-4xl), các ô giá nằm cùng hàng từ 640px; trên điện thoại bảng dùng chữ 12px, các ô số không xuống dòng, bảng cuộn ngang trong khung của nó và form sửa là tấm trượt từ dưới lên. Khung bao bảng có `position: relative` để nội dung ẩn của tiêu đề không làm trang rộng ra. Form phòng và cơ sở: nút Lưu tắt cho đến khi có thay đổi so với giá trị ban đầu; lưu thành công thì đóng form và báo toast xanh; lỗi thì giữ form mở và báo toast đỏ. Toast dựng trên Radix Toast, provider đặt ở khung quản trị. Chi tiết đơn (cập nhật 2026-12-25): mỗi thao tác đổi trạng thái (xác nhận, từ chối, hủy, hoàn thành) báo toast xanh kèm mã đơn khi thành công; khi lỗi hoặc đơn đã đổi trạng thái (409) báo toast đỏ. Không còn dòng thông báo nội tuyến trong trang. Bản vẽ `docs/ui/admin-desktop.html` và `admin-mobile.html` và canvas đã có toast lỗi mẫu trên màn chi tiết đơn.
+Bản vẽ được duyệt ngày 2026-12-24. Chưa có quyết định nào về màu hay bố cục quản trị ngoài bản vẽ này.
+
+**Bản vẽ chính** ([admin-desktop.html](ui/admin-desktop.html), [admin-mobile.html](ui/admin-mobile.html)) gồm năm màn hình:
+- Đăng nhập (3.8).
+- Danh sách đơn.
+- Chi tiết đơn với thao tác xác nhận, từ chối, hủy và hoàn thành (3.9).
+- Lịch phòng với khóa ngày và tạo đơn gọi điện (3.9).
+- Phòng và giá với ảnh (3.11).
+
+**Giao diện:**
+- Dùng cùng bảng màu và font với trang khách.
+- Máy tính: thanh bên dính, thu gọn được còn biểu tượng.
+- Điện thoại: thanh điều hướng nằm ở đầu trang (logo, đăng xuất và hàng mục cuộn ngang), thay cho thanh dưới của bản vẽ ban đầu vì chiếm quá nhiều chiều cao.
+- Khu quản trị có khung riêng, không có header, footer và thanh tab của trang khách (xem mục 12).
+- Khung theo canvas: thanh bên xanh đậm, mục đang mở được tô sáng, mục chưa làm (phòng và giá, cấu hình) mờ; mỗi trang có thanh tiêu đề trên cùng.
+
+**Canvas:** đã có artboard đăng nhập, danh sách đơn và chi tiết đơn (máy tính và điện thoại). Artboard phòng và giá (3.11) cũng đã có, máy tính và điện thoại.
+
+**Code đã làm:**
+- Đăng nhập `/admin/dang-nhap` theo màn 1. Đăng nhập thành công chuyển thẳng sang `/admin/don`.
+- Danh sách `/admin/don` và chi tiết `/admin/don/[code]` theo màn 2 và 3: tab trạng thái (có tab Đã từ chối), phân trang trên URL, thao tác theo trạng thái, giá từng đêm đã chốt, lịch sử.
+- Chân khung quản trị có email admin đang đăng nhập và nút Đăng xuất (`DELETE /api/v1/admin/session`, gửi kèm `Content-Type: application/json` như mọi yêu cầu ghi trong `/api/v1/admin`).
+- Lịch phòng `/admin/lich`: một lần gọi `GET /api/v1/admin/calendar` theo cơ sở; đơn chờ duyệt và đơn đã xác nhận giữ lịch; khóa của admin hiện trên lưới; khóa cả ngày và mở lại khóa đã chọn.
+- Phòng và giá `/admin/phong-va-gia`: cơ sở, danh sách phòng, thêm và sửa phòng, ẩn/hiện. Ảnh chưa làm.
+
+**Bản vẽ bổ sung** [admin-3-9.html](ui/admin-3-9.html) (duyệt 2026-12-24) gồm ba màn:
+- Tạo đơn cho khách gọi điện: nằm ở trang đơn đặt phòng, không ở lịch; email không bắt buộc.
+- Cấu hình hệ thống: sáu khóa trong bảng `settings`, mỗi dòng có ô giá trị và nút lưu. Khi thu hẹp khung giờ thuê theo giờ thì hiện cảnh báo liệt kê đơn bị ảnh hưởng, không chặn.
+- Khóa lịch theo khung giờ: công tắc Theo đêm / Khung giờ trong panel khóa.
+
+**Danh sách đơn và bộ lọc:**
+- Là bảng. Chưa có cột Tổng vì danh sách chưa trả giá tổng (cần đổi hợp đồng nếu muốn có).
+- Có dropdown cơ sở trên thanh tiêu đề, mặc định là tất cả cơ sở. Lọc qua tham số `co-so` của `GET /api/v1/admin/bookings`, giữ trên URL cùng bộ lọc trạng thái.
+- Thanh tiêu đề của đơn và lịch có dropdown cơ sở; bản vẽ đã cập nhật theo.
+
+**Form khóa ngày:** có cơ sở (lọc danh sách phòng) và lý do. Khung giờ đã bỏ khỏi bản vẽ vì chưa làm; mục tạo đơn gọi điện ghi "(chưa làm)".
+
+**Bố cục đã chỉnh so với bản vẽ 2026-12-24** (bản vẽ và canvas đã cập nhật cùng ngày):
+- Bảng phòng chiếm toàn bộ chiều rộng.
+- Bấm Sửa mở form trong hộp thoại rộng (sm:max-w-4xl); các ô giá nằm cùng hàng từ 640px.
+- Điện thoại: bảng dùng chữ 12px, các ô số không xuống dòng, bảng cuộn ngang trong khung của nó; form sửa là tấm trượt từ dưới lên.
+- Khung bao bảng có `position: relative` để nội dung ẩn của tiêu đề không làm trang rộng ra.
+
+**Form phòng và cơ sở:**
+- Nút Lưu tắt cho đến khi có thay đổi so với giá trị ban đầu.
+- Lưu thành công: đóng form và báo toast xanh. Lỗi: giữ form mở và báo toast đỏ.
+- Toast dựng trên Radix Toast; provider đặt ở khung quản trị.
+
+**Chi tiết đơn (cập nhật 2026-12-25):**
+- Mỗi thao tác đổi trạng thái (xác nhận, từ chối, hủy, hoàn thành) báo toast xanh kèm mã đơn khi thành công.
+- Khi lỗi hoặc đơn đã đổi trạng thái (409) báo toast đỏ.
+- Không còn dòng thông báo nội tuyến trong trang.
+- Bản vẽ `docs/ui/admin-desktop.html`, `admin-mobile.html` và canvas đã có toast lỗi mẫu trên màn chi tiết đơn.
 
 ### Bố cục (việc 2.2, duyệt ngày 2026-12-18)
 
