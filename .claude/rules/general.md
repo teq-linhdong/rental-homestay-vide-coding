@@ -34,7 +34,7 @@ Lý do của các quyết định nằm ở `docs/design.md`. Nếu yêu cầu m
   - Nó kiểm tra: đúng yêu cầu, lỗi logic, bảo mật (secret, dữ liệu khách), đúng `CLAUDE.md`, `.claude/rules/` và `docs/design.md`, docs đã cập nhật cùng thay đổi.
   - Nó kết luận `OK` hoặc `CẦN SỬA`, mỗi điểm cần sửa ghi `file:dòng`, vấn đề và lý do. Góp ý không bắt buộc thì ghi riêng, không chặn commit.
   - `OK`: được commit đúng nội dung đã review.
-  - Hook pre-commit (lefthook, `stage_fixed`) có thể tự sửa file rồi stage lại ngay lúc commit. Ghi lại `git write-tree` trước khi review và so với `git rev-parse HEAD^{tree}` sau khi commit; nếu khác thì gọi sub agent review lại commit đó (`git show HEAD`) trước khi push hay làm bước tiếp.
+  - Hook pre-commit (lefthook, `stage_fixed`) có thể tự sửa file rồi stage lại ngay lúc commit. Ghi lại `git write-tree` trước khi review và so với `git rev-parse HEAD^{tree}` sau khi commit; nếu khác thì gọi sub agent review lại commit đó (`git show HEAD`) trước khi push hay làm bước tiếp. Nếu lần review này ra `CẦN SỬA` (hoặc không kết luận rõ): không push, báo người dùng, sửa bằng một commit mới (cũng qua review).
   - `CẦN SỬA`: không commit. Báo lại các điểm cần chỉnh sửa cho người dùng. Sau khi sửa (hoặc file staged thay đổi vì bất kỳ lý do gì) thì review lại từ đầu.
   - Không gọi được sub agent hoặc nó không kết luận rõ: không commit, báo người dùng.
 - Thứ tự khi đổi giao diện: (1) bản vẽ trong `docs/ui/` được duyệt, (2) canvas thiết kế trên Claude (artifact "Happy Home – bố cục giao diện (2.2)") được cập nhật, (3) mới đến code trang. Không viết code giao diện khi canvas chưa khớp bản vẽ đã duyệt. Canvas cập nhật artboard tương ứng, thêm artboard nếu trang mới.
