@@ -2,6 +2,7 @@ package repository
 
 import (
 	"context"
+	"encoding/json"
 	"errors"
 	"fmt"
 	"math"
@@ -136,27 +137,27 @@ func (r *bookingRepository) RecordSubmission(ctx context.Context, ipHash, phone 
 }
 
 // InsertBooking ghi đơn và chỗ chiếm lịch. Chỗ chiếm lịch bị trùng là lỗi của khách, không phải lỗi hệ thống.
-func (r *bookingRepository) InsertBooking(ctx context.Context, booking models.Booking, lines []models.QuoteLine) error {
+func (r *bookingRepository) InsertBooking(ctx context.Context, booking models.Booking, lines []models.QuoteLine) (int64, error) {
 	q := r.queries(ctx)
 
 	params, err := insertParams(booking)
 	if err != nil {
-		return err
+		return 0, err
 	}
 
 	id, err := q.InsertBooking(ctx, params)
 	if err != nil {
 		if hasPgCode(err, pgUniqueViolation) {
-			return fmt.Errorf("booking key already used: %w", models.ErrConflict)
+			return 0, fmt.Errorf("booking key already used: %w", models.ErrConflict)
 		}
 
-		return fmt.Errorf("insert booking: %w", err)
+		return 0, fmt.Errorf("insert booking: %w", err)
 	}
 
 	for i, line := range lines {
 		lineNo, err := checkedInt16(i + 1)
 		if err != nil {
-			return fmt.Errorf("price line: %w", err)
+			return 0, fmt.Errorf("price line: %w", err)
 		}
 
 		err = q.InsertBookingPriceLine(ctx, db.InsertBookingPriceLineParams{
@@ -166,12 +167,12 @@ func (r *bookingRepository) InsertBooking(ctx context.Context, booking models.Bo
 			AmountVnd: line.Amount,
 		})
 		if err != nil {
-			return fmt.Errorf("insert price line: %w", err)
+			return 0, fmt.Errorf("insert price line: %w", err)
 		}
 	}
 
 	if err := q.InsertBookingPendingHistory(ctx, id); err != nil {
-		return fmt.Errorf("insert booking history: %w", err)
+		return 0, fmt.Errorf("insert booking history: %w", err)
 	}
 
 	err = q.InsertBookingOccupancy(ctx, db.InsertBookingOccupancyParams{
@@ -181,14 +182,14 @@ func (r *bookingRepository) InsertBooking(ctx context.Context, booking models.Bo
 		EndAt:     pgTime(booking.EndAt),
 	})
 	if hasPgCode(err, pgExclusionViolation) {
-		return fmt.Errorf("khoảng đã có khách: %w", models.ErrConflict)
+		return 0, fmt.Errorf("khoảng đã có khách: %w", models.ErrConflict)
 	}
 
 	if err != nil {
-		return fmt.Errorf("insert occupancy: %w", err)
+		return 0, fmt.Errorf("insert occupancy: %w", err)
 	}
 
-	return nil
+	return id, nil
 }
 
 func insertParams(b models.Booking) (db.InsertBookingParams, error) {
@@ -680,4 +681,29 @@ func (r *bookingRepository) ListAffectedHourBookings(
 
 func settingFromRow(key, value, description string, updatedAt pgtype.Timestamptz) models.Setting {
 	return models.Setting{Key: key, Value: value, Description: description, UpdatedAt: updatedAt.Time}
+}
+
+func (r *bookingRepository) EnqueueNotification(ctx context.Context, n models.Notification) error {
+	payload, err := json.Marshal(map[string]string{"subject": n.Subject, "body": n.Body})
+	if err != nil {
+		return fmt.Errorf("marshal notification: %w", err)
+	}
+
+	err = r.queries(ctx).InsertNotification(ctx, db.InsertNotificationParams{
+		BookingID: n.BookingID, Recipient: n.Recipient, Kind: n.Kind, Payload: payload,
+	})
+	if err != nil {
+		return fmt.Errorf("enqueue notification: %w", err)
+	}
+
+	return nil
+}
+
+func (r *bookingRepository) ListActiveAdminEmails(ctx context.Context) ([]string, error) {
+	emails, err := r.queries(ctx).ListActiveAdminEmails(ctx)
+	if err != nil {
+		return nil, fmt.Errorf("list admin emails: %w", err)
+	}
+
+	return emails, nil
 }

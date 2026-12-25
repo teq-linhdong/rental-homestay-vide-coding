@@ -85,8 +85,8 @@ type BookingRepository interface {
 	CountSubmissionsByPhone(ctx context.Context, phone string, since time.Time) (int, error)
 	CountPendingBookingsByPhone(ctx context.Context, phone string) (int, error)
 	RecordSubmission(ctx context.Context, ipHash, phone string, at time.Time) error
-	// InsertBooking ghi đơn, giá từng đêm, lịch sử và chỗ chiếm lịch. Trùng lịch trả models.ErrConflict.
-	InsertBooking(ctx context.Context, booking models.Booking, lines []models.QuoteLine) error
+	// InsertBooking ghi đơn, giá từng đêm, lịch sử và chỗ chiếm lịch, rồi trả id của đơn. Trùng lịch trả models.ErrConflict.
+	InsertBooking(ctx context.Context, booking models.Booking, lines []models.QuoteLine) (int64, error)
 	// ListSettings trả toàn bộ cấu hình, sắp theo khóa.
 	ListSettings(ctx context.Context) ([]models.Setting, error)
 	// UpdateSetting đổi giá trị một cấu hình; không có khóa trả models.ErrNotFound.
@@ -121,4 +121,18 @@ type BookingRepository interface {
 	DeactivateRoomBlock(ctx context.Context, id int64) error
 	// ListBookingStatusHistory trả lịch sử đổi trạng thái của đơn, cũ trước mới sau.
 	ListBookingStatusHistory(ctx context.Context, bookingID int64) ([]models.BookingHistoryEntry, error)
+	// EnqueueNotification xếp email vào hàng đợi trong giao dịch hiện tại, nên đơn và thông báo cùng commit hoặc cùng hủy.
+	EnqueueNotification(ctx context.Context, notification models.Notification) error
+	// ListActiveAdminEmails trả email của mọi tài khoản admin đang hoạt động.
+	ListActiveAdminEmails(ctx context.Context) ([]string, error)
+}
+
+// NotificationRepository đọc và cập nhật hàng đợi email. Worker dùng; việc xếp hàng nằm trong giao dịch của đơn.
+type NotificationRepository interface {
+	// ClaimDue nhận tối đa batch thông báo đến hạn và đẩy hạn của chúng tới leaseUntil, tăng số lần thử.
+	ClaimDue(ctx context.Context, now, leaseUntil time.Time, batch int) ([]models.Notification, error)
+	// MarkSent đánh dấu đã gửi.
+	MarkSent(ctx context.Context, id int64, at time.Time) error
+	// MarkFailed ghi lỗi lần gửi. final=true thì không thử lại; ngược lại đặt lịch thử lúc nextAttempt.
+	MarkFailed(ctx context.Context, id int64, nextAttempt time.Time, final bool, lastError string) error
 }
