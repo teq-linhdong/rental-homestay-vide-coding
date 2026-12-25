@@ -53,4 +53,4 @@ Postgres local dùng cổng 5433.
 ## Quy trình git
 
 - Conventional Commits, ví dụ `feat(booking): ...`. Không push thẳng `main`; không `--no-verify` hay tắt lint rule (nếu bắt buộc, chỉ tắt đúng dòng, ghi lý do).
-- Xong mỗi mã việc/yêu cầu: `make check` đạt → commit ngay, cùng commit cập nhật `docs/plan/`, `docs/design.md` và rules/skill nếu liên quan.
+- Xong mỗi mã việc/yêu cầu: cập nhật `docs/plan/`, `docs/design.md` và rules/skill nếu liên quan → `make check` đạt → `git add` → sub agent độc lập review file staged → OK thì commit ngay; chưa OK thì không commit, báo điểm cần sửa (chi tiết ở `.claude/rules/general.md`).
