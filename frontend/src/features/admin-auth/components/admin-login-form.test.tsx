@@ -1,3 +1,4 @@
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { http, HttpResponse } from "msw";
@@ -15,6 +16,14 @@ vi.mock("next/navigation", () => ({
 
 const SESSION = "http://localhost:3000/api/v1/admin/session";
 
+function renderForm() {
+  render(
+    <QueryClientProvider client={new QueryClient()}>
+      <AdminLoginForm />
+    </QueryClientProvider>,
+  );
+}
+
 async function fillAndSubmit(password = "mat-khau-dung") {
   const user = userEvent.setup();
 
@@ -27,7 +36,7 @@ describe("AdminLoginForm", () => {
   it("chuyển sang danh sách đơn khi API trả 204", async () => {
     replace.mockClear();
     mockServer.use(http.post(SESSION, () => new HttpResponse(null, { status: 204 })));
-    render(<AdminLoginForm />);
+    renderForm();
 
     await fillAndSubmit();
 
@@ -43,7 +52,7 @@ describe("AdminLoginForm", () => {
         ),
       ),
     );
-    render(<AdminLoginForm />);
+    renderForm();
 
     await fillAndSubmit("sai");
 
@@ -59,7 +68,7 @@ describe("AdminLoginForm", () => {
         ),
       ),
     );
-    render(<AdminLoginForm />);
+    renderForm();
 
     await fillAndSubmit();
 
@@ -68,7 +77,7 @@ describe("AdminLoginForm", () => {
 
   it("báo không kết nối được khi mạng lỗi", async () => {
     mockServer.use(http.post(SESSION, () => HttpResponse.error()));
-    render(<AdminLoginForm />);
+    renderForm();
 
     await fillAndSubmit();
 
@@ -85,7 +94,7 @@ describe("AdminLoginForm", () => {
       }),
     );
     const user = userEvent.setup();
-    render(<AdminLoginForm />);
+    renderForm();
 
     await user.type(screen.getByLabelText("Email"), "khong-phai-email");
     await user.type(screen.getByLabelText("Mật khẩu"), "mat-khau");
