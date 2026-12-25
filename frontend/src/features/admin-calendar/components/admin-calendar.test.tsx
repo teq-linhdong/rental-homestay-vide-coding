@@ -4,6 +4,7 @@ import userEvent from "@testing-library/user-event";
 import { http, HttpResponse } from "msw";
 import { describe, expect, it, vi } from "vitest";
 
+import { ToastProvider } from "@/components/ui/toast";
 import { setDesktopViewport } from "@/testing/browser-apis";
 import { mockServer } from "@/testing/mock-server";
 
@@ -18,6 +19,7 @@ vi.mock("next/navigation", () => ({
 const BRANCHES = "http://localhost:3000/api/v1/branches";
 const CALENDAR = "http://localhost:3000/api/v1/admin/calendar";
 const BLOCKS = "http://localhost:3000/api/v1/admin/rooms/:slug/blocks";
+const BLOCK_BY_ID = "http://localhost:3000/api/v1/admin/room-blocks/:id";
 
 const CALENDAR_BODY = {
   from: "2027-01-04",
@@ -51,7 +53,9 @@ function renderCalendar() {
   const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
   render(
     <QueryClientProvider client={client}>
-      <AdminCalendar search={{ branch: "ho-tay", week: "2027-01-04" }} />
+      <ToastProvider>
+        <AdminCalendar search={{ branch: "ho-tay", week: "2027-01-04" }} />
+      </ToastProvider>
     </QueryClientProvider>,
   );
 }
@@ -130,5 +134,97 @@ describe("AdminCalendar", () => {
       }),
     );
     vi.useRealTimers();
+  });
+
+  it("khóa thành công thì hiện toast và reset form", async () => {
+    vi.useFakeTimers({ shouldAdvanceTime: true, now: new Date("2027-01-04T03:00:00Z") });
+    setDesktopViewport(true);
+    const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime });
+    mockServer.use(
+      http.get(BRANCHES, () => HttpResponse.json([{ slug: "ho-tay", name: "Hồ Tây" }])),
+      http.get(CALENDAR, () => HttpResponse.json(CALENDAR_BODY)),
+      http.post(BLOCKS, () => HttpResponse.json({}, { status: 201 })),
+    );
+
+    renderCalendar();
+    await screen.findByLabelText("P.201 Ban Công 2027-01-05: đơn HH-K7P2QM");
+
+    await user.click(screen.getByRole("combobox", { name: "Phòng" }));
+    await user.click(await screen.findByRole("option", { name: "P.201 Ban Công" }));
+    await user.click(screen.getByRole("button", { name: "Khung giờ" }));
+    await user.click(screen.getByRole("button", { name: "Ngày" }));
+    await user.click(await screen.findByRole("button", { name: /ngày 8 tháng 01 năm 2027/ }));
+    await user.type(screen.getByLabelText("Lý do"), "Sửa điều hòa");
+    await user.click(screen.getByRole("button", { name: "Khóa" }));
+
+    expect(await screen.findByText("Đã khóa.")).toBeInTheDocument();
+    expect(screen.getByLabelText("Lý do")).toHaveValue("");
+    expect(screen.getByRole("combobox", { name: "Phòng" })).toHaveTextContent("Chọn phòng");
+    vi.useRealTimers();
+  });
+
+  it("khóa thất bại thì hiện toast lỗi và giữ nguyên form", async () => {
+    vi.useFakeTimers({ shouldAdvanceTime: true, now: new Date("2027-01-04T03:00:00Z") });
+    setDesktopViewport(true);
+    const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime });
+    mockServer.use(
+      http.get(BRANCHES, () => HttpResponse.json([{ slug: "ho-tay", name: "Hồ Tây" }])),
+      http.get(CALENDAR, () => HttpResponse.json(CALENDAR_BODY)),
+      http.post(BLOCKS, () => HttpResponse.json({}, { status: 500 })),
+    );
+
+    renderCalendar();
+    await screen.findByLabelText("P.201 Ban Công 2027-01-05: đơn HH-K7P2QM");
+
+    await user.click(screen.getByRole("combobox", { name: "Phòng" }));
+    await user.click(await screen.findByRole("option", { name: "P.201 Ban Công" }));
+    await user.click(screen.getByRole("button", { name: "Khung giờ" }));
+    await user.click(screen.getByRole("button", { name: "Ngày" }));
+    await user.click(await screen.findByRole("button", { name: /ngày 8 tháng 01 năm 2027/ }));
+    await user.type(screen.getByLabelText("Lý do"), "Sửa điều hòa");
+    await user.click(screen.getByRole("button", { name: "Khóa" }));
+
+    expect(await screen.findByText("Không khóa được. Thử lại sau.")).toBeInTheDocument();
+    expect(screen.getByLabelText("Lý do")).toHaveValue("Sửa điều hòa");
+    expect(screen.getByRole("combobox", { name: "Phòng" })).toHaveTextContent("P.201 Ban Công");
+    vi.useRealTimers();
+  });
+
+  it("mở lại thành công thì hiện toast và bỏ chọn khóa", async () => {
+    setDesktopViewport(true);
+    const user = userEvent.setup();
+    mockServer.use(
+      http.get(BRANCHES, () => HttpResponse.json([{ slug: "ho-tay", name: "Hồ Tây" }])),
+      http.get(CALENDAR, () => HttpResponse.json(CALENDAR_BODY)),
+      http.delete(BLOCK_BY_ID, () => new HttpResponse(null, { status: 204 })),
+    );
+
+    renderCalendar();
+    await user.click(
+      await screen.findByRole("button", { name: "P.201 Ban Công 2027-01-08: đã khóa" }),
+    );
+    await user.click(screen.getByRole("button", { name: "Mở lại" }));
+
+    expect(await screen.findByText("Đã mở lại.")).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Mở lại" })).toBeDisabled();
+  });
+
+  it("mở lại thất bại thì hiện toast lỗi và giữ khóa đang chọn", async () => {
+    setDesktopViewport(true);
+    const user = userEvent.setup();
+    mockServer.use(
+      http.get(BRANCHES, () => HttpResponse.json([{ slug: "ho-tay", name: "Hồ Tây" }])),
+      http.get(CALENDAR, () => HttpResponse.json(CALENDAR_BODY)),
+      http.delete(BLOCK_BY_ID, () => HttpResponse.json({}, { status: 500 })),
+    );
+
+    renderCalendar();
+    await user.click(
+      await screen.findByRole("button", { name: "P.201 Ban Công 2027-01-08: đã khóa" }),
+    );
+    await user.click(screen.getByRole("button", { name: "Mở lại" }));
+
+    expect(await screen.findByText("Không mở lại được. Thử lại sau.")).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Mở lại" })).toBeEnabled();
   });
 });
