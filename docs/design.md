@@ -196,7 +196,7 @@ Phần này chỉ để giai đoạn 1 không đi sai hướng, sẽ thiết k�
 - **Quy tắc giá (chốt 2026-12-23):** khi nhiều mức giá trùng ngày, dùng `priority`, mức cao hơn thắng. Khi trùng `priority`: quy tắc riêng của phòng thắng quy tắc chung; khoảng ngày cụ thể (`date_from`/`date_to`) thắng quy tắc theo thứ; quy tắc có thứ thắng quy tắc không có thứ; nếu vẫn bằng nhau thì quy tắc tạo trước thắng. Phụ thu khách (`extra_guest_fee_vnd`) tính khi đặt phòng vì báo giá không nhận số khách.
 - **Cấu hình toàn hệ thống (chốt 2026-12-23):** khung giờ, giờ nhận/trả phòng, thời gian giữ chỗ 12 giờ nằm trong bảng `settings`, không theo cơ sở hay phòng.
 - **Tra cứu đơn dùng POST (chốt 2026-12-23, khác đề xuất ban đầu là GET):** số điện thoại không được nằm trên URL, vì URL vào log truy cập. Mã đơn sai hoặc số điện thoại không khớp đều trả 404.
-- **Đề xuất, chưa chốt:** chỗ chiếm lịch là bảng `room_occupancies` có cột `active`, dùng làm điều kiện `WHERE` của exclusion; đơn bị hủy, từ chối hoặc hết hạn đặt `active = false`. Các bảng khác (`bookings`, `booking_price_lines`, `booking_submissions`, `admin_users`, `notifications`...) xem ở phiên thảo luận 3.0 đến 3.11 và chưa được ghi thành quyết định.
+- **Chốt 2026-12-25 (sửa lỗi hoàn thành đơn vẫn giữ lịch):** chỗ chiếm lịch là bảng `room_occupancies` có cột `active`, dùng làm điều kiện `WHERE` của exclusion. Chỉ đơn chờ duyệt và đã xác nhận giữ lịch; đơn bị hủy, từ chối, hết hạn hoặc hoàn thành đặt `active = false`, nên khoảng đó đặt lại được và lịch admin cùng tìm phòng trống cho cùng kết quả. Các bảng khác (`bookings`, `booking_price_lines`, `booking_submissions`, `admin_users`, `notifications`...) xem ở phiên thảo luận 3.0 đến 3.11 và chưa được ghi thành quyết định.
 
 ### Sơ đồ quan hệ (đề xuất, chưa chốt)
 
