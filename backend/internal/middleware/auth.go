@@ -23,8 +23,9 @@ const (
 // RequireAdmin bảo vệ mọi đường dẫn bắt đầu bằng /api/v1/admin. Mặc định từ chối:
 // route admin mới được bảo vệ mà không cần khai báo thêm.
 //
-// Với yêu cầu ghi (POST, PUT, PATCH, DELETE), bắt buộc Content-Type application/json. Cookie đặt SameSite=Strict,
+// Với yêu cầu ghi (POST, PUT, PATCH, DELETE) có body, bắt buộc Content-Type application/json. Cookie đặt SameSite=Strict,
 // và form từ trang khác không gửi được JSON nếu không qua CORS, nên đây là lớp chống CSRF thứ hai.
+// Yêu cầu ghi không có body (ví dụ xác nhận đơn) không cần Content-Type, vì không có dữ liệu để hiểu sai.
 func RequireAdmin(admins service.AdminService, logger *slog.Logger) gin.HandlerFunc {
 	return func(c *gin.Context) {
 		path := c.Request.URL.Path
@@ -34,7 +35,13 @@ func RequireAdmin(admins service.AdminService, logger *slog.Logger) gin.HandlerF
 			return
 		}
 
-		if isWrite(c.Request.Method) && !isJSON(c.GetHeader("Content-Type")) {
+		if isWrite(c.Request.Method) && !isSameOrigin(c.GetHeader("Sec-Fetch-Site")) {
+			problem.Write(c, logger, http.StatusForbidden, "Yêu cầu ghi từ trang khác bị từ chối")
+
+			return
+		}
+
+		if isWrite(c.Request.Method) && hasBody(c.Request) && !isJSON(c.GetHeader("Content-Type")) {
 			problem.Write(c, logger, http.StatusUnsupportedMediaType, "Yêu cầu phải có Content-Type application/json")
 
 			return
@@ -83,6 +90,22 @@ func isWrite(method string) bool {
 	default:
 		return false
 	}
+}
+
+// isSameOrigin cho biết yêu cầu có đến từ chính trang hoặc không do trình duyệt đánh dấu (gọi từ máy chủ, công cụ).
+// Trình duyệt luôn gửi Sec-Fetch-Site; giá trị cross-site hoặc same-site (ví dụ subdomain lạ) đều bị từ chối.
+func isSameOrigin(secFetchSite string) bool {
+	switch strings.TrimSpace(secFetchSite) {
+	case "", "same-origin", "none":
+		return true
+	default:
+		return false
+	}
+}
+
+// hasBody cho biết yêu cầu có nội dung gửi kèm không. Độ dài không xác định (-1, chunked) coi là có body.
+func hasBody(request *http.Request) bool {
+	return request.Body != nil && request.Body != http.NoBody && request.ContentLength != 0
 }
 
 func isJSON(contentType string) bool {
