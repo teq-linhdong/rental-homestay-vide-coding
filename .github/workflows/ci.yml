@@ -109,6 +109,9 @@ jobs:
         env:
           # Khóa chỉ dùng trong CI, không phải bí mật thật.
           IP_HASH_SECRET: ci-only-secret
+          # Email giả cho CI: Resend trả lỗi xác thực, thông báo chỉ ở trạng thái chờ thử lại.
+          MAIL_API_KEY: ci-only-mail-key
+          MAIL_FROM: Happy Home <ci@example.com>
       - if: failure()
         run: docker compose --profile full logs
       - if: failure()
