@@ -154,6 +154,95 @@ func TestAdminLoginIsReachableWithoutSession(t *testing.T) {
 	}
 }
 
+// TestAdminWriteWithoutBodyDoesNotRequireContentType: thao tác đổi trạng thái như xác nhận đơn không có body,
+// nên yêu cầu POST rỗng không được bị từ chối 415 chỉ vì thiếu Content-Type.
+func TestAdminWriteWithoutBodyDoesNotRequireContentType(t *testing.T) {
+	t.Parallel()
+
+	response := serveAdmin(t, acceptingAdmins{}, &adminStub{},
+		http.MethodPost, "/api/v1/admin/chua-co-route", "", "token-hop-le", "")
+
+	if response.Code == http.StatusUnsupportedMediaType {
+		t.Fatalf("status = %d, want the empty POST to pass the content type check", response.Code)
+	}
+}
+
+// serveAdminWithHeaders giống serveAdmin nhưng cho đặt thêm header, dùng để giả lập request từ trang khác.
+func serveAdminWithHeaders(
+	t *testing.T, admins service.AdminService, method, target, cookie string, headers map[string]string,
+) *httptest.ResponseRecorder {
+	t.Helper()
+
+	var output bytes.Buffer
+
+	router, err := routes.New(&adminStub{}, admins, logs.New(&output, slog.LevelInfo))
+	if err != nil {
+		t.Fatalf("routes.New() error = %v", err)
+	}
+
+	request := httptest.NewRequestWithContext(t.Context(), method, target, http.NoBody)
+	request.Header.Set("Cookie", adminauth.CookieName+"="+cookie)
+
+	for key, value := range headers {
+		request.Header.Set(key, value)
+	}
+
+	response := httptest.NewRecorder()
+	router.ServeHTTP(response, request)
+
+	return response
+}
+
+// TestAdminWriteWithoutBodyFromOtherSiteIsRejected: POST rỗng không Content-Type từ trang khác không được qua,
+// kể cả khi cookie phiên hợp lệ. Đây là lớp chống CSRF cho các thao tác không có body.
+func TestAdminWriteWithoutBodyFromOtherSiteIsRejected(t *testing.T) {
+	t.Parallel()
+
+	for _, site := range []string{"cross-site", "same-site"} {
+		t.Run(site, func(t *testing.T) {
+			t.Parallel()
+
+			response := serveAdminWithHeaders(t, acceptingAdmins{}, http.MethodPost,
+				"/api/v1/admin/chua-co-route", "token-hop-le", map[string]string{"Sec-Fetch-Site": site})
+
+			if response.Code != http.StatusForbidden {
+				t.Fatalf("status = %d, want %d", response.Code, http.StatusForbidden)
+			}
+		})
+	}
+}
+
+// TestAdminWriteWithoutBodyFromSameOriginPasses: trình duyệt gửi Sec-Fetch-Site same-origin khi gọi từ chính trang admin.
+func TestAdminWriteWithoutBodyFromSameOriginPasses(t *testing.T) {
+	t.Parallel()
+
+	response := serveAdminWithHeaders(t, acceptingAdmins{}, http.MethodPost,
+		"/api/v1/admin/chua-co-route", "token-hop-le", map[string]string{"Sec-Fetch-Site": "same-origin"})
+
+	if response.Code == http.StatusForbidden || response.Code == http.StatusUnsupportedMediaType {
+		t.Fatalf("status = %d, want the same-origin request to pass the checks", response.Code)
+	}
+}
+
+// TestAdminWriteWithBodyStillRequiresJSONContentType: body có nội dung mà thiếu Content-Type vẫn bị từ chối.
+func TestAdminWriteWithBodyStillRequiresJSONContentType(t *testing.T) {
+	t.Parallel()
+
+	stub := &adminStub{}
+	body := `{"email":"admin@example.com","password":"mat-khau"}`
+
+	response := serveAdmin(t, rejectingAdmins{}, stub,
+		http.MethodPost, "/api/v1/admin/session", "", "", body)
+
+	if response.Code != http.StatusUnsupportedMediaType {
+		t.Fatalf("status = %d, want %d", response.Code, http.StatusUnsupportedMediaType)
+	}
+
+	if stub.loginCalls != 0 {
+		t.Fatalf("login handler calls = %d, want 0 when content type is missing", stub.loginCalls)
+	}
+}
+
 func TestAdminWritesRequireJSONContentType(t *testing.T) {
 	t.Parallel()
 
