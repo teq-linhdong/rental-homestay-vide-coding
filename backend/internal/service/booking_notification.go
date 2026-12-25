@@ -25,6 +25,8 @@ func statusNotificationKind(to string) (string, bool) {
 		return models.NotificationBookingCancelled, true
 	case models.BookingCompleted:
 		return models.NotificationBookingCompleted, true
+	case models.BookingExpired:
+		return models.NotificationBookingExpired, true
 	default:
 		return "", false
 	}
@@ -101,6 +103,8 @@ func customerCopy(code, kind string) (subject, intro string) {
 		return "[Happy Home] Đơn " + code + " chưa được xác nhận", "Rất tiếc, chúng tôi chưa thể xác nhận đơn đặt phòng này."
 	case models.NotificationBookingCancelled:
 		return "[Happy Home] Đơn " + code + " đã hủy", "Đơn đặt phòng của bạn đã được hủy."
+	case models.NotificationBookingExpired:
+		return "[Happy Home] Đơn " + code + " đã hết hạn", "Đơn đặt phòng của bạn đã hết hạn giữ chỗ vì chưa được xác nhận, nên phòng đã được nhả. Bạn có thể đặt lại trên Happy Home."
 	default:
 		return "[Happy Home] Cảm ơn bạn đã lưu trú, đơn " + code, "Cảm ơn bạn đã chọn Happy Home. Hẹn gặp lại bạn."
 	}
