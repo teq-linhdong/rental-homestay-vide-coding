@@ -4,6 +4,7 @@ import userEvent from "@testing-library/user-event";
 import { http, HttpResponse } from "msw";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
+import { ToastProvider } from "@/components/ui/toast";
 import { mockServer } from "@/testing/mock-server";
 
 import { AdminBookingDetail } from "./admin-booking-detail";
@@ -46,7 +47,9 @@ function renderDetail() {
   });
   render(
     <QueryClientProvider client={client}>
-      <AdminBookingDetail code="HH-7K2Q" />
+      <ToastProvider>
+        <AdminBookingDetail code="HH-7K2Q" />
+      </ToastProvider>
     </QueryClientProvider>,
   );
 }
@@ -88,14 +91,45 @@ describe("AdminBookingDetail", () => {
     expect(reject).not.toHaveBeenCalled();
   });
 
-  it("báo đơn đã đổi trạng thái khi API trả 409", async () => {
+  it("báo toast thành công khi xác nhận đơn xong", async () => {
+    mockServer.use(
+      http.post(`${ORDER}/confirm`, () =>
+        HttpResponse.json({ ...PENDING_DETAIL, status: "confirmed" }),
+      ),
+    );
+    renderDetail();
+    const user = userEvent.setup();
+
+    await user.click(await screen.findByRole("button", { name: "Xác nhận đơn" }));
+
+    expect(await screen.findByText("Đã xác nhận đơn HH-7K2Q.")).toBeInTheDocument();
+  });
+
+  it("báo toast lỗi khi API trả 409", async () => {
     mockServer.use(http.post(`${ORDER}/confirm`, () => problem(409)));
     renderDetail();
     const user = userEvent.setup();
 
     await user.click(await screen.findByRole("button", { name: "Xác nhận đơn" }));
 
-    expect(await screen.findByRole("alert")).toHaveTextContent("Đơn đã đổi trạng thái");
+    expect(await screen.findByText(/Đơn đã đổi trạng thái/)).toBeInTheDocument();
+  });
+
+  it("báo toast lỗi khi máy chủ lỗi hoặc mất mạng", async () => {
+    mockServer.use(
+      http.get(ORDER, () =>
+        HttpResponse.json({ ...PENDING_DETAIL, status: "confirmed", holdExpiresAt: null }),
+      ),
+      http.post(`${ORDER}/complete`, () => HttpResponse.error()),
+    );
+    renderDetail();
+    const user = userEvent.setup();
+
+    await user.click(await screen.findByRole("button", { name: "Đánh dấu hoàn thành" }));
+
+    expect(
+      await screen.findByText("Không thực hiện được thao tác. Thử lại sau."),
+    ).toBeInTheDocument();
   });
 
   it("hiện giá từng đêm đã chốt và tổng", async () => {
