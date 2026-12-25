@@ -198,6 +198,31 @@ Phần này chỉ để giai đoạn 1 không đi sai hướng, sẽ thiết k�
 - **Tra cứu đơn dùng POST (chốt 2026-12-23, khác đề xuất ban đầu là GET):** số điện thoại không được nằm trên URL, vì URL vào log truy cập. Mã đơn sai hoặc số điện thoại không khớp đều trả 404.
 - **Chốt 2026-12-25 (sửa lỗi hoàn thành đơn vẫn giữ lịch):** chỗ chiếm lịch là bảng `room_occupancies` có cột `active`, dùng làm điều kiện `WHERE` của exclusion. Chỉ đơn chờ duyệt và đã xác nhận giữ lịch; đơn bị hủy, từ chối, hết hạn hoặc hoàn thành đặt `active = false`, nên khoảng đó đặt lại được và lịch admin cùng tìm phòng trống cho cùng kết quả. Các bảng khác (`bookings`, `booking_price_lines`, `booking_submissions`, `admin_users`, `notifications`...) xem ở phiên thảo luận 3.0 đến 3.11 và chưa được ghi thành quyết định.
 
+### Trạng thái đơn (mô tả theo luật hiện tại, 2026-12-25)
+
+Cột `bookings.status` có sáu giá trị. Chuyển trạng thái do admin làm chỉ đi theo các cạnh sau (kiểm tra ở `canChangeStatus`); trạng thái "hết hạn" do hệ thống đặt.
+
+```text
+chờ duyệt ─┬─> đã xác nhận ─┬─> hoàn thành
+           ├─> từ chối      └─> đã hủy
+           ├─> đã hủy
+           └─> hết hạn
+```
+
+| Trạng thái (`status`) | Ý nghĩa | Giữ lịch (`room_occupancies.active`) | Gửi email cho khách | Đi tiếp được không |
+|---|---|---|---|---|
+| `pending` (chờ duyệt) | Khách đã gửi đơn, chủ nhà chưa xử lý. Có `hold_expires_at` = thời điểm tạo + 12 giờ (`settings`). | Có | Có, xác nhận đã nhận đơn (chỉ đơn web) | Có: xác nhận, từ chối, hủy |
+| `confirmed` (đã xác nhận) | Chủ nhà nhận đơn; khách sẽ đến theo lịch. | Có | Có | Có: hoàn thành, hủy |
+| `rejected` (từ chối) | Chủ nhà không nhận đơn. Bắt buộc có lý do, lý do gửi cho khách. | Không | Có, kèm lý do | Không |
+| `cancelled` (đã hủy) | Đơn bị hủy sau khi đang chờ duyệt hoặc đã xác nhận. Bắt buộc có lý do, lưu trong lịch sử. | Không | Có, không kèm lý do | Không |
+| `expired` (hết hạn) | Đơn chờ duyệt quá `hold_expires_at` mà chưa được xử lý. Hệ thống chuyển khi có đơn mới, admin không đặt tay được. Không xác nhận được đơn đã hết hạn. | Không | Không | Không |
+| `completed` (hoàn thành) | Khách đã lưu trú xong; đơn kết thúc bình thường. | Không | Có | Không |
+
+Quy ước:
+- Trạng thái kết thúc (`rejected`, `cancelled`, `expired`, `completed`) không đổi nữa. Mọi lần đổi ghi một dòng vào `booking_status_history` (kèm `admin_user_id`, hoặc null nếu hệ thống đổi) và `audit_events`.
+- Từ chối và hủy khác nhau ở điều kiện đi vào: từ chối chỉ từ chờ duyệt, hủy đi được từ chờ duyệt hoặc đã xác nhận.
+- Đơn chờ duyệt hết hạn được nhả lịch trước mỗi lần nhận đơn mới (xem mục "Đơn chờ duyệt hết hạn" ở trên).
+
 ### Sơ đồ quan hệ (đề xuất, chưa chốt)
 
 Sơ đồ chỉ gồm các bảng và cột chính. Kiểu cột và ràng buộc đầy đủ sẽ viết ở migration của từng việc 3.x. Ký hiệu: `PK` khóa chính, `FK` khóa ngoại, `UK` duy nhất.
