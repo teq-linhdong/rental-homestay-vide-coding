@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<title>Đặt phòng, điện thoại</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#F7F3EA}
+a{color:#1F4D3A}a:hover{color:#1D2A22}
+</style>
+</helmet>
+<div style="width: 390px; min-height: 1510px; box-sizing: border-box; font-family: 'Be Vietnam Pro', system-ui, sans-serif; color: #1D2A22; background: #F7F3EA">
+
+<header style="background: #FFFFFF; border-bottom: 1px solid #E3DDD0; height: 60px; padding: 0 8px; display: flex; align-items: center; gap: 4px">
+<a href="RoomMobile.dc.html" aria-label="Quay lại phòng" style="width: 44px; height: 44px; display: flex; align-items: center; justify-content: center; text-decoration: none; color: #1D2A22; font-size: 20px">←</a>
+<strong style="font-size: 17px">Gửi yêu cầu đặt phòng</strong>
+</header>
+
+<ol aria-label="Các bước" style="list-style: none; margin: 0; padding: 14px 16px; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; background: #FFFFFF; font-size: 13px">
+<li aria-current="step" style="display: flex; flex-direction: column; gap: 6px; font-weight: 600"><span style="height: 4px; border-radius: 4px; background: #388534"></span>1. Thông tin</li>
+<li style="display: flex; flex-direction: column; gap: 6px; color: #5E6A62"><span style="height: 4px; border-radius: 4px; background: #E3DDD0"></span>2. Xem lại</li>
+<li style="display: flex; flex-direction: column; gap: 6px; color: #5E6A62"><span style="height: 4px; border-radius: 4px; background: #E3DDD0"></span>3. Đã gửi</li>
+</ol>
+
+<main style="padding: 16px; display: flex; flex-direction: column; gap: 16px">
+<details style="background: #FFFFFF; border: 1px solid #E3DDD0; border-radius: 14px; padding: 14px">
+<summary style="display: flex; justify-content: space-between; align-items: center; cursor: pointer; min-height: 44px"><span><strong>[Tên phòng]</strong><br><span style="font-size: 13px; color: #5E6A62">20/12 – 22/12 · 2 khách</span></span><strong>[tổng]đ</strong></summary>
+<dl style="margin: 12px 0 0; display: flex; flex-direction: column; gap: 6px; font-size: 14px"><div style="display: flex; justify-content: space-between"><dt style="color: #5E6A62">Đêm 20/12</dt><dd style="margin: 0">[giá]đ</dd></div><div style="display: flex; justify-content: space-between"><dt style="color: #5E6A62">Đêm 21/12</dt><dd style="margin: 0">[giá]đ</dd></div></dl>
+</details>
+
+<form aria-label="Thông tin khách" style="display: flex; flex-direction: column; gap: 16px">
+<label style="display: flex; flex-direction: column; gap: 6px; font-weight: 600; font-size: 14px">Họ và tên<input type="text" autocomplete="name" style="height: 48px; border: 1px solid #E3DDD0; border-radius: 10px; padding: 0 12px; font: inherit; font-weight: 400; font-size: 16px; background: #FFFFFF"></label>
+<label style="display: flex; flex-direction: column; gap: 6px; font-weight: 600; font-size: 14px">Số điện thoại<input type="tel" inputmode="tel" value="09123" aria-invalid="true" aria-describedby="m-phone-err" style="height: 48px; border: 2px solid #B3261E; border-radius: 10px; padding: 0 12px; font: inherit; font-weight: 400; font-size: 16px; background: #FFFFFF"><span id="m-phone-err" style="font-weight: 400; font-size: 13px; color: #B3261E">Số điện thoại cần đủ 10 chữ số.</span></label>
+<label style="display: flex; flex-direction: column; gap: 6px; font-weight: 600; font-size: 14px">Email <span style="font-weight: 400; color: #5E6A62">(không bắt buộc)</span><input type="email" inputmode="email" style="height: 48px; border: 1px solid #E3DDD0; border-radius: 10px; padding: 0 12px; font: inherit; font-weight: 400; font-size: 16px; background: #FFFFFF"></label>
+<label style="display: flex; flex-direction: column; gap: 6px; font-weight: 600; font-size: 14px">Ghi chú cho chủ nhà<textarea rows="3" style="border: 1px solid #E3DDD0; border-radius: 10px; padding: 10px 12px; font: inherit; font-weight: 400; font-size: 16px; background: #FFFFFF"></textarea></label>
+<label style="display: flex; gap: 10px; align-items: flex-start; font-size: 14px; line-height: 1.5"><input type="checkbox" style="width: 22px; height: 22px; margin: 0; flex: none">Tôi đã đọc <a href="#">nội quy</a> và <a href="#">chính sách hủy phòng</a>.</label>
+<button type="button" style="height: 52px; border: 0; border-radius: 12px; background: #388534; color: #FFFFFF; font: inherit; font-weight: 700">Tiếp tục: xem lại</button>
+</form>
+
+<h2 style="margin: 24px 0 0; font-size: 16px">Bước 3: đã gửi</h2>
+<div style="background: #FFFFFF; border: 1px solid #E3DDD0; border-radius: 16px; padding: 24px 20px; display: flex; flex-direction: column; gap: 10px; align-items: center; text-align: center">
+<span style="width: 56px; height: 56px; border-radius: 999px; background: #E3F1E8; color: #2E7D4F; display: flex; align-items: center; justify-content: center"><svg aria-hidden="true" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M5 12l5 5L20 7"></path></svg></span>
+<strong style="font-size: 20px">Đã gửi yêu cầu</strong>
+<span style="color: #5E6A62">Mã đơn của bạn</span>
+<span style="font-size: 28px; font-weight: 700; letter-spacing: 0.06em">HH-[MÃ]</span>
+<button type="button" style="height: 44px; padding: 0 16px; border: 1px solid #E3DDD0; border-radius: 10px; background: #FFFFFF; font: inherit; font-weight: 600">Sao chép mã</button>
+<span style="color: #5E6A62; line-height: 1.5">Chủ nhà sẽ gọi xác nhận trong [thời gian].</span>
+<a href="HomeMobile.dc.html" style="font-weight: 600; min-height: 44px; display: flex; align-items: center">Về trang chủ</a>
+</div>
+
+<h2 style="margin: 24px 0 0; font-size: 16px">Lỗi: phòng vừa có người đặt</h2>
+<div role="alert" style="background: #FCEDEB; border: 1px solid #F0C7C2; border-radius: 16px; padding: 20px; display: flex; flex-direction: column; gap: 10px">
+<strong style="font-size: 17px; color: #8C1D18">Phòng vừa có người đặt</strong>
+<span style="color: #5B2A26; line-height: 1.5">Một vài đêm bạn chọn không còn trống. Thông tin bạn nhập vẫn được giữ.</span>
+<a href="RoomMobile.dc.html" style="height: 48px; display: flex; align-items: center; justify-content: center; border-radius: 12px; background: #388534; color: #FFFFFF; text-decoration: none; font-weight: 600">Chọn ngày khác</a>
+</div>
+</main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":1510}}'>
+class Component extends DCLogic {
+renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

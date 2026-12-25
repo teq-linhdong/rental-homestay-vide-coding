@@ -1,0 +1,165 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<title>Trang chủ, máy tính</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#F7F3EA}
+a{color:#1F4D3A}a:hover{color:#1D2A22}
+</style>
+</helmet>
+<div style="font-family: 'Be Vietnam Pro', system-ui, sans-serif; color: #1D2A22; background: #F7F3EA; min-height: 100%">
+
+<header style="background: #FFFFFF; border-bottom: 1px solid #E3DDD0">
+<div style="max-width: 1200px; margin: 0 auto; padding: 0 24px; height: 72px; display: flex; align-items: center; gap: 32px">
+<a href="Main.dc.html" style="display: flex; align-items: center; gap: 10px; text-decoration: none; color: #1D2A22; font-weight: 700; font-size: 20px">
+<span data-picture-slot="contain" style="width: 36px; height: 36px; border-radius: 10px; background: #E4EFE7; display: flex; align-items: center; justify-content: center; font-size: 10px; color: #1F4D3A">Logo</span>
+Happy Home</a>
+<nav aria-label="Chính" style="display: flex; gap: 28px; flex-wrap: wrap; flex: 1">
+<a href="Main.dc.html" style="text-decoration: none; font-weight: 600; color: #1F4D3A">Trang chủ</a>
+<a href="Rooms.dc.html" style="text-decoration: none; color: #1D2A22">Phòng</a>
+<a href="#gioi-thieu" style="text-decoration: none; color: #1D2A22">Giới thiệu</a>
+<a href="#hoi-dap" style="text-decoration: none; color: #1D2A22">Câu hỏi</a>
+<a href="#lien-he" style="text-decoration: none; color: #1D2A22">Liên hệ</a>
+</nav>
+<a href="Rooms.dc.html" style="background: #388534; color: #FFFFFF; text-decoration: none; font-weight: 600; padding: 12px 20px; border-radius: 10px">Đặt phòng</a>
+</div>
+</header>
+
+<section style="position: relative; min-height: 560px; display: flex; align-items: flex-end">
+<div data-picture-slot style="position: absolute; inset: 0; background: #BFD8C5; display: flex; align-items: flex-start; justify-content: flex-end; padding: 20px 24px; box-sizing: border-box; color: #1D2A22">Ảnh lớn của homestay</div>
+<div style="position: relative; max-width: 1200px; width: 100%; margin: 0 auto; padding: 0 24px 48px; box-sizing: border-box; display: flex; flex-direction: column; gap: 24px">
+<div style="background: rgba(255,255,255,0.92); border-radius: 16px; padding: 24px 28px; max-width: 620px">
+<h1 style="margin: 0 0 8px; font-size: 44px; line-height: 1.15; font-weight: 700">[Câu giới thiệu ngắn về Happy Home]</h1>
+<p style="margin: 0; font-size: 18px; line-height: 1.5; color: #5E6A62">[Một câu nói homestay ở đâu, hợp với ai]</p>
+</div>
+<form aria-label="Tìm phòng trống" style="background: #FFFFFF; border-radius: 16px; box-shadow: 0 8px 24px rgba(29,42,34,0.12); padding: 16px; display: grid; grid-template-columns: 1.2fr 1fr 1fr 0.8fr auto; gap: 12px; align-items: end">
+<label style="display: flex; flex-direction: column; gap: 6px; font-size: 13px; font-weight: 600; color: #5E6A62">Cơ sở
+<select style="height: 48px; border: 1px solid #E3DDD0; border-radius: 10px; padding: 0 14px; font: inherit; font-size: 16px; font-weight: 400; color: #1D2A22; background: #FFFFFF"><option>Tất cả cơ sở</option></select></label>
+<label style="display: flex; flex-direction: column; gap: 6px; font-size: 13px; font-weight: 600; color: #5E6A62">Nhận phòng
+<input type="text" value="Chọn ngày" readonly style="height: 48px; border: 1px solid #E3DDD0; border-radius: 10px; padding: 0 14px; font: inherit; font-size: 16px; font-weight: 400; color: #1D2A22"></label>
+<label style="display: flex; flex-direction: column; gap: 6px; font-size: 13px; font-weight: 600; color: #5E6A62">Trả phòng
+<input type="text" value="Chọn ngày" readonly style="height: 48px; border: 1px solid #E3DDD0; border-radius: 10px; padding: 0 14px; font: inherit; font-size: 16px; font-weight: 400; color: #1D2A22"></label>
+<label style="display: flex; flex-direction: column; gap: 6px; font-size: 13px; font-weight: 600; color: #5E6A62">Số khách
+<select style="height: 48px; border: 1px solid #E3DDD0; border-radius: 10px; padding: 0 14px; font: inherit; font-size: 16px; font-weight: 400; color: #1D2A22; background: #FFFFFF"><option>2 khách</option></select></label>
+<a href="Rooms.dc.html" style="height: 48px; display: flex; align-items: center; justify-content: center; gap: 8px; padding: 0 20px; background: #388534; color: #FFFFFF; border-radius: 10px; font-weight: 600; text-decoration: none">
+<svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"></circle><path d="m20 20-3.5-3.5"></path></svg>Tìm phòng trống</a>
+</form>
+</div>
+</section>
+
+<section style="max-width: 1200px; margin: 0 auto; padding: 72px 24px 0">
+<div style="display: flex; justify-content: space-between; align-items: end; gap: 16px; flex-wrap: wrap; margin-bottom: 24px">
+<div><h2 style="margin: 0 0 6px; font-size: 30px">Phòng nổi bật</h2>
+<p style="margin: 0; color: #5E6A62">[Một câu mô tả các phòng]</p></div>
+<a href="Rooms.dc.html" style="font-weight: 600">Xem tất cả phòng →</a>
+</div>
+<div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px">
+<a href="Room.dc.html" style="text-decoration: none; color: #1D2A22; background: #FFFFFF; border: 1px solid #E3DDD0; border-radius: 14px; overflow: hidden; display: flex; flex-direction: column">
+<div data-picture-slot style="width: 100%; aspect-ratio: 4 / 3; background: #D6E7DA; display: flex; align-items: center; justify-content: center; font-size: 13px">Ảnh phòng</div>
+<div style="padding: 16px; display: flex; flex-direction: column; gap: 8px">
+<div style="font-size: 18px; font-weight: 600">[Tên phòng]</div>
+<div style="font-size: 14px; color: #5E6A62">2 khách · [diện tích] m²</div>
+<div style="display: flex; gap: 6px; flex-wrap: wrap"><span style="background: #E4EFE7; color: #1F4D3A; border-radius: 999px; padding: 4px 10px; font-size: 13px">Ban công</span><span style="background: #E4EFE7; color: #1F4D3A; border-radius: 999px; padding: 4px 10px; font-size: 13px">Bếp</span></div>
+<div style="font-size: 14px; color: #5E6A62">Từ <strong style="font-size: 20px; color: #1D2A22">[giá]đ</strong> / đêm</div>
+</div></a>
+<a href="Room.dc.html" style="text-decoration: none; color: #1D2A22; background: #FFFFFF; border: 1px solid #E3DDD0; border-radius: 14px; overflow: hidden; display: flex; flex-direction: column">
+<div data-picture-slot style="width: 100%; aspect-ratio: 4 / 3; background: #D6E7DA; display: flex; align-items: center; justify-content: center; font-size: 13px">Ảnh phòng</div>
+<div style="padding: 16px; display: flex; flex-direction: column; gap: 8px">
+<div style="font-size: 18px; font-weight: 600">[Tên phòng]</div>
+<div style="font-size: 14px; color: #5E6A62">3 khách · [diện tích] m²</div>
+<div style="display: flex; gap: 6px; flex-wrap: wrap"><span style="background: #E4EFE7; color: #1F4D3A; border-radius: 999px; padding: 4px 10px; font-size: 13px">Bồn tắm</span></div>
+<div style="font-size: 14px; color: #5E6A62">Từ <strong style="font-size: 20px; color: #1D2A22">[giá]đ</strong> / đêm</div>
+</div></a>
+<a href="Room.dc.html" style="text-decoration: none; color: #1D2A22; background: #FFFFFF; border: 1px solid #E3DDD0; border-radius: 14px; overflow: hidden; display: flex; flex-direction: column">
+<div data-picture-slot style="width: 100%; aspect-ratio: 4 / 3; background: #D6E7DA; display: flex; align-items: center; justify-content: center; font-size: 13px">Ảnh phòng</div>
+<div style="padding: 16px; display: flex; flex-direction: column; gap: 8px">
+<div style="font-size: 18px; font-weight: 600">[Tên phòng]</div>
+<div style="font-size: 14px; color: #5E6A62">4 khách · [diện tích] m²</div>
+<div style="display: flex; gap: 6px; flex-wrap: wrap"><span style="background: #E4EFE7; color: #1F4D3A; border-radius: 999px; padding: 4px 10px; font-size: 13px">2 giường</span><span style="background: #E4EFE7; color: #1F4D3A; border-radius: 999px; padding: 4px 10px; font-size: 13px">Cửa sổ</span></div>
+<div style="font-size: 14px; color: #5E6A62">Từ <strong style="font-size: 20px; color: #1D2A22">[giá]đ</strong> / đêm</div>
+</div></a>
+</div>
+</section>
+
+<section style="max-width: 1200px; margin: 0 auto; padding: 72px 24px 0">
+<h2 style="margin: 0 0 24px; font-size: 30px">Đặt phòng trong 3 bước</h2>
+<ol style="list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px">
+<li style="background: #FFFFFF; border: 1px solid #E3DDD0; border-radius: 14px; padding: 24px; display: flex; flex-direction: column; gap: 8px"><span style="width: 36px; height: 36px; border-radius: 999px; background: #7DBB4F; color: #1D2A22; font-weight: 700; display: flex; align-items: center; justify-content: center">1</span><strong style="font-size: 18px">Chọn ngày và phòng</strong><span style="color: #5E6A62; line-height: 1.5">Ngày đã kín không chọn được. Giá từng đêm hiện ngay.</span></li>
+<li style="background: #FFFFFF; border: 1px solid #E3DDD0; border-radius: 14px; padding: 24px; display: flex; flex-direction: column; gap: 8px"><span style="width: 36px; height: 36px; border-radius: 999px; background: #7DBB4F; color: #1D2A22; font-weight: 700; display: flex; align-items: center; justify-content: center">2</span><strong style="font-size: 18px">Gửi yêu cầu đặt phòng</strong><span style="color: #5E6A62; line-height: 1.5">Điền tên và số điện thoại, nhận mã đơn.</span></li>
+<li style="background: #FFFFFF; border: 1px solid #E3DDD0; border-radius: 14px; padding: 24px; display: flex; flex-direction: column; gap: 8px"><span style="width: 36px; height: 36px; border-radius: 999px; background: #7DBB4F; color: #1D2A22; font-weight: 700; display: flex; align-items: center; justify-content: center">3</span><strong style="font-size: 18px">Chờ xác nhận</strong><span style="color: #5E6A62; line-height: 1.5">Chủ nhà liên hệ xác nhận trong [thời gian].</span></li>
+</ol>
+</section>
+
+<section id="co-so" style="max-width: 1200px; margin: 0 auto; padding: 72px 24px 0; display: flex; flex-direction: column; gap: 24px">
+<div style="display: flex; flex-direction: column; gap: 6px"><h2 style="margin: 0; font-size: 30px">Các cơ sở</h2><p style="margin: 0; color: #5E6A62">3 cơ sở, mỗi nơi nhiều phòng. Chọn nơi gần chỗ bạn cần đến.</p></div>
+<div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px">
+<article style="background: #FFFFFF; border: 1px solid #E3DDD0; border-radius: 14px; overflow: hidden; display: flex; flex-direction: column">
+<div data-picture-slot style="width: 100%; aspect-ratio: 16 / 9; background: #D6E7DA; display: flex; align-items: center; justify-content: center; font-size: 13px">Ảnh cơ sở Hồ Tây</div>
+<div style="padding: 16px; display: flex; flex-direction: column; gap: 10px; flex: 1">
+<h3 style="margin: 0; font-size: 18px">Cơ sở Hồ Tây</h3>
+<p style="margin: 0; display: flex; gap: 6px; font-size: 14px; color: #5E6A62"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="flex: none; margin-top: 2px"><path d="M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11z"></path><circle cx="12" cy="10" r="2.5"></circle></svg>[Số nhà, đường], Tây Hồ, [Thành phố]</p>
+<div style="margin-top: auto; padding-top: 4px; display: flex; gap: 8px; flex-wrap: wrap">
+<a href="Rooms.dc.html" style="background: #388534; color: #FFFFFF; text-decoration: none; font-weight: 600; font-size: 14px; padding: 10px 14px; border-radius: 10px">Xem phòng ở Hồ Tây</a>
+<a href="#" style="border: 1px solid #388534; color: #1F4D3A; text-decoration: none; font-weight: 600; font-size: 14px; padding: 9px 14px; border-radius: 10px">Mở bản đồ</a>
+</div></div></article>
+<article style="background: #FFFFFF; border: 1px solid #E3DDD0; border-radius: 14px; overflow: hidden; display: flex; flex-direction: column">
+<div data-picture-slot style="width: 100%; aspect-ratio: 16 / 9; background: #D6E7DA; display: flex; align-items: center; justify-content: center; font-size: 13px">Ảnh cơ sở Hoàn Kiếm</div>
+<div style="padding: 16px; display: flex; flex-direction: column; gap: 10px; flex: 1">
+<h3 style="margin: 0; font-size: 18px">Cơ sở Hoàn Kiếm</h3>
+<p style="margin: 0; display: flex; gap: 6px; font-size: 14px; color: #5E6A62"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="flex: none; margin-top: 2px"><path d="M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11z"></path><circle cx="12" cy="10" r="2.5"></circle></svg>[Số nhà, đường], Hoàn Kiếm, [Thành phố]</p>
+<div style="margin-top: auto; padding-top: 4px; display: flex; gap: 8px; flex-wrap: wrap">
+<a href="Rooms.dc.html" style="background: #388534; color: #FFFFFF; text-decoration: none; font-weight: 600; font-size: 14px; padding: 10px 14px; border-radius: 10px">Xem phòng ở Hoàn Kiếm</a>
+<a href="#" style="border: 1px solid #388534; color: #1F4D3A; text-decoration: none; font-weight: 600; font-size: 14px; padding: 9px 14px; border-radius: 10px">Mở bản đồ</a>
+</div></div></article>
+<article style="background: #FFFFFF; border: 1px solid #E3DDD0; border-radius: 14px; overflow: hidden; display: flex; flex-direction: column">
+<div data-picture-slot style="width: 100%; aspect-ratio: 16 / 9; background: #D6E7DA; display: flex; align-items: center; justify-content: center; font-size: 13px">Ảnh cơ sở Cầu Giấy</div>
+<div style="padding: 16px; display: flex; flex-direction: column; gap: 10px; flex: 1">
+<h3 style="margin: 0; font-size: 18px">Cơ sở Cầu Giấy</h3>
+<p style="margin: 0; display: flex; gap: 6px; font-size: 14px; color: #5E6A62"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="flex: none; margin-top: 2px"><path d="M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11z"></path><circle cx="12" cy="10" r="2.5"></circle></svg>[Số nhà, đường], Cầu Giấy, [Thành phố]</p>
+<div style="margin-top: auto; padding-top: 4px; display: flex; gap: 8px; flex-wrap: wrap">
+<a href="Rooms.dc.html" style="background: #388534; color: #FFFFFF; text-decoration: none; font-weight: 600; font-size: 14px; padding: 10px 14px; border-radius: 10px">Xem phòng ở Cầu Giấy</a>
+<a href="#" style="border: 1px solid #388534; color: #1F4D3A; text-decoration: none; font-weight: 600; font-size: 14px; padding: 9px 14px; border-radius: 10px">Mở bản đồ</a>
+</div></div></article>
+</div>
+</section>
+
+<section id="hoi-dap" style="max-width: 1200px; margin: 0 auto; padding: 72px 24px 0">
+<h2 style="margin: 0 0 16px; font-size: 30px">Câu hỏi thường gặp</h2>
+<div style="display: flex; flex-direction: column; border-top: 1px solid #E3DDD0">
+<details style="border-bottom: 1px solid #E3DDD0; padding: 18px 0"><summary style="font-weight: 600; cursor: pointer">Giờ nhận và trả phòng là mấy giờ?</summary><p style="color: #5E6A62; margin: 10px 0 0">[Trả lời]</p></details>
+<details style="border-bottom: 1px solid #E3DDD0; padding: 18px 0"><summary style="font-weight: 600; cursor: pointer">Hủy phòng thế nào?</summary><p style="color: #5E6A62; margin: 10px 0 0">[Trả lời]</p></details>
+<details style="border-bottom: 1px solid #E3DDD0; padding: 18px 0"><summary style="font-weight: 600; cursor: pointer">Có chỗ gửi xe không?</summary><p style="color: #5E6A62; margin: 10px 0 0">[Trả lời]</p></details>
+</div>
+</section>
+
+<section style="max-width: 1200px; margin: 72px auto 0; padding: 0 24px">
+<div style="background: #388534; color: #FFFFFF; border-radius: 16px; padding: 40px; display: flex; justify-content: space-between; align-items: center; gap: 24px; flex-wrap: wrap">
+<div><h2 style="margin: 0 0 6px; font-size: 28px">Sẵn sàng cho chuyến đi?</h2><p style="margin: 0; opacity: 0.9">Chọn ngày để xem phòng còn trống.</p></div>
+<a href="Rooms.dc.html" style="background: #7DBB4F; color: #1D2A22; text-decoration: none; font-weight: 700; padding: 14px 24px; border-radius: 10px">Tìm phòng trống</a>
+</div>
+</section>
+
+<footer id="lien-he" style="margin-top: 72px; background: #1F4D3A; color: #E4EFE7">
+<div style="max-width: 1200px; margin: 0 auto; padding: 48px 24px; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 32px">
+<div style="display: flex; flex-direction: column; gap: 8px"><strong style="font-size: 18px; color: #FFFFFF">Happy Home</strong><span>Hệ thống homestay nhiều cơ sở.</span><span>Hotline: [Số điện thoại] · [Zalo]</span></div>
+<nav aria-label="Thông tin" style="display: flex; flex-direction: column; gap: 8px"><strong style="color: #FFFFFF">Thông tin</strong><a href="#" style="color: #E4EFE7">Giới thiệu</a><a href="#" style="color: #E4EFE7">Câu hỏi thường gặp</a><a href="#" style="color: #E4EFE7">Liên hệ</a></nav>
+<nav aria-label="Chính sách" style="display: flex; flex-direction: column; gap: 8px"><strong style="color: #FFFFFF">Chính sách</strong><a href="#" style="color: #E4EFE7">Chính sách hủy phòng</a><a href="#" style="color: #E4EFE7">Chính sách bảo mật</a></nav>
+</div>
+</footer>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":2830}}'>
+class Component extends DCLogic {
+renderVals() { return {}; }
+}
+</script>
+</body>
+</html>
