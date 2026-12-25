@@ -24,6 +24,8 @@ services:
       LOG_LEVEL: ${LOG_LEVEL:-info}
       # Bắt buộc có: lấy từ .env (make setup) hoặc biến môi trường của CI. Không đặt giá trị mặc định.
       IP_HASH_SECRET: ${IP_HASH_SECRET:?đặt IP_HASH_SECRET trong .env}
+      MAIL_API_KEY: ${MAIL_API_KEY:?đặt MAIL_API_KEY trong .env}
+      MAIL_FROM: ${MAIL_FROM:?đặt MAIL_FROM trong .env}
     depends_on:
       postgres: { condition: service_healthy }
 

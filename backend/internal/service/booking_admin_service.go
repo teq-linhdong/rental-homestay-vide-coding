@@ -174,12 +174,32 @@ func (s *bookingService) changeAdminStatus(
 			return err
 		}
 
+		if err := s.enqueueStatusChanged(txCtx, booking.Booking, to, reason); err != nil {
+			return err
+		}
+
 		result, err = s.bookings.FindAdminBookingByCode(txCtx, code)
 
 		return err
 	})
 
 	return result, err
+}
+
+// enqueueStatusChanged xếp email cho khách khi đơn được xác nhận, từ chối, hủy hoặc hoàn thành.
+func (s *bookingService) enqueueStatusChanged(ctx context.Context, booking models.Booking, to, reason string) error {
+	kind, ok := statusNotificationKind(to)
+	if !ok {
+		return nil
+	}
+
+	booking.Status = to
+	notification, ok := customerBookingNotification(booking, kind, reason)
+	if !ok {
+		return nil
+	}
+
+	return s.bookings.EnqueueNotification(ctx, notification)
 }
 
 // recordAudit ghi nhật ký thao tác với trạng thái trước và sau. Lý do chỉ có khi đơn bị từ chối hoặc hủy.

@@ -22,7 +22,7 @@ Nhãn **[GĐ]** là giả định chưa được chốt, xem [bảng giả đị
 | 3.7 | Trang chi tiết phòng: lịch, báo giá, chặn ngày kín, gọi API thật | 3.2 đến 3.4 | [3.7](phase-3-features/3.7-chi-tiet-phong.md) |
 | 3.8 | Đăng nhập admin | 3.1 | [3.8](phase-3-features/3.8-dang-nhap-admin.md) |
 | 3.9 | Admin: đơn và lịch | 3.5, 3.8 | [3.9](phase-3-features/3.9-admin-don-va-lich.md) |
-| 3.10 | Admin: phòng và giá | 3.8 | [3.10](phase-3-features/3.10-admin-phong-va-gia.md) |
-| 3.11 | Thông báo | 3.5 | [3.11](phase-3-features/3.11-thong-bao.md) |
+| 3.10 | Thông báo | 3.5 | [3.10](phase-3-features/3.10-thong-bao.md) |
+| 3.11 | Admin: phòng và giá | 3.8 | [3.11](phase-3-features/3.11-admin-phong-va-gia.md) |
 
-Việc làm theo thứ tự trong bảng, mỗi việc một PR, số thứ tự khớp tên file. Việc sau chỉ bắt đầu khi các việc nó cần đã merge.
+Việc làm theo thứ tự trong bảng, mỗi việc một PR. Mã việc giữ nguyên theo tên file, nên thứ tự thực hiện không luôn tăng theo mã: 3.10 làm trước 3.11 (quyết định 2026-12-25). Việc sau chỉ bắt đầu khi các việc nó cần đã merge.
