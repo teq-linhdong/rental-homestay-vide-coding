@@ -101,7 +101,7 @@ func (s *bookingService) createBooking(ctx context.Context, req models.BookingRe
 	// Nhả chỗ của đơn quá hạn trước, trong lệnh riêng đã commit. Kiểm tra lịch đọc qua pool, nên nếu việc này
 	// nằm trong cùng giao dịch thì kiểm tra lịch sẽ không thấy chỗ đã nhả.
 	now := s.clock.Now()
-	if err := s.bookings.ExpireOverdueHolds(ctx, now); err != nil {
+	if err := s.expireOverdueHolds(ctx, now); err != nil {
 		return models.Booking{}, fmt.Errorf("expire holds: %w", err)
 	}
 

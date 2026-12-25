@@ -60,6 +60,20 @@ func (r *bookingRepository) LockKeys(ctx context.Context, keys ...string) error 
 	return nil
 }
 
+func (r *bookingRepository) ListOverdueHolds(ctx context.Context, now time.Time) ([]models.Booking, error) {
+	rows, err := r.queries(ctx).ListOverdueHoldsForUpdate(ctx, pgTime(now))
+	if err != nil {
+		return nil, fmt.Errorf("list overdue holds: %w", err)
+	}
+
+	bookings := make([]models.Booking, 0, len(rows))
+	for _, row := range rows {
+		bookings = append(bookings, bookingFromRow(db.FindBookingByIdempotencyKeyRow(row)))
+	}
+
+	return bookings, nil
+}
+
 func (r *bookingRepository) ExpireOverdueHolds(ctx context.Context, now time.Time) error {
 	if err := r.queries(ctx).ExpireOverdueHolds(ctx, pgTime(now)); err != nil {
 		return fmt.Errorf("expire overdue holds: %w", err)
