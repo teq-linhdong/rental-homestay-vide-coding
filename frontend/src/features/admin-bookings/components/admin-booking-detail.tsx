@@ -10,6 +10,7 @@ import { AdminTopBar } from "@/components/admin-top-bar";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
+import { useToast } from "@/components/ui/toast";
 import { paths } from "@/config/paths";
 import {
   changeAdminBooking,
@@ -51,6 +52,20 @@ const CONFLICT_MESSAGE =
   "Đơn đã đổi trạng thái khi bạn đang xem. Tải lại trang để thấy trạng thái mới.";
 const ERROR_MESSAGE = "Không thực hiện được thao tác. Thử lại sau.";
 
+/** Tiêu đề toast khi thao tác thành công, theo mã đơn. */
+function successTitle(action: BookingAction, code: string): string {
+  switch (action) {
+    case "confirm":
+      return `Đã xác nhận đơn ${code}.`;
+    case "complete":
+      return `Đã đánh dấu hoàn thành đơn ${code}.`;
+    case "reject":
+      return `Đã từ chối đơn ${code}.`;
+    case "cancel":
+      return `Đã hủy đơn ${code}.`;
+  }
+}
+
 type AdminBookingDetailProps = {
   code: string;
 };
@@ -71,7 +86,7 @@ export function AdminBookingDetail({ code }: AdminBookingDetailProps) {
   });
 
   const [reasonAction, setReasonAction] = useState<"reject" | "cancel" | null>(null);
-  const [actionMessage, setActionMessage] = useState<string | null>(null);
+  const { notify } = useToast();
 
   const form = useForm<BookingReasonValues>({
     resolver: zodResolver(bookingReasonSchema),
@@ -81,7 +96,7 @@ export function AdminBookingDetail({ code }: AdminBookingDetailProps) {
   const mutation = useMutation({
     mutationFn: (input: { action: BookingAction; reason?: string }) =>
       changeAdminBooking({ code, ...input }),
-    onSuccess: (result) => {
+    onSuccess: (result, input) => {
       if (result.status === "unauthorized") {
         router.replace(paths.adminLogin);
         return;
@@ -91,13 +106,16 @@ export function AdminBookingDetail({ code }: AdminBookingDetailProps) {
         void queryClient.invalidateQueries({ queryKey: historyKey });
         void queryClient.invalidateQueries({ queryKey: ["admin-bookings"] });
         setReasonAction(null);
-        setActionMessage(null);
         form.reset({ reason: "" });
+        notify({ tone: "success", title: successTitle(input.action, code) });
         return;
       }
-      setActionMessage(result.status === "conflict" ? CONFLICT_MESSAGE : ERROR_MESSAGE);
+      notify({
+        tone: "error",
+        title: result.status === "conflict" ? CONFLICT_MESSAGE : ERROR_MESSAGE,
+      });
     },
-    onError: () => setActionMessage(ERROR_MESSAGE),
+    onError: () => notify({ tone: "error", title: ERROR_MESSAGE }),
   });
 
   const isDetailUnauthorized = detailQuery.data?.status === "unauthorized";
@@ -127,7 +145,6 @@ export function AdminBookingDetail({ code }: AdminBookingDetailProps) {
   const actions = availableActions(order.status);
 
   const handleAction = (action: BookingAction) => {
-    setActionMessage(null);
     if (action === "reject" || action === "cancel") {
       setReasonAction(action);
       return;
@@ -172,12 +189,6 @@ export function AdminBookingDetail({ code }: AdminBookingDetailProps) {
             ))}
           </div>
         </div>
-
-        {actionMessage ? (
-          <p role="alert" className="text-sm text-destructive">
-            {actionMessage}
-          </p>
-        ) : null}
 
         {reasonAction ? (
           <form

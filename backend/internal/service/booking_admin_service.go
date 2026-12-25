@@ -6,6 +6,7 @@ import (
 	"fmt"
 	"math"
 	"strings"
+	"time"
 	"unicode/utf8"
 
 	"happy-home/backend/internal/models"
@@ -48,7 +49,7 @@ func (s *bookingService) ListAdminBookings(
 		return models.AdminBookingPage{}, fmt.Errorf("trang %d: %w", page, models.ErrInvalidInput)
 	}
 
-	if err := s.bookings.ExpireOverdueHolds(ctx, s.clock.Now()); err != nil {
+	if err := s.expireOverdueHolds(ctx, s.clock.Now()); err != nil {
 		return models.AdminBookingPage{}, err
 	}
 
@@ -70,7 +71,7 @@ func (s *bookingService) ListAdminBookings(
 }
 
 func (s *bookingService) GetAdminBooking(ctx context.Context, code string) (models.AdminBooking, error) {
-	if err := s.bookings.ExpireOverdueHolds(ctx, s.clock.Now()); err != nil {
+	if err := s.expireOverdueHolds(ctx, s.clock.Now()); err != nil {
 		return models.AdminBooking{}, err
 	}
 
@@ -98,7 +99,7 @@ func (s *bookingService) CompleteBooking(ctx context.Context, actor models.Admin
 }
 
 func (s *bookingService) ListBookingHistory(ctx context.Context, code string) ([]models.BookingHistoryEntry, error) {
-	if err := s.bookings.ExpireOverdueHolds(ctx, s.clock.Now()); err != nil {
+	if err := s.expireOverdueHolds(ctx, s.clock.Now()); err != nil {
 		return nil, err
 	}
 
@@ -125,7 +126,7 @@ func (s *bookingService) changeAdminStatus(
 	}
 
 	now := s.clock.Now()
-	if err := s.bookings.ExpireOverdueHolds(ctx, now); err != nil {
+	if err := s.expireOverdueHolds(ctx, now); err != nil {
 		return models.AdminBooking{}, err
 	}
 
@@ -150,7 +151,8 @@ func (s *bookingService) changeAdminStatus(
 			return fmt.Errorf("đơn %s vừa đổi trạng thái: %w", code, models.ErrConflict)
 		}
 
-		if needsReason(to) {
+		// Từ chối, hủy và hoàn thành đều không còn giữ lịch; chỉ đơn đã xác nhận mới giữ.
+		if to != models.BookingConfirmed {
 			if err := s.bookings.ReleaseBookingOccupancy(txCtx, booking.ID); err != nil {
 				return err
 			}
@@ -186,7 +188,34 @@ func (s *bookingService) changeAdminStatus(
 	return result, err
 }
 
-// enqueueStatusChanged xếp email cho khách khi đơn được xác nhận, từ chối, hủy hoặc hoàn thành.
+// expireOverdueHolds chuyển đơn quá hạn giữ chỗ sang hết hạn, nhả lịch và xếp email cho khách trong một giao dịch.
+// Khóa dòng khi đọc nên việc xác nhận của admin không chen vào giữa.
+func (s *bookingService) expireOverdueHolds(ctx context.Context, now time.Time) error {
+	return s.bookings.Transact(ctx, func(txCtx context.Context) error {
+		overdue, err := s.bookings.ListOverdueHolds(txCtx, now)
+		if err != nil {
+			return err
+		}
+
+		if len(overdue) == 0 {
+			return nil
+		}
+
+		if err := s.bookings.ExpireOverdueHolds(txCtx, now); err != nil {
+			return err
+		}
+
+		for _, booking := range overdue {
+			if err := s.enqueueStatusChanged(txCtx, booking, models.BookingExpired, ""); err != nil {
+				return err
+			}
+		}
+
+		return nil
+	})
+}
+
+// enqueueStatusChanged xếp email cho khách khi đơn được xác nhận, từ chối, hủy, hoàn thành hoặc hết hạn.
 func (s *bookingService) enqueueStatusChanged(ctx context.Context, booking models.Booking, to, reason string) error {
 	kind, ok := statusNotificationKind(to)
 	if !ok {

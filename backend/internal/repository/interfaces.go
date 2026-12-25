@@ -75,6 +75,8 @@ type BookingRepository interface {
 	Transact(ctx context.Context, fn func(ctx context.Context) error) error
 	// LockKeys giữ khóa tư vấn đến khi giao dịch kết thúc, để đếm giới hạn gửi đơn lần lượt.
 	LockKeys(ctx context.Context, keys ...string) error
+	// ListOverdueHolds trả các đơn chờ duyệt quá hạn giữ chỗ và khóa dòng của chúng đến hết giao dịch. Gọi trong Transact.
+	ListOverdueHolds(ctx context.Context, now time.Time) ([]models.Booking, error)
 	// ExpireOverdueHolds chuyển các đơn chờ duyệt quá hạn sang hết hạn và nhả chỗ của chúng.
 	ExpireOverdueHolds(ctx context.Context, now time.Time) error
 	// FindBookingByIdempotencyKey trả models.ErrNotFound khi chưa có đơn nào dùng khóa này.

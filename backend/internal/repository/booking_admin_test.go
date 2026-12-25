@@ -2,6 +2,7 @@ package repository_test
 
 import (
 	"errors"
+	"strings"
 	"testing"
 	"time"
 
@@ -152,6 +153,28 @@ func TestCancelConfirmedFreesRoom(t *testing.T) {
 	}
 }
 
+// TestCompletedBookingFreesRoom: hoàn thành đơn không giữ lịch nữa, nên khoảng đó đặt lại được.
+// Lịch admin và tìm phòng trống đều coi đơn hoàn thành là không giữ lịch.
+func TestCompletedBookingFreesRoom(t *testing.T) {
+	t.Parallel()
+
+	svc, _, admin, _ := newAdminBookingFixture(t)
+	pending := createPendingBooking(t, svc, "key-admin-0009", "0900000109", utcDay(2027, 8, 1), utcDay(2027, 8, 3))
+
+	if _, err := svc.ConfirmBooking(t.Context(), admin, pending.Code); err != nil {
+		t.Fatalf("ConfirmBooking() error = %v", err)
+	}
+
+	if _, err := svc.CompleteBooking(t.Context(), admin, pending.Code); err != nil {
+		t.Fatalf("CompleteBooking() error = %v", err)
+	}
+
+	ctx := clientip.NewContext(t.Context(), "203.0.113.94")
+	if _, err := svc.CreateBooking(ctx, nightRequest("key-admin-0010", "0900000110", utcDay(2027, 8, 1), utcDay(2027, 8, 3))); err != nil {
+		t.Errorf("sau khi hoàn thành đơn, đặt lại cùng ngày: error = %v, want thành công", err)
+	}
+}
+
 // TestFinishedBookingCannotChangeStatus: đơn đã hoàn thành hoặc đã hủy không đổi trạng thái nữa.
 func TestFinishedBookingCannotChangeStatus(t *testing.T) {
 	t.Parallel()
@@ -201,6 +224,75 @@ func TestConfirmAfterHoldExpiredIsRejected(t *testing.T) {
 
 	if expired.Status != models.BookingExpired {
 		t.Errorf("trạng thái = %q, want expired", expired.Status)
+	}
+}
+
+// TestExpiredHoldEmailsCustomerOnlyWhenEmailKnown: đơn quá hạn có email thì được xếp một email hết hạn;
+// đơn không có email thì không có email nào, và đơn vẫn chuyển sang hết hạn.
+func TestExpiredHoldEmailsCustomerOnlyWhenEmailKnown(t *testing.T) {
+	t.Parallel()
+
+	svc, fixed, admin, pool := newAdminBookingFixture(t)
+	withEmail := createPendingBooking(t, svc, "key-admin-0011", "0900000111", utcDay(2027, 9, 1), utcDay(2027, 9, 3))
+	withoutEmail := createPendingBooking(t, svc, "key-admin-0012", "0900000112", utcDay(2027, 9, 10), utcDay(2027, 9, 12))
+
+	if _, err := pool.Exec(t.Context(), `UPDATE bookings SET customer_email = '' WHERE id = $1`, withoutEmail.ID); err != nil {
+		t.Fatalf("bỏ email của đơn: %v", err)
+	}
+
+	fixed.Advance(13 * time.Hour)
+
+	// Xác nhận đơn quá hạn không thành công, nhưng trước đó hệ thống đã chuyển mọi đơn quá hạn sang hết hạn.
+	if _, err := svc.ConfirmBooking(t.Context(), admin, withEmail.Code); !errors.Is(err, models.ErrInvalidTransition) {
+		t.Fatalf("xác nhận đơn quá hạn: error = %v, want models.ErrInvalidTransition", err)
+	}
+
+	rows, err := pool.Query(t.Context(),
+		`SELECT booking_id, recipient, payload->>'subject' FROM notifications WHERE kind = $1`, models.NotificationBookingExpired)
+	if err != nil {
+		t.Fatalf("đọc thông báo hết hạn: %v", err)
+	}
+	defer rows.Close()
+
+	type sent struct {
+		bookingID int64
+		recipient string
+		subject   string
+	}
+
+	var got []sent
+	for rows.Next() {
+		var s sent
+		if err := rows.Scan(&s.bookingID, &s.recipient, &s.subject); err != nil {
+			t.Fatalf("quét thông báo: %v", err)
+		}
+
+		got = append(got, s)
+	}
+
+	if err := rows.Err(); err != nil {
+		t.Fatalf("đọc thông báo: %v", err)
+	}
+
+	if len(got) != 1 {
+		t.Fatalf("số email hết hạn = %d, want 1 (chỉ đơn có email): %+v", len(got), got)
+	}
+
+	if got[0].bookingID != withEmail.ID || got[0].recipient != "a@example.com" {
+		t.Errorf("email hết hạn = %+v, want gửi tới a@example.com cho đơn %d", got[0], withEmail.ID)
+	}
+
+	if !strings.Contains(got[0].subject, withEmail.Code) {
+		t.Errorf("tiêu đề = %q, want chứa mã đơn %s", got[0].subject, withEmail.Code)
+	}
+
+	expired, err := svc.GetAdminBooking(t.Context(), withoutEmail.Code)
+	if err != nil {
+		t.Fatalf("GetAdminBooking() error = %v", err)
+	}
+
+	if expired.Status != models.BookingExpired {
+		t.Errorf("đơn không email: trạng thái = %q, want expired", expired.Status)
 	}
 }
 

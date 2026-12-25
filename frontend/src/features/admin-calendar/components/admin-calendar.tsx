@@ -18,6 +18,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
+import { useToast } from "@/components/ui/toast";
 import { paths } from "@/config/paths";
 import {
   getAdminCalendar,
@@ -51,10 +52,15 @@ const ALL_BRANCHES = "all";
 
 const WEEKDAY_LABELS = ["T2", "T3", "T4", "T5", "T6", "T7", "CN"];
 
+const CONFLICT_MESSAGE = "Khoảng này đã có đơn hoặc khóa khác. Chọn ngày khác.";
+const ERROR_MESSAGE = "Không khóa được. Thử lại sau.";
+const UNBLOCK_ERROR_MESSAGE = "Không mở lại được. Thử lại sau.";
+
 /** Lịch phòng theo tuần của một cơ sở, kèm khóa và mở ngày. */
 export function AdminCalendar({ search }: { search: CalendarSearch }) {
   const router = useRouter();
   const queryClient = useQueryClient();
+  const { notify } = useToast();
 
   const branchesQuery = useQuery({
     queryKey: ["admin-branch-options"],
@@ -100,7 +106,6 @@ export function AdminCalendar({ search }: { search: CalendarSearch }) {
   const [startHour, setStartHour] = useState("10");
   const [hours, setHours] = useState("2");
   const [formError, setFormError] = useState<string | null>(null);
-  const [notice, setNotice] = useState<string | null>(null);
   const [selectedBlockId, setSelectedBlockId] = useState<number | null>(null);
 
   useEffect(() => {
@@ -113,7 +118,6 @@ export function AdminCalendar({ search }: { search: CalendarSearch }) {
 
   async function submitBlock() {
     setFormError(null);
-    setNotice(null);
 
     if (!roomSlug) {
       setFormError("Chọn phòng cần khóa.");
@@ -150,8 +154,8 @@ export function AdminCalendar({ search }: { search: CalendarSearch }) {
     const result = await createRoomBlock({ slug: roomSlug, stay, reason: trimmed });
 
     if (result.status === "ok") {
-      setReason("");
-      setNotice("Đã khóa.");
+      resetBlockForm();
+      notify({ tone: "success", title: "Đã khóa." });
       await queryClient.invalidateQueries({ queryKey: ["admin-calendar"] });
       return;
     }
@@ -161,24 +165,33 @@ export function AdminCalendar({ search }: { search: CalendarSearch }) {
       return;
     }
 
-    setFormError(
-      result.status === "conflict"
-        ? "Khoảng này đã có đơn hoặc khóa khác. Chọn ngày khác."
-        : "Không khóa được. Thử lại sau.",
-    );
+    // Giữ nguyên form để người dùng sửa và thử lại.
+    notify({
+      tone: "error",
+      title: result.status === "conflict" ? CONFLICT_MESSAGE : ERROR_MESSAGE,
+    });
+  }
+
+  function resetBlockForm() {
+    setFormBranch("");
+    setRoomSlug("");
+    setCheckIn("");
+    setCheckOut("");
+    setReason("");
+    setStayKind("night");
+    setHourDate("");
+    setStartHour("10");
+    setHours("2");
   }
 
   async function unblock() {
     if (selectedBlockId === null) return;
 
-    setFormError(null);
-    setNotice(null);
-
     const result = await deleteRoomBlock(selectedBlockId);
 
     if (result.status === "ok") {
       setSelectedBlockId(null);
-      setNotice("Đã mở lại.");
+      notify({ tone: "success", title: "Đã mở lại." });
       await queryClient.invalidateQueries({ queryKey: ["admin-calendar"] });
       return;
     }
@@ -188,7 +201,8 @@ export function AdminCalendar({ search }: { search: CalendarSearch }) {
       return;
     }
 
-    setFormError("Không mở lại được. Thử lại sau.");
+    // Giữ nguyên khóa đang chọn để người dùng thử lại.
+    notify({ tone: "error", title: UNBLOCK_ERROR_MESSAGE });
   }
 
   const branchSelect = (
@@ -415,11 +429,6 @@ export function AdminCalendar({ search }: { search: CalendarSearch }) {
             {formError ? (
               <p role="alert" className="text-sm text-destructive">
                 {formError}
-              </p>
-            ) : null}
-            {notice ? (
-              <p role="status" className="text-sm text-primary-deep">
-                {notice}
               </p>
             ) : null}
 

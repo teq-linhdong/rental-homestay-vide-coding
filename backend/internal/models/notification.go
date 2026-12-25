@@ -8,6 +8,7 @@ const (
 	NotificationBookingRejected         = "booking_rejected"
 	NotificationBookingCancelled        = "booking_cancelled"
 	NotificationBookingCompleted        = "booking_completed"
+	NotificationBookingExpired          = "booking_expired"
 )
 
 // Notification là một email đã xếp hàng để gửi. Nội dung chỉ là chữ, không có HTML.
