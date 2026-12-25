@@ -11,9 +11,9 @@ import (
 	"happy-home/backend/internal/service"
 )
 
-func newBookingModule(pool *pgxpool.Pool, logger *slog.Logger, ipHashSecret string) *handler.BookingHandler {
+func newBookingModule(pool *pgxpool.Pool, logger *slog.Logger, ipHashSecret, imageBaseURL string) *handler.BookingHandler {
 	bookingRepository := repository.NewBookingRepository(pool)
-	roomRepository := repository.NewRoomRepository(pool)
+	roomRepository := repository.NewRoomRepository(pool, imageBaseURL)
 	bookingService := service.NewBookingService(bookingRepository, roomRepository, clock.System{}, ipHashSecret)
 
 	return handler.NewBookingHandler(bookingService, logger)

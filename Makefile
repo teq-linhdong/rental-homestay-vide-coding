@@ -70,8 +70,12 @@ endef
 
 ## --- Chạy ứng dụng ---
 
+.PHONY: storage-up
+storage-up: ## Chạy riêng MinIO (kho ảnh dev) và tạo bucket
+	docker compose up --detach --wait minio minio-init
+
 .PHONY: dev
-dev: db-migrate ## Chạy Postgres, API và web để phát triển
+dev: db-migrate storage-up ## Chạy Postgres, MinIO, API và web để phát triển
 	@$(MAKE) --no-print-directory -j2 dev-api dev-web
 
 .PHONY: dev-api
@@ -101,7 +105,7 @@ dev-mock: ## Chạy web với API giả, không cần backend
 
 .PHONY: up
 up: ## Chạy toàn bộ bằng Docker, giống môi trường thật
-	docker compose --profile full up --build --detach --wait postgres api web
+	docker compose --profile full up --build --detach --wait postgres minio minio-init api web
 
 .PHONY: down
 down: ## Dừng mọi container, giữ lại dữ liệu

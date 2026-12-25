@@ -540,6 +540,67 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/admin/rooms/{slug}/images": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Ảnh của phòng theo thứ tự hiển thị */
+        get: operations["listAdminRoomImages"];
+        put?: never;
+        /**
+         * Tải ảnh lên phòng
+         * @description Ảnh gửi dạng base64 trong JSON, không dùng multipart, để mọi yêu cầu ghi trong khu quản trị vẫn bắt buộc application/json. Chỉ nhận JPG, PNG hoặc WebP, tối đa 5 MB sau khi giải mã; kiểu ảnh xác định từ nội dung, không theo tên file. Ảnh mới nằm cuối danh sách.
+         */
+        post: operations["createAdminRoomImage"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/rooms/{slug}/images/order": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Đổi thứ tự ảnh của phòng
+         * @description Phải gửi đủ mọi mã ảnh của phòng, đúng một lần mỗi mã. Thiếu hoặc thừa mã thì trả 400.
+         */
+        put: operations["replaceAdminRoomImageOrder"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/rooms/{slug}/images/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /**
+         * Xóa ảnh khỏi phòng
+         * @description Xóa hẳn dòng ảnh và file trong kho lưu trữ. Ảnh chỉ là nội dung trang, không liên quan đến đơn đã đặt.
+         */
+        delete: operations["deleteAdminRoomImage"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/admin/calendar": {
         parameters: {
             query?: never;
@@ -1042,6 +1103,26 @@ export interface components {
         AdminRoomList: {
             items: components["schemas"]["AdminRoom"][];
         };
+        /** @description Một ảnh của phòng trong màn quản trị. `url` là địa chỉ công khai để hiển thị ảnh. */
+        AdminRoomImage: {
+            /** Format: int64 */
+            id: number;
+            url: string;
+            alt: string;
+            sortOrder: number;
+        };
+        AdminRoomImageList: {
+            items: components["schemas"]["AdminRoomImage"][];
+        };
+        AdminRoomImageCreate: {
+            alt?: string;
+            /** @description Nội dung file JPG, PNG hoặc WebP mã hóa base64 chuẩn. Sau khi giải mã tối đa 5 MB (5 242 880 byte). */
+            contentBase64: string;
+        };
+        AdminRoomImageOrder: {
+            /** @description Mọi mã ảnh của phòng, theo thứ tự hiển thị mới. */
+            imageIds: number[];
+        };
         /**
          * @example {
          *       "slug": "phong-studio",
@@ -1353,6 +1434,11 @@ export interface components {
          * @example 7
          */
         RoomBlockIdPath: number;
+        /**
+         * @description Mã ảnh của phòng, lấy từ danh sách ảnh.
+         * @example 31
+         */
+        RoomImageIdPath: number;
         /**
          * @description Mã đơn, dạng `HH-XXXXXX`.
          * @example HH-K7P2QM
@@ -2947,6 +3033,171 @@ export interface operations {
             401: components["responses"]["Unauthorized"];
             404: components["responses"]["NotFound"];
             409: components["responses"]["Conflict"];
+        };
+    };
+    listAdminRoomImages: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /**
+                 * @description Slug của phòng, chỉ chữ thường, số và dấu gạch ngang.
+                 * @example phong-ban-cong
+                 */
+                slug: components["parameters"]["RoomSlugPath"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Ảnh của phòng */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "items": [
+                     *         {
+                     *           "id": 31,
+                     *           "url": "https://img.homestay.example/rooms/phong-ban-cong/3f9c2a1d7b6e4c10a8d5e2f1b0c9a7d6.jpg",
+                     *           "alt": "Giường đôi nhìn ra hồ",
+                     *           "sortOrder": 0
+                     *         }
+                     *       ]
+                     *     }
+                     */
+                    "application/json": components["schemas"]["AdminRoomImageList"];
+                };
+            };
+            401: components["responses"]["Unauthorized"];
+            404: components["responses"]["NotFound"];
+        };
+    };
+    createAdminRoomImage: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /**
+                 * @description Slug của phòng, chỉ chữ thường, số và dấu gạch ngang.
+                 * @example phong-ban-cong
+                 */
+                slug: components["parameters"]["RoomSlugPath"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AdminRoomImageCreate"];
+            };
+        };
+        responses: {
+            /** @description Đã tải ảnh lên */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "id": 32,
+                     *       "url": "https://img.homestay.example/rooms/phong-ban-cong/8e1d4b7a2c9f4e05b6a3d1c8f7e2b9a0.webp",
+                     *       "alt": "Phòng tắm",
+                     *       "sortOrder": 1
+                     *     }
+                     */
+                    "application/json": components["schemas"]["AdminRoomImage"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            404: components["responses"]["NotFound"];
+            415: components["responses"]["UnsupportedMediaType"];
+        };
+    };
+    replaceAdminRoomImageOrder: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /**
+                 * @description Slug của phòng, chỉ chữ thường, số và dấu gạch ngang.
+                 * @example phong-ban-cong
+                 */
+                slug: components["parameters"]["RoomSlugPath"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AdminRoomImageOrder"];
+            };
+        };
+        responses: {
+            /** @description Thứ tự mới */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "items": [
+                     *         {
+                     *           "id": 32,
+                     *           "url": "https://img.homestay.example/rooms/phong-ban-cong/8e1d4b7a2c9f4e05b6a3d1c8f7e2b9a0.webp",
+                     *           "alt": "Phòng tắm",
+                     *           "sortOrder": 0
+                     *         },
+                     *         {
+                     *           "id": 31,
+                     *           "url": "https://img.homestay.example/rooms/phong-ban-cong/3f9c2a1d7b6e4c10a8d5e2f1b0c9a7d6.jpg",
+                     *           "alt": "Giường đôi nhìn ra hồ",
+                     *           "sortOrder": 1
+                     *         }
+                     *       ]
+                     *     }
+                     */
+                    "application/json": components["schemas"]["AdminRoomImageList"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            404: components["responses"]["NotFound"];
+            415: components["responses"]["UnsupportedMediaType"];
+        };
+    };
+    deleteAdminRoomImage: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /**
+                 * @description Slug của phòng, chỉ chữ thường, số và dấu gạch ngang.
+                 * @example phong-ban-cong
+                 */
+                slug: components["parameters"]["RoomSlugPath"];
+                /**
+                 * @description Mã ảnh của phòng, lấy từ danh sách ảnh.
+                 * @example 31
+                 */
+                id: components["parameters"]["RoomImageIdPath"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Đã xóa ảnh */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            401: components["responses"]["Unauthorized"];
+            404: components["responses"]["NotFound"];
         };
     };
     getAdminCalendar: {

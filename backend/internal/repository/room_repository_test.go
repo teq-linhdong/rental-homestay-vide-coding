@@ -53,7 +53,7 @@ func seededRooms(t *testing.T) (repository.RoomRepository, *pgxpool.Pool) {
 		t.Fatalf("apply seed: %v", err)
 	}
 
-	return repository.NewRoomRepository(pool), pool
+	return repository.NewRoomRepository(pool, "https://img.test"), pool
 }
 
 func slugsOf(rooms []models.RoomSummary) []string {

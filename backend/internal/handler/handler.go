@@ -7,4 +7,5 @@ type Handlers struct {
 	*RoomHandler
 	*BookingHandler
 	*AdminHandler
+	*RoomImageHandler
 }

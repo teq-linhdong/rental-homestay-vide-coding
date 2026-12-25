@@ -5,6 +5,7 @@ import (
 	"errors"
 	"fmt"
 	"math"
+	"strings"
 	"time"
 
 	"github.com/jackc/pgx/v5"
@@ -18,11 +19,23 @@ import (
 type roomRepository struct {
 	queries *db.Queries
 	runner  TxRunner
+	// imageBaseURL là gốc để ghép khóa ảnh thành URL công khai.
+	imageBaseURL string
 }
 
 // NewRoomRepository tạo RoomRepository từ pool. Các hàm ghi quản trị chạy trong giao dịch khi gọi qua Transact.
-func NewRoomRepository(pool *pgxpool.Pool) RoomRepository {
-	return &roomRepository{queries: db.New(pool), runner: NewTxRunner(pool)}
+// imageBaseURL là địa chỉ công khai của kho ảnh, dùng để ghép URL cho ảnh phòng.
+func NewRoomRepository(pool *pgxpool.Pool, imageBaseURL string) RoomRepository {
+	return &roomRepository{queries: db.New(pool), runner: NewTxRunner(pool), imageBaseURL: imageBaseURL}
+}
+
+// imageURL ghép khóa ảnh với gốc công khai. Khóa đã là URL đầy đủ (dữ liệu mẫu) thì giữ nguyên.
+func (r *roomRepository) imageURL(key string) string {
+	if strings.HasPrefix(key, "http://") || strings.HasPrefix(key, "https://") {
+		return key
+	}
+
+	return strings.TrimRight(r.imageBaseURL, "/") + "/" + key
 }
 
 // writer trả truy vấn chạy trên giao dịch hiện tại nếu có, không thì chạy trên pool.
@@ -534,7 +547,7 @@ func (r *roomRepository) loadMedia(ctx context.Context, ids []int64) (roomMedia,
 	}
 
 	for _, row := range images {
-		media.images[row.RoomID] = append(media.images[row.RoomID], models.Image{URL: row.StorageKey, Alt: row.Alt})
+		media.images[row.RoomID] = append(media.images[row.RoomID], models.Image{URL: r.imageURL(row.StorageKey), Alt: row.Alt})
 	}
 
 	for _, row := range amenities {
@@ -776,4 +789,83 @@ func guestCount(value int) int32 {
 	}
 
 	return int32(value)
+}
+
+// NewRoomImageRepository tạo RoomImageRepository từ pool. Cùng cách với NewRoomRepository.
+func NewRoomImageRepository(pool *pgxpool.Pool, imageBaseURL string) RoomImageRepository {
+	return NewRoomRepository(pool, imageBaseURL).(*roomRepository)
+}
+
+func (r *roomRepository) ListRoomImages(ctx context.Context, roomID int64) ([]models.RoomImage, error) {
+	rows, err := r.writer(ctx).ListRoomImagesByRoomID(ctx, roomID)
+	if err != nil {
+		return nil, fmt.Errorf("list room images %d: %w", roomID, err)
+	}
+
+	images := make([]models.RoomImage, 0, len(rows))
+	for _, row := range rows {
+		images = append(images, models.RoomImage{ID: row.ID, Key: row.StorageKey, URL: r.imageURL(row.StorageKey), Alt: row.Alt, SortOrder: int(row.SortOrder)})
+	}
+
+	return images, nil
+}
+
+func (r *roomRepository) AppendRoomImage(ctx context.Context, roomID int64, key, alt string) (models.RoomImage, error) {
+	q := r.writer(ctx)
+
+	sortOrder, err := q.NextRoomImageSortOrder(ctx, roomID)
+	if err != nil {
+		return models.RoomImage{}, fmt.Errorf("next room image order %d: %w", roomID, err)
+	}
+
+	id, err := q.InsertRoomImage(ctx, db.InsertRoomImageParams{
+		RoomID: roomID, StorageKey: key, Alt: alt, SortOrder: sortOrder,
+	})
+	if err != nil {
+		return models.RoomImage{}, fmt.Errorf("insert room image %d: %w", roomID, err)
+	}
+
+	return models.RoomImage{ID: id, Key: key, URL: r.imageURL(key), Alt: alt, SortOrder: int(sortOrder)}, nil
+}
+
+func (r *roomRepository) FindRoomImageKey(ctx context.Context, roomID, imageID int64) (string, error) {
+	key, err := r.writer(ctx).FindRoomImageKey(ctx, db.FindRoomImageKeyParams{ID: imageID, RoomID: roomID})
+	if errors.Is(err, pgx.ErrNoRows) {
+		return "", fmt.Errorf("find room image %d: %w", imageID, models.ErrNotFound)
+	}
+	if err != nil {
+		return "", fmt.Errorf("find room image %d: %w", imageID, err)
+	}
+
+	return key, nil
+}
+
+func (r *roomRepository) DeleteRoomImage(ctx context.Context, roomID, imageID int64) error {
+	affected, err := r.writer(ctx).DeleteRoomImage(ctx, db.DeleteRoomImageParams{ID: imageID, RoomID: roomID})
+	if err != nil {
+		return fmt.Errorf("delete room image %d: %w", imageID, err)
+	}
+	if affected == 0 {
+		return fmt.Errorf("delete room image %d: %w", imageID, models.ErrNotFound)
+	}
+
+	return nil
+}
+
+func (r *roomRepository) UpdateRoomImageSortOrder(ctx context.Context, roomID, imageID int64, sortOrder int) error {
+	if sortOrder < 0 || sortOrder > math.MaxInt32 {
+		return fmt.Errorf("update room image order %d: vị trí %d ngoài khoảng: %w", imageID, sortOrder, models.ErrInvalidInput)
+	}
+
+	affected, err := r.writer(ctx).UpdateRoomImageSortOrder(ctx, db.UpdateRoomImageSortOrderParams{
+		ID: imageID, RoomID: roomID, SortOrder: int32(sortOrder),
+	})
+	if err != nil {
+		return fmt.Errorf("update room image order %d: %w", imageID, err)
+	}
+	if affected == 0 {
+		return fmt.Errorf("update room image order %d: %w", imageID, models.ErrNotFound)
+	}
+
+	return nil
 }
