@@ -281,3 +281,32 @@ WHERE room_id = @room_id::bigint AND kind = 'base' AND weekdays IS NULL
 INSERT INTO price_rules (room_id, kind, night_vnd, hour_first_vnd, hour_next_vnd, priority, label)
 VALUES (@room_id::bigint, 'base', @night_vnd::bigint,
         sqlc.narg('hour_first_vnd')::bigint, sqlc.narg('hour_next_vnd')::bigint, 0, 'Giá chung');
+
+-- name: ListRoomImagesByRoomID :many
+SELECT id, storage_key, alt, sort_order
+FROM room_images
+WHERE room_id = @room_id::bigint
+ORDER BY sort_order, id;
+
+-- name: NextRoomImageSortOrder :one
+SELECT (COALESCE(MAX(sort_order), -1) + 1)::integer
+FROM room_images
+WHERE room_id = @room_id::bigint;
+
+-- name: InsertRoomImage :one
+INSERT INTO room_images (room_id, storage_key, alt, sort_order)
+VALUES (@room_id::bigint, @storage_key::text, @alt::text, @sort_order::integer)
+RETURNING id;
+
+-- name: FindRoomImageKey :one
+SELECT storage_key FROM room_images
+WHERE id = @id::bigint AND room_id = @room_id::bigint;
+
+-- name: DeleteRoomImage :execrows
+DELETE FROM room_images
+WHERE id = @id::bigint AND room_id = @room_id::bigint;
+
+-- name: UpdateRoomImageSortOrder :execrows
+UPDATE room_images
+SET sort_order = @sort_order::integer
+WHERE id = @id::bigint AND room_id = @room_id::bigint;

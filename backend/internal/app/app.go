@@ -12,6 +12,7 @@ import (
 	"happy-home/backend/internal/database"
 	"happy-home/backend/internal/handler"
 	"happy-home/backend/internal/routes"
+	"happy-home/backend/internal/storage"
 )
 
 // App là ứng dụng đã nối đủ phụ thuộc.
@@ -36,11 +37,20 @@ func New(ctx context.Context, cfg config.Config, logger *slog.Logger) (*App, err
 		return nil, err
 	}
 
+	objects := storage.NewS3(storage.S3Config{
+		Endpoint:        cfg.Storage.Endpoint,
+		Region:          cfg.Storage.Region,
+		Bucket:          cfg.Storage.Bucket,
+		AccessKeyID:     cfg.Storage.AccessKeyID,
+		SecretAccessKey: cfg.Storage.SecretAccessKey,
+	})
+
 	router, err := routes.New(handler.Handlers{
-		HealthHandler:  newHealthModule(pool, logger),
-		RoomHandler:    newRoomModule(pool, logger),
-		BookingHandler: newBookingModule(pool, logger, cfg.IPHashSecret),
-		AdminHandler:   adminHandler,
+		HealthHandler:    newHealthModule(pool, logger),
+		RoomHandler:      newRoomModule(pool, logger, cfg.Storage.PublicBaseURL),
+		RoomImageHandler: newRoomImageModule(pool, logger, objects, cfg.Storage.PublicBaseURL),
+		BookingHandler:   newBookingModule(pool, logger, cfg.IPHashSecret, cfg.Storage.PublicBaseURL),
+		AdminHandler:     adminHandler,
 	}, admins, logger)
 	if err != nil {
 		pool.Close()

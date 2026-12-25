@@ -53,3 +53,12 @@ type AdminRoomInput struct {
 	HourFirstVND     *int64
 	HourNextVND      *int64
 }
+
+// RoomImage là một ảnh của phòng trong màn quản trị. Key là đường dẫn trong kho lưu trữ, không phải URL công khai.
+type RoomImage struct {
+	ID        int64
+	Key       string
+	URL       string
+	Alt       string
+	SortOrder int
+}
