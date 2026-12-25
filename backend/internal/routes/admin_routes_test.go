@@ -38,7 +38,27 @@ func (acceptingAdmins) Authenticate(context.Context, string) (models.Admin, erro
 type adminStub struct {
 	api.StrictServerInterface
 
-	loginCalls int
+	loginCalls    int
+	completeCalls int
+}
+
+// TestCompleteAdminBookingWithoutBodyReachesHandler: hoàn thành đơn gửi POST rỗng, không Content-Type,
+// phải tới handler (không bị 415 hay 401 khi đã có phiên hợp lệ).
+func TestCompleteAdminBookingWithoutBodyReachesHandler(t *testing.T) {
+	t.Parallel()
+
+	stub := &adminStub{}
+
+	response := serveAdmin(t, acceptingAdmins{}, stub,
+		http.MethodPost, "/api/v1/admin/bookings/HH-TEST01/complete", "", "token-hop-le", "")
+
+	if response.Code != http.StatusOK {
+		t.Fatalf("status = %d, want %d (body: %s)", response.Code, http.StatusOK, response.Body.String())
+	}
+
+	if stub.completeCalls != 1 {
+		t.Fatalf("complete handler calls = %d, want 1", stub.completeCalls)
+	}
 }
 
 func (s *adminStub) GetAdminMe(
@@ -53,6 +73,15 @@ func (s *adminStub) CreateAdminSession(
 	s.loginCalls++
 
 	return api.CreateAdminSession204Response{}, nil
+}
+
+// CompleteAdminBooking ghi nhận lời gọi hoàn thành đơn; route này không có body nên không được bị 415.
+func (s *adminStub) CompleteAdminBooking(
+	context.Context, api.CompleteAdminBookingRequestObject,
+) (api.CompleteAdminBookingResponseObject, error) {
+	s.completeCalls++
+
+	return api.CompleteAdminBooking200JSONResponse{Code: "HH-TEST01", Status: "completed"}, nil
 }
 
 type adminRoute struct {
