@@ -384,6 +384,7 @@ Những phần lấy theo:
 
 - **Trang chủ:** ảnh lớn có ô tìm kiếm nổi đè lên ảnh, thẻ phòng nổi bật, khối giải thích cách thuê và giá, các bước đặt phòng, lời mời đặt phòng.
 - **Danh sách phòng:** thẻ có mã phòng, tên, cơ sở, số khách, diện tích, nhãn tiện nghi và giá từng đêm; lọc theo cơ sở và theo nhãn như ban công, bồn tắm.
+- **Thư viện ảnh phòng** ([room-lightbox.html](ui/room-lightbox.html), vẽ và duyệt 2026-12-26): đầu trang hiện tối đa 5 ảnh; có hơn 5 thì ô thứ 5 phủ lớp "+số ảnh còn lại" (thay nút "Xem tất cả ảnh"). Bấm ảnh nào thì xem toàn màn hình từ ảnh đó, đi qua mọi ảnh của phòng bằng nút trước/sau, phím mũi tên hoặc vuốt; hết ảnh cuối quay về ảnh đầu; đóng bằng nút × hoặc Esc. Trên điện thoại, đầu trang vẫn là dải vuốt ngang năm ảnh; ảnh thứ 6 trở đi xem trong chế độ toàn màn hình.
 - **Chi tiết phòng:** thư viện ảnh, nhãn tiện nghi, bảng giá theo ngày trong tuần, tiện ích trong phòng, chính sách tóm tắt, phòng khác. Trên máy tính có khung giá và nút đặt dính bên phải.
 - **Khung giá chi tiết phòng (thêm ngày 2026-12-23, việc 3.7):** khi khách chọn ngày, khung giá hiện "Đang tính giá…" trong lúc chờ API. Khoảng đã kín (409) hiện "Khoảng bạn chọn vừa có khách", lỗi hiện "Chưa tính được giá"; cả hai đều không hiện giá, và nút đặt bị khóa. Đã cập nhật `docs/ui/room-desktop.html`, `docs/ui/README.md` và artboard `Room` của canvas; bản điện thoại không đổi vì thanh đặt phòng không hiện trạng thái báo giá.
 - **Đặt phòng:** các bước có đánh số, tổng tiền luôn hiện.
