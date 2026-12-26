@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Quản trị 3.11, ảnh phòng (duyệt 2026-12-26)</title>
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--primary:#388534;--deep:#1F4D3A;--fg:#1D2A22;--muted:#5E6A62;--bg:#F7F3EA;--card:#FFFFFF;--border:#E3DDD0;--secondary:#E4EFE7;--danger:#B3261E}
+*{box-sizing:border-box}
+body{margin:0;padding:24px;background:#EDE8DC;font:14px 'Be Vietnam Pro',system-ui,sans-serif;color:var(--fg)}
+.wrap{display:flex;flex-wrap:wrap;gap:32px;align-items:flex-start;justify-content:center}
+.label{font-size:13px;color:var(--muted);font-weight:600;margin:0 0 8px}
+.dialog{width:720px;background:var(--card);border-radius:16px;border:1px solid var(--border);padding:24px;display:flex;flex-direction:column;gap:14px}
+.phone{width:375px;padding:16px}
+h2{margin:0;font-size:18px}
+.tabs{display:flex;gap:6px}
+.tab{padding:8px 16px;border-radius:999px;border:1px solid var(--border);font-size:13px}
+.tab.on{background:var(--secondary);border-color:var(--secondary);color:var(--deep);font-weight:600}
+.hint{font-size:12px;color:var(--muted);margin:0}
+.btn{display:inline-flex;align-items:center;justify-content:center;height:36px;padding:0 12px;border-radius:10px;border:1px solid var(--border);background:var(--card);font:600 13px 'Be Vietnam Pro',sans-serif;color:var(--fg)}
+.btn.p{background:var(--primary);border-color:var(--primary);color:#fff}
+.btn.d{color:var(--danger);border-color:var(--danger)}
+.btn:disabled{opacity:.4}
+.drop{border:2px dashed var(--border);border-radius:12px;padding:18px;display:flex;flex-direction:column;align-items:center;gap:8px;background:var(--bg);text-align:center}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.phone .grid{grid-template-columns:1fr}
+.item{border:1px solid var(--border);border-radius:12px;overflow:hidden;display:flex;flex-direction:column}
+.pic{aspect-ratio:4/3;background:var(--secondary);color:var(--deep);display:flex;align-items:center;justify-content:center;position:relative;font-size:13px}
+.badge{position:absolute;top:8px;left:8px;background:var(--primary);color:#fff;border-radius:999px;padding:2px 10px;font-size:12px;font-weight:600}
+.meta{padding:10px;display:flex;flex-direction:column;gap:8px}
+.alt{font-size:12px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.row{display:flex;gap:6px}
+.row .btn:last-child{margin-left:auto}
+.input{height:40px;border:1px solid var(--border);border-radius:10px;padding:0 12px;display:flex;align-items:center;width:100%}
+.err{border:1px solid var(--danger);border-radius:10px;padding:10px 12px;color:var(--danger);font-size:13px}
+.confirm{border:1px solid var(--danger);border-radius:12px;padding:14px;display:flex;flex-direction:column;gap:10px}
+.states{width:720px;display:flex;flex-direction:column;gap:12px;background:var(--card);border:1px solid var(--border);border-radius:16px;padding:24px}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<section>
+  <p class="label">A · Máy tính: hộp thoại "Sửa phòng", tab Ảnh</p>
+  <div class="dialog">
+    <h2>Sửa phòng P101</h2>
+    <div class="tabs"><span class="tab">Thông tin và giá</span><span class="tab on">Ảnh (3)</span></div>
+    <div class="drop">
+      <button class="btn p">Chọn ảnh để tải lên</button>
+      <p class="hint">JPG, PNG hoặc WebP, tối đa 5 MB mỗi ảnh. Chọn được nhiều ảnh, hoặc kéo thả vào đây.</p>
+    </div>
+    <div class="grid">
+      <div class="item"><div class="pic"><span class="badge">Ảnh bìa</span>Ảnh 1</div><div class="meta"><div class="alt">Giường đôi cạnh cửa sổ</div><div class="row"><button class="btn" disabled aria-label="Đưa lên trước">←</button><button class="btn" aria-label="Đưa ra sau">→</button><button class="btn d">Xóa</button></div></div></div>
+      <div class="item"><div class="pic">Ảnh 2</div><div class="meta"><div class="alt">Ban công</div><div class="row"><button class="btn" aria-label="Đưa lên trước">←</button><button class="btn" aria-label="Đưa ra sau">→</button><button class="btn d">Xóa</button></div></div></div>
+      <div class="item"><div class="pic">Ảnh 3</div><div class="meta"><div class="alt">Phòng tắm</div><div class="row"><button class="btn" aria-label="Đưa lên trước">←</button><button class="btn" disabled aria-label="Đưa ra sau">→</button><button class="btn d">Xóa</button></div></div></div>
+    </div>
+    <p class="hint">Ảnh đầu tiên là ảnh bìa. Tải lên, xóa và đổi thứ tự được lưu ngay, không cần bấm "Lưu".</p>
+  </div>
+</section>
+
+<section>
+  <p class="label">B · Điện thoại (375px)</p>
+  <div class="dialog phone">
+    <h2>Sửa phòng P101</h2>
+    <div class="tabs"><span class="tab">Thông tin và giá</span><span class="tab on">Ảnh (2)</span></div>
+    <div class="drop"><button class="btn p">Chọn ảnh để tải lên</button><p class="hint">JPG, PNG, WebP, tối đa 5 MB.</p></div>
+    <div class="grid">
+      <div class="item"><div class="pic"><span class="badge">Ảnh bìa</span>Ảnh 1</div><div class="meta"><div class="alt">Giường đôi cạnh cửa sổ</div><div class="row"><button class="btn" disabled>↑</button><button class="btn">↓</button><button class="btn d">Xóa</button></div></div></div>
+      <div class="item"><div class="pic">Ảnh 2</div><div class="meta"><div class="alt">Ban công</div><div class="row"><button class="btn">↑</button><button class="btn" disabled>↓</button><button class="btn d">Xóa</button></div></div></div>
+    </div>
+  </div>
+</section>
+
+<section>
+  <p class="label">C · Các trạng thái</p>
+  <div class="states">
+    <p class="hint">Chưa có ảnh</p>
+    <div class="drop"><strong>Phòng chưa có ảnh</strong><button class="btn p">Chọn ảnh để tải lên</button><p class="hint">JPG, PNG hoặc WebP, tối đa 5 MB mỗi ảnh.</p></div>
+    <p class="hint">Trước khi tải: nhập mô tả cho từng ảnh đã chọn (không bắt buộc, tối đa 200 ký tự)</p>
+    <div class="confirm" style="border-color:var(--border)"><strong>phong-ngu.jpg · 2,1 MB</strong><div class="input">Mô tả ảnh</div><div class="row"><button class="btn p">Tải lên</button><button class="btn">Bỏ</button></div></div>
+    <p class="hint">Đang tải (khóa các nút)</p>
+    <div class="drop"><button class="btn p" disabled>Đang tải 2/3…</button></div>
+    <p class="hint">File không hợp lệ (báo ngay, không gửi lên)</p>
+    <div class="err">anh-goc.heic: chỉ nhận JPG, PNG hoặc WebP.<br>toan-canh.jpg: 7,4 MB, vượt 5 MB.</div>
+    <p class="hint">Xác nhận xóa</p>
+    <div class="confirm"><strong>Xóa ảnh "Ban công"?</strong><span class="hint">Ảnh bị xóa khỏi kho, không khôi phục được.</span><div class="row"><button class="btn d">Xóa ảnh</button><button class="btn">Giữ lại</button></div></div>
+    <p class="hint">Thêm phòng mới: tab Ảnh chỉ có sau khi đã lưu phòng.</p>
+  </div>
+</section>
+
+</div>
+</body>
+</html>

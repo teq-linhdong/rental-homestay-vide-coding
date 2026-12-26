@@ -112,6 +112,13 @@ jobs:
           # Email giả cho CI: Resend trả lỗi xác thực, thông báo chỉ ở trạng thái chờ thử lại.
           MAIL_API_KEY: ci-only-mail-key
           MAIL_FROM: Happy Home <ci@example.com>
+          # Khóa MinIO mặc định cho CI, khớp .env.example; không phải bí mật thật.
+          STORAGE_ENDPOINT: http://localhost:9000
+          STORAGE_REGION: us-east-1
+          STORAGE_BUCKET: happy-home-images
+          STORAGE_ACCESS_KEY_ID: minioadmin
+          STORAGE_SECRET_ACCESS_KEY: minioadmin
+          STORAGE_PUBLIC_BASE_URL: http://localhost:9000/happy-home-images
       - if: failure()
         run: docker compose --profile full logs
       - if: failure()

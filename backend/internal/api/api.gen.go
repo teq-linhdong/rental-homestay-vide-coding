@@ -8,6 +8,7 @@ import (
 	"context"
 	"encoding/json"
 	"fmt"
+	"mime/multipart"
 	"net/http"
 	"time"
 
@@ -872,6 +873,33 @@ type AdminRoomCreate struct {
 	Slug             Slug   `json:"slug"`
 }
 
+// AdminRoomImage Một ảnh của phòng trong màn quản trị. `url` là địa chỉ công khai để hiển thị ảnh.
+type AdminRoomImage struct {
+	Alt       string `json:"alt"`
+	Id        int64  `json:"id"`
+	SortOrder int    `json:"sortOrder"`
+	Url       string `json:"url"`
+}
+
+// AdminRoomImageCreate defines model for AdminRoomImageCreate.
+type AdminRoomImageCreate struct {
+	Alt *string `json:"alt,omitempty"`
+
+	// File File JPG, PNG hoặc WebP, tối đa 5 MB (5 242 880 byte).
+	File openapi_types.File `json:"file"`
+}
+
+// AdminRoomImageList defines model for AdminRoomImageList.
+type AdminRoomImageList struct {
+	Items []AdminRoomImage `json:"items"`
+}
+
+// AdminRoomImageOrder defines model for AdminRoomImageOrder.
+type AdminRoomImageOrder struct {
+	// ImageIds Mọi mã ảnh của phòng, theo thứ tự hiển thị mới.
+	ImageIds []int64 `json:"imageIds"`
+}
+
 // AdminRoomList defines model for AdminRoomList.
 type AdminRoomList struct {
 	Items []AdminRoom `json:"items"`
@@ -1398,6 +1426,9 @@ type PriceRangeQuery string
 // RoomBlockIdPath defines model for RoomBlockIdPath.
 type RoomBlockIdPath = int64
 
+// RoomImageIdPath defines model for RoomImageIdPath.
+type RoomImageIdPath = int64
+
 // RoomSlugPath defines model for RoomSlugPath.
 type RoomSlugPath = Slug
 
@@ -1580,6 +1611,12 @@ type UpdateAdminRoomJSONRequestBody = AdminRoomUpdate
 
 // CreateAdminRoomBlockJSONRequestBody defines body for CreateAdminRoomBlock for application/json ContentType.
 type CreateAdminRoomBlockJSONRequestBody = AdminRoomBlockRequest
+
+// CreateAdminRoomImageMultipartRequestBody defines body for CreateAdminRoomImage for multipart/form-data ContentType.
+type CreateAdminRoomImageMultipartRequestBody = AdminRoomImageCreate
+
+// ReplaceAdminRoomImageOrderJSONRequestBody defines body for ReplaceAdminRoomImageOrder for application/json ContentType.
+type ReplaceAdminRoomImageOrderJSONRequestBody = AdminRoomImageOrder
 
 // CreateAdminSessionJSONRequestBody defines body for CreateAdminSession for application/json ContentType.
 type CreateAdminSessionJSONRequestBody = AdminLogin
@@ -2314,6 +2351,18 @@ type ServerInterface interface {
 	// CreateAdminRoomBlock Khóa một khoảng đêm hoặc khung giờ của phòng
 	// (POST /api/v1/admin/rooms/{slug}/blocks)
 	CreateAdminRoomBlock(c *gin.Context, slug RoomSlugPath)
+	// ListAdminRoomImages Ảnh của phòng theo thứ tự hiển thị
+	// (GET /api/v1/admin/rooms/{slug}/images)
+	ListAdminRoomImages(c *gin.Context, slug RoomSlugPath)
+	// CreateAdminRoomImage Tải ảnh lên phòng
+	// (POST /api/v1/admin/rooms/{slug}/images)
+	CreateAdminRoomImage(c *gin.Context, slug RoomSlugPath)
+	// ReplaceAdminRoomImageOrder Đổi thứ tự ảnh của phòng
+	// (PUT /api/v1/admin/rooms/{slug}/images/order)
+	ReplaceAdminRoomImageOrder(c *gin.Context, slug RoomSlugPath)
+	// DeleteAdminRoomImage Xóa ảnh khỏi phòng
+	// (DELETE /api/v1/admin/rooms/{slug}/images/{id})
+	DeleteAdminRoomImage(c *gin.Context, slug RoomSlugPath, id RoomImageIdPath)
 	// DeleteAdminSession Đăng xuất, hủy phiên hiện tại
 	// (DELETE /api/v1/admin/session)
 	DeleteAdminSession(c *gin.Context)
@@ -2828,6 +2877,115 @@ func (siw *ServerInterfaceWrapper) CreateAdminRoomBlock(c *gin.Context) {
 	siw.Handler.CreateAdminRoomBlock(c, slug)
 }
 
+// ListAdminRoomImages operation middleware
+func (siw *ServerInterfaceWrapper) ListAdminRoomImages(c *gin.Context) {
+
+	var err error
+	_ = err
+
+	// ------------- Path parameter "slug" -------------
+	var slug RoomSlugPath
+
+	err = runtime.BindStyledParameterWithOptions("simple", "slug", c.Param("slug"), &slug, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "string", Format: "", ValueIsUnescaped: true})
+	if err != nil {
+		siw.ErrorHandler(c, fmt.Errorf("Invalid format for parameter slug: %w", err), http.StatusBadRequest)
+		return
+	}
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		middleware(c)
+		if c.IsAborted() {
+			return
+		}
+	}
+
+	siw.Handler.ListAdminRoomImages(c, slug)
+}
+
+// CreateAdminRoomImage operation middleware
+func (siw *ServerInterfaceWrapper) CreateAdminRoomImage(c *gin.Context) {
+
+	var err error
+	_ = err
+
+	// ------------- Path parameter "slug" -------------
+	var slug RoomSlugPath
+
+	err = runtime.BindStyledParameterWithOptions("simple", "slug", c.Param("slug"), &slug, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "string", Format: "", ValueIsUnescaped: true})
+	if err != nil {
+		siw.ErrorHandler(c, fmt.Errorf("Invalid format for parameter slug: %w", err), http.StatusBadRequest)
+		return
+	}
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		middleware(c)
+		if c.IsAborted() {
+			return
+		}
+	}
+
+	siw.Handler.CreateAdminRoomImage(c, slug)
+}
+
+// ReplaceAdminRoomImageOrder operation middleware
+func (siw *ServerInterfaceWrapper) ReplaceAdminRoomImageOrder(c *gin.Context) {
+
+	var err error
+	_ = err
+
+	// ------------- Path parameter "slug" -------------
+	var slug RoomSlugPath
+
+	err = runtime.BindStyledParameterWithOptions("simple", "slug", c.Param("slug"), &slug, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "string", Format: "", ValueIsUnescaped: true})
+	if err != nil {
+		siw.ErrorHandler(c, fmt.Errorf("Invalid format for parameter slug: %w", err), http.StatusBadRequest)
+		return
+	}
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		middleware(c)
+		if c.IsAborted() {
+			return
+		}
+	}
+
+	siw.Handler.ReplaceAdminRoomImageOrder(c, slug)
+}
+
+// DeleteAdminRoomImage operation middleware
+func (siw *ServerInterfaceWrapper) DeleteAdminRoomImage(c *gin.Context) {
+
+	var err error
+	_ = err
+
+	// ------------- Path parameter "slug" -------------
+	var slug RoomSlugPath
+
+	err = runtime.BindStyledParameterWithOptions("simple", "slug", c.Param("slug"), &slug, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "string", Format: "", ValueIsUnescaped: true})
+	if err != nil {
+		siw.ErrorHandler(c, fmt.Errorf("Invalid format for parameter slug: %w", err), http.StatusBadRequest)
+		return
+	}
+
+	// ------------- Path parameter "id" -------------
+	var id RoomImageIdPath
+
+	err = runtime.BindStyledParameterWithOptions("simple", "id", c.Param("id"), &id, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "integer", Format: "int64", ValueIsUnescaped: true})
+	if err != nil {
+		siw.ErrorHandler(c, fmt.Errorf("Invalid format for parameter id: %w", err), http.StatusBadRequest)
+		return
+	}
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		middleware(c)
+		if c.IsAborted() {
+			return
+		}
+	}
+
+	siw.Handler.DeleteAdminRoomImage(c, slug, id)
+}
+
 // DeleteAdminSession operation middleware
 func (siw *ServerInterfaceWrapper) DeleteAdminSession(c *gin.Context) {
 
@@ -3302,6 +3460,10 @@ func RegisterHandlersWithOptions(router gin.IRouter, si ServerInterface, options
 	router.GET(options.BaseURL+"/api/v1/admin/rooms", wrapper.ListAdminRooms)
 	router.POST(options.BaseURL+"/api/v1/admin/rooms", wrapper.CreateAdminRoom)
 	router.PUT(options.BaseURL+"/api/v1/admin/rooms/:slug", wrapper.UpdateAdminRoom)
+	router.GET(options.BaseURL+"/api/v1/admin/rooms/:slug/images", wrapper.ListAdminRoomImages)
+	router.POST(options.BaseURL+"/api/v1/admin/rooms/:slug/images", wrapper.CreateAdminRoomImage)
+	router.PUT(options.BaseURL+"/api/v1/admin/rooms/:slug/images/order", wrapper.ReplaceAdminRoomImageOrder)
+	router.DELETE(options.BaseURL+"/api/v1/admin/rooms/:slug/images/:id", wrapper.DeleteAdminRoomImage)
 	router.GET(options.BaseURL+"/api/v1/admin/calendar", wrapper.GetAdminCalendar)
 	router.DELETE(options.BaseURL+"/api/v1/admin/room-blocks/:id", wrapper.DeleteAdminRoomBlock)
 }
@@ -4699,6 +4861,283 @@ func (response CreateAdminRoomBlock415ApplicationProblemPlusJSONResponse) VisitC
 	return err
 }
 
+type ListAdminRoomImagesRequestObject struct {
+	Slug RoomSlugPath `json:"slug"`
+}
+
+type ListAdminRoomImagesResponseObject interface {
+	VisitListAdminRoomImagesResponse(w http.ResponseWriter) error
+}
+
+type ListAdminRoomImages200JSONResponse AdminRoomImageList
+
+func (response ListAdminRoomImages200JSONResponse) VisitListAdminRoomImagesResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type ListAdminRoomImages401ApplicationProblemPlusJSONResponse struct {
+	UnauthorizedApplicationProblemPlusJSONResponse
+}
+
+func (response ListAdminRoomImages401ApplicationProblemPlusJSONResponse) VisitListAdminRoomImagesResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.UnauthorizedApplicationProblemPlusJSONResponse); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(401)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type ListAdminRoomImages404ApplicationProblemPlusJSONResponse struct {
+	NotFoundApplicationProblemPlusJSONResponse
+}
+
+func (response ListAdminRoomImages404ApplicationProblemPlusJSONResponse) VisitListAdminRoomImagesResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.NotFoundApplicationProblemPlusJSONResponse); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(404)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type CreateAdminRoomImageRequestObject struct {
+	Slug RoomSlugPath `json:"slug"`
+	Body *multipart.Reader
+}
+
+type CreateAdminRoomImageResponseObject interface {
+	VisitCreateAdminRoomImageResponse(w http.ResponseWriter) error
+}
+
+type CreateAdminRoomImage201JSONResponse AdminRoomImage
+
+func (response CreateAdminRoomImage201JSONResponse) VisitCreateAdminRoomImageResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(201)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type CreateAdminRoomImage400ApplicationProblemPlusJSONResponse struct {
+	BadRequestApplicationProblemPlusJSONResponse
+}
+
+func (response CreateAdminRoomImage400ApplicationProblemPlusJSONResponse) VisitCreateAdminRoomImageResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.BadRequestApplicationProblemPlusJSONResponse); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(400)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type CreateAdminRoomImage401ApplicationProblemPlusJSONResponse struct {
+	UnauthorizedApplicationProblemPlusJSONResponse
+}
+
+func (response CreateAdminRoomImage401ApplicationProblemPlusJSONResponse) VisitCreateAdminRoomImageResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.UnauthorizedApplicationProblemPlusJSONResponse); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(401)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type CreateAdminRoomImage404ApplicationProblemPlusJSONResponse struct {
+	NotFoundApplicationProblemPlusJSONResponse
+}
+
+func (response CreateAdminRoomImage404ApplicationProblemPlusJSONResponse) VisitCreateAdminRoomImageResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.NotFoundApplicationProblemPlusJSONResponse); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(404)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type CreateAdminRoomImage415ApplicationProblemPlusJSONResponse struct {
+	UnsupportedMediaTypeApplicationProblemPlusJSONResponse
+}
+
+func (response CreateAdminRoomImage415ApplicationProblemPlusJSONResponse) VisitCreateAdminRoomImageResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.UnsupportedMediaTypeApplicationProblemPlusJSONResponse); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(415)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type ReplaceAdminRoomImageOrderRequestObject struct {
+	Slug RoomSlugPath `json:"slug"`
+	Body *ReplaceAdminRoomImageOrderJSONRequestBody
+}
+
+type ReplaceAdminRoomImageOrderResponseObject interface {
+	VisitReplaceAdminRoomImageOrderResponse(w http.ResponseWriter) error
+}
+
+type ReplaceAdminRoomImageOrder200JSONResponse AdminRoomImageList
+
+func (response ReplaceAdminRoomImageOrder200JSONResponse) VisitReplaceAdminRoomImageOrderResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type ReplaceAdminRoomImageOrder400ApplicationProblemPlusJSONResponse struct {
+	BadRequestApplicationProblemPlusJSONResponse
+}
+
+func (response ReplaceAdminRoomImageOrder400ApplicationProblemPlusJSONResponse) VisitReplaceAdminRoomImageOrderResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.BadRequestApplicationProblemPlusJSONResponse); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(400)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type ReplaceAdminRoomImageOrder401ApplicationProblemPlusJSONResponse struct {
+	UnauthorizedApplicationProblemPlusJSONResponse
+}
+
+func (response ReplaceAdminRoomImageOrder401ApplicationProblemPlusJSONResponse) VisitReplaceAdminRoomImageOrderResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.UnauthorizedApplicationProblemPlusJSONResponse); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(401)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type ReplaceAdminRoomImageOrder404ApplicationProblemPlusJSONResponse struct {
+	NotFoundApplicationProblemPlusJSONResponse
+}
+
+func (response ReplaceAdminRoomImageOrder404ApplicationProblemPlusJSONResponse) VisitReplaceAdminRoomImageOrderResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.NotFoundApplicationProblemPlusJSONResponse); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(404)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type ReplaceAdminRoomImageOrder415ApplicationProblemPlusJSONResponse struct {
+	UnsupportedMediaTypeApplicationProblemPlusJSONResponse
+}
+
+func (response ReplaceAdminRoomImageOrder415ApplicationProblemPlusJSONResponse) VisitReplaceAdminRoomImageOrderResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.UnsupportedMediaTypeApplicationProblemPlusJSONResponse); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(415)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type DeleteAdminRoomImageRequestObject struct {
+	Slug RoomSlugPath    `json:"slug"`
+	Id   RoomImageIdPath `json:"id"`
+}
+
+type DeleteAdminRoomImageResponseObject interface {
+	VisitDeleteAdminRoomImageResponse(w http.ResponseWriter) error
+}
+
+type DeleteAdminRoomImage204Response struct {
+}
+
+func (response DeleteAdminRoomImage204Response) VisitDeleteAdminRoomImageResponse(w http.ResponseWriter) error {
+	w.WriteHeader(204)
+	return nil
+}
+
+type DeleteAdminRoomImage401ApplicationProblemPlusJSONResponse struct {
+	UnauthorizedApplicationProblemPlusJSONResponse
+}
+
+func (response DeleteAdminRoomImage401ApplicationProblemPlusJSONResponse) VisitDeleteAdminRoomImageResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.UnauthorizedApplicationProblemPlusJSONResponse); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(401)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type DeleteAdminRoomImage404ApplicationProblemPlusJSONResponse struct {
+	NotFoundApplicationProblemPlusJSONResponse
+}
+
+func (response DeleteAdminRoomImage404ApplicationProblemPlusJSONResponse) VisitDeleteAdminRoomImageResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.NotFoundApplicationProblemPlusJSONResponse); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(404)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
 type DeleteAdminSessionRequestObject struct {
 }
 
@@ -5592,6 +6031,18 @@ type StrictServerInterface interface {
 	// CreateAdminRoomBlock Khóa một khoảng đêm hoặc khung giờ của phòng
 	// (POST /api/v1/admin/rooms/{slug}/blocks)
 	CreateAdminRoomBlock(ctx context.Context, request CreateAdminRoomBlockRequestObject) (CreateAdminRoomBlockResponseObject, error)
+	// ListAdminRoomImages Ảnh của phòng theo thứ tự hiển thị
+	// (GET /api/v1/admin/rooms/{slug}/images)
+	ListAdminRoomImages(ctx context.Context, request ListAdminRoomImagesRequestObject) (ListAdminRoomImagesResponseObject, error)
+	// CreateAdminRoomImage Tải ảnh lên phòng
+	// (POST /api/v1/admin/rooms/{slug}/images)
+	CreateAdminRoomImage(ctx context.Context, request CreateAdminRoomImageRequestObject) (CreateAdminRoomImageResponseObject, error)
+	// ReplaceAdminRoomImageOrder Đổi thứ tự ảnh của phòng
+	// (PUT /api/v1/admin/rooms/{slug}/images/order)
+	ReplaceAdminRoomImageOrder(ctx context.Context, request ReplaceAdminRoomImageOrderRequestObject) (ReplaceAdminRoomImageOrderResponseObject, error)
+	// DeleteAdminRoomImage Xóa ảnh khỏi phòng
+	// (DELETE /api/v1/admin/rooms/{slug}/images/{id})
+	DeleteAdminRoomImage(ctx context.Context, request DeleteAdminRoomImageRequestObject) (DeleteAdminRoomImageResponseObject, error)
 	// DeleteAdminSession Đăng xuất, hủy phiên hiện tại
 	// (DELETE /api/v1/admin/session)
 	DeleteAdminSession(ctx context.Context, request DeleteAdminSessionRequestObject) (DeleteAdminSessionResponseObject, error)
@@ -6319,6 +6770,136 @@ func (sh *strictHandler) CreateAdminRoomBlock(ctx *gin.Context, slug RoomSlugPat
 		sh.options.HandlerErrorFunc(ctx, err)
 	} else if validResponse, ok := response.(CreateAdminRoomBlockResponseObject); ok {
 		if err := validResponse.VisitCreateAdminRoomBlockResponse(ctx.Writer); err != nil {
+			sh.options.ResponseErrorHandlerFunc(ctx, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(ctx, fmt.Errorf("unexpected response type: %T", response))
+	}
+}
+
+// ListAdminRoomImages operation middleware
+func (sh *strictHandler) ListAdminRoomImages(ctx *gin.Context, slug RoomSlugPath) {
+	var request ListAdminRoomImagesRequestObject
+
+	request.Slug = slug
+
+	handler := func(ctx *gin.Context, request any) (any, error) {
+		return sh.ssi.ListAdminRoomImages(ctx, request.(ListAdminRoomImagesRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "ListAdminRoomImages")
+	}
+
+	response, err := handler(ctx, request)
+
+	if err != nil {
+		sh.options.HandlerErrorFunc(ctx, err)
+	} else if validResponse, ok := response.(ListAdminRoomImagesResponseObject); ok {
+		if err := validResponse.VisitListAdminRoomImagesResponse(ctx.Writer); err != nil {
+			sh.options.ResponseErrorHandlerFunc(ctx, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(ctx, fmt.Errorf("unexpected response type: %T", response))
+	}
+}
+
+// CreateAdminRoomImage operation middleware
+func (sh *strictHandler) CreateAdminRoomImage(ctx *gin.Context, slug RoomSlugPath) {
+	var request CreateAdminRoomImageRequestObject
+
+	request.Slug = slug
+
+	if reader, err := ctx.Request.MultipartReader(); err != nil {
+		sh.options.RequestErrorHandlerFunc(ctx, err)
+		return
+	} else {
+		request.Body = reader
+	}
+
+	handler := func(ctx *gin.Context, request any) (any, error) {
+		return sh.ssi.CreateAdminRoomImage(ctx, request.(CreateAdminRoomImageRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "CreateAdminRoomImage")
+	}
+
+	response, err := handler(ctx, request)
+
+	if err != nil {
+		sh.options.HandlerErrorFunc(ctx, err)
+	} else if validResponse, ok := response.(CreateAdminRoomImageResponseObject); ok {
+		if err := validResponse.VisitCreateAdminRoomImageResponse(ctx.Writer); err != nil {
+			sh.options.ResponseErrorHandlerFunc(ctx, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(ctx, fmt.Errorf("unexpected response type: %T", response))
+	}
+}
+
+// ReplaceAdminRoomImageOrder operation middleware
+func (sh *strictHandler) ReplaceAdminRoomImageOrder(ctx *gin.Context, slug RoomSlugPath) {
+	var request ReplaceAdminRoomImageOrderRequestObject
+
+	request.Slug = slug
+
+	var body ReplaceAdminRoomImageOrderJSONRequestBody
+	var err error
+	// A request validator built on kin-openapi's openapi3filter with
+	// KeepValidatedValue leaves the value it validated on the body. Bind
+	// that value, matching member names exactly, so the handler receives
+	// what was validated instead of a second, case-insensitive decode.
+	if vb, ok := ctx.Request.Body.(interface{ ValidatedValue() any }); !ok || runtime.BindJSONValue(vb.ValidatedValue(), &body) != nil {
+		err = ctx.ShouldBindJSON(&body)
+	} else if binding.Validator != nil {
+		// ShouldBindJSON runs the struct validator after decoding; keep that.
+		err = binding.Validator.ValidateStruct(&body)
+	}
+	if err != nil {
+		sh.options.RequestErrorHandlerFunc(ctx, err)
+		return
+	}
+	request.Body = &body
+
+	handler := func(ctx *gin.Context, request any) (any, error) {
+		return sh.ssi.ReplaceAdminRoomImageOrder(ctx, request.(ReplaceAdminRoomImageOrderRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "ReplaceAdminRoomImageOrder")
+	}
+
+	response, err := handler(ctx, request)
+
+	if err != nil {
+		sh.options.HandlerErrorFunc(ctx, err)
+	} else if validResponse, ok := response.(ReplaceAdminRoomImageOrderResponseObject); ok {
+		if err := validResponse.VisitReplaceAdminRoomImageOrderResponse(ctx.Writer); err != nil {
+			sh.options.ResponseErrorHandlerFunc(ctx, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(ctx, fmt.Errorf("unexpected response type: %T", response))
+	}
+}
+
+// DeleteAdminRoomImage operation middleware
+func (sh *strictHandler) DeleteAdminRoomImage(ctx *gin.Context, slug RoomSlugPath, id RoomImageIdPath) {
+	var request DeleteAdminRoomImageRequestObject
+
+	request.Slug = slug
+	request.Id = id
+
+	handler := func(ctx *gin.Context, request any) (any, error) {
+		return sh.ssi.DeleteAdminRoomImage(ctx, request.(DeleteAdminRoomImageRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "DeleteAdminRoomImage")
+	}
+
+	response, err := handler(ctx, request)
+
+	if err != nil {
+		sh.options.HandlerErrorFunc(ctx, err)
+	} else if validResponse, ok := response.(DeleteAdminRoomImageResponseObject); ok {
+		if err := validResponse.VisitDeleteAdminRoomImageResponse(ctx.Writer); err != nil {
 			sh.options.ResponseErrorHandlerFunc(ctx, err)
 		}
 	} else if response != nil {

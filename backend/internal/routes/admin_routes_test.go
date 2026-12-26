@@ -289,3 +289,54 @@ func TestAdminWritesRequireJSONContentType(t *testing.T) {
 		t.Fatalf("login handler calls = %d, want 0 when content type is rejected", stub.loginCalls)
 	}
 }
+
+// CreateAdminRoomImage chỉ cần cho biết yêu cầu đã qua được middleware.
+func (s *adminStub) CreateAdminRoomImage(
+	context.Context, api.CreateAdminRoomImageRequestObject,
+) (api.CreateAdminRoomImageResponseObject, error) {
+	return api.CreateAdminRoomImage201JSONResponse{}, nil
+}
+
+// TestAdminMultipartIsOnlyAcceptedForImageUpload: chỉ tải ảnh nhận multipart, các yêu cầu ghi khác vẫn cần JSON.
+func TestAdminMultipartIsOnlyAcceptedForImageUpload(t *testing.T) {
+	t.Parallel()
+
+	const contentType = "multipart/form-data; boundary=x"
+	const body = "--x\r\nContent-Disposition: form-data; name=\"file\"; filename=\"a.png\"\r\n\r\nx\r\n--x--\r\n"
+
+	cases := []struct {
+		name, method, target, contentType string
+		want                              int
+	}{
+		{"upload multipart", http.MethodPost, "/api/v1/admin/rooms/p101/images", contentType, http.StatusCreated},
+		{"upload json", http.MethodPost, "/api/v1/admin/rooms/p101/images", "application/json", http.StatusUnsupportedMediaType},
+		{"order multipart", http.MethodPut, "/api/v1/admin/rooms/p101/images/order", contentType, http.StatusUnsupportedMediaType},
+		{"login multipart", http.MethodPost, "/api/v1/admin/session", contentType, http.StatusUnsupportedMediaType},
+	}
+
+	for _, testCase := range cases {
+		t.Run(testCase.name, func(t *testing.T) {
+			t.Parallel()
+
+			response := serveAdmin(t, acceptingAdmins{}, &adminStub{},
+				testCase.method, testCase.target, testCase.contentType, "token-hop-le", body)
+
+			if response.Code != testCase.want {
+				t.Fatalf("status = %d, want %d (body: %s)", response.Code, testCase.want, response.Body.String())
+			}
+		})
+	}
+}
+
+// TestAdminImageUploadFromOtherSiteIsRejected: route tải ảnh nhận multipart nên Sec-Fetch-Site là lớp chặn chính.
+func TestAdminImageUploadFromOtherSiteIsRejected(t *testing.T) {
+	t.Parallel()
+
+	response := serveAdminWithHeaders(t, acceptingAdmins{},
+		http.MethodPost, "/api/v1/admin/rooms/p101/images", "token-hop-le",
+		map[string]string{"Sec-Fetch-Site": "cross-site", "Content-Type": "multipart/form-data; boundary=x"})
+
+	if response.Code != http.StatusForbidden {
+		t.Fatalf("status = %d, want %d", response.Code, http.StatusForbidden)
+	}
+}

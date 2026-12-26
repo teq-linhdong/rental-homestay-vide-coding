@@ -18,6 +18,10 @@ const (
 	adminPrefix = "/api/v1/admin"
 	// adminLoginPath là đường dẫn đăng nhập. Chỉ đường này được gọi khi chưa có phiên.
 	adminLoginPath = adminPrefix + "/session"
+	// adminImageUploadRoute là route duy nhất nhận multipart/form-data thay cho JSON.
+	adminImageUploadRoute = adminPrefix + "/rooms/:slug/images"
+	// maxImageUploadBytes là giới hạn cả body tải ảnh: file 5 MB cộng phần đầu multipart và mô tả.
+	maxImageUploadBytes = 5<<20 + 64<<10
 )
 
 // RequireAdmin bảo vệ mọi đường dẫn bắt đầu bằng /api/v1/admin. Mặc định từ chối:
@@ -25,6 +29,8 @@ const (
 //
 // Với yêu cầu ghi (POST, PUT, PATCH, DELETE) có body, bắt buộc Content-Type application/json. Cookie đặt SameSite=Strict,
 // và form từ trang khác không gửi được JSON nếu không qua CORS, nên đây là lớp chống CSRF thứ hai.
+// Ngoại lệ là tải ảnh phòng, nhận multipart/form-data: form từ trang khác gửi được kiểu này, nên route đó
+// chỉ còn SameSite=Strict và kiểm tra Sec-Fetch-Site bảo vệ.
 // Yêu cầu ghi không có body (ví dụ xác nhận đơn) không cần Content-Type, vì không có dữ liệu để hiểu sai.
 func RequireAdmin(admins service.AdminService, logger *slog.Logger) gin.HandlerFunc {
 	return func(c *gin.Context) {
@@ -41,8 +47,10 @@ func RequireAdmin(admins service.AdminService, logger *slog.Logger) gin.HandlerF
 			return
 		}
 
-		if isWrite(c.Request.Method) && hasBody(c.Request) && !isJSON(c.GetHeader("Content-Type")) {
-			problem.Write(c, logger, http.StatusUnsupportedMediaType, "Yêu cầu phải có Content-Type application/json")
+		isUpload := c.Request.Method == http.MethodPost && c.FullPath() == adminImageUploadRoute
+
+		if isWrite(c.Request.Method) && hasBody(c.Request) && !hasAllowedContentType(c.GetHeader("Content-Type"), isUpload) {
+			problem.Write(c, logger, http.StatusUnsupportedMediaType, "Content-Type của yêu cầu không được hỗ trợ")
 
 			return
 		}
@@ -72,6 +80,10 @@ func RequireAdmin(admins service.AdminService, logger *slog.Logger) gin.HandlerF
 			problem.Write(c, logger, http.StatusInternalServerError, "")
 
 			return
+		}
+
+		if isUpload {
+			c.Request.Body = http.MaxBytesReader(c.Writer, c.Request.Body, maxImageUploadBytes)
 		}
 
 		c.Request = c.Request.WithContext(adminauth.NewContext(
@@ -108,8 +120,14 @@ func hasBody(request *http.Request) bool {
 	return request.Body != nil && request.Body != http.NoBody && request.ContentLength != 0
 }
 
-func isJSON(contentType string) bool {
+// hasAllowedContentType cho JSON ở mọi nơi, riêng tải ảnh chỉ nhận multipart/form-data.
+func hasAllowedContentType(contentType string, isUpload bool) bool {
 	mediaType, _, _ := strings.Cut(contentType, ";")
+	mediaType = strings.TrimSpace(mediaType)
 
-	return strings.EqualFold(strings.TrimSpace(mediaType), "application/json")
+	if isUpload {
+		return strings.EqualFold(mediaType, "multipart/form-data")
+	}
+
+	return strings.EqualFold(mediaType, "application/json")
 }

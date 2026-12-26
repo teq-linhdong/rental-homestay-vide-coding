@@ -492,8 +492,8 @@ paths:
       operationId: createAdminSession
       summary: Đăng nhập admin bằng email và mật khẩu
       description: >
-        Cookie phiên được đặt trong header Set-Cookie. Mọi yêu cầu ghi trong /api/v1/admin phải gửi
-        Content-Type application/json.
+        Cookie phiên được đặt trong header Set-Cookie. Yêu cầu ghi có body trong /api/v1/admin phải gửi
+        Content-Type application/json, trừ tải ảnh phòng (multipart/form-data).
       tags: [admin]
       requestBody:
         required: true
@@ -1195,6 +1195,132 @@ paths:
         "409":
           $ref: "#/components/responses/Conflict"
 
+  /api/v1/admin/rooms/{slug}/images:
+    get:
+      operationId: listAdminRoomImages
+      summary: Ảnh của phòng theo thứ tự hiển thị
+      tags: [admin]
+      security:
+        - adminSession: []
+      parameters:
+        - $ref: "#/components/parameters/RoomSlugPath"
+      responses:
+        "200":
+          description: Ảnh của phòng
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AdminRoomImageList"
+              example:
+                items:
+                  - id: 31
+                    url: https://img.homestay.example/rooms/phong-ban-cong/3f9c2a1d7b6e4c10a8d5e2f1b0c9a7d6.jpg
+                    alt: Giường đôi nhìn ra hồ
+                    sortOrder: 0
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "404":
+          $ref: "#/components/responses/NotFound"
+    post:
+      operationId: createAdminRoomImage
+      summary: Tải ảnh lên phòng
+      description: >
+        Ảnh gửi dạng multipart/form-data. Đây là yêu cầu ghi duy nhất trong khu quản trị không bắt buộc
+        application/json. Chỉ nhận JPG, PNG hoặc WebP, tối đa 5 MB; kiểu ảnh xác định từ nội dung, không theo tên file.
+        Ảnh mới nằm cuối danh sách.
+      tags: [admin]
+      security:
+        - adminSession: []
+      parameters:
+        - $ref: "#/components/parameters/RoomSlugPath"
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              $ref: "#/components/schemas/AdminRoomImageCreate"
+      responses:
+        "201":
+          description: Đã tải ảnh lên
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AdminRoomImage"
+              example:
+                id: 32
+                url: https://img.homestay.example/rooms/phong-ban-cong/8e1d4b7a2c9f4e05b6a3d1c8f7e2b9a0.webp
+                alt: Phòng tắm
+                sortOrder: 1
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "415":
+          $ref: "#/components/responses/UnsupportedMediaType"
+
+  /api/v1/admin/rooms/{slug}/images/order:
+    put:
+      operationId: replaceAdminRoomImageOrder
+      summary: Đổi thứ tự ảnh của phòng
+      description: Phải gửi đủ mọi mã ảnh của phòng, đúng một lần mỗi mã. Thiếu hoặc thừa mã thì trả 400.
+      tags: [admin]
+      security:
+        - adminSession: []
+      parameters:
+        - $ref: "#/components/parameters/RoomSlugPath"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/AdminRoomImageOrder"
+      responses:
+        "200":
+          description: Thứ tự mới
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AdminRoomImageList"
+              example:
+                items:
+                  - id: 32
+                    url: https://img.homestay.example/rooms/phong-ban-cong/8e1d4b7a2c9f4e05b6a3d1c8f7e2b9a0.webp
+                    alt: Phòng tắm
+                    sortOrder: 0
+                  - id: 31
+                    url: https://img.homestay.example/rooms/phong-ban-cong/3f9c2a1d7b6e4c10a8d5e2f1b0c9a7d6.jpg
+                    alt: Giường đôi nhìn ra hồ
+                    sortOrder: 1
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "415":
+          $ref: "#/components/responses/UnsupportedMediaType"
+
+  /api/v1/admin/rooms/{slug}/images/{id}:
+    delete:
+      operationId: deleteAdminRoomImage
+      summary: Xóa ảnh khỏi phòng
+      description: Xóa hẳn dòng ảnh và file trong kho lưu trữ. Ảnh chỉ là nội dung trang, không liên quan đến đơn đã đặt.
+      tags: [admin]
+      security:
+        - adminSession: []
+      parameters:
+        - $ref: "#/components/parameters/RoomSlugPath"
+        - $ref: "#/components/parameters/RoomImageIdPath"
+      responses:
+        "204":
+          description: Đã xóa ảnh
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "404":
+          $ref: "#/components/responses/NotFound"
+
   /api/v1/admin/calendar:
     get:
       operationId: getAdminCalendar
@@ -1291,6 +1417,16 @@ components:
         format: int64
         minimum: 1
       example: 7
+    RoomImageIdPath:
+      name: id
+      in: path
+      required: true
+      description: Mã ảnh của phòng, lấy từ danh sách ảnh.
+      schema:
+        type: integer
+        format: int64
+        minimum: 1
+      example: 31
     BookingCodePath:
       name: code
       in: path
@@ -1536,7 +1672,7 @@ components:
             status: 401
             detail: Cần đăng nhập hoặc thông tin đăng nhập không đúng
     UnsupportedMediaType:
-      description: Yêu cầu ghi trong khu quản trị phải gửi application/json
+      description: Content-Type không đúng. Yêu cầu ghi trong khu quản trị gửi application/json, riêng tải ảnh phòng gửi multipart/form-data
       content:
         application/problem+json:
           schema:
@@ -1545,7 +1681,7 @@ components:
             type: about:blank
             title: Unsupported Media Type
             status: 415
-            detail: Yêu cầu phải có Content-Type application/json
+            detail: Content-Type của yêu cầu không được hỗ trợ
     AdminSessionSet:
       description: Đăng nhập thành công, cookie phiên được đặt
       headers:
@@ -2550,6 +2686,57 @@ components:
           type: array
           items:
             $ref: "#/components/schemas/AdminRoom"
+    AdminRoomImage:
+      description: "Một ảnh của phòng trong màn quản trị. `url` là địa chỉ công khai để hiển thị ảnh."
+      type: object
+      additionalProperties: false
+      required: [id, url, alt, sortOrder]
+      properties:
+        id:
+          type: integer
+          format: int64
+          minimum: 1
+        url:
+          type: string
+        alt:
+          type: string
+          maxLength: 200
+        sortOrder:
+          type: integer
+          minimum: 0
+    AdminRoomImageList:
+      type: object
+      additionalProperties: false
+      required: [items]
+      properties:
+        items:
+          type: array
+          items:
+            $ref: "#/components/schemas/AdminRoomImage"
+    AdminRoomImageCreate:
+      type: object
+      additionalProperties: false
+      required: [file]
+      properties:
+        alt:
+          type: string
+          maxLength: 200
+        file:
+          type: string
+          format: binary
+          description: "File JPG, PNG hoặc WebP, tối đa 5 MB (5 242 880 byte)."
+    AdminRoomImageOrder:
+      type: object
+      additionalProperties: false
+      required: [imageIds]
+      properties:
+        imageIds:
+          type: array
+          description: Mọi mã ảnh của phòng, theo thứ tự hiển thị mới.
+          items:
+            type: integer
+            format: int64
+            minimum: 1
     AdminRoomCreate:
       type: object
       additionalProperties: false

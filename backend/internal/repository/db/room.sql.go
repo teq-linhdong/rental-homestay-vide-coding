@@ -72,6 +72,24 @@ func (q *Queries) CountRooms(ctx context.Context, arg CountRoomsParams) (int64, 
 	return total, err
 }
 
+const deleteRoomImage = `-- name: DeleteRoomImage :execrows
+DELETE FROM room_images
+WHERE id = $1::bigint AND room_id = $2::bigint
+`
+
+type DeleteRoomImageParams struct {
+	ID     int64
+	RoomID int64
+}
+
+func (q *Queries) DeleteRoomImage(ctx context.Context, arg DeleteRoomImageParams) (int64, error) {
+	result, err := q.db.Exec(ctx, deleteRoomImage, arg.ID, arg.RoomID)
+	if err != nil {
+		return 0, err
+	}
+	return result.RowsAffected(), nil
+}
+
 const findBranchID = `-- name: FindBranchID :one
 SELECT id FROM branches WHERE slug = $1::text
 `
@@ -112,6 +130,23 @@ func (q *Queries) FindRoomID(ctx context.Context, slug string) (int64, error) {
 	var id int64
 	err := row.Scan(&id)
 	return id, err
+}
+
+const findRoomImageKey = `-- name: FindRoomImageKey :one
+SELECT storage_key FROM room_images
+WHERE id = $1::bigint AND room_id = $2::bigint
+`
+
+type FindRoomImageKeyParams struct {
+	ID     int64
+	RoomID int64
+}
+
+func (q *Queries) FindRoomImageKey(ctx context.Context, arg FindRoomImageKeyParams) (string, error) {
+	row := q.db.QueryRow(ctx, findRoomImageKey, arg.ID, arg.RoomID)
+	var storage_key string
+	err := row.Scan(&storage_key)
+	return storage_key, err
 }
 
 const getRoomBySlug = `-- name: GetRoomBySlug :one
@@ -268,6 +303,31 @@ func (q *Queries) InsertRoom(ctx context.Context, arg InsertRoomParams) (int64, 
 		arg.IncludedGuests,
 		arg.ExtraGuestFeeVnd,
 		arg.IsActive,
+	)
+	var id int64
+	err := row.Scan(&id)
+	return id, err
+}
+
+const insertRoomImage = `-- name: InsertRoomImage :one
+INSERT INTO room_images (room_id, storage_key, alt, sort_order)
+VALUES ($1::bigint, $2::text, $3::text, $4::integer)
+RETURNING id
+`
+
+type InsertRoomImageParams struct {
+	RoomID     int64
+	StorageKey string
+	Alt        string
+	SortOrder  int32
+}
+
+func (q *Queries) InsertRoomImage(ctx context.Context, arg InsertRoomImageParams) (int64, error) {
+	row := q.db.QueryRow(ctx, insertRoomImage,
+		arg.RoomID,
+		arg.StorageKey,
+		arg.Alt,
+		arg.SortOrder,
 	)
 	var id int64
 	err := row.Scan(&id)
@@ -699,6 +759,45 @@ func (q *Queries) ListRoomImages(ctx context.Context, roomIds []int64) ([]ListRo
 	return items, nil
 }
 
+const listRoomImagesByRoomID = `-- name: ListRoomImagesByRoomID :many
+SELECT id, storage_key, alt, sort_order
+FROM room_images
+WHERE room_id = $1::bigint
+ORDER BY sort_order, id
+`
+
+type ListRoomImagesByRoomIDRow struct {
+	ID         int64
+	StorageKey string
+	Alt        string
+	SortOrder  int32
+}
+
+func (q *Queries) ListRoomImagesByRoomID(ctx context.Context, roomID int64) ([]ListRoomImagesByRoomIDRow, error) {
+	rows, err := q.db.Query(ctx, listRoomImagesByRoomID, roomID)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	var items []ListRoomImagesByRoomIDRow
+	for rows.Next() {
+		var i ListRoomImagesByRoomIDRow
+		if err := rows.Scan(
+			&i.ID,
+			&i.StorageKey,
+			&i.Alt,
+			&i.SortOrder,
+		); err != nil {
+			return nil, err
+		}
+		items = append(items, i)
+	}
+	if err := rows.Err(); err != nil {
+		return nil, err
+	}
+	return items, nil
+}
+
 const listRoomPriceRules = `-- name: ListRoomPriceRules :many
 SELECT room_id, kind, night_vnd, hour_first_vnd, hour_next_vnd, label
 FROM price_rules
@@ -901,6 +1000,19 @@ func (q *Queries) ListSettings(ctx context.Context) ([]ListSettingsRow, error) {
 	return items, nil
 }
 
+const nextRoomImageSortOrder = `-- name: NextRoomImageSortOrder :one
+SELECT (COALESCE(MAX(sort_order), -1) + 1)::integer
+FROM room_images
+WHERE room_id = $1::bigint
+`
+
+func (q *Queries) NextRoomImageSortOrder(ctx context.Context, roomID int64) (int32, error) {
+	row := q.db.QueryRow(ctx, nextRoomImageSortOrder, roomID)
+	var column_1 int32
+	err := row.Scan(&column_1)
+	return column_1, err
+}
+
 const updateBasePriceRule = `-- name: UpdateBasePriceRule :execrows
 UPDATE price_rules
 SET night_vnd = $1::bigint,
@@ -1001,6 +1113,26 @@ func (q *Queries) UpdateRoom(ctx context.Context, arg UpdateRoomParams) (int64, 
 		arg.IsActive,
 		arg.Slug,
 	)
+	if err != nil {
+		return 0, err
+	}
+	return result.RowsAffected(), nil
+}
+
+const updateRoomImageSortOrder = `-- name: UpdateRoomImageSortOrder :execrows
+UPDATE room_images
+SET sort_order = $1::integer
+WHERE id = $2::bigint AND room_id = $3::bigint
+`
+
+type UpdateRoomImageSortOrderParams struct {
+	SortOrder int32
+	ID        int64
+	RoomID    int64
+}
+
+func (q *Queries) UpdateRoomImageSortOrder(ctx context.Context, arg UpdateRoomImageSortOrderParams) (int64, error) {
+	result, err := q.db.Exec(ctx, updateRoomImageSortOrder, arg.SortOrder, arg.ID, arg.RoomID)
 	if err != nil {
 		return 0, err
 	}

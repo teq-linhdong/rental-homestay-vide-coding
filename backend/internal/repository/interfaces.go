@@ -138,3 +138,21 @@ type NotificationRepository interface {
 	// MarkFailed ghi lỗi lần gửi. final=true thì không thử lại; ngược lại đặt lịch thử lúc nextAttempt.
 	MarkFailed(ctx context.Context, id int64, nextAttempt time.Time, final bool, lastError string) error
 }
+
+// RoomImageRepository lưu ảnh của phòng. Database chỉ giữ khóa của ảnh trong kho lưu trữ, không giữ file.
+type RoomImageRepository interface {
+	// Transact chạy fn trong một giao dịch; các hàm ghi bên trong dùng chung giao dịch đó.
+	Transact(ctx context.Context, fn func(ctx context.Context) error) error
+	// FindRoomID trả models.ErrNotFound khi không có phòng với slug này.
+	FindRoomID(ctx context.Context, slug string) (int64, error)
+	// ListRoomImages trả mọi ảnh của phòng, theo thứ tự hiển thị.
+	ListRoomImages(ctx context.Context, roomID int64) ([]models.RoomImage, error)
+	// AppendRoomImage thêm ảnh xuống cuối danh sách và trả ảnh vừa lưu.
+	AppendRoomImage(ctx context.Context, roomID int64, key, alt string) (models.RoomImage, error)
+	// FindRoomImageKey trả khóa lưu trữ của ảnh; ảnh không thuộc phòng này trả models.ErrNotFound.
+	FindRoomImageKey(ctx context.Context, roomID, imageID int64) (string, error)
+	// DeleteRoomImage xóa dòng ảnh; ảnh không thuộc phòng này trả models.ErrNotFound.
+	DeleteRoomImage(ctx context.Context, roomID, imageID int64) error
+	// UpdateRoomImageSortOrder đặt vị trí của một ảnh trong phòng.
+	UpdateRoomImageSortOrder(ctx context.Context, roomID, imageID int64, sortOrder int) error
+}

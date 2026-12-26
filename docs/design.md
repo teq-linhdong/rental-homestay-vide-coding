@@ -421,19 +421,26 @@ Bản vẽ được duyệt ngày 2026-12-24. Chưa có quyết định nào v�
 - Khu quản trị có khung riêng, không có header, footer và thanh tab của trang khách (xem mục 12).
 - Khung theo canvas: thanh bên xanh đậm, mục đang mở được tô sáng, mục chưa làm (phòng và giá, cấu hình) mờ; mỗi trang có thanh tiêu đề trên cùng.
 
-**Canvas:** đã có artboard đăng nhập, danh sách đơn và chi tiết đơn (máy tính và điện thoại). Artboard phòng và giá (3.11) cũng đã có, máy tính và điện thoại.
+**Canvas:** đã có artboard đăng nhập, danh sách đơn và chi tiết đơn (máy tính và điện thoại). Artboard phòng và giá (3.11) cũng đã có, máy tính và điện thoại, kèm ba artboard tab Ảnh (máy tính, điện thoại, các trạng thái).
 
 **Code đã làm:**
 - Đăng nhập `/admin/dang-nhap` theo màn 1. Đăng nhập thành công chuyển thẳng sang `/admin/don`.
 - Danh sách `/admin/don` và chi tiết `/admin/don/[code]` theo màn 2 và 3: tab trạng thái (có tab Đã từ chối), phân trang trên URL, thao tác theo trạng thái, giá từng đêm đã chốt, lịch sử.
-- Chân khung quản trị có email admin đang đăng nhập và nút Đăng xuất (`DELETE /api/v1/admin/session`, gửi kèm `Content-Type: application/json` như mọi yêu cầu ghi trong `/api/v1/admin`).
+- Chân khung quản trị có email admin đang đăng nhập và nút Đăng xuất (`DELETE /api/v1/admin/session`, gửi kèm `Content-Type: application/json` như mọi yêu cầu ghi trong `/api/v1/admin` trừ tải ảnh phòng).
 - Lịch phòng `/admin/lich`: một lần gọi `GET /api/v1/admin/calendar` theo cơ sở; đơn chờ duyệt và đơn đã xác nhận giữ lịch; khóa của admin hiện trên lưới; khóa cả ngày và mở lại khóa đã chọn.
-- Phòng và giá `/admin/phong-va-gia`: cơ sở, danh sách phòng, thêm và sửa phòng, ẩn/hiện. Ảnh chưa làm.
+- Phòng và giá `/admin/phong-va-gia`: cơ sở, danh sách phòng, thêm và sửa phòng, ẩn/hiện. Ảnh làm theo bản vẽ ảnh phòng bên dưới (2026-12-26).
 
 **Bản vẽ bổ sung** [admin-3-9.html](ui/admin-3-9.html) (duyệt 2026-12-24) gồm ba màn:
 - Tạo đơn cho khách gọi điện: nằm ở trang đơn đặt phòng, không ở lịch; email không bắt buộc.
 - Cấu hình hệ thống: sáu khóa trong bảng `settings`, mỗi dòng có ô giá trị và nút lưu. Khi thu hẹp khung giờ thuê theo giờ thì hiện cảnh báo liệt kê đơn bị ảnh hưởng, không chặn.
 - Khóa lịch theo khung giờ: công tắc Theo đêm / Khung giờ trong panel khóa.
+
+**Bản vẽ ảnh phòng** [admin-3-11-images.html](ui/admin-3-11-images.html) (duyệt 2026-12-26):
+- Hộp thoại sửa phòng có hai tab: "Thông tin và giá" và "Ảnh". Phòng mới chưa lưu thì chưa có tab Ảnh.
+- Chọn hoặc kéo thả nhiều ảnh, nhập mô tả cho từng ảnh (không bắt buộc) rồi tải lên lần lượt. File sai loại hoặc quá 5 MB báo ngay, không gửi.
+- Đổi thứ tự bằng nút mũi tên, không kéo thả, để dùng được bằng bàn phím và trên điện thoại. Ảnh đầu tiên là ảnh bìa.
+- Xóa phải xác nhận. Tải lên, xóa và đổi thứ tự được lưu ngay, không qua nút "Lưu".
+- Mô tả ảnh không sửa được sau khi tải, vì API chưa có.
 
 **Danh sách đơn và bộ lọc:**
 - Là bảng. Chưa có cột Tổng vì danh sách chưa trả giá tổng (cần đổi hợp đồng nếu muốn có).
@@ -573,14 +580,14 @@ Giai đoạn 2 dựng giao diện trước, chưa có hợp đồng API. Để k
 | Quy tắc giá khi nhiều mức trùng ngày? | Việc 3.4 | Chốt 2026-12-23: dùng `priority`, mức cao hơn thắng; cách xử lý khi trùng `priority` chưa chốt |
 | Quy tắc giá, cọc, hủy? | Giai đoạn 3 | Chưa có |
 | Có bán trên Airbnb, Booking không? | Giai đoạn 3 | Đã bỏ việc đồng bộ lịch khỏi giai đoạn 3 (đã bỏ khỏi plan). Nếu sau này bán trên đó thì lập plan riêng |
-| Lưu ảnh phòng ở đâu? | Việc 3.11 | Chốt 2026-12-23: Cloudflare R2 (tương thích S3), MinIO khi chạy dev; gói miễn phí đủ cho quy mô dự kiến. Database chỉ lưu khóa của ảnh |
+| Lưu ảnh phòng ở đâu? | Việc 3.11 | Chốt 2026-12-23: Cloudflare R2 (tương thích S3), MinIO khi chạy dev; gói miễn phí đủ cho quy mô dự kiến. Database chỉ lưu khóa của ảnh. Web chỉ cho `next/image` đọc dưới `STORAGE_PUBLIC_BASE_URL` (`config/images.ts`, cố định lúc build); kho ảnh chạy trên máy (`localhost`) thì tắt tối ưu ảnh, vì Next chặn địa chỉ nội bộ. Từ 2026-12-26 MinIO dùng image `pgsty/minio` và `pgsty/mc` (dự án Pigsty, bên thứ ba), ghim theo digest, vì image chính thức không còn kéo được; chỉ dùng cho máy dev và CI. |
 | Admin có một hay nhiều tài khoản? | Việc 3.8 | Chốt 2026-12-23: nhiều tài khoản, có vai trò. Đổi 2026-12-24: nhiều tài khoản nhưng **chỉ có một vai trò admin**, không còn cột `role` |
 | Admin đăng nhập bằng gì? | Việc 3.8 | Chốt 2026-12-24: email và mật khẩu. Mọi endpoint admin từ chối khi chưa đăng nhập; có khóa tạm sau nhiều lần sai (`failed_attempts`, `locked_until`) |
 | Admin nhận thông báo qua đâu? | Việc 3.10 | Chốt 2026-12-24: qua email |
 | Gửi email bằng dịch vụ nào? | Việc 3.10 | Chốt 2026-12-25: Resend, gọi HTTP API bằng `net/http` (không thêm SDK). Cấu hình `MAIL_API_KEY`, `MAIL_FROM`. Thông báo nằm trong bảng `notifications` cùng giao dịch với đơn, worker gửi sau; lỗi thì thử lại tối đa 8 lần, lùi dần, không làm mất đơn |
 | Đơn mới gửi email cho ai? | Việc 3.10 | Chốt 2026-12-25: mọi tài khoản admin đang hoạt động (lấy từ `admin_users`), kể cả đơn admin tạo qua điện thoại. Khách đặt trên web nhận thêm email xác nhận đã nhận đơn, khớp dòng "nhận xác nhận đơn" ở form đặt phòng |
 | Khách có nhận lý do từ chối qua email không? | Việc 3.10 | Chốt 2026-12-24: có. Email gửi cho khách khi đơn bị từ chối, nội dung gồm lý do admin nhập. Đơn không có email khách (đơn admin tạo qua điện thoại) thì bỏ qua, không gửi |
-| Phiên đăng nhập admin lưu và gửi thế nào? | Việc 3.8 | Chốt 2026-12-24 khi làm 3.8: cookie `hh_admin` HttpOnly, Secure, SameSite=Strict, sống 12 giờ; database chỉ lưu SHA-256 của token. Chống CSRF bằng SameSite và bắt buộc `Content-Type: application/json` cho mọi yêu cầu ghi trong `/api/v1/admin` |
+| Phiên đăng nhập admin lưu và gửi thế nào? | Việc 3.8 | Chốt 2026-12-24 khi làm 3.8: cookie `hh_admin` HttpOnly, Secure, SameSite=Strict, sống 12 giờ; database chỉ lưu SHA-256 của token. Chống CSRF bằng SameSite và bắt buộc `Content-Type: application/json` cho mọi yêu cầu ghi trong `/api/v1/admin`. Đổi 2026-12-26 (3.11): tải ảnh phòng (`POST /api/v1/admin/rooms/{slug}/images`) nhận `multipart/form-data` thay cho base64 trong JSON, để body không phình 33%. Đây là ngoại lệ duy nhất; route này chỉ còn SameSite=Strict và kiểm tra `Sec-Fetch-Site` chống CSRF, body giới hạn 5 MB cộng 64 KB |
 | Mật khẩu admin băm thế nào, khóa khi đăng nhập sai ra sao? | Việc 3.8 | Chốt 2026-12-24 khi làm 3.8: argon2id theo tham số tối thiểu của OWASP; sai 5 lần liên tiếp thì khóa 15 phút, trong thời gian khóa trả 429 kể cả khi đúng mật khẩu |
 | Màn admin gồm những gì? | Việc 3.9, 3.11 | Chốt 2026-12-24: đơn (xác nhận, từ chối, hủy, hoàn thành; xem danh sách theo trạng thái; tạo đơn cho khách gọi điện); lịch theo phòng (khóa và mở ngày hoặc khung giờ); cơ sở và phòng (thêm, sửa, ẩn, quản lý ảnh, sửa giá); cấu hình trong bảng `settings`; xem lịch sử đổi trạng thái và `audit_events`. Mọi admin có đủ quyền như nhau. Đơn hoàn thành hoặc đã hủy không đổi trạng thái; không xóa cứng; từ chối và hủy bắt buộc có lý do |
 | Hủy đơn có cần lý do không? | Việc 3.9 | Chốt 2026-12-24: có, như từ chối. Lý do lưu trong lịch sử của đơn. Ô lý do hiện cho cả từ chối và hủy. |

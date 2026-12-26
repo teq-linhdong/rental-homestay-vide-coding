@@ -53,3 +53,15 @@ type RoomService interface {
 	// UpdateAdminRoom sửa phòng và giá chung; không có slug trả models.ErrNotFound.
 	UpdateAdminRoom(ctx context.Context, slug string, room models.AdminRoomInput) (models.AdminRoom, error)
 }
+
+// RoomImageService là nghiệp vụ ảnh của phòng trong màn quản trị.
+type RoomImageService interface {
+	// ListAdminRoomImages trả ảnh của phòng theo thứ tự hiển thị; không có phòng trả models.ErrNotFound.
+	ListAdminRoomImages(ctx context.Context, slug string) ([]models.RoomImage, error)
+	// UploadAdminRoomImage lưu ảnh và thêm xuống cuối danh sách. Sai loại hoặc quá 5 MB trả models.ErrInvalidInput.
+	UploadAdminRoomImage(ctx context.Context, slug string, data []byte, alt string) (models.RoomImage, error)
+	// DeleteAdminRoomImage xóa file rồi xóa dòng ảnh; ảnh không thuộc phòng trả models.ErrNotFound.
+	DeleteAdminRoomImage(ctx context.Context, slug string, imageID int64) error
+	// ReorderAdminRoomImages đặt lại thứ tự. imageIDs phải đủ mọi ảnh của phòng, mỗi mã đúng một lần; sai trả models.ErrInvalidInput.
+	ReorderAdminRoomImages(ctx context.Context, slug string, imageIDs []int64) ([]models.RoomImage, error)
+}

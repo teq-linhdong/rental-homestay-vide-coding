@@ -14,6 +14,7 @@ import {
   DialogTitle,
   DialogTrigger,
 } from "@/components/ui/dialog";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { paths } from "@/config/paths";
 import {
   listAdminBranches,
@@ -23,6 +24,7 @@ import {
 } from "@/features/admin-rooms/api/rooms";
 import { BranchForm } from "@/features/admin-rooms/components/branch-form";
 import { RoomForm } from "@/features/admin-rooms/components/room-form";
+import { RoomImages } from "@/features/admin-rooms/components/room-images";
 import { formatVnd } from "@/features/admin-rooms/utils/room-form";
 
 /** Màn quản trị phòng và giá: cơ sở, danh sách phòng và form sửa phòng. Ẩn thay vì xóa. */
@@ -139,16 +141,32 @@ export function AdminRooms() {
                         Sửa thông tin và giá của phòng {selected.code}
                       </DialogDescription>
                     </DialogHeader>
-                    <RoomForm
-                      key={selected.slug}
-                      mode="edit"
-                      branches={branches}
-                      room={selected}
-                      onSaved={() => {
-                        refresh();
-                        setSelectedSlug(null);
-                      }}
-                    />
+                    <Tabs key={selected.slug} defaultValue="info">
+                      <TabsList>
+                        <TabsTrigger value="info">Thông tin và giá</TabsTrigger>
+                        <TabsTrigger value="images">Ảnh ({selected.imageCount})</TabsTrigger>
+                      </TabsList>
+                      {/* Giữ form khi chuyển tab để không mất phần đang sửa. */}
+                      <TabsContent value="info" forceMount className="data-[state=inactive]:hidden">
+                        <RoomForm
+                          mode="edit"
+                          branches={branches}
+                          room={selected}
+                          onSaved={() => {
+                            refresh();
+                            setSelectedSlug(null);
+                          }}
+                        />
+                      </TabsContent>
+                      {/* Giữ cả tab Ảnh: không mất ảnh đang chờ và tiến độ tải. */}
+                      <TabsContent
+                        value="images"
+                        forceMount
+                        className="data-[state=inactive]:hidden"
+                      >
+                        <RoomImages slug={selected.slug} />
+                      </TabsContent>
+                    </Tabs>
                   </>
                 ) : null}
               </DialogContent>
