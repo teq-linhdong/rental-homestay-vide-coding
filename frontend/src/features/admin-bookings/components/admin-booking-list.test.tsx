@@ -16,8 +16,11 @@ vi.mock("next/navigation", () => ({
 const LIST = "http://localhost:3000/api/v1/admin/bookings";
 const BRANCHES = "http://localhost:3000/api/v1/branches";
 
-function renderList(status?: "pending", branch?: string) {
-  const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+function renderList(
+  status?: "pending",
+  branch?: string,
+  client = new QueryClient({ defaultOptions: { queries: { retry: false } } }),
+) {
   render(
     <QueryClientProvider client={client}>
       <AdminBookingList search={{ branch, status, page: 1 }} />
@@ -81,5 +84,18 @@ describe("AdminBookingList", () => {
     renderList();
 
     await vi.waitFor(() => expect(replace).toHaveBeenCalledWith("/admin/dang-nhap"));
+  });
+
+  it("không lỗi khi cache đã có danh sách cơ sở của màn phòng và giá", async () => {
+    mockServer.use(
+      http.get(BRANCHES, () => HttpResponse.json([{ slug: "ho-tay", name: "Hồ Tây" }])),
+      http.get(LIST, () => HttpResponse.json({ items: [], page: 1, pageSize: 20, total: 0 })),
+    );
+    const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+    // Màn phòng và giá lưu dưới key này một object, không phải mảng.
+    client.setQueryData(["admin-branches"], { status: "ok", data: [] });
+    renderList(undefined, undefined, client);
+
+    expect(await screen.findByText("Chưa có đơn nào trong mục này.")).toBeInTheDocument();
   });
 });

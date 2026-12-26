@@ -52,6 +52,8 @@ export function AdminRooms() {
 
   function refresh() {
     void queryClient.invalidateQueries({ queryKey: ["admin-branches"] });
+    // Ô chọn cơ sở ở màn đơn đặt và lịch.
+    void queryClient.invalidateQueries({ queryKey: ["admin-branch-options"] });
     void queryClient.invalidateQueries({ queryKey: ["admin-rooms"] });
   }
 
