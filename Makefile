@@ -72,7 +72,9 @@ endef
 
 .PHONY: storage-up
 storage-up: ## Chạy riêng MinIO (kho ảnh dev) và tạo bucket
-	docker compose up --detach --wait minio minio-init
+	docker compose up --detach --wait minio
+	@# minio-init chạy một lần rồi thoát, `up --wait` coi đó là lỗi nên phải dùng `run`.
+	docker compose run --rm minio-init
 
 .PHONY: dev
 dev: db-migrate storage-up ## Chạy Postgres, MinIO, API và web để phát triển
