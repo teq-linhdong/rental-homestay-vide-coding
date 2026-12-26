@@ -98,13 +98,14 @@ export function ContactBranches({ branches }: { branches: ContactBranch[] }) {
                   {branch.address}
                 </p>
                 <div className="mt-1 flex flex-wrap gap-2 md:mt-2">
-                  {branch.mapUrl ? (
+                  {branch.mapUrl && (
                     <Button asChild size="sm" variant="outline">
                       <a href={branch.mapUrl} target="_blank" rel="noopener noreferrer">
                         Mở bản đồ
                       </a>
                     </Button>
-                  ) : (
+                  )}
+                  {!branch.mapUrl && !branch.location && (
                     <p className="text-sm text-muted-foreground">Bản đồ đang cập nhật.</p>
                   )}
                   <Link href={branch.roomsHref} className={buttonVariants({ size: "sm" })}>
