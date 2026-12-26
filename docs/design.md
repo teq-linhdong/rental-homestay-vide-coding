@@ -442,6 +442,7 @@ Bản vẽ được duyệt ngày 2026-12-24. Chưa có quyết định nào v�
 - Xóa phải xác nhận. Tải lên, xóa và đổi thứ tự được lưu ngay, không qua nút "Lưu".
 - Mô tả ảnh không sửa được sau khi tải, vì API chưa có.
 - Khi hộp thoại sửa phòng đang mở, thả file ra ngoài khung thì bỏ qua, để trình duyệt không mở file và rời trang (bổ sung 2026-12-26).
+- Còn ảnh đã chọn chưa tải (duyệt 2026-12-26, mục D của bản vẽ): đóng hộp thoại thì hỏi ngay trong hộp thoại; bấm "Lưu" thì lưu nhưng giữ hộp thoại và chuyển sang tab Ảnh; đang tải thì không đóng được; tải lại trang hay đóng tab thì dùng hộp hỏi của trình duyệt.
 
 **Danh sách đơn và bộ lọc:**
 - Là bảng. Chưa có cột Tổng vì danh sách chưa trả giá tổng (cần đổi hợp đồng nếu muốn có).
