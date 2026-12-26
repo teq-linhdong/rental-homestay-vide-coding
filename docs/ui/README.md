@@ -9,6 +9,7 @@ Mỗi trang là một file HTML tĩnh, mở thẳng bằng trình duyệt, khôn
 | Trang chủ | [HTML](home-desktop.html) · [ảnh](screenshots/home-desktop.png) | [HTML](home-mobile.html) · [ảnh](screenshots/home-mobile.png) |
 | Danh sách phòng | [HTML](rooms-desktop.html) · [ảnh](screenshots/rooms-desktop.png) | [HTML](rooms-mobile.html) · [ảnh](screenshots/rooms-mobile.png) |
 | Chi tiết phòng | [HTML](room-desktop.html) · [ảnh](screenshots/room-desktop.png) | [HTML](room-mobile.html) · [ảnh](screenshots/room-mobile.png) |
+| Xem ảnh phòng toàn màn hình (vẽ và duyệt 2026-12-26; canvas có `RoomLightbox`, `RoomLightboxMobile`) | [HTML](room-lightbox.html) (máy tính, điện thoại, ô +N) | cùng file |
 | Đặt phòng | [HTML](booking-desktop.html) · [ảnh](screenshots/booking-desktop.png) | [HTML](booking-mobile.html) · [ảnh](screenshots/booking-mobile.png) |
 | Giới thiệu | [HTML](about-desktop.html) · [ảnh](screenshots/about-desktop.png) | [HTML](about-mobile.html) · [ảnh](screenshots/about-mobile.png) |
 | Liên hệ | [HTML](contact-desktop.html) | [HTML](contact-mobile.html) |
