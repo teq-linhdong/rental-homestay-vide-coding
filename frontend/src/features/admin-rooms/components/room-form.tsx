@@ -67,6 +67,8 @@ export function RoomForm({ mode, branches, room, onSaved }: RoomFormProps) {
             ? `Đã thêm phòng ${result.data.code}.`
             : `Đã lưu phòng ${result.data.code}.`,
       });
+      // Hộp thoại có thể ở lại sau khi lưu: coi giá trị vừa lưu là mốc mới.
+      form.reset(values);
       onSaved(result.data);
       return;
     }

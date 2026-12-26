@@ -14,7 +14,6 @@ import {
   DialogTitle,
   DialogTrigger,
 } from "@/components/ui/dialog";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { paths } from "@/config/paths";
 import {
   listAdminBranches,
@@ -23,8 +22,8 @@ import {
   type AdminRoom,
 } from "@/features/admin-rooms/api/rooms";
 import { BranchForm } from "@/features/admin-rooms/components/branch-form";
+import { RoomEditDialog } from "@/features/admin-rooms/components/room-edit-dialog";
 import { RoomForm } from "@/features/admin-rooms/components/room-form";
-import { RoomImages } from "@/features/admin-rooms/components/room-images";
 import { formatVnd } from "@/features/admin-rooms/utils/room-form";
 
 /** Màn quản trị phòng và giá: cơ sở, danh sách phòng và form sửa phòng. Ẩn thay vì xóa. */
@@ -126,51 +125,15 @@ export function AdminRooms() {
               onSelect={setSelectedSlug}
             />
 
-            <Dialog
-              open={selected !== null}
-              onOpenChange={(open) => {
-                if (!open) setSelectedSlug(null);
-              }}
-            >
-              <DialogContent className="max-h-[90dvh] overflow-y-auto sm:max-w-4xl">
-                {selected ? (
-                  <>
-                    <DialogHeader>
-                      <DialogTitle>Sửa phòng {selected.code}</DialogTitle>
-                      <DialogDescription className="sr-only">
-                        Sửa thông tin và giá của phòng {selected.code}
-                      </DialogDescription>
-                    </DialogHeader>
-                    <Tabs key={selected.slug} defaultValue="info">
-                      <TabsList>
-                        <TabsTrigger value="info">Thông tin và giá</TabsTrigger>
-                        <TabsTrigger value="images">Ảnh ({selected.imageCount})</TabsTrigger>
-                      </TabsList>
-                      {/* Giữ form khi chuyển tab để không mất phần đang sửa. */}
-                      <TabsContent value="info" forceMount className="data-[state=inactive]:hidden">
-                        <RoomForm
-                          mode="edit"
-                          branches={branches}
-                          room={selected}
-                          onSaved={() => {
-                            refresh();
-                            setSelectedSlug(null);
-                          }}
-                        />
-                      </TabsContent>
-                      {/* Giữ cả tab Ảnh: không mất ảnh đang chờ và tiến độ tải. */}
-                      <TabsContent
-                        value="images"
-                        forceMount
-                        className="data-[state=inactive]:hidden"
-                      >
-                        <RoomImages slug={selected.slug} />
-                      </TabsContent>
-                    </Tabs>
-                  </>
-                ) : null}
-              </DialogContent>
-            </Dialog>
+            {selected ? (
+              <RoomEditDialog
+                key={selected.slug}
+                branches={branches}
+                room={selected}
+                onSaved={refresh}
+                onClose={() => setSelectedSlug(null)}
+              />
+            ) : null}
           </>
         ) : null}
       </section>

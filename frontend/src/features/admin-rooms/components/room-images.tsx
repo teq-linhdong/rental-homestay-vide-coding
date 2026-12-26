@@ -4,7 +4,7 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { ArrowLeftIcon, ArrowRightIcon } from "lucide-react";
 import Image from "next/image";
 import { useRouter } from "next/navigation";
-import { useRef, useState, type ChangeEvent, type DragEvent } from "react";
+import { useEffect, useRef, useState, type ChangeEvent, type DragEvent } from "react";
 
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -28,8 +28,17 @@ import {
 
 type PendingImage = { key: number; file: File; alt: string };
 
+/** Phần chưa lưu của tab Ảnh: số ảnh chờ và tiến độ tải (null khi không tải). */
+export type ImageDraftState = { pending: number; progress: string | null };
+
 /** Ảnh của một phòng: tải lên, đổi thứ tự, xóa. Mỗi thao tác được lưu ngay. */
-export function RoomImages({ slug }: { slug: string }) {
+export function RoomImages({
+  slug,
+  onDraftChange,
+}: {
+  slug: string;
+  onDraftChange?: (state: ImageDraftState) => void;
+}) {
   const router = useRouter();
   const queryClient = useQueryClient();
   const { notify } = useToast();
@@ -43,6 +52,27 @@ export function RoomImages({ slug }: { slug: string }) {
   const [confirmingId, setConfirmingId] = useState<number | null>(null);
   const nextKey = useRef(0);
   const fileInput = useRef<HTMLInputElement>(null);
+
+  useEffect(() => {
+    onDraftChange?.({ pending: pending.length, progress });
+  }, [onDraftChange, pending.length, progress]);
+
+  // Thả file trượt ra ngoài khung thì trình duyệt mở file và rời trang, mất phần đang làm.
+  useEffect(() => {
+    function blockStrayFile(event: globalThis.DragEvent) {
+      // Khung thả đã tự xử lý (defaultPrevented); kéo chữ hay liên kết thì để mặc định.
+      if (event.defaultPrevented || !event.dataTransfer?.types.includes("Files")) return;
+      event.preventDefault();
+      event.dataTransfer.dropEffect = "none";
+    }
+
+    window.addEventListener("dragover", blockStrayFile);
+    window.addEventListener("drop", blockStrayFile);
+    return () => {
+      window.removeEventListener("dragover", blockStrayFile);
+      window.removeEventListener("drop", blockStrayFile);
+    };
+  }, []);
 
   const result = query.data;
   if (result?.status === "unauthorized") router.replace(paths.adminLogin);
