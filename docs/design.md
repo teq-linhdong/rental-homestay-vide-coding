@@ -421,7 +421,7 @@ Bản vẽ được duyệt ngày 2026-12-24. Chưa có quyết định nào v�
 - Khu quản trị có khung riêng, không có header, footer và thanh tab của trang khách (xem mục 12).
 - Khung theo canvas: thanh bên xanh đậm, mục đang mở được tô sáng, mục chưa làm (phòng và giá, cấu hình) mờ; mỗi trang có thanh tiêu đề trên cùng.
 
-**Canvas:** đã có artboard đăng nhập, danh sách đơn và chi tiết đơn (máy tính và điện thoại). Artboard phòng và giá (3.11) cũng đã có, máy tính và điện thoại, kèm ba artboard tab Ảnh (máy tính, điện thoại, các trạng thái).
+**Canvas:** đã có artboard đăng nhập, danh sách đơn và chi tiết đơn (máy tính và điện thoại). Artboard phòng và giá (3.11) cũng đã có, máy tính và điện thoại, kèm bốn artboard tab Ảnh (máy tính, điện thoại, các trạng thái, còn ảnh chờ).
 
 **Code đã làm:**
 - Đăng nhập `/admin/dang-nhap` theo màn 1. Đăng nhập thành công chuyển thẳng sang `/admin/don`.

@@ -28,8 +28,17 @@ import {
 
 type PendingImage = { key: number; file: File; alt: string };
 
+/** Phần chưa lưu của tab Ảnh: số ảnh chờ và tiến độ tải (null khi không tải). */
+export type ImageDraftState = { pending: number; progress: string | null };
+
 /** Ảnh của một phòng: tải lên, đổi thứ tự, xóa. Mỗi thao tác được lưu ngay. */
-export function RoomImages({ slug }: { slug: string }) {
+export function RoomImages({
+  slug,
+  onDraftChange,
+}: {
+  slug: string;
+  onDraftChange?: (state: ImageDraftState) => void;
+}) {
   const router = useRouter();
   const queryClient = useQueryClient();
   const { notify } = useToast();
@@ -43,6 +52,10 @@ export function RoomImages({ slug }: { slug: string }) {
   const [confirmingId, setConfirmingId] = useState<number | null>(null);
   const nextKey = useRef(0);
   const fileInput = useRef<HTMLInputElement>(null);
+
+  useEffect(() => {
+    onDraftChange?.({ pending: pending.length, progress });
+  }, [onDraftChange, pending.length, progress]);
 
   // Thả file trượt ra ngoài khung thì trình duyệt mở file và rời trang, mất phần đang làm.
   useEffect(() => {
