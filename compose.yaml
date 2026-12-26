@@ -26,6 +26,9 @@ services:
       IP_HASH_SECRET: ${IP_HASH_SECRET:?đặt IP_HASH_SECRET trong .env}
       MAIL_API_KEY: ${MAIL_API_KEY:?đặt MAIL_API_KEY trong .env}
       MAIL_FROM: ${MAIL_FROM:?đặt MAIL_FROM trong .env}
+      # Trong mạng Docker, API gọi MinIO bằng tên service; trình duyệt vẫn đọc ảnh qua STORAGE_PUBLIC_BASE_URL.
+      # Đặt ở phần chung vì migrate đọc cùng cấu hình với API.
+      STORAGE_ENDPOINT: http://minio:9000
       STORAGE_REGION: ${STORAGE_REGION:-us-east-1}
       STORAGE_BUCKET: ${STORAGE_BUCKET:?đặt STORAGE_BUCKET trong .env}
       STORAGE_ACCESS_KEY_ID: ${STORAGE_ACCESS_KEY_ID:?đặt STORAGE_ACCESS_KEY_ID trong .env}
@@ -37,10 +40,7 @@ services:
   api:
     profiles: [full]
     build: ./backend
-    # Trong mạng Docker, API gọi MinIO bằng tên service; trình duyệt vẫn đọc ảnh qua STORAGE_PUBLIC_BASE_URL.
-    environment:
-      <<: *api-environment
-      STORAGE_ENDPOINT: http://minio:9000
+    environment: *api-environment
     ports: ["127.0.0.1:${API_PORT:-8080}:8080"]
     depends_on:
       migrate: { condition: service_completed_successfully }
@@ -64,7 +64,9 @@ services:
 
   # Kho ảnh dev, tương thích S3 như Cloudflare R2. Chạy bằng `make storage-up`.
   minio:
-    image: minio/minio:RELEASE.2025-04-22T22-12-26Z
+    # Image chính thức của MinIO không còn kéo được, nên dùng bản build của dự án Pigsty (bên thứ ba),
+    # ghim theo digest. Chỉ dùng cho máy dev và CI.
+    image: pgsty/minio:RELEASE.2026-08-04T00-00-00Z@sha256:b6bfe7239bfc83fb90d31612d9704d86039dd714f7904b3f1ad68f211e602372
     command: ["server", "/data", "--console-address", ":9001"]
     environment:
       MINIO_ROOT_USER: ${STORAGE_ACCESS_KEY_ID:?đặt STORAGE_ACCESS_KEY_ID trong .env}
@@ -79,7 +81,7 @@ services:
 
   # Tạo bucket và cho phép đọc công khai để trình duyệt xem được ảnh.
   minio-init:
-    image: minio/mc:RELEASE.2025-04-16T18-13-26Z
+    image: pgsty/mc:RELEASE.2026-12-16T00-00-00Z@sha256:6dbd022bd3c11bad8242646240b8fcd28f6facc1121b3616f6d0a49771f05080
     depends_on:
       minio: { condition: service_healthy }
     environment:
