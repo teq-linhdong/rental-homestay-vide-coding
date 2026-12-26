@@ -235,7 +235,7 @@ export interface paths {
         put?: never;
         /**
          * Đăng nhập admin bằng email và mật khẩu
-         * @description Cookie phiên được đặt trong header Set-Cookie. Mọi yêu cầu ghi trong /api/v1/admin phải gửi Content-Type application/json.
+         * @description Cookie phiên được đặt trong header Set-Cookie. Yêu cầu ghi có body trong /api/v1/admin phải gửi Content-Type application/json, trừ tải ảnh phòng (multipart/form-data).
          */
         post: operations["createAdminSession"];
         /** Đăng xuất, hủy phiên hiện tại */
@@ -552,7 +552,7 @@ export interface paths {
         put?: never;
         /**
          * Tải ảnh lên phòng
-         * @description Ảnh gửi dạng base64 trong JSON, không dùng multipart, để mọi yêu cầu ghi trong khu quản trị vẫn bắt buộc application/json. Chỉ nhận JPG, PNG hoặc WebP, tối đa 5 MB sau khi giải mã; kiểu ảnh xác định từ nội dung, không theo tên file. Ảnh mới nằm cuối danh sách.
+         * @description Ảnh gửi dạng multipart/form-data. Đây là yêu cầu ghi duy nhất trong khu quản trị không bắt buộc application/json. Chỉ nhận JPG, PNG hoặc WebP, tối đa 5 MB; kiểu ảnh xác định từ nội dung, không theo tên file. Ảnh mới nằm cuối danh sách.
          */
         post: operations["createAdminRoomImage"];
         delete?: never;
@@ -1116,8 +1116,11 @@ export interface components {
         };
         AdminRoomImageCreate: {
             alt?: string;
-            /** @description Nội dung file JPG, PNG hoặc WebP mã hóa base64 chuẩn. Sau khi giải mã tối đa 5 MB (5 242 880 byte). */
-            contentBase64: string;
+            /**
+             * Format: binary
+             * @description File JPG, PNG hoặc WebP, tối đa 5 MB (5 242 880 byte).
+             */
+            file: string;
         };
         AdminRoomImageOrder: {
             /** @description Mọi mã ảnh của phòng, theo thứ tự hiển thị mới. */
@@ -1350,7 +1353,7 @@ export interface components {
                 "application/problem+json": components["schemas"]["Problem"];
             };
         };
-        /** @description Yêu cầu ghi trong khu quản trị phải gửi application/json */
+        /** @description Content-Type không đúng. Yêu cầu ghi trong khu quản trị gửi application/json, riêng tải ảnh phòng gửi multipart/form-data */
         UnsupportedMediaType: {
             headers: {
                 [name: string]: unknown;
@@ -1361,7 +1364,7 @@ export interface components {
                  *       "type": "about:blank",
                  *       "title": "Unsupported Media Type",
                  *       "status": 415,
-                 *       "detail": "Yêu cầu phải có Content-Type application/json"
+                 *       "detail": "Content-Type của yêu cầu không được hỗ trợ"
                  *     }
                  */
                 "application/problem+json": components["schemas"]["Problem"];
@@ -3090,7 +3093,7 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["AdminRoomImageCreate"];
+                "multipart/form-data": components["schemas"]["AdminRoomImageCreate"];
             };
         };
         responses: {

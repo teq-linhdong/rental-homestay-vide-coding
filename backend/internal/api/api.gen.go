@@ -8,6 +8,7 @@ import (
 	"context"
 	"encoding/json"
 	"fmt"
+	"mime/multipart"
 	"net/http"
 	"time"
 
@@ -884,8 +885,8 @@ type AdminRoomImage struct {
 type AdminRoomImageCreate struct {
 	Alt *string `json:"alt,omitempty"`
 
-	// ContentBase64 Nội dung file JPG, PNG hoặc WebP mã hóa base64 chuẩn. Sau khi giải mã tối đa 5 MB (5 242 880 byte).
-	ContentBase64 string `json:"contentBase64"`
+	// File File JPG, PNG hoặc WebP, tối đa 5 MB (5 242 880 byte).
+	File openapi_types.File `json:"file"`
 }
 
 // AdminRoomImageList defines model for AdminRoomImageList.
@@ -1611,8 +1612,8 @@ type UpdateAdminRoomJSONRequestBody = AdminRoomUpdate
 // CreateAdminRoomBlockJSONRequestBody defines body for CreateAdminRoomBlock for application/json ContentType.
 type CreateAdminRoomBlockJSONRequestBody = AdminRoomBlockRequest
 
-// CreateAdminRoomImageJSONRequestBody defines body for CreateAdminRoomImage for application/json ContentType.
-type CreateAdminRoomImageJSONRequestBody = AdminRoomImageCreate
+// CreateAdminRoomImageMultipartRequestBody defines body for CreateAdminRoomImage for multipart/form-data ContentType.
+type CreateAdminRoomImageMultipartRequestBody = AdminRoomImageCreate
 
 // ReplaceAdminRoomImageOrderJSONRequestBody defines body for ReplaceAdminRoomImageOrder for application/json ContentType.
 type ReplaceAdminRoomImageOrderJSONRequestBody = AdminRoomImageOrder
@@ -4916,7 +4917,7 @@ func (response ListAdminRoomImages404ApplicationProblemPlusJSONResponse) VisitLi
 
 type CreateAdminRoomImageRequestObject struct {
 	Slug RoomSlugPath `json:"slug"`
-	Body *CreateAdminRoomImageJSONRequestBody
+	Body *multipart.Reader
 }
 
 type CreateAdminRoomImageResponseObject interface {
@@ -6808,23 +6809,12 @@ func (sh *strictHandler) CreateAdminRoomImage(ctx *gin.Context, slug RoomSlugPat
 
 	request.Slug = slug
 
-	var body CreateAdminRoomImageJSONRequestBody
-	var err error
-	// A request validator built on kin-openapi's openapi3filter with
-	// KeepValidatedValue leaves the value it validated on the body. Bind
-	// that value, matching member names exactly, so the handler receives
-	// what was validated instead of a second, case-insensitive decode.
-	if vb, ok := ctx.Request.Body.(interface{ ValidatedValue() any }); !ok || runtime.BindJSONValue(vb.ValidatedValue(), &body) != nil {
-		err = ctx.ShouldBindJSON(&body)
-	} else if binding.Validator != nil {
-		// ShouldBindJSON runs the struct validator after decoding; keep that.
-		err = binding.Validator.ValidateStruct(&body)
-	}
-	if err != nil {
+	if reader, err := ctx.Request.MultipartReader(); err != nil {
 		sh.options.RequestErrorHandlerFunc(ctx, err)
 		return
+	} else {
+		request.Body = reader
 	}
-	request.Body = &body
 
 	handler := func(ctx *gin.Context, request any) (any, error) {
 		return sh.ssi.CreateAdminRoomImage(ctx, request.(CreateAdminRoomImageRequestObject))

@@ -492,8 +492,8 @@ paths:
       operationId: createAdminSession
       summary: Đăng nhập admin bằng email và mật khẩu
       description: >
-        Cookie phiên được đặt trong header Set-Cookie. Mọi yêu cầu ghi trong /api/v1/admin phải gửi
-        Content-Type application/json.
+        Cookie phiên được đặt trong header Set-Cookie. Yêu cầu ghi có body trong /api/v1/admin phải gửi
+        Content-Type application/json, trừ tải ảnh phòng (multipart/form-data).
       tags: [admin]
       requestBody:
         required: true
@@ -1225,8 +1225,8 @@ paths:
       operationId: createAdminRoomImage
       summary: Tải ảnh lên phòng
       description: >
-        Ảnh gửi dạng base64 trong JSON, không dùng multipart, để mọi yêu cầu ghi trong khu quản trị vẫn bắt buộc
-        application/json. Chỉ nhận JPG, PNG hoặc WebP, tối đa 5 MB sau khi giải mã; kiểu ảnh xác định từ nội dung, không theo tên file.
+        Ảnh gửi dạng multipart/form-data. Đây là yêu cầu ghi duy nhất trong khu quản trị không bắt buộc
+        application/json. Chỉ nhận JPG, PNG hoặc WebP, tối đa 5 MB; kiểu ảnh xác định từ nội dung, không theo tên file.
         Ảnh mới nằm cuối danh sách.
       tags: [admin]
       security:
@@ -1236,7 +1236,7 @@ paths:
       requestBody:
         required: true
         content:
-          application/json:
+          multipart/form-data:
             schema:
               $ref: "#/components/schemas/AdminRoomImageCreate"
       responses:
@@ -1672,7 +1672,7 @@ components:
             status: 401
             detail: Cần đăng nhập hoặc thông tin đăng nhập không đúng
     UnsupportedMediaType:
-      description: Yêu cầu ghi trong khu quản trị phải gửi application/json
+      description: Content-Type không đúng. Yêu cầu ghi trong khu quản trị gửi application/json, riêng tải ảnh phòng gửi multipart/form-data
       content:
         application/problem+json:
           schema:
@@ -1681,7 +1681,7 @@ components:
             type: about:blank
             title: Unsupported Media Type
             status: 415
-            detail: Yêu cầu phải có Content-Type application/json
+            detail: Content-Type của yêu cầu không được hỗ trợ
     AdminSessionSet:
       description: Đăng nhập thành công, cookie phiên được đặt
       headers:
@@ -2716,15 +2716,15 @@ components:
     AdminRoomImageCreate:
       type: object
       additionalProperties: false
-      required: [contentBase64]
+      required: [file]
       properties:
         alt:
           type: string
           maxLength: 200
-        contentBase64:
+        file:
           type: string
-          description: "Nội dung file JPG, PNG hoặc WebP mã hóa base64 chuẩn. Sau khi giải mã tối đa 5 MB (5 242 880 byte)."
-          maxLength: 6990508
+          format: binary
+          description: "File JPG, PNG hoặc WebP, tối đa 5 MB (5 242 880 byte)."
     AdminRoomImageOrder:
       type: object
       additionalProperties: false
