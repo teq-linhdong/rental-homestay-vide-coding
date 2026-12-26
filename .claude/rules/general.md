@@ -28,6 +28,15 @@ Lý do của các quyết định nằm ở `docs/design.md`. Nếu yêu cầu m
 - Commit theo Conventional Commits: `feat(booking): ...`, `fix(room): ...`.
 - Xong mỗi bước (một mã việc trong `docs/plan/`, hoặc một yêu cầu thay đổi riêng) thì tạo ngay một commit, sau khi `make check` đạt. Không gộp nhiều bước vào một commit, không để dồn thay đổi chưa commit sang bước sau.
 - Cùng commit đó cập nhật docs liên quan: trạng thái việc trong `docs/plan/`, quyết định mới trong `docs/design.md`, và `.claude/rules/` hay skill nếu quy ước đổi.
+- Trước mỗi commit phải có một sub agent độc lập review các file thay đổi:
+  - Thời điểm: sau khi `make check` đạt và đã `git add` đúng những file sẽ commit.
+  - Gọi một sub agent mới (không dùng fork, để không mang theo ngữ cảnh và kết luận của phiên đang làm). Giao cho nó yêu cầu gốc và phạm vi `git diff --cached`; không nói trước là thay đổi đã đúng. Sub agent chỉ đọc và nhận xét, không sửa file, không commit.
+  - Nó kiểm tra: đúng yêu cầu, lỗi logic, bảo mật (secret, dữ liệu khách), đúng `CLAUDE.md`, `.claude/rules/` và `docs/design.md`, docs đã cập nhật cùng thay đổi.
+  - Nó kết luận `OK` hoặc `CẦN SỬA`, mỗi điểm cần sửa ghi `file:dòng`, vấn đề và lý do. Góp ý không bắt buộc thì ghi riêng, không chặn commit.
+  - `OK`: được commit đúng nội dung đã review.
+  - Hook pre-commit (lefthook, `stage_fixed`) có thể tự sửa file rồi stage lại ngay lúc commit. Ghi lại `git write-tree` trước khi review và so với `git rev-parse HEAD^{tree}` sau khi commit; nếu khác thì gọi sub agent review lại commit đó (`git show HEAD`) trước khi push hay làm bước tiếp. Nếu lần review này ra `CẦN SỬA` (hoặc không kết luận rõ): không push, báo người dùng, sửa bằng một commit mới (cũng qua review).
+  - `CẦN SỬA`: không commit. Báo lại các điểm cần chỉnh sửa cho người dùng. Sau khi sửa (hoặc file staged thay đổi vì bất kỳ lý do gì) thì review lại từ đầu.
+  - Không gọi được sub agent hoặc nó không kết luận rõ: không commit, báo người dùng.
 - Thứ tự khi đổi giao diện: (1) bản vẽ trong `docs/ui/` được duyệt, (2) canvas thiết kế trên Claude (artifact "Happy Home – bố cục giao diện (2.2)") được cập nhật, (3) mới đến code trang. Không viết code giao diện khi canvas chưa khớp bản vẽ đã duyệt. Canvas cập nhật artboard tương ứng, thêm artboard nếu trang mới.
 - Mỗi lần đổi giao diện thì cập nhật cả `docs/ui/README.md`, mục 11 của `docs/design.md` và canvas trong cùng lần làm việc, để các nơi nói cùng một điều.
 - Không push thẳng lên `main`.

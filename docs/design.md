@@ -164,7 +164,8 @@ Cả repo có thêm quét lộ secret và Dependabot.
 
 1. **Khi commit:** lefthook format và lint file vừa sửa.
 2. **Ở máy:** `make check` chạy lint, type, test, build và kiểm tra code sinh ra.
-3. **Trên PR:** GitHub Actions chạy các bước trên, thêm E2E và bảo mật.
+3. **Trước khi Claude commit:** một sub agent độc lập review file đã staged, chỉ kết luận `OK` mới được commit. Lý do: người review không mang theo ngữ cảnh của phiên viết code, nên bắt được lỗi logic, chỗ lệch yêu cầu hoặc docs mà công cụ tự động không thấy. Đây là quy định làm việc (`.claude/rules/general.md`), không có hook chặn lệnh commit.
+4. **Trên PR:** GitHub Actions chạy các bước trên, thêm E2E và bảo mật.
 
 CI chỉ chạy phần bị ảnh hưởng; đổi `openapi.yaml` thì chạy cả hai. Lint và type check frontend là hai job riêng, nên lỗi hiện ngay trên PR. Một job tổng kết luôn chạy và là job bắt buộc duy nhất, để job bị bỏ qua không làm PR kẹt.
 
