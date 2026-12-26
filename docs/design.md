@@ -572,7 +572,7 @@ Giai đoạn 2 dựng giao diện trước, chưa có hợp đồng API. Để k
 | Quy tắc giá khi nhiều mức trùng ngày? | Việc 3.4 | Chốt 2026-12-23: dùng `priority`, mức cao hơn thắng; cách xử lý khi trùng `priority` chưa chốt |
 | Quy tắc giá, cọc, hủy? | Giai đoạn 3 | Chưa có |
 | Có bán trên Airbnb, Booking không? | Giai đoạn 3 | Đã bỏ việc đồng bộ lịch khỏi giai đoạn 3 (đã bỏ khỏi plan). Nếu sau này bán trên đó thì lập plan riêng |
-| Lưu ảnh phòng ở đâu? | Việc 3.11 | Chốt 2026-12-23: Cloudflare R2 (tương thích S3), MinIO khi chạy dev; gói miễn phí đủ cho quy mô dự kiến. Database chỉ lưu khóa của ảnh |
+| Lưu ảnh phòng ở đâu? | Việc 3.11 | Chốt 2026-12-23: Cloudflare R2 (tương thích S3), MinIO khi chạy dev; gói miễn phí đủ cho quy mô dự kiến. Database chỉ lưu khóa của ảnh. Web chỉ cho `next/image` đọc dưới `STORAGE_PUBLIC_BASE_URL` (`config/images.ts`, cố định lúc build); kho ảnh chạy trên máy (`localhost`) thì tắt tối ưu ảnh, vì Next chặn địa chỉ nội bộ |
 | Admin có một hay nhiều tài khoản? | Việc 3.8 | Chốt 2026-12-23: nhiều tài khoản, có vai trò. Đổi 2026-12-24: nhiều tài khoản nhưng **chỉ có một vai trò admin**, không còn cột `role` |
 | Admin đăng nhập bằng gì? | Việc 3.8 | Chốt 2026-12-24: email và mật khẩu. Mọi endpoint admin từ chối khi chưa đăng nhập; có khóa tạm sau nhiều lần sai (`failed_attempts`, `locked_until`) |
 | Admin nhận thông báo qua đâu? | Việc 3.10 | Chốt 2026-12-24: qua email |
