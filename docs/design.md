@@ -441,6 +441,7 @@ Bản vẽ được duyệt ngày 2026-12-24. Chưa có quyết định nào v�
 - Đổi thứ tự bằng nút mũi tên, không kéo thả, để dùng được bằng bàn phím và trên điện thoại. Ảnh đầu tiên là ảnh bìa.
 - Xóa phải xác nhận. Tải lên, xóa và đổi thứ tự được lưu ngay, không qua nút "Lưu".
 - Mô tả ảnh không sửa được sau khi tải, vì API chưa có.
+- Khi hộp thoại sửa phòng đang mở, thả file ra ngoài khung thì bỏ qua, để trình duyệt không mở file và rời trang (bổ sung 2026-12-26).
 
 **Danh sách đơn và bộ lọc:**
 - Là bảng. Chưa có cột Tổng vì danh sách chưa trả giá tổng (cần đổi hợp đồng nếu muốn có).
