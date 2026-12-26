@@ -420,7 +420,7 @@ Bản vẽ được duyệt ngày 2026-12-24. Chưa có quyết định nào v�
 - Khu quản trị có khung riêng, không có header, footer và thanh tab của trang khách (xem mục 12).
 - Khung theo canvas: thanh bên xanh đậm, mục đang mở được tô sáng, mục chưa làm (phòng và giá, cấu hình) mờ; mỗi trang có thanh tiêu đề trên cùng.
 
-**Canvas:** đã có artboard đăng nhập, danh sách đơn và chi tiết đơn (máy tính và điện thoại). Artboard phòng và giá (3.11) cũng đã có, máy tính và điện thoại.
+**Canvas:** đã có artboard đăng nhập, danh sách đơn và chi tiết đơn (máy tính và điện thoại). Artboard phòng và giá (3.11) cũng đã có, máy tính và điện thoại, kèm ba artboard tab Ảnh (máy tính, điện thoại, các trạng thái).
 
 **Code đã làm:**
 - Đăng nhập `/admin/dang-nhap` theo màn 1. Đăng nhập thành công chuyển thẳng sang `/admin/don`.
@@ -433,6 +433,13 @@ Bản vẽ được duyệt ngày 2026-12-24. Chưa có quyết định nào v�
 - Tạo đơn cho khách gọi điện: nằm ở trang đơn đặt phòng, không ở lịch; email không bắt buộc.
 - Cấu hình hệ thống: sáu khóa trong bảng `settings`, mỗi dòng có ô giá trị và nút lưu. Khi thu hẹp khung giờ thuê theo giờ thì hiện cảnh báo liệt kê đơn bị ảnh hưởng, không chặn.
 - Khóa lịch theo khung giờ: công tắc Theo đêm / Khung giờ trong panel khóa.
+
+**Bản vẽ ảnh phòng** [admin-3-11-images.html](ui/admin-3-11-images.html) (duyệt 2026-12-26):
+- Hộp thoại sửa phòng có hai tab: "Thông tin và giá" và "Ảnh". Phòng mới chưa lưu thì chưa có tab Ảnh.
+- Chọn hoặc kéo thả nhiều ảnh, nhập mô tả cho từng ảnh (không bắt buộc) rồi tải lên lần lượt. File sai loại hoặc quá 5 MB báo ngay, không gửi.
+- Đổi thứ tự bằng nút mũi tên, không kéo thả, để dùng được bằng bàn phím và trên điện thoại. Ảnh đầu tiên là ảnh bìa.
+- Xóa phải xác nhận. Tải lên, xóa và đổi thứ tự được lưu ngay, không qua nút "Lưu".
+- Mô tả ảnh không sửa được sau khi tải, vì API chưa có.
 
 **Danh sách đơn và bộ lọc:**
 - Là bảng. Chưa có cột Tổng vì danh sách chưa trả giá tổng (cần đổi hợp đồng nếu muốn có).
