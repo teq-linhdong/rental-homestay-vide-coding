@@ -421,7 +421,7 @@ Bản vẽ được duyệt ngày 2026-12-24. Chưa có quyết định nào v�
 - Khu quản trị có khung riêng, không có header, footer và thanh tab của trang khách (xem mục 12).
 - Khung theo canvas: thanh bên xanh đậm, mục đang mở được tô sáng, mục chưa làm (phòng và giá, cấu hình) mờ; mỗi trang có thanh tiêu đề trên cùng.
 
-**Canvas:** đã có artboard đăng nhập, danh sách đơn và chi tiết đơn (máy tính và điện thoại). Artboard phòng và giá (3.11) cũng đã có, máy tính và điện thoại, kèm ba artboard tab Ảnh (máy tính, điện thoại, các trạng thái).
+**Canvas:** đã có artboard đăng nhập, danh sách đơn và chi tiết đơn (máy tính và điện thoại). Artboard phòng và giá (3.11) cũng đã có, máy tính và điện thoại, kèm bốn artboard tab Ảnh (máy tính, điện thoại, các trạng thái, còn ảnh chờ).
 
 **Code đã làm:**
 - Đăng nhập `/admin/dang-nhap` theo màn 1. Đăng nhập thành công chuyển thẳng sang `/admin/don`.
@@ -441,6 +441,8 @@ Bản vẽ được duyệt ngày 2026-12-24. Chưa có quyết định nào v�
 - Đổi thứ tự bằng nút mũi tên, không kéo thả, để dùng được bằng bàn phím và trên điện thoại. Ảnh đầu tiên là ảnh bìa.
 - Xóa phải xác nhận. Tải lên, xóa và đổi thứ tự được lưu ngay, không qua nút "Lưu".
 - Mô tả ảnh không sửa được sau khi tải, vì API chưa có.
+- Khi hộp thoại sửa phòng đang mở, thả file ra ngoài khung thì bỏ qua, để trình duyệt không mở file và rời trang (bổ sung 2026-12-26).
+- Còn ảnh đã chọn chưa tải (duyệt 2026-12-26, mục D của bản vẽ): đóng hộp thoại thì hỏi ngay trong hộp thoại; bấm "Lưu" thì lưu nhưng giữ hộp thoại và chuyển sang tab Ảnh; đang tải thì không đóng được; tải lại trang hay đóng tab thì dùng hộp hỏi của trình duyệt.
 
 **Danh sách đơn và bộ lọc:**
 - Là bảng. Chưa có cột Tổng vì danh sách chưa trả giá tổng (cần đổi hợp đồng nếu muốn có).
