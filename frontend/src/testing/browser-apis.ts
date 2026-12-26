@@ -9,6 +9,9 @@ export function setDesktopViewport(isDesktop: boolean) {
 }
 
 export function installBrowserApis() {
+  // Test chạy trong môi trường node (`@vitest-environment node`) không có API trình duyệt.
+  if (typeof window === "undefined") return;
+
   window.matchMedia = vi.fn((query: string) => ({
     matches: query.includes("min-width") ? isDesktopViewport : false,
     media: query,
