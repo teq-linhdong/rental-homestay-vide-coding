@@ -59,7 +59,7 @@ export function AdminBookingList({ search }: AdminBookingListProps) {
       listAdminBookings({ branch: search.branch, status: search.status, page: search.page }),
   });
   const branchesQuery = useQuery({
-    queryKey: ["admin-branches"],
+    queryKey: ["admin-branch-options"],
     queryFn: listBranchOptions,
   });
 
