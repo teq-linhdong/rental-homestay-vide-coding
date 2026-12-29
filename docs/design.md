@@ -425,7 +425,7 @@ Bản vẽ được duyệt ngày 2026-12-24. Chưa có quyết định nào v�
 **Canvas:** đã có artboard đăng nhập, danh sách đơn và chi tiết đơn (máy tính và điện thoại). Artboard phòng và giá (3.11) cũng đã có, máy tính và điện thoại, kèm bốn artboard tab Ảnh (máy tính, điện thoại, các trạng thái, còn ảnh chờ).
 
 **Code đã làm:**
-- Đăng nhập `/admin/dang-nhap` theo màn 1. Đăng nhập thành công chuyển thẳng sang `/admin/don`.
+- Truy cập `/admin/dang-nhap` để đăng nhập vào trang admin (cách tạo tài khoản ở [README](../README.md#trang-quản-trị)). Trang đăng nhập theo màn 1. Đăng nhập thành công chuyển thẳng sang `/admin/don`.
 - Danh sách `/admin/don` và chi tiết `/admin/don/[code]` theo màn 2 và 3: tab trạng thái (có tab Đã từ chối), phân trang trên URL, thao tác theo trạng thái, giá từng đêm đã chốt, lịch sử.
 - Chân khung quản trị có email admin đang đăng nhập và nút Đăng xuất (`DELETE /api/v1/admin/session`, gửi kèm `Content-Type: application/json` như mọi yêu cầu ghi trong `/api/v1/admin` trừ tải ảnh phòng).
 - Lịch phòng `/admin/lich`: một lần gọi `GET /api/v1/admin/calendar` theo cơ sở; đơn chờ duyệt và đơn đã xác nhận giữ lịch; khóa của admin hiện trên lưới; khóa cả ngày và mở lại khóa đã chọn.
