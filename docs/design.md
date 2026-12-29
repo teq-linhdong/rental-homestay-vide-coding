@@ -428,7 +428,7 @@ Bản vẽ được duyệt ngày 2026-12-24. Chưa có quyết định nào v�
 - Truy cập `/admin/dang-nhap` để đăng nhập vào trang admin (cách tạo tài khoản ở [README](../README.md#trang-quản-trị)). Trang đăng nhập theo màn 1. Đăng nhập thành công chuyển thẳng sang `/admin/don`.
 - Danh sách `/admin/don` và chi tiết `/admin/don/[code]` theo màn 2 và 3: tab trạng thái (có tab Đã từ chối), phân trang trên URL, thao tác theo trạng thái, giá từng đêm đã chốt, lịch sử.
 - Chân khung quản trị có email admin đang đăng nhập và nút Đăng xuất (`DELETE /api/v1/admin/session`, gửi kèm `Content-Type: application/json` như mọi yêu cầu ghi trong `/api/v1/admin` trừ tải ảnh phòng).
-- Lịch phòng `/admin/lich`: một lần gọi `GET /api/v1/admin/calendar` theo cơ sở; đơn chờ duyệt và đơn đã xác nhận giữ lịch; khóa của admin hiện trên lưới; khóa cả ngày và mở lại khóa đã chọn. Sửa 2026-12-29: một ô ngày hiện mọi đơn và khóa phủ ngày đó, xếp dọc theo giờ bắt đầu; lượt trong ngày ghi kèm khung giờ (`14–17`) như bản vẽ màn lịch.
+- Lịch phòng `/admin/lich`: một lần gọi `GET /api/v1/admin/calendar` theo cơ sở; đơn chờ duyệt và đơn đã xác nhận giữ lịch; khóa của admin hiện trên lưới; khóa cả ngày và mở lại khóa đã chọn. Sửa 2026-12-29: một ô ngày hiện mọi đơn và khóa phủ ngày đó, xếp dọc theo giờ bắt đầu; lượt trong ngày ghi kèm khung giờ (`14–17`) như bản vẽ màn lịch; khung giờ và mã đơn nằm hai dòng, mã không bị ngắt.
 - Phòng và giá `/admin/phong-va-gia`: cơ sở, danh sách phòng, thêm và sửa phòng, ẩn/hiện. Ảnh làm theo bản vẽ ảnh phòng bên dưới (2026-12-26).
 
 **Bản vẽ bổ sung** [admin-3-9.html](ui/admin-3-9.html) (duyệt 2026-12-24) gồm ba màn:

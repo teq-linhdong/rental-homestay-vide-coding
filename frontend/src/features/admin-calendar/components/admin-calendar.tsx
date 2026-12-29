@@ -522,6 +522,16 @@ function RoomRow({
   );
 }
 
+/** Chữ trong một mục: khung giờ (nếu có) và mã đơn hoặc "Đã khóa" ở hai dòng, không ngắt giữa chừng. */
+function ChipText({ range, text }: { range: string | null; text: string }) {
+  return (
+    <>
+      {range ? <span className="whitespace-nowrap">{range}</span> : null}
+      <span className="whitespace-nowrap">{text}</span>
+    </>
+  );
+}
+
 /** Một đơn hoặc một khóa trong ô ngày. Lượt theo giờ ghi kèm khung giờ. */
 function CalendarChip({
   label,
@@ -546,13 +556,13 @@ function CalendarChip({
         type="button"
         aria-pressed={selected}
         aria-label={`${label}: đã khóa${labelSuffix}`}
-        className={`min-h-9 w-full grow rounded px-1 text-xs text-muted-foreground ${selected ? "ring-2 ring-primary" : ""}`}
+        className={`flex min-h-9 w-full grow flex-col items-center justify-center rounded px-1 text-xs text-muted-foreground ${selected ? "ring-2 ring-primary" : ""}`}
         style={HATCH}
         onClick={() => {
           if (id !== null) onSelectBlock(id);
         }}
       >
-        {range ? `${range} ` : ""}Đã khóa
+        <ChipText range={range} text="Đã khóa" />
       </button>
     );
   }
@@ -562,10 +572,9 @@ function CalendarChip({
   return (
     <div
       aria-label={`${label}: đơn ${item.bookingCode ?? ""}${labelSuffix}`}
-      className={`flex min-h-9 grow items-center justify-center rounded px-1 text-center text-xs font-semibold ${confirmed ? "bg-secondary text-primary-deep" : "bg-accent/30 text-accent-foreground"}`}
+      className={`flex min-h-9 grow flex-col items-center justify-center rounded px-1 text-center text-xs font-semibold ${confirmed ? "bg-secondary text-primary-deep" : "bg-accent/30 text-accent-foreground"}`}
     >
-      {range ? `${range} ` : ""}
-      {item.bookingCode}
+      <ChipText range={range} text={item.bookingCode ?? ""} />
     </div>
   );
 }
