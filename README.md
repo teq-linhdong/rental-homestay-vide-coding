@@ -22,6 +22,16 @@ Mở http://localhost:3000. Trang http://localhost:3000/status cho biết web, A
 
 Postgres dùng cổng 5433 để không trùng với bản cài sẵn trên máy. Nếu cổng này đã bị dùng, sửa `POSTGRES_PORT` và cổng trong `DATABASE_URL` ở file `.env`.
 
+## Trang quản trị
+
+Truy cập `/admin/dang-nhap` để đăng nhập vào trang admin, ví dụ http://localhost:3000/admin/dang-nhap khi chạy `make dev`. Đăng nhập xong sẽ chuyển sang trang đơn đặt phòng `/admin/don`.
+
+Không có trang đăng ký. Tạo tài khoản admin bằng dòng lệnh, chạy ở thư mục gốc khi Postgres đang chạy và đã migrate (`make dev` làm cả hai). Đổi `admin@example.com` thành email của bạn, chạy lệnh rồi gõ mật khẩu và nhấn Enter (mật khẩu không hiện lên và không lưu vào lịch sử shell):
+
+```bash
+(while IFS= read -r line || [[ -n $line ]]; do [[ $line == [A-Z]*=* ]] && export "$line"; done < .env; cd backend && IFS= read -rs password && printf '%s\n' "$password" | go run ./cmd/admin create -email admin@example.com)
+```
+
 ## Lệnh thường dùng
 
 | Lệnh | Việc |
