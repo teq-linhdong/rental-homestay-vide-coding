@@ -1,5 +1,5 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { http, HttpResponse } from "msw";
 import { describe, expect, it, vi } from "vitest";
@@ -73,8 +73,59 @@ describe("AdminCalendar", () => {
       await screen.findByLabelText("P.201 Ban Công 2027-01-05: đơn HH-K7P2QM"),
     ).toBeInTheDocument();
     expect(screen.getByLabelText("P.201 Ban Công 2027-01-06: đơn HH-K7P2QM")).toBeInTheDocument();
-    expect(screen.getByLabelText("P.201 Ban Công 2027-01-08: đã khóa")).toBeInTheDocument();
+    expect(screen.getByLabelText("P.201 Ban Công 2027-01-08: đã khóa 14–17")).toBeInTheDocument();
     expect(screen.getByLabelText("P.201 Ban Công 2027-01-07: trống")).toBeInTheDocument();
+  });
+
+  it("hiện đủ mọi đơn và khóa trong cùng một ngày, theo thứ tự giờ, kèm khung giờ", async () => {
+    const items = [
+      {
+        kind: "booking",
+        startAt: "2027-01-05T07:00:00Z",
+        endAt: "2027-01-05T10:00:00Z",
+        bookingCode: "HH-CHIEU2",
+        status: "pending",
+      },
+      {
+        kind: "booking",
+        startAt: "2027-01-05T01:00:00Z",
+        endAt: "2027-01-05T03:00:00Z",
+        bookingCode: "HH-SANG22",
+        status: "confirmed",
+      },
+      {
+        kind: "block",
+        startAt: "2027-01-05T15:00:00Z",
+        endAt: "2027-01-05T17:00:00Z",
+        blockId: 9,
+        reason: "Dọn phòng",
+      },
+    ];
+    mockServer.use(
+      http.get(BRANCHES, () => HttpResponse.json([{ slug: "ho-tay", name: "Hồ Tây" }])),
+      http.get(CALENDAR, () =>
+        HttpResponse.json({
+          ...CALENDAR_BODY,
+          rooms: [{ slug: "phong-ban-cong", name: "P.201 Ban Công", items }],
+        }),
+      ),
+    );
+
+    renderCalendar();
+
+    const morning = await screen.findByLabelText("P.201 Ban Công 2027-01-05: đơn HH-SANG22 08–10");
+    const afternoon = screen.getByLabelText("P.201 Ban Công 2027-01-05: đơn HH-CHIEU2 14–17");
+    const block = screen.getByRole("button", { name: "P.201 Ban Công 2027-01-05: đã khóa 22–24" });
+
+    expect(within(morning).getByText("HH-SANG22")).toBeInTheDocument();
+    // Khung giờ và mã đơn là hai dòng riêng, mã không bị ngắt giữa chừng.
+    expect(within(afternoon).getByText("14–17")).toBeInTheDocument();
+    expect(within(afternoon).getByText("HH-CHIEU2")).toHaveClass("whitespace-nowrap");
+    expect(within(block).getByText("22–24")).toBeInTheDocument();
+    expect(within(block).getByText("Đã khóa")).toHaveClass("whitespace-nowrap");
+    expect(morning.compareDocumentPosition(afternoon)).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
+    expect(afternoon.compareDocumentPosition(block)).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
+    expect(screen.getByLabelText("P.201 Ban Công 2027-01-06: trống")).toBeInTheDocument();
   });
 
   it("không gửi khóa khi chưa chọn phòng", async () => {
@@ -201,7 +252,7 @@ describe("AdminCalendar", () => {
 
     renderCalendar();
     await user.click(
-      await screen.findByRole("button", { name: "P.201 Ban Công 2027-01-08: đã khóa" }),
+      await screen.findByRole("button", { name: "P.201 Ban Công 2027-01-08: đã khóa 14–17" }),
     );
     await user.click(screen.getByRole("button", { name: "Mở lại" }));
 
@@ -220,7 +271,7 @@ describe("AdminCalendar", () => {
 
     renderCalendar();
     await user.click(
-      await screen.findByRole("button", { name: "P.201 Ban Công 2027-01-08: đã khóa" }),
+      await screen.findByRole("button", { name: "P.201 Ban Công 2027-01-08: đã khóa 14–17" }),
     );
     await user.click(screen.getByRole("button", { name: "Mở lại" }));
 

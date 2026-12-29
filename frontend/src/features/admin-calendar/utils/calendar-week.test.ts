@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { addDays, itemCoversDay, weekDays, weekStartOf } from "./calendar-week";
+import { addDays, itemCoversDay, weekDays, weekStartOf, hourRange } from "./calendar-week";
 
 describe("weekStartOf", () => {
   it("đưa ngày về thứ Hai đầu tuần, kể cả khi ngày là Chủ nhật", () => {
@@ -50,5 +50,25 @@ describe("itemCoversDay", () => {
     const early = { startAt: "2026-12-29T01:00:00Z", endAt: "2026-12-29T03:00:00Z" }; // 08:00–10:00
     expect(itemCoversDay(morning, "2026-12-29")).toBe(true);
     expect(itemCoversDay(early, "2026-12-29")).toBe(true);
+  });
+});
+
+describe("hourRange", () => {
+  it("ghi khung giờ theo giờ Việt Nam cho lượt trong ngày", () => {
+    expect(hourRange({ startAt: "2027-01-05T07:00:00Z", endAt: "2027-01-05T10:00:00Z" })).toBe(
+      "14–17",
+    );
+  });
+
+  it("kết thúc đúng nửa đêm thì ghi 24", () => {
+    expect(hourRange({ startAt: "2027-01-05T15:00:00Z", endAt: "2027-01-05T17:00:00Z" })).toBe(
+      "22–24",
+    );
+  });
+
+  it("đơn qua đêm không có khung giờ", () => {
+    expect(
+      hourRange({ startAt: "2027-01-05T07:00:00Z", endAt: "2027-01-06T05:00:00Z" }),
+    ).toBeNull();
   });
 });
