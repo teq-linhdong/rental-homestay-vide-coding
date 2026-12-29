@@ -8,18 +8,16 @@ import (
 	"happy-home/backend/internal/models"
 )
 
-func i64ptr(v int64) *int64 { return &v }
-
 func newRoomInput(slug, code string) models.AdminRoomInput {
 	return models.AdminRoomInput{
 		Slug: slug, Code: code, Name: "Phòng " + code, Description: "Mô tả",
 		MaxGuests: 2, IncludedGuests: 2, ExtraGuestFeeVND: 0, IsActive: true,
-		NightPriceVND: 400000, HourFirstVND: i64ptr(150000), HourNextVND: i64ptr(60000),
+		NightPriceVND: 400000, Combos: comboPrices(),
 	}
 }
 
-// Test này kiểm tra phòng mới có giá chung và hiện ra trang công khai khi có giá giờ.
-func TestAdminRoomWithHourlyPriceIsPublicAndCarriesBasePrice(t *testing.T) {
+// Test này kiểm tra phòng mới có đủ giá một ngày và giá combo thì hiện ra trang công khai.
+func TestAdminRoomWithComboPricesIsPublicAndCarriesBasePrice(t *testing.T) {
 	repo, _ := seededRooms(t)
 	ctx := t.Context()
 
@@ -34,7 +32,11 @@ func TestAdminRoomWithHourlyPriceIsPublicAndCarriesBasePrice(t *testing.T) {
 			return err
 		}
 
-		return repo.UpsertBasePrice(txCtx, roomID, 400000, i64ptr(150000), i64ptr(60000))
+		if err := repo.UpsertBasePrice(txCtx, roomID, 400000); err != nil {
+			return err
+		}
+
+		return repo.UpsertComboPrices(txCtx, roomID, comboPrices())
 	})
 	if err != nil {
 		t.Fatalf("create room error = %v", err)
@@ -49,13 +51,13 @@ func TestAdminRoomWithHourlyPriceIsPublicAndCarriesBasePrice(t *testing.T) {
 		t.Fatalf("ListAdminRooms() error = %v", err)
 	}
 	found := findAdminRoom(rooms, "phong-moi")
-	if found == nil || found.NightPriceVND != 400000 || found.HourFirstVND == nil || *found.HourFirstVND != 150000 {
-		t.Fatalf("ListAdminRooms() phòng mới = %+v, muốn giá đêm 400000 và giờ đầu 150000", found)
+	if found == nil || found.NightPriceVND != 400000 || found.Combos != comboPrices() {
+		t.Fatalf("ListAdminRooms() phòng mới = %+v, muốn giá đêm 400000 và đủ giá combo", found)
 	}
 }
 
-// Test này kiểm tra phòng không có giá giờ không hiện ra trang công khai, nhưng vẫn có trong màn quản trị.
-func TestAdminRoomWithoutHourlyPriceStaysOutOfPublicList(t *testing.T) {
+// Test này kiểm tra phòng không có giá combo không hiện ra trang công khai, nhưng vẫn có trong màn quản trị.
+func TestAdminRoomWithoutComboPricesStaysOutOfPublicList(t *testing.T) {
 	repo, _ := seededRooms(t)
 	ctx := t.Context()
 
@@ -65,27 +67,27 @@ func TestAdminRoomWithoutHourlyPriceStaysOutOfPublicList(t *testing.T) {
 	}
 
 	err = repo.Transact(ctx, func(txCtx context.Context) error {
-		roomID, err := repo.InsertRoom(txCtx, branchID, newRoomInput("phong-khong-gio", "P.402"))
+		roomID, err := repo.InsertRoom(txCtx, branchID, newRoomInput("phong-khong-combo", "P.402"))
 		if err != nil {
 			return err
 		}
 
-		return repo.UpsertBasePrice(txCtx, roomID, 380000, nil, nil)
+		return repo.UpsertBasePrice(txCtx, roomID, 380000)
 	})
 	if err != nil {
 		t.Fatalf("create room error = %v", err)
 	}
 
-	if _, err := repo.GetRoom(ctx, "phong-khong-gio"); !errors.Is(err, models.ErrNotFound) {
-		t.Fatalf("GetRoom(phong-khong-gio) error = %v, muốn ErrNotFound vì chưa có giá giờ", err)
+	if _, err := repo.GetRoom(ctx, "phong-khong-combo"); !errors.Is(err, models.ErrNotFound) {
+		t.Fatalf("GetRoom(phong-khong-combo) error = %v, muốn ErrNotFound vì chưa có giá combo", err)
 	}
 
 	rooms, err := repo.ListAdminRooms(ctx)
 	if err != nil {
 		t.Fatalf("ListAdminRooms() error = %v", err)
 	}
-	if findAdminRoom(rooms, "phong-khong-gio") == nil {
-		t.Fatal("ListAdminRooms() thiếu phòng chưa có giá giờ")
+	if findAdminRoom(rooms, "phong-khong-combo") == nil {
+		t.Fatal("ListAdminRooms() thiếu phòng chưa có giá combo")
 	}
 }
 
@@ -116,7 +118,7 @@ func TestUpsertBasePriceUpdatesExistingRuleWithoutDuplicating(t *testing.T) {
 		t.Fatalf("FindRoomID() error = %v", err)
 	}
 
-	if err := repo.UpsertBasePrice(ctx, roomID, 500000, i64ptr(170000), i64ptr(65000)); err != nil {
+	if err := repo.UpsertBasePrice(ctx, roomID, 500000); err != nil {
 		t.Fatalf("UpsertBasePrice() error = %v", err)
 	}
 
@@ -140,8 +142,8 @@ func TestUpsertBasePriceUpdatesExistingRuleWithoutDuplicating(t *testing.T) {
 	}
 }
 
-// Test này kiểm tra database chặn giá giờ chỉ có một trong hai mức.
-func TestDatabaseRejectsSingleHourlyPrice(t *testing.T) {
+// Test này kiểm tra database chặn giá combo không dương.
+func TestDatabaseRejectsNonPositiveComboPrice(t *testing.T) {
 	repo, _ := seededRooms(t)
 	ctx := t.Context()
 
@@ -150,10 +152,16 @@ func TestDatabaseRejectsSingleHourlyPrice(t *testing.T) {
 		t.Fatalf("FindRoomID() error = %v", err)
 	}
 
-	err = repo.UpsertBasePrice(ctx, roomID, 380000, i64ptr(130000), nil)
-	if err == nil {
-		t.Fatal("UpsertBasePrice() với chỉ giá giờ đầu không báo lỗi, muốn database chặn")
+	prices := comboPrices()
+	prices.ExtraHour = 0
+
+	if err := repo.UpsertComboPrices(ctx, roomID, prices); err == nil {
+		t.Fatal("UpsertComboPrices() với giá thêm giờ bằng 0 không báo lỗi, muốn database chặn")
 	}
+}
+
+func comboPrices() models.ComboPrices {
+	return models.ComboPrices{TwoHours: 390000, FourHours: 510000, SevenHours: 760000, Overnight: 810000, ExtraHour: 80000}
 }
 
 func findAdminRoom(rooms []models.AdminRoom, slug string) *models.AdminRoom {

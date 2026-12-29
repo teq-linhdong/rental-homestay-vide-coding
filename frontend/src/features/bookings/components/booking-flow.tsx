@@ -37,6 +37,12 @@ type BookingFlowProps = BookingSummaryProps & {
 
 type SubmitError = "room-unavailable" | "failed";
 
+const unavailableMessage = {
+  night: "Một vài đêm bạn chọn không còn trống.",
+  hour: "Khung giờ bạn chọn không còn trống.",
+  overnight: "Đêm bạn chọn không còn trống.",
+} as const;
+
 /** Đặt phòng bước 1 (thông tin) và 2 (xem lại). Bước 3 là trang /dat-phong/da-gui/[ma]. */
 export function BookingFlow({
   roomSlug,
@@ -121,10 +127,7 @@ export function BookingFlow({
                 Phòng vừa có người đặt
               </p>
               <p className="text-sm text-muted-foreground">
-                {summary.stay.kind === "hour"
-                  ? "Khung giờ bạn chọn không còn trống."
-                  : "Một vài đêm bạn chọn không còn trống."}{" "}
-                Thông tin bạn nhập vẫn được giữ.
+                {unavailableMessage[summary.stay.kind]} Thông tin bạn nhập vẫn được giữ.
               </p>
               <div className="flex flex-wrap gap-3">
                 <Button asChild>

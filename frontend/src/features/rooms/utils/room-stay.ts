@@ -8,6 +8,7 @@ import {
   type StayKind,
 } from "@/features/rooms/utils/room-search";
 import { isRangeFree } from "@/utils/availability";
+import { isOvernightAllowed, type HourCombo } from "@/utils/combo";
 import { countNights, parseIsoDate } from "@/utils/date";
 import type { DateRange } from "@/utils/date-range";
 import {
@@ -19,9 +20,14 @@ import {
 
 /** Thời gian khách chọn ở trang phòng; ngày hoặc giờ chưa chọn thì thiếu. */
 export type StaySelection =
-  { kind: "night"; range: DateRange } | { kind: "hour"; slot: HourlySlot | undefined };
+  | { kind: "night"; range: DateRange }
+  | { kind: "hour"; slot: HourlySlot | undefined; combo?: HourCombo | undefined }
+  | { kind: "overnight"; date: string | undefined };
 
-/** Đường dẫn sang form đặt phòng: /dat-phong?phong=&nhan=&tra=&khach= hoặc ...&kieu=gio&ngay=&tu=&so-gio= */
+/**
+ * Đường dẫn sang form đặt phòng: /dat-phong?phong=&nhan=&tra=&khach=, ...&kieu=gio&ngay=&tu=&so-gio=&combo=
+ * hoặc ...&kieu=qua-dem&ngay=
+ */
 export function toBookingHref(roomSlug: string, stay: StaySelection, guests: number): string {
   const params = new URLSearchParams({ phong: roomSlug });
   if (stay.kind === "hour") {
@@ -31,6 +37,10 @@ export function toBookingHref(roomSlug: string, stay: StaySelection, guests: num
       params.set("tu", String(stay.slot.startHour));
       params.set("so-gio", String(stay.slot.hours));
     }
+    if (stay.combo) params.set("combo", stay.combo);
+  } else if (stay.kind === "overnight") {
+    params.set("kieu", "qua-dem");
+    if (stay.date) params.set("ngay", stay.date);
   } else {
     if (stay.range.from) params.set("nhan", stay.range.from);
     if (stay.range.to) params.set("tra", stay.range.to);
@@ -49,17 +59,28 @@ const hourSchema = baseSchema.extend({
   ngay: z.iso.date(),
   tu: z.coerce.number().int().min(0).max(23),
   "so-gio": z.coerce.number().int().min(DEFAULT_HOURLY_WINDOW.minHours).max(24),
+  combo: z.enum(["2h", "4h", "7h"]).optional().catch(undefined),
 });
+const overnightSchema = baseSchema.extend({ kieu: z.literal("qua-dem"), ngay: z.iso.date() });
 
 export type BookingQueryStay =
-  { kind: "night"; checkIn: string; checkOut: string } | ({ kind: "hour" } & HourlySlot);
+  | { kind: "night"; checkIn: string; checkOut: string }
+  | ({ kind: "hour" } & HourlySlot)
+  | { kind: "overnight"; date: string };
 
-export type BookingQuery = { roomSlug: string; guests: number; stay: BookingQueryStay };
+export type BookingQuery = {
+  roomSlug: string;
+  guests: number;
+  stay: BookingQueryStay;
+  /** Combo theo giờ khách chọn; không nằm trong đơn gửi đi vì API tự áp giá rẻ nhất. */
+  combo?: HourCombo;
+};
 
-/** Loại thuê theo URL: có `kieu=gio` là theo giờ. */
+/** Loại thuê theo URL: `kieu=gio` là combo theo giờ, `kieu=qua-dem` là combo đêm. */
 export function readStayKind(params: SearchParams): StayKind {
   const kind = Array.isArray(params.kieu) ? params.kieu[0] : params.kieu;
-  return kind === "gio" ? "hour" : "night";
+  if (kind === "gio") return "hour";
+  return kind === "qua-dem" ? "overnight" : "night";
 }
 
 /** Đọc /dat-phong?...; thiếu hay sai thì null. Chưa kiểm tra theo phòng. */
@@ -75,6 +96,7 @@ export function parseBookingQuery(params: SearchParams): BookingQuery | null {
       ngay: read("ngay"),
       tu: read("tu"),
       "so-gio": read("so-gio"),
+      combo: read("combo"),
     });
     if (!result.success || parseIsoDate(result.data.ngay) === null) return null;
     const { phong, khach, ngay, tu } = result.data;
@@ -82,7 +104,20 @@ export function parseBookingQuery(params: SearchParams): BookingQuery | null {
       roomSlug: phong,
       guests: khach,
       stay: { kind: "hour", date: ngay, startHour: tu, hours: result.data["so-gio"] },
+      ...(result.data.combo && { combo: result.data.combo }),
     };
+  }
+
+  if (readStayKind(params) === "overnight") {
+    const result = overnightSchema.safeParse({
+      phong: read("phong"),
+      khach: read("khach"),
+      kieu: read("kieu"),
+      ngay: read("ngay"),
+    });
+    if (!result.success || parseIsoDate(result.data.ngay) === null) return null;
+    const { phong, khach, ngay } = result.data;
+    return { roomSlug: phong, guests: khach, stay: { kind: "overnight", date: ngay } };
   }
 
   const result = nightSchema.safeParse({
@@ -121,6 +156,9 @@ export function isBookingAllowed(
     return (
       stay.checkIn >= today && isRangeFree(stay.checkIn, stay.checkOut, new Set(room.bookedNights))
     );
+  }
+  if (stay.kind === "overnight") {
+    return isOvernightAllowed(stay.date, room.bookedHours, today, currentHour);
   }
   if (stay.date < today || (stay.date === today && stay.startHour <= currentHour)) return false;
   return isSlotAllowed(stay, room.hourly, room.bookedHours);

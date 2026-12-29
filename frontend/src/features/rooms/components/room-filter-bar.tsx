@@ -86,23 +86,32 @@ export function RoomFilterBar({
       ),
     },
   };
+  // Bộ lọc giá là giá một đêm, ẩn khi tìm theo combo.
+  const isDaySearch = (search.kind ?? "night") === "night";
   const current = openPanel ? panels[openPanel] : null;
 
   return (
     <>
-      <div className="grid grid-cols-3 divide-x rounded-xl border bg-card">
+      <div
+        className={cn(
+          "grid divide-x rounded-xl border bg-card",
+          isDaySearch ? "grid-cols-3" : "grid-cols-2",
+        )}
+      >
         <FilterButton
           icon={SparklesIcon}
           label="Tiện nghi"
           count={search.amenities.length}
           onClick={() => handleOpen("tien-nghi")}
         />
-        <FilterButton
-          icon={BanknoteIcon}
-          label="Giá"
-          count={search.price ? 1 : 0}
-          onClick={() => handleOpen("gia")}
-        />
+        {isDaySearch && (
+          <FilterButton
+            icon={BanknoteIcon}
+            label="Giá"
+            count={search.price ? 1 : 0}
+            onClick={() => handleOpen("gia")}
+          />
+        )}
         <FilterButton
           icon={ArrowUpDownIcon}
           label="Sắp xếp"

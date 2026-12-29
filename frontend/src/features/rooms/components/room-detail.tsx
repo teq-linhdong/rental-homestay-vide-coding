@@ -21,31 +21,42 @@ import {
 } from "@/features/rooms/utils/room-search";
 import { ISO_DATE_FORMAT } from "@/lib/dayjs";
 import { isRangeFree } from "@/utils/availability";
-import { parseIsoDate, todayInVietnam } from "@/utils/date";
+import { comboWindow, isOvernightAllowed } from "@/utils/combo";
+import { hourInVietnam, parseIsoDate, todayInVietnam } from "@/utils/date";
 import { formatHour, formatVnd } from "@/utils/format";
 import { isSlotAllowed } from "@/utils/hourly";
 
 /** Lịch hiển thị trên trang chi tiết tính từ hôm nay, số ngày này. */
 const CALENDAR_DAYS = 60;
 
-function Section({
-  id,
-  title,
-  children,
-}: {
-  id?: string;
-  title: string;
-  children: React.ReactNode;
-}) {
-  const headingId = `${id ?? title}-tieu-de`.replaceAll(" ", "-");
+function Section({ title, children }: { title: string; children: React.ReactNode }) {
+  const headingId = `${title}-tieu-de`.replaceAll(" ", "-");
   return (
-    <section id={id} aria-labelledby={headingId} className="flex scroll-mt-24 flex-col gap-3">
+    <section aria-labelledby={headingId} className="flex scroll-mt-24 flex-col gap-3">
       <h2 id={headingId} className="text-xl font-bold tracking-tight">
         {title}
       </h2>
       {children}
     </section>
   );
+}
+
+/** Các dòng bảng giá: giá theo ngày (một hay nhiều mức) rồi giá combo. */
+function priceRows(room: RoomDetailData): [string, number][] {
+  const day = `Theo ngày (${room.checkInTime} – ${room.checkOutTime} hôm sau)`;
+  const days: [string, number][] =
+    room.priceTiers.length > 1
+      ? room.priceTiers.map((tier) => [`Theo ngày · ${tier.label}`, tier.price])
+      : [[day, room.nightlyPriceFrom]];
+  const combo = room.comboPrices;
+  return [
+    ...days,
+    ["Combo 2h", combo.twoHours],
+    ["Combo 4h", combo.fourHours],
+    ["Combo 7h (10:00 – 21:00)", combo.sevenHours],
+    ["Combo đêm (21:00 – 09:00)", combo.overnight],
+    ["Thêm 1 giờ", combo.extraHour],
+  ];
 }
 
 /**
@@ -62,20 +73,29 @@ export async function RoomDetail({ room, search }: { room: RoomDetailData; searc
     getRoomAvailability(room.slug, today, calendarEnd),
   ]);
   const booked = new Set(availability.bookedNights);
+  const isDaySearch = search.kind === undefined || search.kind === "night";
   const hasValidDates =
-    search.kind !== "hour" &&
+    isDaySearch &&
     search.checkIn !== undefined &&
     search.checkOut !== undefined &&
     isRangeFree(search.checkIn, search.checkOut, booked);
   const hasValidSlot =
     search.hourly !== undefined &&
-    isSlotAllowed(search.hourly, room.hourly, availability.bookedHours);
+    isSlotAllowed(
+      search.hourly,
+      comboWindow(room.hourly, search.combo ?? "2h"),
+      availability.bookedHours,
+    );
+  const hasValidNight =
+    search.overnightDate !== undefined &&
+    isOvernightAllowed(search.overnightDate, availability.bookedHours, today, hourInVietnam());
   const isStayBooked =
-    (search.kind !== "hour" &&
+    (isDaySearch &&
       search.checkIn !== undefined &&
       search.checkOut !== undefined &&
       !hasValidDates) ||
-    (search.kind === "hour" && search.hourly !== undefined && !hasValidSlot);
+    (search.kind === "hour" && search.hourly !== undefined && !hasValidSlot) ||
+    (search.kind === "overnight" && search.overnightDate !== undefined && !hasValidNight);
   const stay = describeStay(search);
   const unavailable =
     isStayBooked && stay !== undefined
@@ -91,10 +111,15 @@ export async function RoomDetail({ room, search }: { room: RoomDetailData; searc
       roomSlug={room.slug}
       nightlyPriceFrom={room.nightlyPriceFrom}
       hourlyPriceFrom={room.hourlyPriceFrom}
+      comboPrices={room.comboPrices}
+      checkInTime={room.checkInTime}
+      checkOutTime={room.checkOutTime}
       hourly={room.hourly}
       bookedHours={availability.bookedHours}
       defaultKind={search.kind ?? "night"}
       defaultSlot={hasValidSlot ? search.hourly : undefined}
+      defaultCombo={search.combo}
+      defaultOvernightDate={hasValidNight ? search.overnightDate : undefined}
       maxGuests={room.maxGuests}
       bookedNights={availability.bookedNights}
       unavailable={unavailable}
@@ -155,7 +180,7 @@ export async function RoomDetail({ room, search }: { room: RoomDetailData; searc
                   Nhận {room.checkInTime} · Trả {room.checkOutTime}
                 </li>
                 <li className="rounded-md bg-muted px-2.5 py-1">
-                  Theo giờ {formatHour(room.hourly.openHour)}–{formatHour(room.hourly.closeHour)}
+                  Combo {formatHour(room.hourly.openHour)}–{formatHour(room.hourly.closeHour)}
                 </li>
               </ul>
               {room.amenities.length > 0 && (
@@ -184,39 +209,17 @@ export async function RoomDetail({ room, search }: { room: RoomDetailData; searc
               </ul>
             </Section>
 
-            <Section id="lich" title="Lịch phòng trống">
-              <RoomAvailability />
-            </Section>
+            <RoomAvailability />
 
-            <Section title="Giá theo đêm">
+            <Section title="Bảng giá">
               <dl className="divide-y rounded-xl border bg-card">
-                {room.priceTiers.map((tier) => (
-                  <div key={tier.label} className="flex justify-between gap-3 px-4 py-3">
-                    <dt>{tier.label}</dt>
-                    <dd className="font-semibold">{formatVnd(tier.price)}</dd>
+                {priceRows(room).map(([label, price]) => (
+                  <div key={label} className="flex justify-between gap-3 px-4 py-3">
+                    <dt>{label}</dt>
+                    <dd className="font-semibold">{formatVnd(price)}</dd>
                   </div>
                 ))}
               </dl>
-              <p className="text-sm text-muted-foreground">
-                Bảng này chỉ là ví dụ: cách chia giá theo ngày còn chờ chốt quy tắc giá.
-              </p>
-            </Section>
-
-            <Section title="Giá theo giờ">
-              <dl className="divide-y rounded-xl border bg-card">
-                <div className="flex justify-between gap-3 px-4 py-3">
-                  <dt>Giờ đầu</dt>
-                  <dd className="font-semibold">{formatVnd(room.hourly.firstHourPrice)}</dd>
-                </div>
-                <div className="flex justify-between gap-3 px-4 py-3">
-                  <dt>Mỗi giờ tiếp theo</dt>
-                  <dd className="font-semibold">{formatVnd(room.hourly.nextHourPrice)}</dd>
-                </div>
-              </dl>
-              <p className="text-sm text-muted-foreground">
-                Tối thiểu {room.hourly.minHours} giờ, tổng không vượt giá một đêm. Số liệu là ví dụ,
-                chờ chốt quy tắc giá.
-              </p>
             </Section>
 
             <Section title="Nội quy và hủy phòng">
@@ -246,9 +249,7 @@ export async function RoomDetail({ room, search }: { room: RoomDetailData; searc
           </div>
 
           <aside aria-label="Đặt phòng" className="hidden lg:block">
-            <div className="sticky top-[calc(var(--header-height)+1.5rem)]">
-              <RoomPricePanel />
-            </div>
+            <RoomPricePanel />
           </aside>
         </div>
 
@@ -257,7 +258,7 @@ export async function RoomDetail({ room, search }: { room: RoomDetailData; searc
             <ul className="grid gap-4 md:grid-cols-3 md:gap-6">
               {otherRooms.map((other) => (
                 <li key={other.slug}>
-                  <RoomCard room={other} />
+                  <RoomCard room={other} kind={search.kind ?? "night"} />
                 </li>
               ))}
             </ul>

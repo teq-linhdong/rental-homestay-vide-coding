@@ -303,8 +303,8 @@ func TestHourlyBookingStoresHoursAndReplays(t *testing.T) {
 		t.Errorf("đơn giờ = kiểu %q, bắt đầu %d, %d giờ; want hour, 10, 3", found.StayKind, found.StartHour, found.Hours)
 	}
 
-	if found.TotalVND != 288000 {
-		t.Errorf("giá đơn giờ = %d, want 288000 (giá giờ của quy tắc cơ bản)", found.TotalVND)
+	if found.TotalVND != 450000 {
+		t.Errorf("giá đơn giờ = %d, want 450000 (combo 2h cộng 1 giờ chạm trần giá ngày)", found.TotalVND)
 	}
 
 	replay, err := svc.CreateBooking(ctx, req)
@@ -361,5 +361,73 @@ func TestDailyLimitPerPhoneCountsExpiredRequests(t *testing.T) {
 	_, err := svc.CreateBooking(ctx, nightRequest("key-day-0020", "0900000100", day, day.AddDate(0, 0, 1)))
 	if !errors.Is(err, models.ErrRateLimited) {
 		t.Errorf("lần gửi thứ sáu trong ngày: error = %v, want models.ErrRateLimited", err)
+	}
+}
+
+// TestOvernightBookingHoldsTheRoomUntilNextMorning: combo đêm lưu đúng kiểu, gửi lại trả cùng đơn, giữ lịch tới 09:00 hôm sau.
+func TestOvernightBookingHoldsTheRoomUntilNextMorning(t *testing.T) {
+	t.Parallel()
+
+	svc, _ := newBookingFixture(t)
+	ctx := clientip.NewContext(t.Context(), "203.0.113.95")
+	req := nightRequest("key-night-0001", "0900000095", time.Time{}, time.Time{})
+	req.Quote = models.QuoteRequest{Kind: models.StayOvernight, Date: utcDay(2027, 12, 31)}
+
+	created, err := svc.CreateBooking(ctx, req)
+	if err != nil {
+		t.Fatalf("CreateBooking(combo đêm) error = %v", err)
+	}
+
+	found, err := svc.LookupBooking(ctx, created.Code, "0900000095")
+	if err != nil {
+		t.Fatalf("LookupBooking() error = %v", err)
+	}
+
+	if found.StayKind != models.StayOvernight || found.TotalVND != 520000 {
+		t.Errorf("đơn = kiểu %q, %d đồng; want overnight, 520000 (chạm trần giá thứ 6)", found.StayKind, found.TotalVND)
+	}
+
+	replay, err := svc.CreateBooking(ctx, req)
+	if err != nil || replay.Code != created.Code {
+		t.Errorf("gửi lại = %q, %v; want cùng mã %s", replay.Code, err, created.Code)
+	}
+
+	morning := nightRequest("key-night-0002", "0900000096", time.Time{}, time.Time{})
+	morning.Quote = models.QuoteRequest{Kind: models.StayHour, Date: utcDay(2028, 1, 1), StartHour: 8, Hours: 2}
+
+	if _, err := svc.CreateBooking(ctx, morning); !errors.Is(err, models.ErrConflict) {
+		t.Errorf("08:00 hôm sau: error = %v, want models.ErrConflict", err)
+	}
+}
+
+// TestPastStayIsRejectedForCustomersButNotForAdmin: khách không đặt được thời gian đã qua; quản trị ghi lùi được.
+// Đơn đã nhận vẫn trả lại đúng khi khách gửi lại cùng khóa sau giờ bắt đầu.
+func TestPastStayIsRejectedForCustomersButNotForAdmin(t *testing.T) {
+	t.Parallel()
+
+	svc, fixed, admin, _ := newAdminBookingFixture(t)
+	ctx := clientip.NewContext(t.Context(), "203.0.113.97")
+
+	past := nightRequest("key-past-0001", "0900000097", utcDay(2026, 12, 20), utcDay(2026, 12, 21))
+	if _, err := svc.CreateBooking(ctx, past); !errors.Is(err, models.ErrInvalidInput) {
+		t.Errorf("khách đặt ngày đã qua: error = %v, want models.ErrInvalidInput", err)
+	}
+
+	soon := nightRequest("key-past-0002", "0900000098", utcDay(2026, 12, 23), utcDay(2026, 12, 24))
+	created, err := svc.CreateBooking(ctx, soon)
+	if err != nil {
+		t.Fatalf("CreateBooking(hôm nay) error = %v", err)
+	}
+
+	fixed.Advance(20 * time.Hour)
+
+	replay, err := svc.CreateBooking(ctx, soon)
+	if err != nil || replay.Code != created.Code {
+		t.Errorf("gửi lại sau nửa đêm = %q, %v; want cùng mã %s", replay.Code, err, created.Code)
+	}
+
+	past.IdempotencyKey = "key-past-0003"
+	if _, err := svc.CreateAdminBooking(ctx, admin, past); err != nil {
+		t.Errorf("quản trị ghi lùi: error = %v, want nil", err)
 	}
 }

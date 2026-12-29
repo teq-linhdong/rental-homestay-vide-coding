@@ -74,7 +74,7 @@ func (s *roomService) CreateAdminRoom(ctx context.Context, room models.AdminRoom
 			return fmt.Errorf("insert room: %w", err)
 		}
 
-		return s.repository.UpsertBasePrice(txCtx, roomID, room.NightPriceVND, room.HourFirstVND, room.HourNextVND)
+		return s.savePrices(txCtx, roomID, room)
 	})
 	if err != nil {
 		return models.AdminRoom{}, fmt.Errorf("create room: %w", err)
@@ -99,7 +99,7 @@ func (s *roomService) UpdateAdminRoom(ctx context.Context, slug string, room mod
 			return fmt.Errorf("find room: %w", err)
 		}
 
-		return s.repository.UpsertBasePrice(txCtx, roomID, room.NightPriceVND, room.HourFirstVND, room.HourNextVND)
+		return s.savePrices(txCtx, roomID, room)
 	})
 	if err != nil {
 		return models.AdminRoom{}, fmt.Errorf("update room: %w", err)
@@ -123,6 +123,15 @@ func (s *roomService) findAdminRoom(ctx context.Context, slug string) (models.Ad
 	return models.AdminRoom{}, fmt.Errorf("find admin room %s: %w", slug, models.ErrNotFound)
 }
 
+// savePrices ghi giá một ngày và giá combo của phòng; gọi trong giao dịch.
+func (s *roomService) savePrices(ctx context.Context, roomID int64, room models.AdminRoomInput) error {
+	if err := s.repository.UpsertBasePrice(ctx, roomID, room.NightPriceVND); err != nil {
+		return err
+	}
+
+	return s.repository.UpsertComboPrices(ctx, roomID, room.Combos)
+}
+
 // maxRoomGuests là số khách tối đa của một phòng, khớp với hợp đồng API.
 const maxRoomGuests = 20
 
@@ -135,7 +144,7 @@ func validateAdminBranch(name, district, address string) error {
 }
 
 // validateAdminRoom kiểm tra quy tắc nghiệp vụ mà hợp đồng không diễn đạt hết:
-// sức chứa, số khách đã gồm và cặp giá giờ.
+// sức chứa, số khách đã gồm và giá.
 func validateAdminRoom(room models.AdminRoomInput) error {
 	if strings.TrimSpace(room.Name) == "" || strings.TrimSpace(room.Code) == "" {
 		return fmt.Errorf("thiếu tên hoặc mã phòng: %w", models.ErrInvalidInput)
@@ -146,11 +155,9 @@ func validateAdminRoom(room models.AdminRoomInput) error {
 	if room.NightPriceVND < 1 || room.ExtraGuestFeeVND < 0 {
 		return fmt.Errorf("giá không hợp lệ: %w", models.ErrInvalidInput)
 	}
-	if (room.HourFirstVND == nil) != (room.HourNextVND == nil) {
-		return fmt.Errorf("giá giờ đầu và giờ tiếp theo phải cùng có hoặc cùng bỏ trống: %w", models.ErrInvalidInput)
-	}
-	if (room.HourFirstVND != nil && *room.HourFirstVND < 0) || (room.HourNextVND != nil && *room.HourNextVND < 0) {
-		return fmt.Errorf("giá giờ không được âm: %w", models.ErrInvalidInput)
+	combos := room.Combos
+	if min(combos.TwoHours, combos.FourHours, combos.SevenHours, combos.Overnight, combos.ExtraHour) < 1 {
+		return fmt.Errorf("giá combo không hợp lệ: %w", models.ErrInvalidInput)
 	}
 
 	return nil

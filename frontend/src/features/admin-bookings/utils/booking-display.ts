@@ -2,8 +2,9 @@ import type { BookingAction } from "@/features/admin-bookings/api/change-admin-b
 import type { AdminBookingStatus } from "@/features/admin-bookings/api/list-admin-bookings";
 import { dayjs, VIETNAM_TIME_ZONE } from "@/lib/dayjs";
 import type { components } from "@/types/api.gen";
+import { nextDay, OVERNIGHT_END, OVERNIGHT_START } from "@/utils/combo";
 import { countNights } from "@/utils/date";
-import { formatDate, formatHourRange } from "@/utils/format";
+import { formatDate, formatHour, formatHourRange } from "@/utils/format";
 
 export const STATUS_LABELS: Record<AdminBookingStatus, string> = {
   pending: "Chờ duyệt",
@@ -15,14 +16,24 @@ export const STATUS_LABELS: Record<AdminBookingStatus, string> = {
 };
 
 export type BookingStay =
-  components["schemas"]["BookingNightStay"] | components["schemas"]["BookingHourStay"];
+  | components["schemas"]["BookingNightStay"]
+  | components["schemas"]["BookingHourStay"]
+  | components["schemas"]["BookingOvernightStay"];
 
-/** "2026-01-26" và "2026-01-28" → "26/01/2026 → 28/01/2026 (2 đêm)"; giờ thuê → "27/01/2026, 14:00 – 17:00". */
+/**
+ * "2026-01-26" và "2026-01-28" → "26/01/2026 → 28/01/2026 (2 đêm)"; giờ thuê → "27/01/2026, 14:00 – 17:00";
+ * combo đêm → "27/01/2026 21:00 → 28/01/2026 09:00 (combo đêm)".
+ */
 export function formatStay(stay: BookingStay): string {
   if (stay.kind === "night") {
     const nights = countNights(stay.checkIn, stay.checkOut);
     const suffix = nights === null ? "" : ` (${nights} đêm)`;
     return `${formatDate(stay.checkIn)} → ${formatDate(stay.checkOut)}${suffix}`;
+  }
+  if (stay.kind === "overnight") {
+    const from = `${formatDate(stay.date)} ${formatHour(OVERNIGHT_START)}`;
+    const to = `${formatDate(nextDay(stay.date))} ${formatHour(OVERNIGHT_END)}`;
+    return `${from} → ${to} (combo đêm)`;
   }
   return `${formatDate(stay.date)}, ${formatHourRange(stay.startHour, stay.hours)}`;
 }

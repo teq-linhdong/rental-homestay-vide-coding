@@ -22,6 +22,13 @@ export function parseVnd(text: string): number | null {
   return Number.isSafeInteger(value) ? value : null;
 }
 
+const priceField = (message: string) =>
+  z.string().refine((v) => {
+    const value = parseVnd(v);
+
+    return value !== null && value >= 1;
+  }, message);
+
 /** Form phòng. Các ô là chuỗi như trên màn hình; đổi kiểu khi gửi. */
 export const roomFormSchema = z
   .object({
@@ -45,13 +52,12 @@ export const roomFormSchema = z
     extraGuestFee: z
       .string()
       .refine((v) => parseVnd(v) !== null, "Nhập phụ thu bằng số, không âm."),
-    nightPrice: z.string().refine((v) => {
-      const value = parseVnd(v);
-
-      return value !== null && value >= 1;
-    }, "Nhập giá đêm bằng số, lớn hơn 0."),
-    hourFirstPrice: z.string(),
-    hourNextPrice: z.string(),
+    nightPrice: priceField("Nhập giá ngày bằng số, lớn hơn 0."),
+    comboTwoHours: priceField("Nhập giá bằng số, lớn hơn 0."),
+    comboFourHours: priceField("Nhập giá bằng số, lớn hơn 0."),
+    comboSevenHours: priceField("Nhập giá bằng số, lớn hơn 0."),
+    comboOvernight: priceField("Nhập giá bằng số, lớn hơn 0."),
+    comboExtraHour: priceField("Nhập giá bằng số, lớn hơn 0."),
     isActive: z.boolean(),
   })
   .superRefine((values, context) => {
@@ -64,30 +70,6 @@ export const roomFormSchema = z
           message: "Số khách đã gồm phải từ 1 đến sức chứa.",
         });
       }
-    }
-
-    const hasFirst = values.hourFirstPrice.trim() !== "";
-    const hasNext = values.hourNextPrice.trim() !== "";
-    if (hasFirst !== hasNext) {
-      context.addIssue({
-        code: "custom",
-        path: ["hourNextPrice"],
-        message: "Nhập cả giá giờ đầu và giá mỗi giờ sau, hoặc để trống cả hai.",
-      });
-    }
-    if (hasFirst && parseVnd(values.hourFirstPrice) === null) {
-      context.addIssue({
-        code: "custom",
-        path: ["hourFirstPrice"],
-        message: "Nhập giá bằng số, không âm.",
-      });
-    }
-    if (hasNext && parseVnd(values.hourNextPrice) === null) {
-      context.addIssue({
-        code: "custom",
-        path: ["hourNextPrice"],
-        message: "Nhập giá bằng số, không âm.",
-      });
     }
   });
 
@@ -117,18 +99,6 @@ function isGuestCount(text: string): boolean {
   return value >= 1 && value <= MAX_GUESTS;
 }
 
-function hourlyPrices(values: RoomFormValues): {
-  hourFirst: number | null;
-  hourNext: number | null;
-} {
-  if (values.hourFirstPrice.trim() === "") return { hourFirst: null, hourNext: null };
-
-  return {
-    hourFirst: parseVnd(values.hourFirstPrice),
-    hourNext: parseVnd(values.hourNextPrice),
-  };
-}
-
 /** Đổi form đã kiểm tra sang nội dung thêm phòng. */
 export function toRoomCreate(values: RoomFormValues): AdminRoomCreate {
   return { ...toRoomUpdate(values), slug: values.slug, branchSlug: values.branchSlug };
@@ -136,8 +106,6 @@ export function toRoomCreate(values: RoomFormValues): AdminRoomCreate {
 
 /** Đổi form đã kiểm tra sang nội dung sửa phòng. */
 export function toRoomUpdate(values: RoomFormValues): AdminRoomUpdate {
-  const hourly = hourlyPrices(values);
-
   return {
     code: values.code,
     name: values.name,
@@ -147,8 +115,13 @@ export function toRoomUpdate(values: RoomFormValues): AdminRoomUpdate {
     extraGuestFeeVnd: parseVnd(values.extraGuestFee) ?? 0,
     isActive: values.isActive,
     nightPrice: parseVnd(values.nightPrice) ?? 0,
-    hourFirstPrice: hourly.hourFirst,
-    hourNextPrice: hourly.hourNext,
+    comboPrices: {
+      twoHours: parseVnd(values.comboTwoHours) ?? 0,
+      fourHours: parseVnd(values.comboFourHours) ?? 0,
+      sevenHours: parseVnd(values.comboSevenHours) ?? 0,
+      overnight: parseVnd(values.comboOvernight) ?? 0,
+      extraHour: parseVnd(values.comboExtraHour) ?? 0,
+    },
   };
 }
 

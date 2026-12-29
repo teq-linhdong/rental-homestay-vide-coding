@@ -143,3 +143,37 @@ describe("parseBookingQuery theo giờ", () => {
     );
   });
 });
+
+describe("combo trên URL đặt phòng", () => {
+  const room = {
+    maxGuests: 2,
+    bookedNights: [],
+    hourly: { openHour: 8, closeHour: 22, minHours: 2 },
+    bookedHours: { "2026-12-21": [8] },
+  };
+
+  it("href combo theo giờ ghi combo, đọc lại ra cùng lựa chọn", () => {
+    const href = toBookingHref(
+      "phong-ban-cong",
+      { kind: "hour", slot: { date: "2026-12-20", startHour: 14, hours: 4 }, combo: "2h" },
+      2,
+    );
+    const params = Object.fromEntries(new URL(href, "http://x").searchParams);
+    expect(parseBookingQuery(params)).toMatchObject({
+      combo: "2h",
+      stay: { kind: "hour", date: "2026-12-20", startHour: 14, hours: 4 },
+    });
+  });
+
+  it("combo đêm: chặn khi sáng hôm sau đã kín hoặc đã qua 21:00 hôm nay", () => {
+    const query = (date: string) =>
+      parseBookingQuery({ phong: "phong-ban-cong", kieu: "qua-dem", ngay: date, khach: "2" });
+    const free = query("2026-12-19");
+    const taken = query("2026-12-20");
+    if (!free || !taken) throw new Error("không đọc được URL");
+
+    expect(isBookingAllowed(free, room, "2026-12-19", 10)).toBe(true);
+    expect(isBookingAllowed(free, room, "2026-12-19", 21)).toBe(false);
+    expect(isBookingAllowed(taken, room, "2026-12-19", 10)).toBe(false);
+  });
+});

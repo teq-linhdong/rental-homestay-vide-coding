@@ -21,7 +21,6 @@ type AdminBranchInput struct {
 }
 
 // AdminRoom là phòng trong màn quản trị, gồm cả phòng đang ẩn và giá chung.
-// HourFirstPrice và HourNextPrice cùng nil nghĩa là phòng không cho thuê theo giờ.
 type AdminRoom struct {
 	Slug             string
 	BranchSlug       string
@@ -33,8 +32,7 @@ type AdminRoom struct {
 	ExtraGuestFeeVND int64
 	IsActive         bool
 	NightPriceVND    int64
-	HourFirstVND     *int64
-	HourNextVND      *int64
+	Combos           ComboPrices
 	ImageCount       int
 }
 
@@ -50,8 +48,7 @@ type AdminRoomInput struct {
 	ExtraGuestFeeVND int64
 	IsActive         bool
 	NightPriceVND    int64
-	HourFirstVND     *int64
-	HourNextVND      *int64
+	Combos           ComboPrices
 }
 
 // RoomImage là một ảnh của phòng trong màn quản trị. Key là đường dẫn trong kho lưu trữ, không phải URL công khai.

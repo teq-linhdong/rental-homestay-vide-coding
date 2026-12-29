@@ -19,6 +19,7 @@ func TestListStayReadsParameters(t *testing.T) {
 	t.Parallel()
 
 	gio := api.ListRoomsParamsKieu("gio")
+	overnight := api.ListRoomsParamsKieu("qua-dem")
 	hour := 14
 	hours := 3
 
@@ -43,6 +44,15 @@ func TestListStayReadsParameters(t *testing.T) {
 		},
 		"theo giờ lẫn nhận phòng": {
 			params:  api.ListRoomsParams{Kieu: &gio, Ngay: date(24), Tu: &hour, SoGio: &hours, Nhan: date(24)},
+			wantErr: true,
+		},
+		"combo đêm đủ ngày": {
+			params: api.ListRoomsParams{Kieu: &overnight, Ngay: date(24)},
+			want:   &models.QuoteRequest{Kind: models.StayOvernight, Date: date(24).Time},
+		},
+		"combo đêm thiếu ngày": {params: api.ListRoomsParams{Kieu: &overnight}, wantErr: true},
+		"combo đêm lẫn giờ": {
+			params:  api.ListRoomsParams{Kieu: &overnight, Ngay: date(24), Tu: &hour},
 			wantErr: true,
 		},
 		"giờ nhưng không chọn kiểu gio": {

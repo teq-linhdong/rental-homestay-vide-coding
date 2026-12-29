@@ -178,8 +178,8 @@ func TestListRoomsCarriesCoverAndHighlightAmenities(t *testing.T) {
 		t.Errorf("CoverImage = %+v, want ảnh có sort_order nhỏ nhất", banCong.CoverImage)
 	}
 
-	if banCong.NightlyPriceFrom != 450000 || banCong.HourlyPriceFrom != 160000 {
-		t.Errorf("giá từ = %d đêm, %d giờ; want 450000, 160000", banCong.NightlyPriceFrom, banCong.HourlyPriceFrom)
+	if banCong.NightlyPriceFrom != 450000 || banCong.HourlyPriceFrom != 390000 {
+		t.Errorf("giá từ = %d đêm, %d giờ; want 450000, 390000", banCong.NightlyPriceFrom, banCong.HourlyPriceFrom)
 	}
 
 	var highlights []string
@@ -212,8 +212,8 @@ func TestGetRoomReturnsDetailAndHidesInactiveRooms(t *testing.T) {
 		t.Errorf("Images = %d, want 2", len(detail.Images))
 	}
 
-	if detail.Hourly.FirstHourPrice != 160000 || detail.Hourly.NextHourPrice != 64000 {
-		t.Errorf("giá giờ = %d, %d; want 160000, 64000", detail.Hourly.FirstHourPrice, detail.Hourly.NextHourPrice)
+	if detail.Combos != comboPrices() {
+		t.Errorf("giá combo = %+v", detail.Combos)
 	}
 
 	if len(detail.PriceTiers) != 2 || detail.PriceTiers[1].Label != "Thứ 6, Chủ nhật" {

@@ -4,11 +4,11 @@ import { StayKindToggle } from "@/components/forms/stay-kind-toggle";
 import { useRoomBooking } from "@/features/rooms/components/room-booking-provider";
 
 const options = [
-  { value: "night", label: "Theo đêm" },
-  { value: "hour", label: "Theo giờ" },
+  { value: "day", label: "Theo ngày" },
+  { value: "combo", label: "Combo" },
 ] as const;
 
-/** Nút đổi giữa thuê theo đêm và theo giờ ở trang chi tiết phòng. */
+/** Nút đổi giữa đặt theo ngày và đặt combo ở trang chi tiết phòng. */
 export function RoomStayKindToggle({
   className,
   disabled = false,
@@ -16,13 +16,14 @@ export function RoomStayKindToggle({
   className?: string;
   disabled?: boolean;
 }) {
-  const { kind, onKindChange } = useRoomBooking();
+  const { kind, combo, onKindChange, onComboChange } = useRoomBooking();
   return (
     <StayKindToggle
-      label="Kiểu thuê"
-      value={kind}
+      label="Kiểu đặt"
+      value={kind === "night" ? "day" : "combo"}
       options={options}
-      onChange={onKindChange}
+      // Đổi sang combo thì giữ combo khách đã chọn trước đó.
+      onChange={(next) => (next === "day" ? onKindChange("night") : onComboChange(combo))}
       disabled={disabled}
       {...(className === undefined ? {} : { className })}
     />

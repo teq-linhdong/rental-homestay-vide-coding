@@ -1,5 +1,6 @@
 import { Card } from "@/components/ui/card";
 import type { BookingStay } from "@/features/bookings/types/booking";
+import { nextDay, OVERNIGHT_END, OVERNIGHT_START } from "@/utils/combo";
 import { formatDateWithWeekday, formatHour, formatVnd } from "@/utils/format";
 
 export type BookingSummaryProps = {
@@ -8,7 +9,7 @@ export type BookingSummaryProps = {
   branchName: string;
   stay: BookingStay;
   guests: number;
-  /** Dòng giải thích tổng tiền, như "450.000đ × 2 đêm" hay "3 giờ". */
+  /** Dòng giải thích tổng tiền, như "2 đêm", "Combo 4h" hay "Combo đêm". */
   priceLabel: string;
   total: number;
 };
@@ -34,6 +35,21 @@ export function BookingSummary(props: BookingSummaryProps) {
             <div>
               <dt className="text-xs font-semibold text-muted-foreground">TRẢ PHÒNG</dt>
               <dd className="font-medium">{formatDateWithWeekday(stay.checkOut)}</dd>
+            </div>
+          </>
+        ) : stay.kind === "overnight" ? (
+          <>
+            <div>
+              <dt className="text-xs font-semibold text-muted-foreground">
+                NHẬN PHÒNG · {formatHour(OVERNIGHT_START)}
+              </dt>
+              <dd className="font-medium">{formatDateWithWeekday(stay.date)}</dd>
+            </div>
+            <div>
+              <dt className="text-xs font-semibold text-muted-foreground">
+                TRẢ PHÒNG · {formatHour(OVERNIGHT_END)}
+              </dt>
+              <dd className="font-medium">{formatDateWithWeekday(nextDay(stay.date))}</dd>
             </div>
           </>
         ) : (

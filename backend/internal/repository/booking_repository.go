@@ -233,7 +233,7 @@ func insertParams(b models.Booking) (db.InsertBookingParams, error) {
 
 	params.Guests = guests
 
-	if b.StayKind == models.StayNight {
+	if b.StayKind != models.StayHour {
 		params.CheckIn = pgDate(b.CheckIn)
 		params.CheckOut = pgDate(b.CheckOut)
 

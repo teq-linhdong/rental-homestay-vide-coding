@@ -118,6 +118,12 @@ func stayDescription(booking models.Booking) string {
 		return fmt.Sprintf("%s, từ %02d:00, %d giờ", date, booking.StartHour, booking.Hours)
 	}
 
+	if booking.StayKind == models.StayOvernight {
+		date := booking.BookingDate.In(vietnamZone()).Format("02/01/2006")
+
+		return fmt.Sprintf("combo đêm %s, từ %02d:00 đến %02d:00 hôm sau", date, overnightStartHour, overnightEndHour)
+	}
+
 	checkIn := booking.CheckIn.In(vietnamZone()).Format("02/01/2006")
 	checkOut := booking.CheckOut.In(vietnamZone()).Format("02/01/2006")
 

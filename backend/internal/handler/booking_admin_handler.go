@@ -289,6 +289,13 @@ func stayJSON(booking models.Booking) ([]byte, error) {
 		})
 	}
 
+	if booking.StayKind == models.StayOvernight {
+		return json.Marshal(api.BookingOvernightStay{
+			Kind: api.BookingOvernightStayKind(models.StayOvernight),
+			Date: openapi_types.Date{Time: booking.BookingDate},
+		})
+	}
+
 	return json.Marshal(api.BookingHourStay{
 		Kind:      api.BookingHourStayKindHour,
 		Date:      openapi_types.Date{Time: booking.BookingDate},

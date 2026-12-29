@@ -25,6 +25,8 @@ type RoomCardProps = {
   stay?: RoomStay | null;
   /** Kiểu thuê đang xem; quyết định giá "từ" khi chưa chọn ngày. Mặc định theo đêm. */
   kind?: StayKind;
+  /** Tên combo khách đang tìm, như "Combo 2h"; hiện dưới tổng tiền của combo theo giờ. */
+  comboLabel?: string | undefined;
   /** `horizontal`: ảnh bên trái từ màn hình md, dùng cho danh sách phòng. */
   orientation?: "vertical" | "horizontal";
 };
@@ -34,6 +36,7 @@ export function RoomCard({
   room,
   stay = null,
   kind = "night",
+  comboLabel,
   orientation = "vertical",
 }: RoomCardProps) {
   const isHorizontal = orientation === "horizontal";
@@ -135,7 +138,7 @@ export function RoomCard({
           </ul>
         )}
         <div className="mt-auto flex items-end justify-between gap-3 border-t pt-3">
-          <RoomPrice room={room} stay={stay} kind={kind} />
+          <RoomPrice room={room} stay={stay} kind={kind} comboLabel={comboLabel} />
           {/* Chỉ để nhìn: liên kết thật là tên phòng phủ cả thẻ. */}
           <span
             aria-hidden="true"
@@ -165,29 +168,39 @@ function RoomPrice({
   room,
   stay,
   kind,
+  comboLabel,
 }: {
   room: RoomSummary;
   stay: RoomStay | null;
   kind: StayKind;
+  comboLabel: string | undefined;
 }) {
   if (stay === null) {
     return (
       <p className="text-sm text-muted-foreground">
         Từ{" "}
         <strong className="text-xl font-bold text-foreground">
-          {formatVnd(kind === "hour" ? room.hourlyPriceFrom : room.nightlyPriceFrom)}
+          {formatVnd(kind === "night" ? room.nightlyPriceFrom : room.hourlyPriceFrom)}
         </strong>{" "}
-        / {kind === "hour" ? `${DEFAULT_HOURLY_WINDOW.minHours} giờ` : "đêm"}
+        / {kind === "night" ? "ngày" : `${DEFAULT_HOURLY_WINDOW.minHours} giờ`}
       </p>
     );
   }
   if (!stay.isAvailable) {
-    return <p className="text-sm font-semibold text-destructive">Đã kín trong ngày bạn chọn</p>;
+    return (
+      <p className="text-sm font-semibold text-destructive">
+        Đã kín trong {stay.kind === "night" ? "ngày" : "giờ"} bạn chọn
+      </p>
+    );
   }
+  let unit: string;
+  if (stay.kind === "overnight") unit = "Combo đêm";
+  else if (stay.kind === "hour") unit = comboLabel ?? `cho ${stay.hours} giờ`;
+  else unit = `cho ${stay.nights} đêm`;
   return (
     <p className="flex flex-col text-sm text-muted-foreground">
       <strong className="text-xl font-bold text-foreground">{formatVnd(stay.totalPrice)}</strong>
-      cho {stay.kind === "hour" ? `${stay.hours} giờ` : `${stay.nights} đêm`}
+      {unit}
     </p>
   );
 }

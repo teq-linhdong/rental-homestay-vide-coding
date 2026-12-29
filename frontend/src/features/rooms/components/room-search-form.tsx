@@ -27,16 +27,22 @@ import {
   validateRoomSearch,
   type RoomListSearch,
   type RoomSearchErrors,
-  type StayKind,
 } from "@/features/rooms/utils/room-search";
 import { cn } from "@/utils/cn";
+import {
+  COMBO_CHOICES,
+  COMBO_HOURS,
+  COMBO_LABELS,
+  comboWindow,
+  type ComboChoice,
+} from "@/utils/combo";
 import { hourInVietnam, todayInVietnam } from "@/utils/date";
 
 const guestOptions = Array.from({ length: MAX_GUESTS }, (_, index) => index + 1);
 const stayKindOptions = [
-  { value: "night", label: "Theo đêm" },
-  { value: "hour", label: "Theo giờ" },
-] as const satisfies readonly { value: StayKind; label: string }[];
+  { value: "day", label: "Theo ngày" },
+  { value: "combo", label: "Combo" },
+] as const;
 
 /** Giá trị của lựa chọn "Tất cả cơ sở"; không ghi lên URL. */
 const ALL_BRANCHES = "tat-ca";
@@ -78,14 +84,23 @@ export function RoomSearchForm({
   const [errors, setErrors] = useState<RoomSearchErrors>({});
   // Tính khi render: ngày sớm nhất chọn được trên lịch, theo giờ Việt Nam.
   const today = todayInVietnam();
-  const [kind, setKind] = useState<StayKind>(defaultSearch?.kind ?? "night");
-  const [date, setDate] = useState(defaultSearch?.hourly?.date);
-  const [slot, setSlot] = useState({
-    startHour: defaultSearch?.hourly?.startHour ?? DEFAULT_START_HOUR,
-    hours: defaultSearch?.hourly?.hours ?? DEFAULT_HOURLY_WINDOW.minHours,
-  });
+  const [isCombo, setIsCombo] = useState((defaultSearch?.kind ?? "night") !== "night");
+  const [combo, setCombo] = useState<ComboChoice>(
+    defaultSearch?.kind === "overnight" ? "overnight" : (defaultSearch?.combo ?? "2h"),
+  );
+  const [date, setDate] = useState(defaultSearch?.hourly?.date ?? defaultSearch?.overnightDate);
+  const [startHour, setStartHour] = useState(
+    defaultSearch?.hourly?.startHour ?? DEFAULT_START_HOUR,
+  );
   // Hôm nay chỉ chọn được giờ sau giờ hiện tại.
   const earliestHour = date === today ? hourInVietnam() + 1 : undefined;
+  const isOvernight = combo === "overnight";
+  // Giữ giờ thêm khách đã có trên URL khi không đổi combo.
+  const extraHours =
+    !isOvernight && defaultSearch?.combo === combo && defaultSearch.hourly
+      ? Math.max(0, defaultSearch.hourly.hours - COMBO_HOURS[combo])
+      : 0;
+  const hours = isOvernight ? 0 : COMBO_HOURS[combo] + extraHours;
 
   function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -94,10 +109,10 @@ export function RoomSearchForm({
     const result = validateRoomSearch(
       {
         branch: branch === ALL_BRANCHES ? "" : branch,
-        kind,
+        kind: !isCombo ? "night" : isOvernight ? "overnight" : "hour",
+        ...(!isOvernight && { combo, hours: String(hours) }),
         date: readField(form, "ngay"),
         startHour: readField(form, "tu"),
-        hours: readField(form, "so-gio"),
         checkIn: readField(form, "nhan"),
         checkOut: readField(form, "tra"),
         guests: readField(form, "khach"),
@@ -152,57 +167,83 @@ export function RoomSearchForm({
     </Field>
   );
 
-  const stayFields =
-    kind === "hour" ? (
-      <div
+  const stayFields = isCombo ? (
+    <div
+      className={cn(
+        "col-span-2 grid grid-cols-2 items-start gap-3",
+        layout !== "sheet" && !isOvernight && "md:grid-cols-[1.2fr_1.2fr_0.8fr]",
+      )}
+    >
+      <Field
         className={cn(
-          "col-span-2 grid grid-cols-2 items-start gap-3",
-          layout !== "sheet" && "md:grid-cols-[1.4fr_1fr_0.8fr]",
+          "min-w-0 gap-1.5",
+          (layout === "sheet" || !isOvernight) && "col-span-2",
+          layout !== "sheet" && !isOvernight && "md:col-span-1",
         )}
       >
-        <DatePicker
-          label="Ngày thuê"
-          name="ngay"
-          value={date}
-          onChange={setDate}
-          minDate={today}
-          error={errors.date}
-          isInline={layout === "sheet"}
-          className={cn("col-span-2", layout !== "sheet" && "md:col-span-1")}
-        />
-        {(date !== undefined || layout !== "sheet") && (
-          <HourlySlotFields
-            idPrefix={`${id ?? layout}-gio`}
-            window={DEFAULT_HOURLY_WINDOW}
-            date={date}
-            earliestHour={earliestHour}
-            value={slot}
-            onChange={setSlot}
-            startName="tu"
-            hoursName="so-gio"
-            className="min-w-0 gap-1.5"
-          />
-        )}
-        {errors.slot && (
-          <p role="alert" className="col-span-full text-sm text-destructive">
-            {errors.slot}
-          </p>
-        )}
-      </div>
-    ) : (
-      <DateRangePicker
-        fromName="nhan"
-        toName="tra"
-        fromLabel="Nhận phòng"
-        toLabel="Trả phòng"
+        <FieldLabel htmlFor={`${id ?? layout}-combo`}>Combo</FieldLabel>
+        <Select
+          value={combo}
+          onValueChange={(next) => {
+            setCombo(COMBO_CHOICES.find((choice) => choice === next) ?? "2h");
+            setErrors({});
+          }}
+        >
+          <SelectTrigger id={`${id ?? layout}-combo`}>
+            <SelectValue />
+          </SelectTrigger>
+          <SelectContent>
+            {COMBO_CHOICES.map((choice) => (
+              <SelectItem key={choice} value={choice}>
+                {COMBO_LABELS[choice]}
+              </SelectItem>
+            ))}
+          </SelectContent>
+        </Select>
+      </Field>
+      <DatePicker
+        label={isOvernight ? "Ngày nhận" : "Ngày"}
+        name="ngay"
+        value={date}
+        onChange={setDate}
         minDate={today}
-        defaultValue={{ from: defaultSearch?.checkIn, to: defaultSearch?.checkOut }}
-        errors={{ from: errors.checkIn, to: errors.checkOut }}
-        onChange={() => setErrors({})}
+        error={errors.date}
         isInline={layout === "sheet"}
-        className="col-span-2"
+        className={cn(layout === "sheet" && "col-span-2")}
       />
-    );
+      {!isOvernight && (
+        <HourlySlotFields
+          isHoursHidden
+          idPrefix={`${id ?? layout}-gio`}
+          window={comboWindow(DEFAULT_HOURLY_WINDOW, combo)}
+          date={date}
+          earliestHour={earliestHour}
+          value={{ startHour, hours }}
+          onChange={(value) => setStartHour(value.startHour)}
+          startName="tu"
+          className="min-w-0 gap-1.5"
+        />
+      )}
+      {errors.slot && (
+        <p role="alert" className="col-span-full text-sm text-destructive">
+          {errors.slot}
+        </p>
+      )}
+    </div>
+  ) : (
+    <DateRangePicker
+      fromName="nhan"
+      toName="tra"
+      fromLabel="Nhận phòng"
+      toLabel="Trả phòng"
+      minDate={today}
+      defaultValue={{ from: defaultSearch?.checkIn, to: defaultSearch?.checkOut }}
+      errors={{ from: errors.checkIn, to: errors.checkOut }}
+      onChange={() => setErrors({})}
+      isInline={layout === "sheet"}
+      className="col-span-2"
+    />
+  );
 
   const guests = (
     <Field className={cn("gap-1.5", layout === "hero" && "col-span-2 lg:col-span-1")}>
@@ -235,22 +276,30 @@ export function RoomSearchForm({
         "grid w-full items-start gap-3",
         layout === "hero" &&
           "scroll-mt-24 grid-cols-2 rounded-xl bg-card p-4 shadow-lg md:grid-cols-4 lg:grid-cols-[1.2fr_1fr_1fr_0.8fr_auto]",
+        // Combo theo giờ có ba ô (combo, ngày, giờ nhận) nên phần thời gian rộng hơn.
+        layout === "hero" && isCombo && !isOvernight && "lg:grid-cols-[1fr_1.3fr_1.3fr_0.8fr_auto]",
         layout === "bar" && "grid-cols-[1.1fr_1fr_1fr_0.8fr_auto]",
         layout === "sheet" && "grid-cols-2",
         className,
       )}
     >
       <StayKindToggle
-        label="Kiểu thuê"
-        value={kind}
+        label="Kiểu đặt"
+        value={isCombo ? "combo" : "day"}
         options={stayKindOptions}
         onChange={(next) => {
-          setKind(next);
+          setIsCombo(next === "combo");
           setErrors({});
         }}
         className="col-span-full w-full sm:w-fit"
       />
-      {kind === "hour" && <input type="hidden" name="kieu" value="gio" />}
+      {isCombo && <input type="hidden" name="kieu" value={isOvernight ? "qua-dem" : "gio"} />}
+      {isCombo && !isOvernight && (
+        <>
+          <input type="hidden" name="combo" value={combo} />
+          <input type="hidden" name="so-gio" value={hours} />
+        </>
+      )}
       {branchField}
       {stayFields}
       {guests}

@@ -14,6 +14,12 @@ describe("formatStay", () => {
     );
   });
 
+  it("ghi giờ nhận và trả cho đơn combo đêm, sang ngày hôm sau", () => {
+    expect(formatStay({ kind: "overnight", date: "2026-12-31" })).toBe(
+      "31/12/2026 21:00 → 01/01/2027 09:00 (combo đêm)",
+    );
+  });
+
   it("ghi khoảng giờ cho đơn theo giờ", () => {
     expect(formatStay({ kind: "hour", date: "2026-01-27", startHour: 14, hours: 3 })).toBe(
       "27/01/2026, 14:00 – 17:00",

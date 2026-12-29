@@ -44,8 +44,13 @@ const ROOM_BODY = {
   extraGuestFeeVnd: 100000,
   isActive: true,
   nightPrice: 450000,
-  hourFirstPrice: 160000,
-  hourNextPrice: 60000,
+  comboPrices: {
+    twoHours: 390000,
+    fourHours: 510000,
+    sevenHours: 760000,
+    overnight: 810000,
+    extraHour: 80000,
+  },
   imageCount: 5,
 };
 
@@ -59,8 +64,6 @@ const ROOMS_BODY = {
       name: "Phòng Studio",
       isActive: false,
       nightPrice: 380000,
-      hourFirstPrice: null,
-      hourNextPrice: null,
       imageCount: 0,
     },
   ],
@@ -94,7 +97,7 @@ async function openEditRoom(user: ReturnType<typeof userEvent.setup>) {
 }
 
 describe("AdminRooms", () => {
-  it("hiện giá và trạng thái của phòng, phòng ẩn không có giá giờ hiện dấu gạch", async () => {
+  it("hiện giá ngày, giá combo và trạng thái của phòng", async () => {
     useFixtures();
 
     renderRooms();
@@ -105,7 +108,7 @@ describe("AdminRooms", () => {
 
     expect(within(studio).getByText("380.000")).toBeInTheDocument();
     expect(within(studio).getByText("Đang ẩn")).toBeInTheDocument();
-    expect(within(studio).getByText("—")).toBeInTheDocument();
+    expect(within(studio).getByText("390.000 / 810.000")).toBeInTheDocument();
   });
 
   it("chọn phòng thì form sửa hiện đúng giá và sức chứa của phòng đó", async () => {
@@ -115,8 +118,9 @@ describe("AdminRooms", () => {
     renderRooms();
     const form = await openEditRoom(user);
 
-    expect(within(form).getByLabelText("Giá đêm (VND)")).toHaveValue("450000");
-    expect(within(form).getByLabelText("Giá giờ đầu (VND)")).toHaveValue("160000");
+    expect(within(form).getByLabelText("Ngày (14h–12h)")).toHaveValue("450000");
+    expect(within(form).getByLabelText("Combo 2h")).toHaveValue("390000");
+    expect(within(form).getByLabelText("Combo đêm (21h–9h)")).toHaveValue("810000");
     expect(within(form).getByLabelText("Sức chứa (khách)")).toHaveValue("3");
   });
 
@@ -136,8 +140,8 @@ describe("AdminRooms", () => {
     expect(save).toBeEnabled();
   });
 
-  // Test này kiểm tra không gửi khi chỉ nhập giá giờ đầu: cặp giá giờ phải đủ hai mức.
-  it("không gửi khi chỉ nhập giá giờ đầu", async () => {
+  // Test này kiểm tra không gửi khi thiếu giá combo: phòng nào cũng phải đủ sáu mức giá.
+  it("không gửi khi bỏ trống một giá combo", async () => {
     const user = userEvent.setup();
     const put = vi.fn(() => HttpResponse.json(ROOM_BODY));
     useFixtures(put);
@@ -145,14 +149,10 @@ describe("AdminRooms", () => {
     renderRooms();
     const form = await openEditRoom(user);
 
-    await user.clear(within(form).getByLabelText("Giá mỗi giờ sau (VND)"));
+    await user.clear(within(form).getByLabelText("Thêm 1 giờ"));
     await user.click(within(form).getByRole("button", { name: "Lưu" }));
 
-    expect(
-      await within(form).findByText(
-        "Nhập cả giá giờ đầu và giá mỗi giờ sau, hoặc để trống cả hai.",
-      ),
-    ).toBeInTheDocument();
+    expect(await within(form).findByText("Nhập giá bằng số, lớn hơn 0.")).toBeInTheDocument();
     expect(put).not.toHaveBeenCalled();
   });
 
@@ -168,7 +168,7 @@ describe("AdminRooms", () => {
     renderRooms();
     const form = await openEditRoom(user);
 
-    const night = within(form).getByLabelText("Giá đêm (VND)");
+    const night = within(form).getByLabelText("Ngày (14h–12h)");
     await user.clear(night);
     await user.type(night, "500.000");
     await user.click(within(form).getByRole("button", { name: "Lưu" }));
@@ -177,8 +177,7 @@ describe("AdminRooms", () => {
     await waitFor(() => expect(screen.queryByRole("dialog")).not.toBeInTheDocument());
     expect(sent).toMatchObject({
       nightPrice: 500000,
-      hourFirstPrice: 160000,
-      hourNextPrice: 60000,
+      comboPrices: { twoHours: 390000, extraHour: 80000 },
     });
   });
 

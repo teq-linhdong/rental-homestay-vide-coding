@@ -32,6 +32,8 @@ type HourlySlotFieldsProps = {
   startName?: string;
   hoursName?: string;
   className?: string;
+  /** Combo đã định số giờ: chỉ hiện ô giờ nhận. */
+  isHoursHidden?: boolean;
 };
 
 const noBooked: BookedHours = {};
@@ -50,6 +52,7 @@ export function HourlySlotFields({
   startName,
   hoursName,
   className,
+  isHoursHidden = false,
 }: HourlySlotFieldsProps) {
   const day = date ?? ANY_DAY;
   const slot = normalizeSlot(day, value, window, booked, earliestHour);
@@ -86,25 +89,27 @@ export function HourlySlotFields({
           </SelectContent>
         </Select>
       </Field>
-      <Field className={className}>
-        <FieldLabel htmlFor={`${idPrefix}-so-gio`}>Số giờ</FieldLabel>
-        <Select
-          name={hoursName}
-          value={String(slot.hours)}
-          onValueChange={(next) => onChange({ startHour: slot.startHour, hours: Number(next) })}
-        >
-          <SelectTrigger id={`${idPrefix}-so-gio`}>
-            <SelectValue />
-          </SelectTrigger>
-          <SelectContent>
-            {durations.map((hours) => (
-              <SelectItem key={hours} value={String(hours)}>
-                {hours} giờ
-              </SelectItem>
-            ))}
-          </SelectContent>
-        </Select>
-      </Field>
+      {!isHoursHidden && (
+        <Field className={className}>
+          <FieldLabel htmlFor={`${idPrefix}-so-gio`}>Số giờ</FieldLabel>
+          <Select
+            name={hoursName}
+            value={String(slot.hours)}
+            onValueChange={(next) => onChange({ startHour: slot.startHour, hours: Number(next) })}
+          >
+            <SelectTrigger id={`${idPrefix}-so-gio`}>
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+              {durations.map((hours) => (
+                <SelectItem key={hours} value={String(hours)}>
+                  {hours} giờ
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+        </Field>
+      )}
     </>
   );
 }

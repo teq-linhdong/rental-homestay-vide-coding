@@ -15,10 +15,8 @@ FROM rooms r
 JOIN branches b ON b.id = r.branch_id
 WHERE r.is_active
   AND b.is_active
-  AND EXISTS (
-      SELECT 1 FROM price_rules p
-      WHERE p.room_id = r.id AND p.kind = 'base' AND p.hour_first_vnd IS NOT NULL
-  )
+  AND EXISTS (SELECT 1 FROM price_rules p WHERE p.room_id = r.id AND p.kind = 'base')
+  AND EXISTS (SELECT 1 FROM room_combo_prices c WHERE c.room_id = r.id)
   AND (sqlc.narg('branch_slug')::text IS NULL OR b.slug = sqlc.narg('branch_slug')::text)
   AND (sqlc.narg('min_guests')::integer IS NULL OR r.max_guests >= sqlc.narg('min_guests')::integer)
   AND NOT EXISTS (
@@ -64,15 +62,13 @@ SELECT
     b.name AS branch_name,
     b.district AS branch_district,
     (SELECT min(p.night_vnd) FROM price_rules p WHERE p.room_id = r.id)::bigint AS nightly_from,
-    (SELECT min(p.hour_first_vnd) FROM price_rules p WHERE p.room_id = r.id)::bigint AS hourly_from
+    (SELECT c.two_hours_vnd FROM room_combo_prices c WHERE c.room_id = r.id)::bigint AS hourly_from
 FROM rooms r
 JOIN branches b ON b.id = r.branch_id
 WHERE r.is_active
   AND b.is_active
-  AND EXISTS (
-      SELECT 1 FROM price_rules p
-      WHERE p.room_id = r.id AND p.kind = 'base' AND p.hour_first_vnd IS NOT NULL
-  )
+  AND EXISTS (SELECT 1 FROM price_rules p WHERE p.room_id = r.id AND p.kind = 'base')
+  AND EXISTS (SELECT 1 FROM room_combo_prices c WHERE c.room_id = r.id)
   AND (sqlc.narg('branch_slug')::text IS NULL OR b.slug = sqlc.narg('branch_slug')::text)
   AND (sqlc.narg('min_guests')::integer IS NULL OR r.max_guests >= sqlc.narg('min_guests')::integer)
   AND NOT EXISTS (
@@ -112,15 +108,13 @@ SELECT
     b.name AS branch_name,
     b.district AS branch_district,
     (SELECT min(p.night_vnd) FROM price_rules p WHERE p.room_id = r.id)::bigint AS nightly_from,
-    (SELECT min(p.hour_first_vnd) FROM price_rules p WHERE p.room_id = r.id)::bigint AS hourly_from
+    (SELECT c.two_hours_vnd FROM room_combo_prices c WHERE c.room_id = r.id)::bigint AS hourly_from
 FROM rooms r
 JOIN branches b ON b.id = r.branch_id
 WHERE r.is_active
   AND b.is_active
-  AND EXISTS (
-      SELECT 1 FROM price_rules p
-      WHERE p.room_id = r.id AND p.kind = 'base' AND p.hour_first_vnd IS NOT NULL
-  )
+  AND EXISTS (SELECT 1 FROM price_rules p WHERE p.room_id = r.id AND p.kind = 'base')
+  AND EXISTS (SELECT 1 FROM room_combo_prices c WHERE c.room_id = r.id)
   AND r.is_featured
 ORDER BY r.sort_order, r.id;
 
@@ -148,10 +142,8 @@ JOIN branches b ON b.id = r.branch_id
 WHERE r.slug = @slug::text
   AND r.is_active
   AND b.is_active
-  AND EXISTS (
-      SELECT 1 FROM price_rules p
-      WHERE p.room_id = r.id AND p.kind = 'base' AND p.hour_first_vnd IS NOT NULL
-  );
+  AND EXISTS (SELECT 1 FROM price_rules p WHERE p.room_id = r.id AND p.kind = 'base')
+  AND EXISTS (SELECT 1 FROM room_combo_prices c WHERE c.room_id = r.id);
 
 -- name: ListRoomImages :many
 SELECT room_id, storage_key, alt
@@ -167,7 +159,7 @@ WHERE ra.room_id = ANY(@room_ids::bigint[])
 ORDER BY ra.room_id, a.sort_order, a.id;
 
 -- name: ListRoomPriceRules :many
-SELECT room_id, kind, night_vnd, hour_first_vnd, hour_next_vnd, label
+SELECT room_id, night_vnd, label
 FROM price_rules
 WHERE room_id = ANY(@room_ids::bigint[])
 ORDER BY room_id, priority, id;
@@ -183,10 +175,8 @@ JOIN branches b ON b.id = r.branch_id
 WHERE r.slug = @slug::text
   AND r.is_active
   AND b.is_active
-  AND EXISTS (
-      SELECT 1 FROM price_rules p
-      WHERE p.room_id = r.id AND p.kind = 'base' AND p.hour_first_vnd IS NOT NULL
-  );
+  AND EXISTS (SELECT 1 FROM price_rules p WHERE p.room_id = r.id AND p.kind = 'base')
+  AND EXISTS (SELECT 1 FROM room_combo_prices c WHERE c.room_id = r.id);
 
 -- name: ListActiveOccupancies :many
 SELECT start_at, end_at
@@ -205,8 +195,6 @@ SELECT
     p.date_from,
     p.date_to,
     p.night_vnd,
-    p.hour_first_vnd,
-    p.hour_next_vnd,
     p.priority
 FROM price_rules p
 WHERE p.room_id = @room_id::bigint OR p.room_id IS NULL
@@ -238,10 +226,12 @@ SELECT id FROM branches WHERE slug = @slug::text;
 -- name: ListAdminRooms :many
 -- Mọi phòng, kể cả phòng đang ẩn, kèm giá chung (quy tắc base không theo thứ, không theo ngày).
 SELECT r.slug, b.slug AS branch_slug, r.code, r.name, r.description, r.max_guests, r.included_guests,
-       r.extra_guest_fee_vnd, r.is_active, p.night_vnd, p.hour_first_vnd, p.hour_next_vnd,
+       r.extra_guest_fee_vnd, r.is_active, p.night_vnd,
+       c.two_hours_vnd, c.four_hours_vnd, c.seven_hours_vnd, c.overnight_vnd, c.extra_hour_vnd,
        (SELECT count(*)::int FROM room_images i WHERE i.room_id = r.id) AS image_count
 FROM rooms r
 JOIN branches b ON b.id = r.branch_id
+LEFT JOIN room_combo_prices c ON c.room_id = r.id
 LEFT JOIN price_rules p
     ON p.room_id = r.id AND p.kind = 'base' AND p.weekdays IS NULL
    AND p.date_from IS NULL AND p.date_to IS NULL AND p.priority = 0
@@ -269,18 +259,33 @@ WHERE slug = @slug::text;
 SELECT id FROM rooms WHERE slug = @slug::text;
 
 -- name: UpdateBasePriceRule :execrows
+-- Không đụng hour_first_vnd, hour_next_vnd: dữ liệu giá giờ cũ được giữ nguyên.
 UPDATE price_rules
 SET night_vnd = @night_vnd::bigint,
-    hour_first_vnd = sqlc.narg('hour_first_vnd')::bigint,
-    hour_next_vnd = sqlc.narg('hour_next_vnd')::bigint,
     updated_at = now()
 WHERE room_id = @room_id::bigint AND kind = 'base' AND weekdays IS NULL
   AND date_from IS NULL AND date_to IS NULL AND priority = 0;
 
 -- name: InsertBasePriceRule :exec
-INSERT INTO price_rules (room_id, kind, night_vnd, hour_first_vnd, hour_next_vnd, priority, label)
-VALUES (@room_id::bigint, 'base', @night_vnd::bigint,
-        sqlc.narg('hour_first_vnd')::bigint, sqlc.narg('hour_next_vnd')::bigint, 0, 'Giá chung');
+INSERT INTO price_rules (room_id, kind, night_vnd, priority, label)
+VALUES (@room_id::bigint, 'base', @night_vnd::bigint, 0, 'Giá chung');
+
+-- name: GetRoomComboPrices :one
+SELECT two_hours_vnd, four_hours_vnd, seven_hours_vnd, overnight_vnd, extra_hour_vnd
+FROM room_combo_prices
+WHERE room_id = @room_id::bigint;
+
+-- name: UpsertRoomComboPrices :exec
+INSERT INTO room_combo_prices (room_id, two_hours_vnd, four_hours_vnd, seven_hours_vnd, overnight_vnd, extra_hour_vnd)
+VALUES (@room_id::bigint, @two_hours_vnd::bigint, @four_hours_vnd::bigint, @seven_hours_vnd::bigint,
+        @overnight_vnd::bigint, @extra_hour_vnd::bigint)
+ON CONFLICT (room_id) DO UPDATE
+SET two_hours_vnd = excluded.two_hours_vnd,
+    four_hours_vnd = excluded.four_hours_vnd,
+    seven_hours_vnd = excluded.seven_hours_vnd,
+    overnight_vnd = excluded.overnight_vnd,
+    extra_hour_vnd = excluded.extra_hour_vnd,
+    updated_at = now();
 
 -- name: ListRoomImagesByRoomID :many
 SELECT id, storage_key, alt, sort_order

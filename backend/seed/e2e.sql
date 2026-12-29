@@ -18,6 +18,11 @@ SELECT r.id, 'base', NULL, 450000, 160000, 64000, 0, 'Thứ 2 – Thứ 5'
 FROM rooms r
 WHERE r.slug LIKE 'e2e-phong-%';
 
+-- Phòng phải có giá combo thì mới hiện ra trang công khai.
+INSERT INTO room_combo_prices (room_id, two_hours_vnd, four_hours_vnd, seven_hours_vnd, overnight_vnd, extra_hour_vnd)
+SELECT id, 390000, 510000, 760000, 810000, 80000 FROM rooms
+WHERE slug LIKE 'e2e-phong-%';
+
 -- Phòng e2e-phong-20 bị chặn cả khoảng ngày test dùng (2099-12-20 đến 2099-12-22).
 INSERT INTO room_occupancies (room_id, block_reason, start_at, end_at, active)
 SELECT r.id, 'e2e: phòng đã kín', '2099-12-19 00:00:00+07', '2099-12-25 00:00:00+07', true

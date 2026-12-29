@@ -81,10 +81,6 @@ func pickRule(rules []models.PriceRule, day time.Time, usable func(models.PriceR
 	return best, found
 }
 
-func hasHourPrices(rule models.PriceRule) bool {
-	return rule.HourFirstVND != nil && rule.HourNextVND != nil
-}
-
 // nightRuleFor chọn quy tắc giá đêm của một ngày. Quy tắc base luôn có nên không bao giờ thiếu.
 func nightRuleFor(rules []models.PriceRule, day time.Time) (models.PriceRule, error) {
 	rule, ok := pickRule(rules, day, func(models.PriceRule) bool { return true })
@@ -113,25 +109,4 @@ func priceNights(rules []models.PriceRule, checkIn, checkOut time.Time) ([]model
 	}
 
 	return lines, total, nil
-}
-
-// priceHours tính giá một đơn theo giờ: giờ đầu, rồi giờ tiếp theo. Tổng không vượt giá một đêm của ngày đó.
-// Quy tắc theo giờ là quy tắc thắng trong số các quy tắc có giá giờ, nên một quy tắc chỉ có giá đêm sẽ được bỏ qua.
-func priceHours(rules []models.PriceRule, day time.Time, hours int) (int64, error) {
-	hourRule, ok := pickRule(rules, day, hasHourPrices)
-	if !ok {
-		return 0, fmt.Errorf("no hourly price rule covers %s", day.Format(dateLayout))
-	}
-
-	nightRule, err := nightRuleFor(rules, day)
-	if err != nil {
-		return 0, err
-	}
-
-	total := *hourRule.HourFirstVND + int64(hours-1)**hourRule.HourNextVND
-	if total > nightRule.NightVND {
-		total = nightRule.NightVND
-	}
-
-	return total, nil
 }

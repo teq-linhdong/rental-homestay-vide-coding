@@ -66,7 +66,10 @@ type RoomRepository interface {
 	// FindRoomID trả models.ErrNotFound khi không có phòng với slug này.
 	FindRoomID(ctx context.Context, slug string) (int64, error)
 	// UpsertBasePrice ghi giá chung của phòng: sửa quy tắc base có sẵn, hoặc thêm mới nếu chưa có.
-	UpsertBasePrice(ctx context.Context, roomID int64, nightVND int64, hourFirstVND, hourNextVND *int64) error
+	UpsertBasePrice(ctx context.Context, roomID int64, nightVND int64) error
+	// GetComboPrices trả giá combo của phòng; UpsertComboPrices ghi đè giá đó.
+	GetComboPrices(ctx context.Context, roomID int64) (models.ComboPrices, error)
+	UpsertComboPrices(ctx context.Context, roomID int64, prices models.ComboPrices) error
 }
 
 // BookingRepository lưu đơn đặt phòng. Mọi hàm chạy trong giao dịch của Transact khi được gọi từ đó.

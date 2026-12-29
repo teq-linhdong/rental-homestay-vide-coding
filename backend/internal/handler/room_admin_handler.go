@@ -124,8 +124,7 @@ func (h *RoomHandler) CreateAdminRoom(
 		ExtraGuestFeeVND: int64(body.ExtraGuestFeeVnd),
 		IsActive:         body.IsActive,
 		NightPriceVND:    int64(body.NightPrice),
-		HourFirstVND:     intToInt64Ptr(body.HourFirstPrice),
-		HourNextVND:      intToInt64Ptr(body.HourNextPrice),
+		Combos:           fromComboPrices(body.ComboPrices),
 	})
 	if err != nil {
 		return nil, err
@@ -155,8 +154,7 @@ func (h *RoomHandler) UpdateAdminRoom(
 		ExtraGuestFeeVND: int64(body.ExtraGuestFeeVnd),
 		IsActive:         body.IsActive,
 		NightPriceVND:    int64(body.NightPrice),
-		HourFirstVND:     intToInt64Ptr(body.HourFirstPrice),
-		HourNextVND:      intToInt64Ptr(body.HourNextPrice),
+		Combos:           fromComboPrices(body.ComboPrices),
 	})
 	if err != nil {
 		return nil, err
@@ -188,26 +186,17 @@ func toAdminRoom(room models.AdminRoom) api.AdminRoom {
 		ExtraGuestFeeVnd: int(room.ExtraGuestFeeVND),
 		IsActive:         room.IsActive,
 		NightPrice:       int(room.NightPriceVND),
-		HourFirstPrice:   int64ToIntPtr(room.HourFirstVND),
-		HourNextPrice:    int64ToIntPtr(room.HourNextVND),
+		ComboPrices:      toComboPrices(room.Combos),
 		ImageCount:       room.ImageCount,
 	}
 }
 
-func intToInt64Ptr(value *int) *int64 {
-	if value == nil {
-		return nil
+func fromComboPrices(prices api.ComboPrices) models.ComboPrices {
+	return models.ComboPrices{
+		TwoHours:   int64(prices.TwoHours),
+		FourHours:  int64(prices.FourHours),
+		SevenHours: int64(prices.SevenHours),
+		Overnight:  int64(prices.Overnight),
+		ExtraHour:  int64(prices.ExtraHour),
 	}
-	v := int64(*value)
-
-	return &v
-}
-
-func int64ToIntPtr(value *int64) *int {
-	if value == nil {
-		return nil
-	}
-	v := int(*value)
-
-	return &v
 }

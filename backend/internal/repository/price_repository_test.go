@@ -37,12 +37,12 @@ func TestListPriceRulesReturnsRoomRulesWithWeekdays(t *testing.T) {
 		}
 	}
 
-	if base.Kind != "base" || base.Weekdays != nil || base.NightVND != 450000 || base.HourFirstVND == nil || *base.HourFirstVND != 160000 {
+	if base.Kind != "base" || base.Weekdays != nil || base.NightVND != 450000 {
 		t.Errorf("quy tắc base = %+v", base)
 	}
 
-	if weekend.Kind != "weekend" || !slices.Equal(weekend.Weekdays, []int{5, 6, 7}) || weekend.HourFirstVND != nil {
-		t.Errorf("quy tắc cuối tuần = %+v, want thứ 6 đến Chủ nhật và không có giá giờ", weekend)
+	if weekend.Kind != "weekend" || !slices.Equal(weekend.Weekdays, []int{5, 6, 7}) {
+		t.Errorf("quy tắc cuối tuần = %+v, want thứ 6 đến Chủ nhật", weekend)
 	}
 
 	if !base.RoomSpecific || !weekend.RoomSpecific {

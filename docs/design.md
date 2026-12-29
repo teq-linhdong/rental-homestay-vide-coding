@@ -1,6 +1,6 @@
 # Happy Home: Design Doc
 
-- **Cập nhật:** 2026-12-25
+- **Cập nhật:** 2026-12-29
 - **Trạng thái:** giai đoạn 1 đã dựng xong ở máy, CI chưa chạy trên GitHub
 - **Phạm vi chi tiết:** giai đoạn 1. Các giai đoạn sau mới ở mức định hướng.
 
@@ -236,6 +236,7 @@ erDiagram
     rooms ||--o{ room_amenities : "có"
     amenities ||--o{ room_amenities : "gắn"
     rooms |o--o{ price_rules : "áp dụng"
+    rooms ||--o| room_combo_prices : "giá combo"
     rooms ||--o{ room_occupancies : "chiếm"
     rooms ||--o{ bookings : "được đặt"
     bookings ||--o{ booking_price_lines : "có"
@@ -285,6 +286,14 @@ erDiagram
         bigint amount_vnd
         int priority
     }
+    room_combo_prices {
+        bigint room_id PK, FK
+        bigint two_hours_vnd
+        bigint four_hours_vnd
+        bigint seven_hours_vnd
+        bigint overnight_vnd
+        bigint extra_hour_vnd
+    }
     room_occupancies {
         bigint id PK
         bigint room_id FK
@@ -297,7 +306,7 @@ erDiagram
         bigint id PK
         text code UK "HH-XXXXXX"
         bigint room_id FK
-        text stay_kind "night hoặc hour"
+        text stay_kind "night, hour hoặc overnight"
         date booking_date "ngày ở; đơn đêm là ngày nhận"
         date check_in "chỉ đơn đêm"
         date check_out "chỉ đơn đêm"
@@ -392,12 +401,27 @@ Những phần lấy theo:
 
 **Không theo Lahomes ở những điểm còn là giả định** (xem bảng ở [plan/](plan/README.md#giả-định-đang-dùng)): thuê theo tháng và thanh toán bằng QR. Thuê theo giờ đã được chốt ngày 2026-12-18, xem "Thuê theo đêm và theo giờ". Nếu muốn có, cần chốt lại câu hỏi tương ứng trước.
 
-### Thuê theo đêm và theo giờ (chốt ngày 2026-12-18)
+### Đặt theo ngày và theo combo (chốt 2026-12-29, thay cách đặt theo giờ)
+
+Bản vẽ được duyệt ngày 2026-12-29: [room-combo.html](ui/room-combo.html), [room-combo-desktop.html](ui/room-combo-desktop.html), [home-combo-desktop.html](ui/home-combo-desktop.html), [rooms-combo-desktop.html](ui/rooms-combo-desktop.html).
+
+- Khách có hai kiểu đặt: **Theo ngày** (đơn đêm như cũ, nhận 14:00, trả 12:00, đặt được nhiều ngày) và **Combo**. Đặt theo giờ tự do được **ẩn**; cột `price_rules.hour_first_vnd`, `hour_next_vnd` và dữ liệu giữ nguyên nhưng không còn dùng để tính giá.
+- Combo theo giờ 2h, 4h, 7h và thêm giờ. Giá ban đầu: 390.000, 510.000, 760.000, thêm giờ 80.000. Combo đêm 21:00 đến 09:00 hôm sau: 810.000. Combo ngày 14:00–12:00 chính là "Theo ngày", giá lấy từ quy tắc giá đêm (bảng khách đưa: 1.100.000; migration không ghi đè giá đang có).
+- Giá riêng từng phòng, bảng `room_combo_prices`, sửa ở trang Phòng và giá. Giá combo không đổi vào cuối tuần hay ngày lễ.
+- Giữ trần đã có của thuê theo giờ: tổng combo theo giờ không vượt giá một đêm của ngày đó (với giá ban đầu, 14 giờ tính 1.100.000 thay vì 1.310.000). Combo đêm cũng vậy: một đêm đã bao trọn 21:00–09:00, nên giá combo đêm không vượt giá một đêm của ngày nhận. Phòng có giá đêm thấp hơn giá combo đêm thì combo đêm tính bằng giá đêm.
+- Đơn theo giờ lưu như cũ (`stay_kind = hour`, ngày, giờ bắt đầu, số giờ). **API tính giá rẻ nhất** trên mọi combo: giá combo cộng số giờ vượt nhân giá giờ thêm. Vì vậy combo khách bấm không làm đổi giá; API trả thêm giá của combo đó để giao diện báo số tiền tiết kiệm. Với giá ban đầu, 7 giờ tính 750.000 (4h + 3 giờ), không phải 760.000.
+- Combo 7h chỉ được tính khi cả khoảng thuê nằm trong 10:00–21:00. Giờ thêm chỉ áp dụng cho combo theo giờ. Combo theo giờ vẫn trong khung giờ của `settings` (08:00–22:00).
+- Combo đêm là loại đơn mới (`stay_kind = overnight`, `check_out` = `check_in` + 1), chung lịch với mọi đơn khác. Giờ 21:00, 09:00 và khung 10:00–21:00 cố định trong code, chưa đưa vào `settings`.
+- URL: `kieu=gio&ngay=&tu=&so-gio=&combo=2h|4h|7h` cho combo theo giờ, `kieu=qua-dem&ngay=` cho combo đêm.
+- Tìm theo combo thì ẩn bộ lọc giá một đêm.
+
+### Thuê theo đêm và theo giờ (chốt ngày 2026-12-18, phần theo giờ được thay bằng combo ở trên)
 
 Phòng cho thuê theo đêm (mặc định, như cũ) và thêm thuê theo giờ. Hai kiểu **chung một lịch phòng**: đã kín theo đêm thì không thuê giờ được và ngược lại.
 
 - **Thuê theo giờ:** trong một ngày, giờ tròn, tối thiểu 2 giờ, trong khung giờ cho thuê theo giờ của phòng (giả định 08:00–22:00; đơn phải kết thúc không muộn hơn giờ đóng cửa). Không thuê qua đêm bằng đơn giờ; qua đêm là đơn đêm.
 - **Chung lịch:** đêm ngày D chiếm từ giờ nhận phòng ngày D tới giờ trả phòng ngày D+1 (giả định 14:00 và 12:00). Khoảng đó không thuê giờ được. Khách đặt giờ liền sau giờ khách trước kết thúc, giống quy tắc "nhận đúng ngày khách cũ trả" của đơn đêm. API trả cả giờ đã kín (đã gồm phần đơn đêm đè sang) để giao diện làm mờ; API vẫn là nơi quyết định phòng còn trống.
+- **Không đặt lùi (chốt 2026-12-29):** API từ chối (400) báo giá và đơn của khách khi ngày nhận trước hôm nay, hoặc giờ bắt đầu của đơn giờ và combo đêm không còn ở phía trước (giờ Việt Nam). Đơn đã nhận vẫn trả lại khi gửi lại cùng `idempotencyKey`. Quản trị được tạo đơn và khóa phòng lùi ngày, để ghi lại khách đã đến.
 - **Giá theo giờ:** giờ đầu một mức, mỗi giờ tiếp theo một mức, tổng không vượt giá một đêm (trần). Số liệu giả định, chờ quy tắc giá ở giai đoạn 3. Danh sách phòng hiện "Từ X / 2 giờ" khi khách chọn theo giờ.
 - **Giao diện:** nút "Theo đêm / Theo giờ" ở ô tìm kiếm (trang chủ, thanh đầu danh sách, bảng trượt điện thoại) và ở trang chi tiết phòng (lịch và khung giá). Theo giờ chọn một ngày (`DatePicker`), giờ nhận và số giờ (`HourlySlotFields`); giờ kín và ngày không còn chỗ không chọn được, hôm nay chỉ chọn giờ sau giờ hiện tại.
 - **URL:** `kieu=gio` (theo đêm là mặc định, không ghi lên URL), `ngay=YYYY-MM-DD`, `tu=14` (giờ bắt đầu, 0–23), `so-gio=3`. Theo giờ thì bỏ qua `nhan`/`tra`, theo đêm thì bỏ qua `ngay`/`tu`/`so-gio`; giá trị sai bị bỏ qua như các bộ lọc khác. Form đặt phòng dùng cùng tham số: `/dat-phong?phong=&kieu=gio&ngay=&tu=&so-gio=&khach=`.
@@ -572,10 +596,10 @@ Giai đoạn 2 dựng giao diện trước, chưa có hợp đồng API. Để k
 
 | Câu hỏi | Cần trước | Đề xuất |
 |---|---|---|
-| Thuê theo đêm, giờ hay tháng? | Giai đoạn 2 | Đã chốt 2026-12-18: theo đêm và theo giờ; theo tháng chưa làm |
+| Thuê theo đêm, giờ hay tháng? | Giai đoạn 2 | Đã chốt 2026-12-18: theo đêm và theo giờ; đổi 2026-12-29: theo ngày và theo combo (mục 11); theo tháng chưa làm |
 | Khung giờ cho thuê theo giờ, giờ nhận/trả phòng đêm, giá giờ đầu/giờ tiếp theo | Giai đoạn 3 | Chốt 2026-12-23: cấu hình toàn hệ thống trong bảng `settings`; giá trị hiện tại 08:00–22:00, 14:00/12:00, số liệu mock |
 | Cần thời gian dọn phòng giữa hai đơn (cả đơn giờ) không? | Việc 3.3 | Chưa có; hiện đơn sau được bắt đầu ngay khi đơn trước kết thúc |
-| Khoảng giá lọc khi thuê theo giờ? | Giai đoạn 3 | Chưa có |
+| Khoảng giá lọc khi thuê theo giờ? | Giai đoạn 3 | Chốt 2026-12-29: tìm theo combo thì ẩn bộ lọc giá |
 | Admin duyệt hay thanh toán online? | Giai đoạn 2 | Admin duyệt |
 | Có song ngữ không? | Giai đoạn 2 | Chưa có đề xuất, tùy tệp khách |
 | Logo, ảnh phòng thật? | Giai đoạn 2 | Chưa có; màu và font đã chốt ở mục 11 |
@@ -599,7 +623,7 @@ Giai đoạn 2 dựng giao diện trước, chưa có hợp đồng API. Để k
 | Admin đăng xuất ở đâu? | Việc 3.9 | Chốt 2026-12-24: nút Đăng xuất ở chân khung quản trị, cùng email admin đang đăng nhập. Gọi `DELETE /api/v1/admin/session`, sau đó về trang đăng nhập. |
 | Khu công khai và khu quản trị có khung riêng không? | Giai đoạn 2 | Chốt 2026-12-24: có. Trang khách nằm trong nhóm route `app/(site)`, có header, footer và thanh tab trên điện thoại. Khu quản trị và trang đăng nhập không có. Layout gốc chỉ có `html`, `body` và provider. URL không đổi. |
 | Phòng và cơ sở xóa cứng hay chỉ ẩn? | Việc 3.11 | Chốt 2026-12-23: chỉ ẩn, không xóa cứng |
-| Form sửa giá phòng lưu vào đâu? | Việc 3.11 | Chốt 2026-12-24: giá đêm, giá giờ đầu và giá giờ sau trên form là quy tắc `kind = base` của chính phòng (không theo thứ, không theo ngày, `priority` 0) trong `price_rules`. Quy tắc cuối tuần, lễ và mùa cao điểm không đổi trên form này, vẫn thắng theo `priority` như việc 3.4. Đổi giá chỉ ảnh hưởng báo giá và đơn mới; đơn đã đặt giữ dòng giá đã chốt |
+| Form sửa giá phòng lưu vào đâu? | Việc 3.11 | Đổi 2026-12-29 (mục 11): giá một ngày vẫn là quy tắc `base`; giá combo lưu ở `room_combo_prices`, không còn ghi giá giờ. Chốt 2026-12-24 (phần giá giờ đã bỏ): giá đêm, giá giờ đầu và giá giờ sau trên form là quy tắc `kind = base` của chính phòng (không theo thứ, không theo ngày, `priority` 0) trong `price_rules`. Quy tắc cuối tuần, lễ và mùa cao điểm không đổi trên form này, vẫn thắng theo `priority` như việc 3.4. Đổi giá chỉ ảnh hưởng báo giá và đơn mới; đơn đã đặt giữ dòng giá đã chốt |
 | Danh sách phòng quản trị có phân trang không? | Việc 3.11 | Chưa chốt: hiện chưa phân trang vì số phòng còn ít; quy tắc dự án yêu cầu phân trang cho danh sách dài, cần người dùng xác nhận |
 | Đơn admin tạo cho khách gọi điện có bắt buộc email khách không? | Việc 3.9 | Chốt 2026-12-24: không bắt buộc. Đơn do admin tạo lưu `customer_email = ''` (cột vẫn `NOT NULL`, không cần migration). Đơn của khách vẫn bắt buộc email. Thông báo email (3.10) bỏ qua đơn có email rỗng |
 | Admin có được sửa bảng `settings` khi đã có đơn đang giữ lịch không? | Việc 3.9 | Chốt 2026-12-24: được sửa. Thay đổi chỉ áp dụng cho đơn mới và báo giá mới; đơn đã đặt giữ nguyên `start_at`, `end_at`, dòng giá và `hold_expires_at`. Mỗi lần sửa ghi `before` và `after` vào `audit_events`. Nếu đổi làm đơn sẵn có nằm ngoài cấu hình mới (ví dụ thu hẹp khung giờ thuê theo giờ) thì cảnh báo và liệt kê đơn bị ảnh hưởng, không chặn |

@@ -19,8 +19,11 @@ const BASE: RoomFormValues = {
   includedGuests: "2",
   extraGuestFee: "100.000",
   nightPrice: "450.000",
-  hourFirstPrice: "160.000",
-  hourNextPrice: "60.000",
+  comboTwoHours: "390.000",
+  comboFourHours: "510.000",
+  comboSevenHours: "760.000",
+  comboOvernight: "810.000",
+  comboExtraHour: "80.000",
   isActive: true,
 };
 
@@ -37,24 +40,22 @@ describe("parseVnd", () => {
   });
 });
 
-// Test này kiểm tra quy tắc cặp giá giờ phía giao diện: một mức không được lưu một mình.
-describe("roomFormSchema giá giờ", () => {
-  it("chấp nhận khi có cả hai mức giá giờ", () => {
+// Test này kiểm tra phòng nào cũng phải có đủ giá ngày và các giá combo.
+describe("roomFormSchema giá combo", () => {
+  it("chấp nhận khi đủ mọi mức giá", () => {
     expect(roomFormSchema.safeParse(BASE).success).toBe(true);
   });
 
-  it("chấp nhận khi bỏ trống cả hai mức, phòng không thuê theo giờ", () => {
-    const result = roomFormSchema.safeParse({ ...BASE, hourFirstPrice: "", hourNextPrice: "" });
+  it.each(["comboTwoHours", "comboOvernight", "comboExtraHour"] as const)(
+    "báo lỗi khi %s trống hoặc bằng 0",
+    (field) => {
+      for (const value of ["", "0"]) {
+        const result = roomFormSchema.safeParse({ ...BASE, [field]: value });
 
-    expect(result.success).toBe(true);
-  });
-
-  it("báo lỗi khi chỉ nhập giá giờ đầu", () => {
-    const result = roomFormSchema.safeParse({ ...BASE, hourNextPrice: "" });
-
-    expect(result.success).toBe(false);
-    expect(result.error?.issues.map((issue) => issue.path[0])).toContain("hourNextPrice");
-  });
+        expect(result.error?.issues.map((issue) => issue.path[0])).toEqual([field]);
+      }
+    },
+  );
 });
 
 describe("roomFormSchema số khách", () => {
@@ -67,21 +68,19 @@ describe("roomFormSchema số khách", () => {
 });
 
 describe("toRoomUpdate và toRoomCreate", () => {
-  it("đổi giá giờ trống thành null để phòng không thuê theo giờ", () => {
-    const body = toRoomUpdate({ ...BASE, hourFirstPrice: "", hourNextPrice: "" });
-
-    expect(body.hourFirstPrice).toBeNull();
-    expect(body.hourNextPrice).toBeNull();
-  });
-
   it("đổi tiền từ chuỗi có dấu chấm sang số đồng", () => {
     const body = toRoomUpdate(BASE);
 
     expect(body).toMatchObject({
       nightPrice: 450000,
       extraGuestFeeVnd: 100000,
-      hourFirstPrice: 160000,
-      hourNextPrice: 60000,
+      comboPrices: {
+        twoHours: 390000,
+        fourHours: 510000,
+        sevenHours: 760000,
+        overnight: 810000,
+        extraHour: 80000,
+      },
       maxGuests: 3,
       includedGuests: 2,
     });

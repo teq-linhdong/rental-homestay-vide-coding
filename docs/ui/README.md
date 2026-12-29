@@ -19,6 +19,14 @@ Mỗi trang là một file HTML tĩnh, mở thẳng bằng trình duyệt, khôn
 | Sơ đồ trang và theme | [HTML](foundations.html) · [ảnh](screenshots/foundations.png) | |
 | Quản trị: đăng nhập, đơn, chi tiết đơn, lịch, phòng và giá (đã duyệt 2026-12-24, có tab Đã từ chối và nhãn lý do cập nhật 2026-12-24; phòng và giá chỉnh 2026-12-24: bảng toàn chiều rộng, sửa trong hộp thoại, bảng điện thoại chữ nhỏ cuộn trong khung; canvas có đăng nhập, đơn, lịch, phòng và giá, tab Ảnh; đã làm đăng nhập, đơn, lịch (khóa cả ngày) và phòng và giá, gồm tab Ảnh; việc 3.8–3.11) | [HTML](admin-desktop.html) (5 màn hình trong một file); [HTML](admin-3-9.html) (3 màn bổ sung việc 3.9, duyệt 2026-12-24); [HTML](admin-3-11-images.html) (tab Ảnh trong hộp thoại sửa phòng, máy tính, điện thoại, các trạng thái và cảnh báo khi còn ảnh chưa tải lên (mục D), duyệt 2026-12-26) | [HTML](admin-mobile.html) (5 màn hình trong một file) |
 
+## Đặt theo ngày và combo (duyệt 2026-12-29)
+
+Thay phần chọn "Theo đêm / Theo giờ" trong các bản vẽ ở bảng trên bằng "Theo ngày / Combo". Lý do ở [design.md mục 11](../design.md#đặt-theo-ngày-và-theo-combo-chốt-2026-12-29-thay-cách-đặt-theo-giờ).
+
+- [room-combo.html](room-combo.html): các trạng thái của khung giá, bảng trượt điện thoại, ô tìm kiếm và ô giá trong quản trị.
+- [room-combo-desktop.html](room-combo-desktop.html), [home-combo-desktop.html](home-combo-desktop.html), [rooms-combo-desktop.html](rooms-combo-desktop.html): trọn trang trên máy tính.
+- Canvas: các artboard trang chủ, danh sách, chi tiết phòng và sửa phòng được cập nhật theo.
+
 ## Lưu ý
 
 - Chi tiết phòng (việc 3.7): khung giá máy tính có ba dòng trạng thái giá (đang tính, khoảng vừa có khách, lỗi), vẽ trong `room-desktop.html` và artboard `Room` của canvas. Bản điện thoại không có dòng này vì thanh đặt phòng dưới màn hình chỉ hiện giá, không hiện trạng thái báo giá.
