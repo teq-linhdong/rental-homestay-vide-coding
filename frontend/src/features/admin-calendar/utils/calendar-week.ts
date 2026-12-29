@@ -44,3 +44,17 @@ export function itemCoversDay(
     start.isBefore(nextMidnight) && (dayjs(item.endAt).isAfter(noon) || !start.isBefore(dayStart))
   );
 }
+
+/**
+ * Khung giờ dạng "14–17" của khoảng bắt đầu và kết thúc trong cùng một ngày (giờ Việt Nam), tính cả
+ * kết thúc đúng nửa đêm ("22–24"). Khoảng qua đêm thì trả null.
+ */
+export function hourRange(item: Pick<AdminCalendarItem, "startAt" | "endAt">): string | null {
+  const start = dayjs(item.startAt).tz(VIETNAM_TIME_ZONE);
+  const end = dayjs(item.endAt).tz(VIETNAM_TIME_ZONE);
+  const nextMidnight = start.startOf("day").add(1, "day");
+
+  if (end.isAfter(nextMidnight)) return null;
+
+  return `${start.format("HH")}–${end.isSame(nextMidnight) ? "24" : end.format("HH")}`;
+}

@@ -48,6 +48,8 @@ th{background:var(--secondary);color:var(--deep);font-weight:600;border-top:0}
 .cal{display:grid;grid-template-columns:150px repeat(7,1fr);font-size:12px;border:1px solid var(--border);border-radius:12px;overflow:hidden;background:#fff}
 .cal div{padding:8px;border-top:1px solid var(--border);border-left:1px solid var(--border);min-height:40px}
 .cal .h{background:var(--secondary);color:var(--deep);font-weight:600;border-top:0}
+.cal .stack{display:flex;flex-direction:column;gap:4px;padding:4px}
+.stack span{border-radius:4px;padding:6px 4px;text-align:center}
 .c-free{background:#fff}
 .c-booked{background:var(--accent);color:var(--fg);font-weight:600}
 .c-pend{background:var(--secondary);color:var(--deep);font-weight:600}
@@ -207,7 +209,7 @@ th{background:var(--secondary);color:var(--deep);font-weight:600;border-top:0}
         <div>P.201 Ban Công</div><div class="c-pend">HH-7K2Q</div><div class="c-pend">HH-7K2Q</div><div class="c-free"></div><div class="c-booked">HH-2PW1</div><div class="c-booked">HH-2PW1</div><div class="c-free"></div><div class="c-free"></div>
         <div>P.202</div><div class="c-booked">HH-2PW1</div><div class="c-booked">HH-2PW1</div><div class="c-free"></div><div class="c-free"></div><div class="c-free"></div><div class="c-closed">Đã khóa</div><div class="c-closed">Đã khóa</div>
         <div>P.105</div><div class="c-free"></div><div class="c-free"></div><div class="c-pend">HH-3MA8</div><div class="c-free"></div><div class="c-free"></div><div class="c-free"></div><div class="c-free"></div>
-        <div>P.301 (giờ)</div><div class="c-free"></div><div class="c-pend">14–17 HH-9TX4</div><div class="c-free"></div><div class="c-free"></div><div class="c-free"></div><div class="c-free"></div><div class="c-free"></div>
+        <div>P.301 (giờ)</div><div class="c-free"></div><div class="stack"><span class="c-booked">08–10 HH-5RZ0</span><span class="c-pend">14–17 HH-9TX4</span><span class="c-closed">20–22 Đã khóa</span></div><div class="c-free"></div><div class="c-free"></div><div class="c-free"></div><div class="c-free"></div><div class="c-free"></div>
       </div>
       <div style="display:flex;gap:18px;font-size:13px;align-items:center" class="muted">
         <span><span class="badge b-ok">&nbsp;</span> Đã xác nhận</span>
