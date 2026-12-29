@@ -11,6 +11,7 @@ import {
   describeStay,
   type RoomListSearch,
 } from "@/features/rooms/utils/room-search";
+import { COMBO_HOURS, COMBO_LABELS, describeCombo } from "@/utils/combo";
 import { countNights } from "@/utils/date";
 
 /** Một trang danh sách phòng theo bộ lọc. Lỗi khi lấy dữ liệu được error.tsx của trang xử lý. */
@@ -34,6 +35,7 @@ export async function RoomList({ search }: { search: RoomListSearch }) {
               room={room}
               stay={room.stay}
               kind={search.kind ?? "night"}
+              comboLabel={describeSearchCombo(search)}
               orientation="horizontal"
             />
           </li>
@@ -44,10 +46,20 @@ export async function RoomList({ search }: { search: RoomListSearch }) {
   );
 }
 
+/** Tên combo đang tìm, kèm giờ thêm; undefined khi tìm theo ngày. */
+function describeSearchCombo(search: RoomListSearch): string | undefined {
+  if (search.kind === "overnight") return COMBO_LABELS.overnight;
+  if (search.kind !== "hour") return undefined;
+  const combo = search.combo ?? "2h";
+  const extra = search.hourly ? search.hourly.hours - COMBO_HOURS[combo] : 0;
+  return describeCombo(combo, Math.max(0, extra));
+}
+
 function describeResult(search: RoomListSearch, count: number): string {
   const parts: string[] = [];
-  if (search.kind === "hour") {
-    if (search.hourly) parts.push(`${search.hourly.hours} giờ`);
+  const combo = describeSearchCombo(search);
+  if (combo) {
+    parts.push(combo);
   } else if (search.checkIn && search.checkOut) {
     parts.push(`${countNights(search.checkIn, search.checkOut)} đêm`);
   }

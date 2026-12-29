@@ -4,14 +4,19 @@ import { createContext, use, useState, type ReactNode } from "react";
 
 import type { QuoteRequest } from "@/features/rooms/api/get-room-quote";
 import { useRoomQuote, type RoomQuoteState } from "@/features/rooms/hooks/use-room-quote";
-import type { HourlyRule } from "@/features/rooms/types/room";
-import type { StayKind } from "@/features/rooms/utils/room-search";
+import type { ComboPrices, HourlyRule } from "@/features/rooms/types/room";
+import { DEFAULT_START_HOUR, type StayKind } from "@/features/rooms/utils/room-search";
 import { toBookingHref, type StaySelection } from "@/features/rooms/utils/room-stay";
+import {
+  COMBO_HOURS,
+  comboWindow,
+  isOvernightAllowed,
+  type ComboChoice,
+  type HourCombo,
+} from "@/utils/combo";
 import { countNights, hourInVietnam, todayInVietnam } from "@/utils/date";
 import type { DateRange } from "@/utils/date-range";
-import { normalizeSlot, type BookedHours, type HourlySlot } from "@/utils/hourly";
-
-type HourPreference = { startHour: number; hours: number };
+import { maxFreeHours, normalizeSlot, type BookedHours, type HourlySlot } from "@/utils/hourly";
 
 /** Khách vào trang với ngày giờ mà phòng đã kín: không cho chọn lại và đặt phòng này. */
 export type RoomUnavailable = {
@@ -25,27 +30,41 @@ type RoomBooking = {
   roomSlug: string;
   nightlyPriceFrom: number;
   hourlyPriceFrom: number;
+  comboPrices: ComboPrices;
+  checkInTime: string;
+  checkOutTime: string;
   maxGuests: number;
   bookedNights: readonly string[];
   hourly: HourlyRule;
   bookedHours: BookedHours;
   kind: StayKind;
-  onKindChange: (kind: StayKind) => void;
+  onKindChange: (kind: "night") => void;
+  /** Combo đang chọn (kể cả khi đang xem theo ngày). */
+  combo: ComboChoice;
+  /** Chọn combo cũng chuyển sang đặt combo. */
+  onComboChange: (combo: ComboChoice) => void;
   range: DateRange;
   onRangeChange: (range: DateRange) => void;
-  /** Theo giờ: ngày khách chọn và giờ muốn thuê (chưa chuẩn hóa theo giờ còn trống). */
+  /** Combo: ngày khách chọn. */
   date: string | undefined;
   onDateChange: (date: string | undefined) => void;
-  hourPreference: HourPreference;
-  onHourPreferenceChange: (value: HourPreference) => void;
+  /** Combo theo giờ: giờ nhận khách muốn (chưa chuẩn hóa theo giờ còn trống). */
+  startHour: number;
+  onStartHourChange: (hour: number) => void;
+  /** Giờ thêm của khung giờ đang xem, đã chuẩn hóa. */
+  extraHours: number;
+  onExtraHoursChange: (hours: number) => void;
+  canAddHour: boolean;
   /** Giờ sớm nhất chọn được trong ngày đã chọn: hôm nay thì sau giờ hiện tại. */
   earliestHour: number | undefined;
   guests: number;
   onGuestsChange: (guests: number) => void;
-  /** Số đêm, null khi chưa chọn đủ ngày hoặc đang thuê theo giờ. */
+  /** Số đêm, null khi chưa chọn đủ ngày hoặc đang đặt combo. */
   nights: number | null;
-  /** Khung giờ đã chuẩn hóa; null khi chưa chọn ngày hoặc ngày không còn chỗ. */
+  /** Khung giờ đã chuẩn hóa của combo theo giờ; null khi chưa chọn ngày hoặc ngày không còn chỗ. */
   slot: HourlySlot | null;
+  /** Ngày nhận của combo đêm; null khi chưa chọn hoặc đêm đó đã kín. */
+  overnightDate: string | null;
   /** Tổng tiền của lựa chọn hiện tại, do API báo giá; null khi chưa có giá. */
   total: number | null;
   /** Số lượng và đơn vị của `total`, như "2 đêm" hay "3 giờ"; null khi chưa có giá. */
@@ -64,6 +83,9 @@ type ProviderProps = Pick<
   | "roomSlug"
   | "nightlyPriceFrom"
   | "hourlyPriceFrom"
+  | "comboPrices"
+  | "checkInTime"
+  | "checkOutTime"
   | "maxGuests"
   | "bookedNights"
   | "hourly"
@@ -73,72 +95,114 @@ type ProviderProps = Pick<
   defaultKind: StayKind;
   defaultRange: DateRange;
   defaultSlot: HourlySlot | undefined;
+  defaultCombo?: HourCombo | undefined;
+  defaultOvernightDate?: string | undefined;
   defaultGuests: number;
   children: ReactNode;
 };
 
 /**
- * Giữ kiểu thuê, ngày giờ và số khách khách đang chọn, dùng chung cho lịch, khung giá bên phải và
+ * Giữ kiểu đặt, ngày giờ và số khách khách đang chọn, dùng chung cho lịch, khung giá bên phải và
  * thanh đặt phòng ở điện thoại: ba chỗ luôn đi cùng nhau trên trang chi tiết phòng.
  */
 export function RoomBookingProvider({
   defaultKind,
   defaultRange,
   defaultSlot,
+  defaultCombo,
+  defaultOvernightDate,
   defaultGuests,
   children,
   ...room
 }: ProviderProps) {
-  const [kind, setKind] = useState(defaultKind);
+  const [isCombo, setIsCombo] = useState(defaultKind !== "night");
+  const [combo, setCombo] = useState<ComboChoice>(
+    defaultKind === "overnight" ? "overnight" : (defaultCombo ?? "2h"),
+  );
   const [range, setRange] = useState(defaultRange);
-  const [date, setDate] = useState(defaultSlot?.date);
-  const [hourPreference, setHourPreference] = useState<HourPreference>({
-    startHour: defaultSlot?.startHour ?? 14,
-    hours: defaultSlot?.hours ?? room.hourly.minHours,
-  });
+  const [date, setDate] = useState(defaultSlot?.date ?? defaultOvernightDate);
+  const [startHour, setStartHour] = useState(defaultSlot?.startHour ?? DEFAULT_START_HOUR);
+  const [wantedExtra, setWantedExtra] = useState(
+    defaultSlot && defaultCombo ? Math.max(0, defaultSlot.hours - COMBO_HOURS[defaultCombo]) : 0,
+  );
   const [guests, setGuests] = useState(defaultGuests);
 
+  const kind: StayKind = !isCombo ? "night" : combo === "overnight" ? "overnight" : "hour";
   const nights =
     kind === "night" && range.from && range.to ? countNights(range.from, range.to) : null;
-  const earliestHour = date === todayInVietnam() ? hourInVietnam() + 1 : undefined;
-  const normalized =
-    kind === "hour" && date !== undefined
-      ? normalizeSlot(date, hourPreference, room.hourly, room.bookedHours, earliestHour)
-      : null;
-  const slot = date !== undefined && normalized ? { date, ...normalized } : null;
+  const today = todayInVietnam();
+  const earliestHour = date === today ? hourInVietnam() + 1 : undefined;
 
-  const selection: StaySelection =
-    kind === "hour" ? { kind: "hour", slot: slot ?? undefined } : { kind: "night", range };
-  const quoteRequest: QuoteRequest | null =
-    kind === "hour"
-      ? slot && { kind: "hour", date: slot.date, startHour: slot.startHour, hours: slot.hours }
-      : range.from && range.to && nights !== null && nights > 0
-        ? { kind: "night", checkIn: range.from, checkOut: range.to }
-        : null;
+  // Chưa chọn ngày thì chuẩn hóa trên một ngày không có giờ kín, để nút thêm giờ vẫn đúng khung.
+  const hourCombo = combo === "overnight" ? "2h" : combo;
+  const slotWindow = comboWindow(room.hourly, hourCombo);
+  const day = date ?? "";
+  const normalized = normalizeSlot(
+    day,
+    { startHour, hours: COMBO_HOURS[hourCombo] + wantedExtra },
+    slotWindow,
+    room.bookedHours,
+    earliestHour,
+  );
+  const slot = kind === "hour" && date !== undefined && normalized ? { date, ...normalized } : null;
+  const extraHours = normalized ? normalized.hours - COMBO_HOURS[hourCombo] : 0;
+  const canAddHour =
+    normalized !== null &&
+    normalized.hours < maxFreeHours(day, normalized.startHour, slotWindow, room.bookedHours);
+  const overnightDate =
+    kind === "overnight" &&
+    date !== undefined &&
+    isOvernightAllowed(date, room.bookedHours, today, hourInVietnam())
+      ? date
+      : null;
+
+  let selection: StaySelection;
+  let quoteRequest: QuoteRequest | null = null;
+  if (kind === "hour") {
+    selection = { kind, slot: slot ?? undefined, combo: hourCombo };
+    if (slot) quoteRequest = { kind, ...slot, combo: hourCombo };
+  } else if (kind === "overnight") {
+    selection = { kind, date: overnightDate ?? undefined };
+    if (overnightDate) quoteRequest = { kind, date: overnightDate };
+  } else {
+    selection = { kind, range };
+    if (range.from && range.to && nights !== null && nights > 0) {
+      quoteRequest = { kind, checkIn: range.from, checkOut: range.to };
+    }
+  }
   const quote = useRoomQuote(room.roomSlug, quoteRequest);
   const total = quote.status === "ready" ? quote.quote.totalPrice : null;
-  const quantityLabel =
-    quote.status === "ready"
-      ? quote.quote.kind === "hour"
-        ? `${quote.quote.hours} giờ`
-        : `${quote.quote.nights} đêm`
-      : null;
+  let quantityLabel: string | null = null;
+  if (quote.status === "ready") {
+    if (quote.quote.kind === "hour") quantityLabel = `${quote.quote.hours} giờ`;
+    else if (quote.quote.kind === "overnight") quantityLabel = "Combo đêm";
+    else quantityLabel = `${quote.quote.nights} đêm`;
+  }
 
   const value: RoomBooking = {
     ...room,
     kind,
-    onKindChange: setKind,
+    onKindChange: () => setIsCombo(false),
+    combo,
+    onComboChange: (next) => {
+      setCombo(next);
+      setIsCombo(true);
+    },
     range,
     onRangeChange: setRange,
     date,
     onDateChange: setDate,
-    hourPreference,
-    onHourPreferenceChange: setHourPreference,
+    startHour,
+    onStartHourChange: setStartHour,
+    extraHours,
+    onExtraHoursChange: setWantedExtra,
+    canAddHour,
     earliestHour,
     guests,
     onGuestsChange: setGuests,
     nights,
     slot,
+    overnightDate,
     total,
     quantityLabel,
     quote,

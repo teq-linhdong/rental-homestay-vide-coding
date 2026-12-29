@@ -291,6 +291,18 @@ func (f *fakeRooms) FindRoomID(context.Context, string) (int64, error) {
 	return 0, errUnexpectedRepoCall
 }
 
-func (f *fakeRooms) UpsertBasePrice(context.Context, int64, int64, *int64, *int64) error {
+func (f *fakeRooms) UpsertBasePrice(context.Context, int64, int64) error {
 	return errUnexpectedRepoCall
+}
+
+func (f *fakeRooms) UpsertComboPrices(context.Context, int64, models.ComboPrices) error {
+	return errUnexpectedRepoCall
+}
+
+func (f *fakeRooms) GetComboPrices(context.Context, int64) (models.ComboPrices, error) {
+	return samplePrices(), nil
+}
+
+func samplePrices() models.ComboPrices {
+	return models.ComboPrices{TwoHours: 390000, FourHours: 510000, SevenHours: 760000, Overnight: 810000, ExtraHour: 80000}
 }

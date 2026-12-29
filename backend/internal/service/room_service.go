@@ -140,8 +140,11 @@ func (s *roomService) ListRooms(ctx context.Context, query models.RoomQuery) (mo
 
 // bookedStay mô tả khoảng khách chọn của phòng đã kín: chỉ có số đêm hoặc số giờ, không có giá.
 func bookedStay(req models.QuoteRequest) *models.StayPrice {
-	if req.Kind == models.StayHour {
+	switch req.Kind {
+	case models.StayHour:
 		return &models.StayPrice{Kind: models.StayHour, Available: false, Hours: req.Hours}
+	case models.StayOvernight:
+		return &models.StayPrice{Kind: models.StayOvernight, Available: false}
 	}
 
 	nights := int(req.CheckOut.Sub(req.CheckIn) / (24 * time.Hour))
@@ -169,14 +172,10 @@ func (s *roomService) GetRoom(ctx context.Context, slug string) (models.RoomDeta
 		return models.RoomDetail{}, fmt.Errorf("get room settings: %w", err)
 	}
 
-	hourly, err := hourlyRule(settings)
+	room.Hourly, err = hourlyRule(settings)
 	if err != nil {
 		return models.RoomDetail{}, err
 	}
-
-	hourly.FirstHourPrice = room.Hourly.FirstHourPrice
-	hourly.NextHourPrice = room.Hourly.NextHourPrice
-	room.Hourly = hourly
 
 	checkIn, err := settingInt(settings, settingCheckInHour)
 	if err != nil {

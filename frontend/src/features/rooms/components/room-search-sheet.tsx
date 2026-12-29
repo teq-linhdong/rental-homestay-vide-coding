@@ -24,7 +24,8 @@ type BranchOption = Pick<Branch, "slug" | "name">;
 function describeSearch(search: RoomListSearch): string {
   const guests = `${search.guests ?? DEFAULT_GUESTS} khách`;
   const stay = describeStay(search);
-  return `${stay ?? (search.kind === "hour" ? "Chọn ngày và giờ" : "Chọn ngày")} · ${guests}`;
+  const empty = search.kind === "hour" ? "Chọn ngày và giờ" : "Chọn ngày";
+  return `${stay ?? empty} · ${guests}`;
 }
 
 /** Điện thoại: ô tìm kiếm thu gọn thành một nút, chạm vào mở bảng trượt chọn ngày và số khách. */
@@ -60,7 +61,7 @@ export function RoomSearchSheet({
           <DrawerHeader className="pb-2">
             <DrawerTitle>Tìm phòng trống</DrawerTitle>
             <DrawerDescription className="sr-only">
-              Chọn cơ sở, ngày nhận, ngày trả và số khách
+              Chọn cơ sở, ngày hoặc combo và số khách
             </DrawerDescription>
           </DrawerHeader>
           <div className="overflow-y-auto px-4 pb-6">

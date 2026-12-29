@@ -306,7 +306,7 @@ func newBooking(code string, stay stayQuote, req models.BookingRequest, hold tim
 		HoldExpiresAt:  &hold,
 	}
 
-	if stay.Quote.Kind == models.StayNight {
+	if stay.Quote.Kind != models.StayHour {
 		booking.CheckIn = stay.Quote.CheckIn
 		booking.CheckOut = stay.Quote.CheckOut
 		booking.BookingDate = stay.Quote.CheckIn
@@ -330,6 +330,10 @@ func sameRequest(existing models.Booking, roomID int64, req models.BookingReques
 		existing.CustomerPhone != req.CustomerPhone || existing.CustomerEmail != req.CustomerEmail ||
 		existing.Note != req.Note {
 		return false
+	}
+
+	if req.Quote.Kind == models.StayOvernight {
+		return dayOf(existing.BookingDate).Equal(dayOf(req.Quote.Date))
 	}
 
 	if req.Quote.Kind == models.StayNight {

@@ -4,7 +4,8 @@ import type { components } from "@/types/api.gen";
 type Schemas = components["schemas"];
 
 export type BookingGuest = Schemas["BookingGuest"];
-export type BookingStay = Schemas["BookingNightStay"] | Schemas["BookingHourStay"];
+export type BookingStay =
+  Schemas["BookingNightStay"] | Schemas["BookingHourStay"] | Schemas["BookingOvernightStay"];
 export type BookingRequest = Schemas["BookingRequest"];
 export type BookingCreated = Schemas["BookingCreated"];
 

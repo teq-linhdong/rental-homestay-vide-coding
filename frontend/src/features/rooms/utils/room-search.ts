@@ -1,5 +1,13 @@
 import { z } from "zod";
 
+import {
+  COMBO_HOURS,
+  comboForHours,
+  comboWindow,
+  formatOvernight,
+  OVERNIGHT_START,
+  type HourCombo,
+} from "@/utils/combo";
 import { parseIsoDate } from "@/utils/date";
 import { formatDate, formatHourRange } from "@/utils/format";
 import type { HourlySlot, HourlyWindow } from "@/utils/hourly";
@@ -7,8 +15,10 @@ import type { HourlySlot, HourlyWindow } from "@/utils/hourly";
 export const MAX_GUESTS = 6;
 export const DEFAULT_GUESTS = 2;
 
-/** Thuê theo đêm hay theo giờ. Trên URL là `kieu=gio`; theo đêm là mặc định và không ghi lên URL. */
-export type StayKind = "night" | "hour";
+/**
+ * Theo ngày (mặc định, không ghi lên URL), combo theo giờ (`kieu=gio`) hay combo đêm (`kieu=qua-dem`).
+ */
+export type StayKind = "night" | "hour" | "overnight";
 
 /**
  * Khung giờ cho thuê theo giờ dùng khi chưa chọn phòng (ô tìm kiếm, đọc URL). Mỗi phòng có khung riêng
@@ -19,18 +29,23 @@ export const DEFAULT_START_HOUR = 14;
 
 /**
  * Tham số tìm phòng trên URL:
- * /phong?co-so=ho-tay&nhan=YYYY-MM-DD&tra=YYYY-MM-DD&khach=2 (theo đêm), hoặc
- * /phong?kieu=gio&ngay=YYYY-MM-DD&tu=14&so-gio=3&khach=2 (theo giờ).
+ * /phong?co-so=ho-tay&nhan=YYYY-MM-DD&tra=YYYY-MM-DD&khach=2 (theo ngày),
+ * /phong?kieu=gio&ngay=YYYY-MM-DD&tu=14&so-gio=3&combo=2h&khach=2 (combo theo giờ), hoặc
+ * /phong?kieu=qua-dem&ngay=YYYY-MM-DD&khach=2 (combo đêm).
  */
 export type RoomSearch = {
   /** Slug cơ sở; không có nghĩa là mọi cơ sở. */
   branch?: string | undefined;
-  /** `undefined` là theo đêm. */
+  /** `undefined` là theo ngày. */
   kind?: StayKind | undefined;
   checkIn?: string | undefined;
   checkOut?: string | undefined;
-  /** Chỉ có khi `kind` là "hour" và khách đã chọn ngày. */
+  /** Chỉ có khi `kind` là "hour" và khách đã chọn ngày. `hours` gồm cả giờ thêm. */
   hourly?: HourlySlot | undefined;
+  /** Combo theo giờ khách chọn, khi `kind` là "hour". */
+  combo?: HourCombo | undefined;
+  /** Ngày nhận của combo đêm, khi `kind` là "overnight". */
+  overnightDate?: string | undefined;
   guests?: number | undefined;
 };
 
@@ -40,7 +55,8 @@ export type RoomSearchInput = {
   kind?: StayKind;
   checkIn: string;
   checkOut: string;
-  /** Theo giờ: ngày, giờ bắt đầu và số giờ. */
+  /** Combo: ngày; combo theo giờ có thêm combo, giờ bắt đầu và tổng số giờ. */
+  combo?: HourCombo;
   date?: string;
   startHour?: string;
   hours?: string;
@@ -60,6 +76,7 @@ export type RoomSearchResult =
  */
 export function validateRoomSearch(input: RoomSearchInput, today: string): RoomSearchResult {
   if (input.kind === "hour") return validateHourlySearch(input, today);
+  if (input.kind === "overnight") return validateOvernightSearch(input, today);
   const errors: RoomSearchErrors = {};
   const checkIn = input.checkIn === "" ? undefined : input.checkIn;
   const checkOut = input.checkOut === "" ? undefined : input.checkOut;
@@ -93,19 +110,34 @@ export function validateRoomSearch(input: RoomSearchInput, today: string): RoomS
   };
 }
 
-/** Tìm theo giờ: có thể bỏ trống ngày để xem mọi phòng; đã chọn ngày thì giờ phải nằm trong khung giờ cho thuê. */
+function toCommonSearch(input: RoomSearchInput): Pick<RoomSearch, "branch" | "guests"> {
+  const guests = z.coerce.number().int().min(1).max(MAX_GUESTS).safeParse(input.guests);
+  return {
+    branch: input.branch && SLUG_PATTERN.test(input.branch) ? input.branch : undefined,
+    guests: guests.success ? guests.data : undefined,
+  };
+}
+
+/** Lỗi của ngày thuê combo; bỏ trống ngày thì không lỗi. */
+function comboDateError(date: string | undefined, today: string): string | undefined {
+  if (date === undefined) return undefined;
+  const parsed = parseIsoDate(date);
+  if (parsed === null) return "Ngày thuê không hợp lệ";
+  return parsed.isBefore(parseIsoDate(today), "day") ? "Ngày thuê đã qua" : undefined;
+}
+
+/** Combo theo giờ: có thể bỏ trống ngày để xem mọi phòng; đã chọn ngày thì giờ phải nằm trong khung của combo. */
 function validateHourlySearch(input: RoomSearchInput, today: string): RoomSearchResult {
   const errors: RoomSearchErrors = {};
   const date = input.date === undefined || input.date === "" ? undefined : input.date;
-  const parsed = date === undefined ? undefined : parseIsoDate(date);
   const startHour = Number(input.startHour);
-  const hours = Number(input.hours);
-  const { openHour, closeHour, minHours } = DEFAULT_HOURLY_WINDOW;
+  const combo = input.combo ?? "2h";
+  const hours = input.hours ? Number(input.hours) : COMBO_HOURS[combo];
+  const { openHour, closeHour, minHours } = comboWindow(DEFAULT_HOURLY_WINDOW, combo);
 
-  if (parsed === null) {
-    errors.date = "Ngày thuê không hợp lệ";
-  } else if (parsed?.isBefore(parseIsoDate(today), "day")) {
-    errors.date = "Ngày thuê đã qua";
+  const dateError = comboDateError(date, today);
+  if (dateError) {
+    errors.date = dateError;
   } else if (
     date !== undefined &&
     !(
@@ -120,16 +152,24 @@ function validateHourlySearch(input: RoomSearchInput, today: string): RoomSearch
   }
 
   if (Object.keys(errors).length > 0) return { isValid: false, errors };
-  const guests = z.coerce.number().int().min(1).max(MAX_GUESTS).safeParse(input.guests);
-  const branch = input.branch && SLUG_PATTERN.test(input.branch) ? input.branch : undefined;
   return {
     isValid: true,
     search: {
-      branch,
+      ...toCommonSearch(input),
       kind: "hour",
+      combo,
       hourly: date === undefined ? undefined : { date, startHour, hours },
-      guests: guests.success ? guests.data : undefined,
     },
+  };
+}
+
+function validateOvernightSearch(input: RoomSearchInput, today: string): RoomSearchResult {
+  const date = input.date === undefined || input.date === "" ? undefined : input.date;
+  const dateError = comboDateError(date, today);
+  if (dateError) return { isValid: false, errors: { date: dateError } };
+  return {
+    isValid: true,
+    search: { ...toCommonSearch(input), kind: "overnight", overnightDate: date },
   };
 }
 
@@ -139,6 +179,9 @@ export function describeStay(search: RoomSearch): string | undefined {
   if (search.kind === "hour") {
     const slot = search.hourly;
     return slot && `${short(slot.date)} · ${formatHourRange(slot.startHour, slot.hours)}`;
+  }
+  if (search.kind === "overnight") {
+    return search.overnightDate && formatOvernight(search.overnightDate);
   }
   return search.checkIn && search.checkOut
     ? `${short(search.checkIn)} – ${short(search.checkOut)}`
@@ -189,7 +232,8 @@ const hourSchema = (min: number, max: number) =>
   z.preprocess(firstValue, z.coerce.number().int().min(min).max(max).optional().catch(undefined));
 
 const urlSchema = z.object({
-  kieu: z.preprocess(firstValue, z.literal("gio").optional().catch(undefined)),
+  kieu: z.preprocess(firstValue, z.enum(["gio", "qua-dem"]).optional().catch(undefined)),
+  combo: z.preprocess(firstValue, z.enum(["2h", "4h", "7h"]).optional().catch(undefined)),
   ngay: z.preprocess(firstValue, z.iso.date().optional().catch(undefined)),
   tu: hourSchema(0, 23),
   "so-gio": hourSchema(DEFAULT_HOURLY_WINDOW.minHours, 24),
@@ -237,6 +281,8 @@ export function parseRoomListSearch(params: SearchParams): RoomListSearch {
   const checkOut = data.tra === undefined ? null : parseIsoDate(data.tra);
   const hasDates = checkIn !== null && checkOut !== null && checkOut.isAfter(checkIn, "day");
   const isHourly = data.kieu === "gio";
+  const isOvernight = data.kieu === "qua-dem";
+  const isCombo = isHourly || isOvernight;
   const slotDate = data.ngay === undefined ? null : parseIsoDate(data.ngay);
   const { openHour, closeHour } = DEFAULT_HOURLY_WINDOW;
   const hasSlot =
@@ -245,18 +291,25 @@ export function parseRoomListSearch(params: SearchParams): RoomListSearch {
     data["so-gio"] !== undefined &&
     data.tu >= openHour &&
     data.tu + data["so-gio"] <= closeHour;
+  const hourly =
+    isHourly && hasSlot && data.ngay !== undefined && data.tu !== undefined
+      ? { date: data.ngay, startHour: data.tu, hours: data["so-gio"] ?? 0 }
+      : undefined;
 
   return {
     branch: data["co-so"],
-    kind: isHourly ? "hour" : undefined,
-    checkIn: !isHourly && hasDates ? data.nhan : undefined,
-    checkOut: !isHourly && hasDates ? data.tra : undefined,
-    hourly:
-      isHourly && hasSlot && data.ngay !== undefined && data.tu !== undefined
-        ? { date: data.ngay, startHour: data.tu, hours: data["so-gio"] ?? 0 }
-        : undefined,
+    kind: isHourly ? "hour" : isOvernight ? "overnight" : undefined,
+    checkIn: !isCombo && hasDates ? data.nhan : undefined,
+    checkOut: !isCombo && hasDates ? data.tra : undefined,
+    hourly,
+    combo: isHourly
+      ? (data.combo ??
+        comboForHours(hourly?.startHour ?? OVERNIGHT_START, hourly?.hours ?? COMBO_HOURS["2h"]))
+      : undefined,
+    overnightDate: isOvernight && slotDate !== null ? data.ngay : undefined,
     guests: data.khach,
-    price: data.gia,
+    // Bộ lọc giá là giá một đêm, không dùng khi tìm theo combo.
+    price: isCombo ? undefined : data.gia,
     amenities: data["tien-nghi"],
     sort: data.xep,
     page: data.trang,
@@ -281,12 +334,16 @@ export function toRoomListQuery(search: RoomListQueryInput): string {
       params.set("tu", String(search.hourly.startHour));
       params.set("so-gio", String(search.hourly.hours));
     }
+    if (search.combo) params.set("combo", search.combo);
+  } else if (search.kind === "overnight") {
+    params.set("kieu", "qua-dem");
+    if (search.overnightDate) params.set("ngay", search.overnightDate);
   } else {
     if (search.checkIn) params.set("nhan", search.checkIn);
     if (search.checkOut) params.set("tra", search.checkOut);
   }
   if (search.guests !== undefined) params.set("khach", String(search.guests));
-  if (search.price) params.set("gia", search.price);
+  if (search.price && (search.kind ?? "night") === "night") params.set("gia", search.price);
   if (search.amenities && search.amenities.length > 0) {
     params.set("tien-nghi", search.amenities.join(","));
   }

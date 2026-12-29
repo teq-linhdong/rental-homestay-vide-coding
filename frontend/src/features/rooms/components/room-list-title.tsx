@@ -4,7 +4,8 @@ import type { Branch } from "@/features/rooms/types/room";
 import { describeStay, type RoomListSearch } from "@/features/rooms/utils/room-search";
 
 function describeTitle(search: RoomListSearch, branch: Branch | undefined): string {
-  const dates = describeStay(search);
+  // Tiêu đề đã có dấu phẩy sau tên cơ sở nên ngày và giờ cũng tách bằng dấu phẩy.
+  const dates = describeStay(search)?.replace(" · ", ", ");
   if (branch && dates) return `Phòng trống tại ${branch.name}, ${dates}`;
   if (branch) return `Phòng tại cơ sở ${branch.name}`;
   if (dates) return `Phòng trống ${dates}`;

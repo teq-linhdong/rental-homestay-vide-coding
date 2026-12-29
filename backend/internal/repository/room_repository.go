@@ -144,9 +144,11 @@ func (r *roomRepository) ListAdminRooms(ctx context.Context) ([]models.AdminRoom
 			ExtraGuestFeeVND: row.ExtraGuestFeeVnd,
 			IsActive:         row.IsActive,
 			NightPriceVND:    row.NightVnd.Int64,
-			HourFirstVND:     int64Ptr(row.HourFirstVnd),
-			HourNextVND:      int64Ptr(row.HourNextVnd),
-			ImageCount:       int(row.ImageCount),
+			Combos: models.ComboPrices{
+				TwoHours: row.TwoHoursVnd.Int64, FourHours: row.FourHoursVnd.Int64, SevenHours: row.SevenHoursVnd.Int64,
+				Overnight: row.OvernightVnd.Int64, ExtraHour: row.ExtraHourVnd.Int64,
+			},
+			ImageCount: int(row.ImageCount),
 		})
 	}
 
@@ -211,14 +213,9 @@ func (r *roomRepository) FindRoomID(ctx context.Context, slug string) (int64, er
 	return id, nil
 }
 
-func (r *roomRepository) UpsertBasePrice(ctx context.Context, roomID int64, nightVND int64, hourFirstVND, hourNextVND *int64) error {
+func (r *roomRepository) UpsertBasePrice(ctx context.Context, roomID int64, nightVND int64) error {
 	q := r.writer(ctx)
-	affected, err := q.UpdateBasePriceRule(ctx, db.UpdateBasePriceRuleParams{
-		RoomID:       roomID,
-		NightVnd:     nightVND,
-		HourFirstVnd: int64Param(hourFirstVND),
-		HourNextVnd:  int64Param(hourNextVND),
-	})
+	affected, err := q.UpdateBasePriceRule(ctx, db.UpdateBasePriceRuleParams{RoomID: roomID, NightVnd: nightVND})
 	if err != nil {
 		return fmt.Errorf("update base price of room %d: %w", roomID, err)
 	}
@@ -226,14 +223,36 @@ func (r *roomRepository) UpsertBasePrice(ctx context.Context, roomID int64, nigh
 		return nil
 	}
 
-	err = q.InsertBasePriceRule(ctx, db.InsertBasePriceRuleParams{
-		RoomID:       roomID,
-		NightVnd:     nightVND,
-		HourFirstVnd: int64Param(hourFirstVND),
-		HourNextVnd:  int64Param(hourNextVND),
-	})
+	err = q.InsertBasePriceRule(ctx, db.InsertBasePriceRuleParams{RoomID: roomID, NightVnd: nightVND})
 	if err != nil {
 		return fmt.Errorf("insert base price of room %d: %w", roomID, err)
+	}
+
+	return nil
+}
+
+func (r *roomRepository) GetComboPrices(ctx context.Context, roomID int64) (models.ComboPrices, error) {
+	row, err := r.writer(ctx).GetRoomComboPrices(ctx, roomID)
+	if errors.Is(err, pgx.ErrNoRows) {
+		return models.ComboPrices{}, fmt.Errorf("combo prices of room %d: %w", roomID, models.ErrNotFound)
+	}
+	if err != nil {
+		return models.ComboPrices{}, fmt.Errorf("combo prices of room %d: %w", roomID, err)
+	}
+
+	return models.ComboPrices{
+		TwoHours: row.TwoHoursVnd, FourHours: row.FourHoursVnd, SevenHours: row.SevenHoursVnd,
+		Overnight: row.OvernightVnd, ExtraHour: row.ExtraHourVnd,
+	}, nil
+}
+
+func (r *roomRepository) UpsertComboPrices(ctx context.Context, roomID int64, prices models.ComboPrices) error {
+	err := r.writer(ctx).UpsertRoomComboPrices(ctx, db.UpsertRoomComboPricesParams{
+		RoomID: roomID, TwoHoursVnd: prices.TwoHours, FourHoursVnd: prices.FourHours, SevenHoursVnd: prices.SevenHours,
+		OvernightVnd: prices.Overnight, ExtraHourVnd: prices.ExtraHour,
+	})
+	if err != nil {
+		return fmt.Errorf("save combo prices of room %d: %w", roomID, err)
 	}
 
 	return nil
@@ -245,23 +264,6 @@ func textFromPtr(value *string) pgtype.Text {
 	}
 
 	return pgtype.Text{String: *value, Valid: true}
-}
-
-func int64Param(value *int64) pgtype.Int8 {
-	if value == nil {
-		return pgtype.Int8{}
-	}
-
-	return pgtype.Int8{Int64: *value, Valid: true}
-}
-
-func int64Ptr(value pgtype.Int8) *int64 {
-	if !value.Valid {
-		return nil
-	}
-	v := value.Int64
-
-	return &v
 }
 
 func (r *roomRepository) ListBranches(ctx context.Context) ([]models.Branch, error) {
@@ -379,9 +381,9 @@ func (r *roomRepository) GetRoom(ctx context.Context, slug string) (models.RoomD
 		return models.RoomDetail{}, fmt.Errorf("room %q has no price rules", slug)
 	}
 
-	nightly, hourly := priceFloors(rules)
+	nightly := lowestNight(rules)
 
-	base, err := baseRule(rules)
+	combos, err := r.GetComboPrices(ctx, row.ID)
 	if err != nil {
 		return models.RoomDetail{}, fmt.Errorf("room %q: %w", slug, err)
 	}
@@ -415,7 +417,8 @@ func (r *roomRepository) GetRoom(ctx context.Context, slug string) (models.RoomD
 		AreaM2:              intPtr(row.AreaM2),
 		Amenities:           highlights,
 		NightlyPriceFrom:    nightly,
-		HourlyPriceFrom:     hourly,
+		HourlyPriceFrom:     combos.TwoHours,
+		Combos:              combos,
 		CoverImage:          firstImage(images),
 		Floor:               int(row.Floor),
 		Description:         row.Description,
@@ -424,10 +427,6 @@ func (r *roomRepository) GetRoom(ctx context.Context, slug string) (models.RoomD
 		PriceTiers:          priceTiers(rules),
 		Rules:               row.Rules,
 		CancellationSummary: row.CancellationSummary,
-		Hourly: models.HourlyRule{
-			FirstHourPrice: base.first,
-			NextHourPrice:  base.next,
-		},
 	}, nil
 }
 
@@ -517,10 +516,7 @@ type roomMedia struct {
 
 // priceRule là một quy tắc giá đã đọc từ database.
 type priceRule struct {
-	kind  string
 	night int64
-	first pgtype.Int8
-	next  pgtype.Int8
 	label string
 }
 
@@ -562,51 +558,24 @@ func (r *roomRepository) loadMedia(ctx context.Context, ids []int64) (roomMedia,
 		}
 
 		media.prices[row.RoomID.Int64] = append(media.prices[row.RoomID.Int64], priceRule{
-			kind: row.Kind, night: row.NightVnd, first: row.HourFirstVnd, next: row.HourNextVnd, label: row.Label,
+			night: row.NightVnd, label: row.Label,
 		})
 	}
 
 	return media, nil
 }
 
-// priceFloors trả giá thấp nhất một đêm và một giờ đầu trên các quy tắc của phòng.
-func priceFloors(rules []priceRule) (nightly, hourly int64) {
-	var hasHourly bool
+// lowestNight trả giá một đêm thấp nhất trên các quy tắc của phòng.
+func lowestNight(rules []priceRule) int64 {
+	var lowest int64
 
 	for i, rule := range rules {
-		if i == 0 || rule.night < nightly {
-			nightly = rule.night
-		}
-
-		if rule.first.Valid && (!hasHourly || rule.first.Int64 < hourly) {
-			hourly = rule.first.Int64
-			hasHourly = true
+		if i == 0 || rule.night < lowest {
+			lowest = rule.night
 		}
 	}
 
-	return nightly, hourly
-}
-
-type basePrice struct {
-	first int64
-	next  int64
-}
-
-// baseRule lấy giá giờ từ quy tắc kind = 'base'. Thiếu giá giờ là dữ liệu hỏng, không phải lỗi của khách.
-func baseRule(rules []priceRule) (basePrice, error) {
-	for _, rule := range rules {
-		if rule.kind != "base" {
-			continue
-		}
-
-		if !rule.first.Valid || !rule.next.Valid {
-			return basePrice{}, errors.New("base price rule missing hourly prices")
-		}
-
-		return basePrice{first: rule.first.Int64, next: rule.next.Int64}, nil
-	}
-
-	return basePrice{}, errors.New("no base price rule")
+	return lowest
 }
 
 func priceTiers(rules []priceRule) []models.PriceTier {
@@ -743,8 +712,6 @@ func (r *roomRepository) ListPriceRules(ctx context.Context, roomID int64) ([]mo
 			DateFrom:     dateOrNil(row.DateFrom),
 			DateTo:       dateOrNil(row.DateTo),
 			NightVND:     row.NightVnd,
-			HourFirstVND: int64OrNil(row.HourFirstVnd),
-			HourNextVND:  int64OrNil(row.HourNextVnd),
 			Priority:     int(row.Priority),
 		}
 
@@ -769,16 +736,6 @@ func dateOrNil(value pgtype.Date) *time.Time {
 	t := value.Time
 
 	return &t
-}
-
-func int64OrNil(value pgtype.Int8) *int64 {
-	if !value.Valid {
-		return nil
-	}
-
-	v := value.Int64
-
-	return &v
 }
 
 // guestCount đổi số khách sang kiểu cột. Giá trị đã được service kiểm tra trong khoảng 1 đến 20,

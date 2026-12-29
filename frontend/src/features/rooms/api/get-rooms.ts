@@ -10,6 +10,20 @@ import type {
 import { DEFAULT_SORT, type RoomListSearch } from "@/features/rooms/utils/room-search";
 import { apiClient } from "@/lib/api-client";
 
+/** Tham số thời gian của danh sách phòng; chưa chọn đủ thì không gửi. */
+function toStayQuery(search: RoomListSearch) {
+  if (search.kind === "hour") {
+    const slot = search.hourly;
+    return slot
+      ? { kieu: "gio" as const, ngay: slot.date, tu: slot.startHour, "so-gio": slot.hours }
+      : {};
+  }
+  if (search.kind === "overnight") {
+    return search.overnightDate ? { kieu: "qua-dem" as const, ngay: search.overnightDate } : {};
+  }
+  return search.checkIn && search.checkOut ? { nhan: search.checkIn, tra: search.checkOut } : {};
+}
+
 /**
  * Một trang danh sách phòng, lấy từ API. Khi khách chọn ngày hoặc giờ thì API chỉ trả phòng còn trống
  * trong khoảng đó, kèm giá. `no-store` để luôn lấy dữ liệu mới.
@@ -19,18 +33,9 @@ export async function getRooms(search: RoomListSearch): Promise<RoomListPage> {
     params: {
       query: {
         ...(search.branch !== undefined && { "co-so": search.branch }),
-        ...(search.kind === "hour" && search.hourly
-          ? {
-              kieu: "gio" as const,
-              ngay: search.hourly.date,
-              tu: search.hourly.startHour,
-              "so-gio": search.hourly.hours,
-            }
-          : search.kind !== "hour" && search.checkIn && search.checkOut
-            ? { nhan: search.checkIn, tra: search.checkOut }
-            : {}),
+        ...toStayQuery(search),
         ...(search.guests !== undefined && { khach: search.guests }),
-        ...(search.price !== undefined && { gia: search.price }),
+        ...(search.price !== undefined && !search.kind && { gia: search.price }),
         ...(search.amenities.length > 0 && { "tien-nghi": search.amenities.join(",") }),
         xep: search.sort,
         ...(search.page !== undefined && { trang: search.page }),

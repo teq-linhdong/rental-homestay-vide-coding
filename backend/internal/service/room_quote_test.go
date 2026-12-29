@@ -22,12 +22,10 @@ func quoteRooms(occupancy ...models.Occupancy) *fakeRooms {
 		settings:  quoteSettings(),
 		occupancy: occupancy,
 		rules: []models.PriceRule{
-			{Kind: "base", NightVND: 450000, HourFirstVND: quotePrice(160000), HourNextVND: quotePrice(64000)},
+			{Kind: "base", NightVND: 1100000},
 		},
 	}
 }
-
-func quotePrice(v int64) *int64 { return &v }
 
 func TestGetRoomQuoteNightSumsNightsAndRejectsBookedRange(t *testing.T) {
 	t.Parallel()
@@ -42,8 +40,8 @@ func TestGetRoomQuoteNightSumsNightsAndRejectsBookedRange(t *testing.T) {
 		t.Fatalf("GetRoomQuote() error = %v", err)
 	}
 
-	if quote.Total != 900000 || len(quote.Lines) != 2 {
-		t.Errorf("quote = tổng %d, %d đêm; want 900000, 2 đêm", quote.Total, len(quote.Lines))
+	if quote.Total != 2200000 || len(quote.Lines) != 2 {
+		t.Errorf("quote = tổng %d, %d đêm; want 2200000, 2 đêm", quote.Total, len(quote.Lines))
 	}
 
 	// Khách khác ở từ 14:00 ngày 24 đến 12:00 ngày 25 (giờ Việt Nam), đè lên đêm khách đang chọn.
@@ -67,7 +65,7 @@ func TestGetRoomQuoteHourValidatesWindowAndPrices(t *testing.T) {
 		invalid bool
 		want    int64
 	}{
-		"đúng tối thiểu 2 giờ":      {models.QuoteRequest{Kind: "hour", Date: day, StartHour: 9, Hours: 2}, false, 224000},
+		"đúng tối thiểu 2 giờ":      {models.QuoteRequest{Kind: "hour", Date: day, StartHour: 9, Hours: 2}, false, 390000},
 		"dưới số giờ tối thiểu":     {models.QuoteRequest{Kind: "hour", Date: day, StartHour: 9, Hours: 1}, true, 0},
 		"bắt đầu trước giờ mở cửa":  {models.QuoteRequest{Kind: "hour", Date: day, StartHour: 7, Hours: 2}, true, 0},
 		"kết thúc sau giờ đóng cửa": {models.QuoteRequest{Kind: "hour", Date: day, StartHour: 21, Hours: 2}, true, 0},
@@ -110,5 +108,36 @@ func TestGetRoomQuoteNightRejectsEmptyOrInvertedRange(t *testing.T) {
 		GetRoomQuote(t.Context(), "phong-ban-cong", models.QuoteRequest{Kind: "night", CheckIn: day, CheckOut: day})
 	if !errors.Is(err, models.ErrInvalidInput) {
 		t.Errorf("khoảng rỗng: error = %v, want models.ErrInvalidInput", err)
+	}
+}
+
+func TestGetRoomQuoteOvernightIsCappedByTheDayPriceAndBlocksOverlap(t *testing.T) {
+	t.Parallel()
+
+	day := time.Date(2026, 12, 24, 0, 0, 0, 0, time.UTC)
+	req := models.QuoteRequest{Kind: "overnight", Date: day}
+
+	quote, err := service.NewRoomService(quoteRooms(), testClock()).GetRoomQuote(t.Context(), "phong-ban-cong", req)
+	if err != nil || quote.Total != 810000 {
+		t.Fatalf("GetRoomQuote() = %d, %v; want 810000", quote.Total, err)
+	}
+
+	cheap := quoteRooms()
+	cheap.rules = []models.PriceRule{{Kind: "base", NightVND: 450000}}
+
+	quote, err = service.NewRoomService(cheap, testClock()).GetRoomQuote(t.Context(), "phong-ban-cong", req)
+	if err != nil || quote.Total != 450000 {
+		t.Errorf("giá ngày thấp hơn: GetRoomQuote() = %d, %v; want 450000", quote.Total, err)
+	}
+
+	// Khách khác thuê 08:00–10:00 sáng hôm sau, đè lên giờ cuối của combo đêm (đến 09:00).
+	ictZone := time.FixedZone("ICT", 7*60*60)
+	booked := models.Occupancy{
+		Start: time.Date(2026, 12, 25, 8, 0, 0, 0, ictZone), End: time.Date(2026, 12, 25, 10, 0, 0, 0, ictZone),
+	}
+
+	_, err = service.NewRoomService(quoteRooms(booked), testClock()).GetRoomQuote(t.Context(), "phong-ban-cong", req)
+	if !errors.Is(err, models.ErrConflict) {
+		t.Errorf("đã kín sáng hôm sau: error = %v, want models.ErrConflict", err)
 	}
 }

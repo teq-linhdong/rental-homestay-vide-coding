@@ -123,6 +123,7 @@ type RoomDetail struct {
 	Rules               []string
 	CancellationSummary string
 	Hourly              HourlyRule
+	Combos              ComboPrices
 	BookedNights        []string
 	BookedHours         map[string][]int
 }
@@ -137,13 +138,11 @@ type RoomDetailBranch struct {
 	Location *Coordinates
 }
 
-// HourlyRule là khung giờ và giá thuê theo giờ của một phòng.
+// HourlyRule là khung giờ cho thuê combo theo giờ.
 type HourlyRule struct {
-	OpenHour       int
-	CloseHour      int
-	MinHours       int
-	FirstHourPrice int64
-	NextHourPrice  int64
+	OpenHour  int
+	CloseHour int
+	MinHours  int
 }
 
 // RoomQuery là tham số lọc và phân trang của danh sách phòng, đúng như khách gửi lên.
@@ -173,7 +172,7 @@ type Calendar struct {
 }
 
 // PriceRule là một quy tắc giá đã đọc từ price_rules. Weekdays nil nghĩa là mọi ngày, theo ISO (thứ 2 là 1).
-// DateFrom và DateTo nil nghĩa là không giới hạn ngày. HourFirstVND và HourNextVND nil nghĩa là không bán theo giờ.
+// DateFrom và DateTo nil nghĩa là không giới hạn ngày.
 type PriceRule struct {
 	RoomSpecific bool
 	Kind         string
@@ -181,12 +180,27 @@ type PriceRule struct {
 	DateFrom     *time.Time
 	DateTo       *time.Time
 	NightVND     int64
-	HourFirstVND *int64
-	HourNextVND  *int64
 	Priority     int
 }
 
-// QuoteRequest là đơn khách muốn báo giá. Kind là "night" hoặc "hour".
+// Mã combo theo giờ. ComboDay là giá chạm trần bằng một ngày, không phải combo khách chọn được.
+const (
+	Combo2h  = "2h"
+	Combo4h  = "4h"
+	Combo7h  = "7h"
+	ComboDay = "day"
+)
+
+// ComboPrices là giá combo của một phòng.
+type ComboPrices struct {
+	TwoHours   int64
+	FourHours  int64
+	SevenHours int64
+	Overnight  int64
+	ExtraHour  int64
+}
+
+// QuoteRequest là đơn khách muốn báo giá. Kind là "night", "hour" hoặc "overnight".
 type QuoteRequest struct {
 	Kind      string
 	CheckIn   time.Time
@@ -194,6 +208,8 @@ type QuoteRequest struct {
 	Date      time.Time
 	StartHour int
 	Hours     int
+	// Combo là combo khách chọn cho đơn theo giờ; rỗng nghĩa là không chọn. Không làm đổi giá.
+	Combo string
 }
 
 // QuoteLine là giá một đêm trong đơn theo đêm.
@@ -202,7 +218,7 @@ type QuoteLine struct {
 	Amount   int64
 }
 
-// Quote là giá của một đơn. Đơn theo đêm có Lines; đơn theo giờ có Date, StartHour và Hours.
+// Quote là giá của một đơn. Đơn theo đêm và combo đêm có Lines; đơn theo giờ có Date, StartHour và Hours.
 type Quote struct {
 	Kind      string
 	CheckIn   time.Time
@@ -212,4 +228,8 @@ type Quote struct {
 	Hours     int
 	Lines     []QuoteLine
 	Total     int64
+	// AppliedCombo, ExtraHours và ChosenPrice chỉ có ở đơn theo giờ.
+	AppliedCombo string
+	ExtraHours   int
+	ChosenPrice  *int64
 }

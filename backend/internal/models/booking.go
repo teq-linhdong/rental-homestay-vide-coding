@@ -12,9 +12,11 @@ const (
 const (
 	StayNight = "night"
 	StayHour  = "hour"
+	// StayOvernight là combo đêm: CheckIn là ngày nhận, CheckOut là ngày hôm sau.
+	StayOvernight = "overnight"
 )
 
-// Booking là một đơn đặt phòng. Với đơn theo đêm, CheckIn và CheckOut có giá trị; với đơn theo giờ,
+// Booking là một đơn đặt phòng. Với đơn theo đêm và combo đêm, CheckIn và CheckOut có giá trị; với đơn theo giờ,
 // BookingDate, StartHour và Hours có giá trị. HoldExpiresAt nil nghĩa là đơn không còn chờ duyệt.
 type Booking struct {
 	ID             int64

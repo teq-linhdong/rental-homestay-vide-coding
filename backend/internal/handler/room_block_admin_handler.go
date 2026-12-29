@@ -52,6 +52,11 @@ func (h *BookingHandler) CreateAdminRoomBlock(
 		return nil, err
 	}
 
+	// Khóa phòng chỉ theo đêm hoặc theo giờ; combo đêm là kiểu của đơn đặt.
+	if stay.Kind == models.StayOvernight {
+		return nil, fmt.Errorf("khóa phòng không nhận combo đêm: %w", models.ErrInvalidInput)
+	}
+
 	block, err := h.service.CreateRoomBlock(ctx, actor, request.Slug, stay, request.Body.Reason)
 	if err != nil {
 		return nil, err

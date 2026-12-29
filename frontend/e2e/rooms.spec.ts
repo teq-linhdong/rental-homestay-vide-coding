@@ -135,3 +135,23 @@ test("danh sách nhiều phòng được phân trang, mỗi trang tối đa 8 ph
   await expect(cards.getByRole("heading", { level: 3 })).toHaveCount(2);
   await expect(page.getByText("Đã kín").first()).toBeVisible();
 });
+
+test("đặt combo: danh sách và trang phòng giữ combo trên URL, không lọc theo giá đêm", async ({
+  page,
+}) => {
+  await page.goto("/phong?kieu=gio&ngay=2099-12-20&tu=14&so-gio=4&combo=4h&khach=2");
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText(
+    "Phòng trống 20/12, 14:00 – 18:00",
+  );
+  await expect(page.getByRole("status").first()).toContainText("Combo 4h · 2 khách");
+  await expect(page.getByRole("radiogroup", { name: "Giá mỗi đêm" })).toHaveCount(0);
+
+  await page.goto("/phong/phong-ban-cong?kieu=gio&ngay=2099-12-20&tu=14&so-gio=4&combo=4h&khach=2");
+  await expect(page.getByRole("heading", { name: "Bảng giá" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Giờ còn trống ngày 20/12" })).toBeVisible();
+  // Máy tính: nút ở khung giá; điện thoại: nút ở thanh cuối màn hình.
+  await expect(page.locator('a[href^="/dat-phong?phong="]:visible')).toHaveAttribute(
+    "href",
+    "/dat-phong?phong=phong-ban-cong&kieu=gio&ngay=2099-12-20&tu=14&so-gio=4&combo=4h&khach=2",
+  );
+});

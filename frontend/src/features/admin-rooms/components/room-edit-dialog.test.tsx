@@ -26,8 +26,13 @@ const ROOM: roomsApi.AdminRoom = {
   extraGuestFeeVnd: 0,
   isActive: true,
   nightPrice: 450000,
-  hourFirstPrice: null,
-  hourNextPrice: null,
+  comboPrices: {
+    twoHours: 390000,
+    fourHours: 510000,
+    sevenHours: 760000,
+    overnight: 810000,
+    extraHour: 80000,
+  },
   imageCount: 0,
 };
 

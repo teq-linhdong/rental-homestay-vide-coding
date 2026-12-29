@@ -273,8 +273,12 @@ paths:
                   openHour: 8
                   closeHour: 22
                   minHours: 2
-                  firstHourPrice: 130000
-                  nextHourPrice: 64000
+                comboPrices:
+                  twoHours: 390000
+                  fourHours: 510000
+                  sevenHours: 760000
+                  overnight: 810000
+                  extraHour: 80000
                 bookedHours:
                   "2026-12-24":
                     - 10
@@ -349,9 +353,10 @@ paths:
       - $ref: "#/components/parameters/RoomSlugPath"
     get:
       operationId: getRoomQuote
-      summary: Giá và tổng tiền cho một đơn theo đêm hoặc theo giờ
+      summary: Giá và tổng tiền cho một đơn theo ngày, combo theo giờ hoặc combo đêm
       description: >
-        Đơn theo đêm cần `nhan` và `tra`; đơn theo giờ cần `kieu=gio`, `ngay`, `tu` và `so-gio`.
+        Đơn theo ngày cần `nhan` và `tra`; combo theo giờ cần `kieu=gio`, `ngay`, `tu`, `so-gio` (và `combo` nếu khách đã chọn);
+        combo đêm cần `kieu=qua-dem` và `ngay`. Giá combo theo giờ là cách ghép rẻ nhất.
         Trả 409 khi khoảng khách chọn đã kín.
       tags: [rooms]
       parameters:
@@ -361,6 +366,7 @@ paths:
         - $ref: "#/components/parameters/DateQuery"
         - $ref: "#/components/parameters/StartHourQuery"
         - $ref: "#/components/parameters/HoursQuery"
+        - $ref: "#/components/parameters/ComboQuery"
       responses:
         "501":
           $ref: "#/components/responses/NotImplemented"
@@ -390,8 +396,17 @@ paths:
                     kind: hour
                     date: "2026-12-24"
                     startHour: 14
-                    hours: 3
-                    totalPrice: 258000
+                    hours: 4
+                    totalPrice: 510000
+                    appliedCombo: 4h
+                    extraHours: 0
+                    chosenPrice: 550000
+                overnight:
+                  summary: Combo đêm
+                  value:
+                    kind: overnight
+                    date: "2026-12-24"
+                    totalPrice: 810000
         "400":
           $ref: "#/components/responses/BadRequest"
         "404":
@@ -1491,15 +1506,15 @@ components:
       name: kieu
       in: query
       required: false
-      description: Thuê theo giờ thì là `gio`; bỏ trống là theo đêm.
+      description: Combo theo giờ là `gio`, combo đêm là `qua-dem`; bỏ trống là theo ngày.
       schema:
         type: string
-        enum: [gio]
+        enum: [gio, qua-dem]
     DateQuery:
       name: ngay
       in: query
       required: false
-      description: Ngày thuê khi thuê theo giờ.
+      description: Ngày thuê của combo theo giờ hoặc combo đêm.
       schema:
         type: string
         format: date
@@ -1524,6 +1539,14 @@ components:
         minimum: 1
         maximum: 24
       example: 3
+    ComboQuery:
+      name: combo
+      in: query
+      required: false
+      description: Combo khách chọn, chỉ dùng với `kieu=gio`. Không làm đổi giá, chỉ để báo số tiền tiết kiệm.
+      schema:
+        type: string
+        enum: [2h, 4h, 7h]
     GuestsQuery:
       name: khach
       in: query
@@ -1881,6 +1904,7 @@ components:
           oneOf:
             - $ref: "#/components/schemas/BookingNightStay"
             - $ref: "#/components/schemas/BookingHourStay"
+            - $ref: "#/components/schemas/BookingOvernightStay"
         guests:
           type: integer
           minimum: 1
@@ -1921,6 +1945,7 @@ components:
           oneOf:
             - $ref: "#/components/schemas/BookingNightStay"
             - $ref: "#/components/schemas/BookingHourStay"
+            - $ref: "#/components/schemas/BookingOvernightStay"
         customerName:
           type: string
         createdAt:
@@ -2097,7 +2122,7 @@ components:
         hourlyPriceFrom:
           allOf:
             - $ref: "#/components/schemas/Money"
-          description: Giá thấp nhất một đơn theo giờ (số giờ tối thiểu).
+          description: Giá combo 2 giờ của phòng.
         coverImage:
           nullable: true
           allOf:
@@ -2110,6 +2135,8 @@ components:
         - $ref: "#/components/schemas/NightStayBooked"
         - $ref: "#/components/schemas/HourStayAvailable"
         - $ref: "#/components/schemas/HourStayBooked"
+        - $ref: "#/components/schemas/OvernightStayAvailable"
+        - $ref: "#/components/schemas/OvernightStayBooked"
     NightStayAvailable:
       type: object
       additionalProperties: false
@@ -2170,6 +2197,30 @@ components:
         hours:
           type: integer
           minimum: 1
+    OvernightStayAvailable:
+      type: object
+      additionalProperties: false
+      required: [kind, isAvailable, totalPrice]
+      properties:
+        kind:
+          type: string
+          enum: [overnight]
+        isAvailable:
+          type: boolean
+          enum: [true]
+        totalPrice:
+          $ref: "#/components/schemas/Money"
+    OvernightStayBooked:
+      type: object
+      additionalProperties: false
+      required: [kind, isAvailable]
+      properties:
+        kind:
+          type: string
+          enum: [overnight]
+        isAvailable:
+          type: boolean
+          enum: [false]
 
     RoomListItem:
       allOf:
@@ -2186,6 +2237,8 @@ components:
                 - $ref: "#/components/schemas/NightStayBooked"
                 - $ref: "#/components/schemas/HourStayAvailable"
                 - $ref: "#/components/schemas/HourStayBooked"
+                - $ref: "#/components/schemas/OvernightStayAvailable"
+                - $ref: "#/components/schemas/OvernightStayBooked"
     RoomListPage:
       description: >
         Một trang danh sách phòng. Cắt trang, sắp xếp và đếm tổng đều do API làm.
@@ -2225,10 +2278,10 @@ components:
         price:
           $ref: "#/components/schemas/Money"
     HourlyRule:
-      description: Khung giờ và giá thuê theo giờ của một phòng. Một đơn là giờ đầu cộng các giờ tiếp theo, không quá giá một đêm.
+      description: Khung giờ cho thuê combo theo giờ.
       type: object
       additionalProperties: false
-      required: [openHour, closeHour, minHours, firstHourPrice, nextHourPrice]
+      required: [openHour, closeHour, minHours]
       properties:
         openHour:
           type: integer
@@ -2242,10 +2295,35 @@ components:
         minHours:
           type: integer
           minimum: 1
-        firstHourPrice:
-          $ref: "#/components/schemas/Money"
-        nextHourPrice:
-          $ref: "#/components/schemas/Money"
+    ComboPrices:
+      description: Giá combo của một phòng.
+      type: object
+      additionalProperties: false
+      required: [twoHours, fourHours, sevenHours, overnight, extraHour]
+      properties:
+        twoHours:
+          type: integer
+          minimum: 1
+        fourHours:
+          type: integer
+          minimum: 1
+        sevenHours:
+          type: integer
+          minimum: 1
+          description: Chỉ áp dụng khi cả khoảng thuê nằm trong 10:00–21:00.
+        overnight:
+          type: integer
+          minimum: 1
+          description: 21:00 đến 09:00 hôm sau.
+        extraHour:
+          type: integer
+          minimum: 1
+      example:
+        twoHours: 390000
+        fourHours: 510000
+        sevenHours: 760000
+        overnight: 810000
+        extraHour: 80000
     BookedHours:
       description: Các giờ đã kín theo ngày (YYYY-MM-DD → danh sách giờ 0 đến 23).
       type: object
@@ -2260,7 +2338,7 @@ components:
       description: Trang chi tiết phòng. `bookedNights` và `bookedHours` là lịch của khoảng ban đầu; đổi khoảng xem thì gọi `getRoomAvailability`.
       type: object
       additionalProperties: false
-      required: [slug, code, branch, name, maxGuests, areaM2, amenities, nightlyPriceFrom, hourlyPriceFrom, coverImage, floor, description, images, features, checkInTime, checkOutTime, priceTiers, rules, cancellationSummary, bookedNights, hourly, bookedHours]
+      required: [slug, code, branch, name, maxGuests, areaM2, amenities, nightlyPriceFrom, hourlyPriceFrom, coverImage, floor, description, images, features, checkInTime, checkOutTime, priceTiers, rules, cancellationSummary, bookedNights, hourly, bookedHours, comboPrices]
       properties:
         slug:
           $ref: "#/components/schemas/Slug"
@@ -2351,6 +2429,8 @@ components:
             format: date
         hourly:
           $ref: "#/components/schemas/HourlyRule"
+        comboPrices:
+          $ref: "#/components/schemas/ComboPrices"
         bookedHours:
           $ref: "#/components/schemas/BookedHours"
 
@@ -2401,10 +2481,23 @@ components:
           type: array
           items:
             $ref: "#/components/schemas/QuoteNightLine"
+    QuoteOvernight:
+      type: object
+      additionalProperties: false
+      required: [kind, date, totalPrice]
+      properties:
+        kind:
+          type: string
+          enum: [overnight]
+        date:
+          type: string
+          format: date
+        totalPrice:
+          $ref: "#/components/schemas/Money"
     QuoteHour:
       type: object
       additionalProperties: false
-      required: [kind, date, startHour, hours, totalPrice]
+      required: [kind, date, startHour, hours, totalPrice, appliedCombo, extraHours, chosenPrice]
       properties:
         kind:
           type: string
@@ -2421,11 +2514,25 @@ components:
           minimum: 1
         totalPrice:
           $ref: "#/components/schemas/Money"
+        appliedCombo:
+          type: string
+          enum: [2h, 4h, 7h, day]
+          description: Combo API dùng để tính giá; `day` là giá chạm trần bằng một ngày.
+        extraHours:
+          type: integer
+          minimum: 0
+          description: Số giờ thêm ngoài combo được áp.
+        chosenPrice:
+          type: integer
+          nullable: true
+          description: Giá theo đúng combo khách chọn cộng giờ thêm; null khi không gửi `combo`.
+
     RoomQuote:
       description: Giá của một đơn, API tính. Đơn theo đêm có giá từng đêm trong `lines`.
       oneOf:
         - $ref: "#/components/schemas/QuoteNight"
         - $ref: "#/components/schemas/QuoteHour"
+        - $ref: "#/components/schemas/QuoteOvernight"
 
     BookingGuest:
       type: object
@@ -2464,6 +2571,18 @@ components:
           type: string
           format: date
           description: Ngày trả phòng, không tính đêm ở.
+    BookingOvernightStay:
+      description: Combo đêm, từ 21:00 ngày `date` đến 09:00 hôm sau.
+      type: object
+      additionalProperties: false
+      required: [kind, date]
+      properties:
+        kind:
+          type: string
+          enum: [overnight]
+        date:
+          type: string
+          format: date
     BookingHourStay:
       type: object
       additionalProperties: false
@@ -2496,6 +2615,7 @@ components:
           oneOf:
             - $ref: "#/components/schemas/BookingNightStay"
             - $ref: "#/components/schemas/BookingHourStay"
+            - $ref: "#/components/schemas/BookingOvernightStay"
         guests:
           type: integer
           minimum: 1
@@ -2630,7 +2750,7 @@ components:
       description: "Phòng trong màn quản trị: gồm cả phòng ẩn và giá chung của phòng."
       type: object
       additionalProperties: false
-      required: [slug, branchSlug, code, name, description, maxGuests, includedGuests, extraGuestFeeVnd, isActive, nightPrice, hourFirstPrice, hourNextPrice, imageCount]
+      required: [slug, branchSlug, code, name, description, maxGuests, includedGuests, extraGuestFeeVnd, isActive, nightPrice, comboPrices, imageCount]
       properties:
         slug:
           $ref: "#/components/schemas/Slug"
@@ -2652,14 +2772,8 @@ components:
           type: boolean
         nightPrice:
           $ref: "#/components/schemas/Money"
-        hourFirstPrice:
-          type: integer
-          nullable: true
-          minimum: 0
-        hourNextPrice:
-          type: integer
-          nullable: true
-          minimum: 0
+        comboPrices:
+          $ref: "#/components/schemas/ComboPrices"
         imageCount:
           type: integer
           minimum: 0
@@ -2674,8 +2788,12 @@ components:
         extraGuestFeeVnd: 100000
         isActive: true
         nightPrice: 450000
-        hourFirstPrice: 160000
-        hourNextPrice: 60000
+        comboPrices:
+          twoHours: 390000
+          fourHours: 510000
+          sevenHours: 760000
+          overnight: 810000
+          extraHour: 80000
         imageCount: 5
     AdminRoomList:
       type: object
@@ -2740,7 +2858,7 @@ components:
     AdminRoomCreate:
       type: object
       additionalProperties: false
-      required: [slug, branchSlug, code, name, description, maxGuests, includedGuests, extraGuestFeeVnd, isActive, nightPrice, hourFirstPrice, hourNextPrice]
+      required: [slug, branchSlug, code, name, description, maxGuests, includedGuests, extraGuestFeeVnd, isActive, nightPrice, comboPrices]
       properties:
         slug:
           $ref: "#/components/schemas/Slug"
@@ -2771,14 +2889,8 @@ components:
         nightPrice:
           type: integer
           minimum: 1
-        hourFirstPrice:
-          type: integer
-          nullable: true
-          minimum: 0
-        hourNextPrice:
-          type: integer
-          nullable: true
-          minimum: 0
+        comboPrices:
+          $ref: "#/components/schemas/ComboPrices"
       example:
         slug: phong-studio
         branchSlug: ho-tay
@@ -2790,12 +2902,16 @@ components:
         extraGuestFeeVnd: 0
         isActive: true
         nightPrice: 380000
-        hourFirstPrice: 130000
-        hourNextPrice: 55000
+        comboPrices:
+          twoHours: 390000
+          fourHours: 510000
+          sevenHours: 760000
+          overnight: 810000
+          extraHour: 80000
     AdminRoomUpdate:
       type: object
       additionalProperties: false
-      required: [code, name, description, maxGuests, includedGuests, extraGuestFeeVnd, isActive, nightPrice, hourFirstPrice, hourNextPrice]
+      required: [code, name, description, maxGuests, includedGuests, extraGuestFeeVnd, isActive, nightPrice, comboPrices]
       properties:
         code:
           type: string
@@ -2822,14 +2938,8 @@ components:
         nightPrice:
           type: integer
           minimum: 1
-        hourFirstPrice:
-          type: integer
-          nullable: true
-          minimum: 0
-        hourNextPrice:
-          type: integer
-          nullable: true
-          minimum: 0
+        comboPrices:
+          $ref: "#/components/schemas/ComboPrices"
       example:
         code: P.201
         name: Phòng Ban Công
@@ -2839,8 +2949,12 @@ components:
         extraGuestFeeVnd: 100000
         isActive: true
         nightPrice: 450000
-        hourFirstPrice: 160000
-        hourNextPrice: 60000
+        comboPrices:
+          twoHours: 390000
+          fourHours: 510000
+          sevenHours: 760000
+          overnight: 810000
+          extraHour: 80000
     AdminSettingUpdate:
       type: object
       additionalProperties: false
@@ -2903,6 +3017,7 @@ components:
           oneOf:
             - $ref: "#/components/schemas/BookingNightStay"
             - $ref: "#/components/schemas/BookingHourStay"
+            - $ref: "#/components/schemas/BookingOvernightStay"
         guests:
           type: integer
           minimum: 1
@@ -2942,6 +3057,7 @@ components:
           oneOf:
             - $ref: "#/components/schemas/BookingNightStay"
             - $ref: "#/components/schemas/BookingHourStay"
+            - $ref: "#/components/schemas/BookingOvernightStay"
         guests:
           type: integer
           minimum: 1

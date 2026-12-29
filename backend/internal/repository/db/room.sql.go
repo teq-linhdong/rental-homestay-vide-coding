@@ -17,10 +17,8 @@ FROM rooms r
 JOIN branches b ON b.id = r.branch_id
 WHERE r.is_active
   AND b.is_active
-  AND EXISTS (
-      SELECT 1 FROM price_rules p
-      WHERE p.room_id = r.id AND p.kind = 'base' AND p.hour_first_vnd IS NOT NULL
-  )
+  AND EXISTS (SELECT 1 FROM price_rules p WHERE p.room_id = r.id AND p.kind = 'base')
+  AND EXISTS (SELECT 1 FROM room_combo_prices c WHERE c.room_id = r.id)
   AND ($1::text IS NULL OR b.slug = $1::text)
   AND ($2::integer IS NULL OR r.max_guests >= $2::integer)
   AND NOT EXISTS (
@@ -108,10 +106,8 @@ JOIN branches b ON b.id = r.branch_id
 WHERE r.slug = $1::text
   AND r.is_active
   AND b.is_active
-  AND EXISTS (
-      SELECT 1 FROM price_rules p
-      WHERE p.room_id = r.id AND p.kind = 'base' AND p.hour_first_vnd IS NOT NULL
-  )
+  AND EXISTS (SELECT 1 FROM price_rules p WHERE p.room_id = r.id AND p.kind = 'base')
+  AND EXISTS (SELECT 1 FROM room_combo_prices c WHERE c.room_id = r.id)
 `
 
 func (q *Queries) FindPublicRoomID(ctx context.Context, slug string) (int64, error) {
@@ -173,10 +169,8 @@ JOIN branches b ON b.id = r.branch_id
 WHERE r.slug = $1::text
   AND r.is_active
   AND b.is_active
-  AND EXISTS (
-      SELECT 1 FROM price_rules p
-      WHERE p.room_id = r.id AND p.kind = 'base' AND p.hour_first_vnd IS NOT NULL
-  )
+  AND EXISTS (SELECT 1 FROM price_rules p WHERE p.room_id = r.id AND p.kind = 'base')
+  AND EXISTS (SELECT 1 FROM room_combo_prices c WHERE c.room_id = r.id)
 `
 
 type GetRoomBySlugRow struct {
@@ -224,26 +218,45 @@ func (q *Queries) GetRoomBySlug(ctx context.Context, slug string) (GetRoomBySlug
 	return i, err
 }
 
+const getRoomComboPrices = `-- name: GetRoomComboPrices :one
+SELECT two_hours_vnd, four_hours_vnd, seven_hours_vnd, overnight_vnd, extra_hour_vnd
+FROM room_combo_prices
+WHERE room_id = $1::bigint
+`
+
+type GetRoomComboPricesRow struct {
+	TwoHoursVnd   int64
+	FourHoursVnd  int64
+	SevenHoursVnd int64
+	OvernightVnd  int64
+	ExtraHourVnd  int64
+}
+
+func (q *Queries) GetRoomComboPrices(ctx context.Context, roomID int64) (GetRoomComboPricesRow, error) {
+	row := q.db.QueryRow(ctx, getRoomComboPrices, roomID)
+	var i GetRoomComboPricesRow
+	err := row.Scan(
+		&i.TwoHoursVnd,
+		&i.FourHoursVnd,
+		&i.SevenHoursVnd,
+		&i.OvernightVnd,
+		&i.ExtraHourVnd,
+	)
+	return i, err
+}
+
 const insertBasePriceRule = `-- name: InsertBasePriceRule :exec
-INSERT INTO price_rules (room_id, kind, night_vnd, hour_first_vnd, hour_next_vnd, priority, label)
-VALUES ($1::bigint, 'base', $2::bigint,
-        $3::bigint, $4::bigint, 0, 'Giá chung')
+INSERT INTO price_rules (room_id, kind, night_vnd, priority, label)
+VALUES ($1::bigint, 'base', $2::bigint, 0, 'Giá chung')
 `
 
 type InsertBasePriceRuleParams struct {
-	RoomID       int64
-	NightVnd     int64
-	HourFirstVnd pgtype.Int8
-	HourNextVnd  pgtype.Int8
+	RoomID   int64
+	NightVnd int64
 }
 
 func (q *Queries) InsertBasePriceRule(ctx context.Context, arg InsertBasePriceRuleParams) error {
-	_, err := q.db.Exec(ctx, insertBasePriceRule,
-		arg.RoomID,
-		arg.NightVnd,
-		arg.HourFirstVnd,
-		arg.HourNextVnd,
-	)
+	_, err := q.db.Exec(ctx, insertBasePriceRule, arg.RoomID, arg.NightVnd)
 	return err
 }
 
@@ -420,10 +433,12 @@ func (q *Queries) ListAdminBranches(ctx context.Context) ([]ListAdminBranchesRow
 
 const listAdminRooms = `-- name: ListAdminRooms :many
 SELECT r.slug, b.slug AS branch_slug, r.code, r.name, r.description, r.max_guests, r.included_guests,
-       r.extra_guest_fee_vnd, r.is_active, p.night_vnd, p.hour_first_vnd, p.hour_next_vnd,
+       r.extra_guest_fee_vnd, r.is_active, p.night_vnd,
+       c.two_hours_vnd, c.four_hours_vnd, c.seven_hours_vnd, c.overnight_vnd, c.extra_hour_vnd,
        (SELECT count(*)::int FROM room_images i WHERE i.room_id = r.id) AS image_count
 FROM rooms r
 JOIN branches b ON b.id = r.branch_id
+LEFT JOIN room_combo_prices c ON c.room_id = r.id
 LEFT JOIN price_rules p
     ON p.room_id = r.id AND p.kind = 'base' AND p.weekdays IS NULL
    AND p.date_from IS NULL AND p.date_to IS NULL AND p.priority = 0
@@ -441,8 +456,11 @@ type ListAdminRoomsRow struct {
 	ExtraGuestFeeVnd int64
 	IsActive         bool
 	NightVnd         pgtype.Int8
-	HourFirstVnd     pgtype.Int8
-	HourNextVnd      pgtype.Int8
+	TwoHoursVnd      pgtype.Int8
+	FourHoursVnd     pgtype.Int8
+	SevenHoursVnd    pgtype.Int8
+	OvernightVnd     pgtype.Int8
+	ExtraHourVnd     pgtype.Int8
 	ImageCount       int32
 }
 
@@ -467,8 +485,11 @@ func (q *Queries) ListAdminRooms(ctx context.Context) ([]ListAdminRoomsRow, erro
 			&i.ExtraGuestFeeVnd,
 			&i.IsActive,
 			&i.NightVnd,
-			&i.HourFirstVnd,
-			&i.HourNextVnd,
+			&i.TwoHoursVnd,
+			&i.FourHoursVnd,
+			&i.SevenHoursVnd,
+			&i.OvernightVnd,
+			&i.ExtraHourVnd,
 			&i.ImageCount,
 		); err != nil {
 			return nil, err
@@ -569,15 +590,13 @@ SELECT
     b.name AS branch_name,
     b.district AS branch_district,
     (SELECT min(p.night_vnd) FROM price_rules p WHERE p.room_id = r.id)::bigint AS nightly_from,
-    (SELECT min(p.hour_first_vnd) FROM price_rules p WHERE p.room_id = r.id)::bigint AS hourly_from
+    (SELECT c.two_hours_vnd FROM room_combo_prices c WHERE c.room_id = r.id)::bigint AS hourly_from
 FROM rooms r
 JOIN branches b ON b.id = r.branch_id
 WHERE r.is_active
   AND b.is_active
-  AND EXISTS (
-      SELECT 1 FROM price_rules p
-      WHERE p.room_id = r.id AND p.kind = 'base' AND p.hour_first_vnd IS NOT NULL
-  )
+  AND EXISTS (SELECT 1 FROM price_rules p WHERE p.room_id = r.id AND p.kind = 'base')
+  AND EXISTS (SELECT 1 FROM room_combo_prices c WHERE c.room_id = r.id)
   AND r.is_featured
 ORDER BY r.sort_order, r.id
 `
@@ -636,8 +655,6 @@ SELECT
     p.date_from,
     p.date_to,
     p.night_vnd,
-    p.hour_first_vnd,
-    p.hour_next_vnd,
     p.priority
 FROM price_rules p
 WHERE p.room_id = $1::bigint OR p.room_id IS NULL
@@ -645,15 +662,13 @@ ORDER BY p.id
 `
 
 type ListPriceRulesRow struct {
-	RoomID       pgtype.Int8
-	Kind         string
-	Weekdays     []int16
-	DateFrom     pgtype.Date
-	DateTo       pgtype.Date
-	NightVnd     int64
-	HourFirstVnd pgtype.Int8
-	HourNextVnd  pgtype.Int8
-	Priority     int32
+	RoomID   pgtype.Int8
+	Kind     string
+	Weekdays []int16
+	DateFrom pgtype.Date
+	DateTo   pgtype.Date
+	NightVnd int64
+	Priority int32
 }
 
 func (q *Queries) ListPriceRules(ctx context.Context, roomID int64) ([]ListPriceRulesRow, error) {
@@ -672,8 +687,6 @@ func (q *Queries) ListPriceRules(ctx context.Context, roomID int64) ([]ListPrice
 			&i.DateFrom,
 			&i.DateTo,
 			&i.NightVnd,
-			&i.HourFirstVnd,
-			&i.HourNextVnd,
 			&i.Priority,
 		); err != nil {
 			return nil, err
@@ -799,19 +812,16 @@ func (q *Queries) ListRoomImagesByRoomID(ctx context.Context, roomID int64) ([]L
 }
 
 const listRoomPriceRules = `-- name: ListRoomPriceRules :many
-SELECT room_id, kind, night_vnd, hour_first_vnd, hour_next_vnd, label
+SELECT room_id, night_vnd, label
 FROM price_rules
 WHERE room_id = ANY($1::bigint[])
 ORDER BY room_id, priority, id
 `
 
 type ListRoomPriceRulesRow struct {
-	RoomID       pgtype.Int8
-	Kind         string
-	NightVnd     int64
-	HourFirstVnd pgtype.Int8
-	HourNextVnd  pgtype.Int8
-	Label        string
+	RoomID   pgtype.Int8
+	NightVnd int64
+	Label    string
 }
 
 func (q *Queries) ListRoomPriceRules(ctx context.Context, roomIds []int64) ([]ListRoomPriceRulesRow, error) {
@@ -823,14 +833,7 @@ func (q *Queries) ListRoomPriceRules(ctx context.Context, roomIds []int64) ([]Li
 	var items []ListRoomPriceRulesRow
 	for rows.Next() {
 		var i ListRoomPriceRulesRow
-		if err := rows.Scan(
-			&i.RoomID,
-			&i.Kind,
-			&i.NightVnd,
-			&i.HourFirstVnd,
-			&i.HourNextVnd,
-			&i.Label,
-		); err != nil {
+		if err := rows.Scan(&i.RoomID, &i.NightVnd, &i.Label); err != nil {
 			return nil, err
 		}
 		items = append(items, i)
@@ -861,15 +864,13 @@ SELECT
     b.name AS branch_name,
     b.district AS branch_district,
     (SELECT min(p.night_vnd) FROM price_rules p WHERE p.room_id = r.id)::bigint AS nightly_from,
-    (SELECT min(p.hour_first_vnd) FROM price_rules p WHERE p.room_id = r.id)::bigint AS hourly_from
+    (SELECT c.two_hours_vnd FROM room_combo_prices c WHERE c.room_id = r.id)::bigint AS hourly_from
 FROM rooms r
 JOIN branches b ON b.id = r.branch_id
 WHERE r.is_active
   AND b.is_active
-  AND EXISTS (
-      SELECT 1 FROM price_rules p
-      WHERE p.room_id = r.id AND p.kind = 'base' AND p.hour_first_vnd IS NOT NULL
-  )
+  AND EXISTS (SELECT 1 FROM price_rules p WHERE p.room_id = r.id AND p.kind = 'base')
+  AND EXISTS (SELECT 1 FROM room_combo_prices c WHERE c.room_id = r.id)
   AND ($3::text IS NULL OR b.slug = $3::text)
   AND ($4::integer IS NULL OR r.max_guests >= $4::integer)
   AND NOT EXISTS (
@@ -1016,27 +1017,19 @@ func (q *Queries) NextRoomImageSortOrder(ctx context.Context, roomID int64) (int
 const updateBasePriceRule = `-- name: UpdateBasePriceRule :execrows
 UPDATE price_rules
 SET night_vnd = $1::bigint,
-    hour_first_vnd = $2::bigint,
-    hour_next_vnd = $3::bigint,
     updated_at = now()
-WHERE room_id = $4::bigint AND kind = 'base' AND weekdays IS NULL
+WHERE room_id = $2::bigint AND kind = 'base' AND weekdays IS NULL
   AND date_from IS NULL AND date_to IS NULL AND priority = 0
 `
 
 type UpdateBasePriceRuleParams struct {
-	NightVnd     int64
-	HourFirstVnd pgtype.Int8
-	HourNextVnd  pgtype.Int8
-	RoomID       int64
+	NightVnd int64
+	RoomID   int64
 }
 
+// Không đụng hour_first_vnd, hour_next_vnd: dữ liệu giá giờ cũ được giữ nguyên.
 func (q *Queries) UpdateBasePriceRule(ctx context.Context, arg UpdateBasePriceRuleParams) (int64, error) {
-	result, err := q.db.Exec(ctx, updateBasePriceRule,
-		arg.NightVnd,
-		arg.HourFirstVnd,
-		arg.HourNextVnd,
-		arg.RoomID,
-	)
+	result, err := q.db.Exec(ctx, updateBasePriceRule, arg.NightVnd, arg.RoomID)
 	if err != nil {
 		return 0, err
 	}
@@ -1137,4 +1130,38 @@ func (q *Queries) UpdateRoomImageSortOrder(ctx context.Context, arg UpdateRoomIm
 		return 0, err
 	}
 	return result.RowsAffected(), nil
+}
+
+const upsertRoomComboPrices = `-- name: UpsertRoomComboPrices :exec
+INSERT INTO room_combo_prices (room_id, two_hours_vnd, four_hours_vnd, seven_hours_vnd, overnight_vnd, extra_hour_vnd)
+VALUES ($1::bigint, $2::bigint, $3::bigint, $4::bigint,
+        $5::bigint, $6::bigint)
+ON CONFLICT (room_id) DO UPDATE
+SET two_hours_vnd = excluded.two_hours_vnd,
+    four_hours_vnd = excluded.four_hours_vnd,
+    seven_hours_vnd = excluded.seven_hours_vnd,
+    overnight_vnd = excluded.overnight_vnd,
+    extra_hour_vnd = excluded.extra_hour_vnd,
+    updated_at = now()
+`
+
+type UpsertRoomComboPricesParams struct {
+	RoomID        int64
+	TwoHoursVnd   int64
+	FourHoursVnd  int64
+	SevenHoursVnd int64
+	OvernightVnd  int64
+	ExtraHourVnd  int64
+}
+
+func (q *Queries) UpsertRoomComboPrices(ctx context.Context, arg UpsertRoomComboPricesParams) error {
+	_, err := q.db.Exec(ctx, upsertRoomComboPrices,
+		arg.RoomID,
+		arg.TwoHoursVnd,
+		arg.FourHoursVnd,
+		arg.SevenHoursVnd,
+		arg.OvernightVnd,
+		arg.ExtraHourVnd,
+	)
+	return err
 }

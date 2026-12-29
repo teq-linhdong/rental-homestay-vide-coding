@@ -5,7 +5,7 @@ export const createBookingSchema = z
   .object({
     branch: z.string().min(1, "Chọn cơ sở."),
     roomSlug: z.string().min(1, "Chọn phòng."),
-    kind: z.enum(["night", "hour"]),
+    kind: z.enum(["night", "hour", "overnight"]),
     checkIn: z.string(),
     checkOut: z.string(),
     date: z.string(),
@@ -38,6 +38,7 @@ export const createBookingSchema = z
     if (!values.date) {
       context.addIssue({ code: "custom", path: ["date"], message: "Chọn ngày thuê." });
     }
+    if (values.kind === "overnight") return;
     if (!/^\d+$/.test(values.hours) || Number(values.hours) < 1) {
       context.addIssue({ code: "custom", path: ["hours"], message: "Số giờ từ 1 trở lên." });
     }

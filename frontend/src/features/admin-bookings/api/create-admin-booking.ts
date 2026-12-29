@@ -3,7 +3,8 @@ import { browserApiClient } from "@/lib/browser-api-client";
 
 export type AdminBookingStay =
   | { kind: "night"; checkIn: string; checkOut: string }
-  | { kind: "hour"; date: string; startHour: number; hours: number };
+  | { kind: "hour"; date: string; startHour: number; hours: number }
+  | { kind: "overnight"; date: string };
 
 export type AdminBookingInput = {
   roomSlug: string;

@@ -16,3 +16,4 @@ export type HourlyRule = Schemas["HourlyRule"];
 export type RoomDetail = Schemas["RoomDetail"];
 export type RoomAvailability = Schemas["RoomAvailability"];
 export type RoomQuote = Schemas["RoomQuote"];
+export type ComboPrices = Schemas["ComboPrices"];

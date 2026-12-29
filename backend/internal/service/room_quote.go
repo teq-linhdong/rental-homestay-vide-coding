@@ -17,7 +17,7 @@ type stayQuote struct {
 	Quote   models.Quote
 }
 
-// GetRoomQuote báo giá một đơn theo đêm hoặc theo giờ. Khoảng khách chọn đã kín thì trả models.ErrConflict.
+// GetRoomQuote báo giá một đơn theo ngày, combo theo giờ hoặc combo đêm. Khoảng khách chọn đã kín thì trả models.ErrConflict.
 // Giá chỉ tính ở đây; phụ thu khách chưa tính vì báo giá không nhận số khách (việc 3.5 tính khi đặt).
 func (s *roomService) GetRoomQuote(ctx context.Context, slug string, req models.QuoteRequest) (models.Quote, error) {
 	stay, err := priceStay(ctx, s.repository, slug, req)
@@ -66,6 +66,8 @@ func priceStay(ctx context.Context, rooms repository.RoomRepository, slug string
 		return priceNightStay(ctx, rooms, roomID, rules, req, checkInHour, checkOutHour)
 	case models.StayHour:
 		return priceHourStay(ctx, rooms, roomID, rules, req, hourly)
+	case models.StayOvernight:
+		return priceOvernightStay(ctx, rooms, roomID, rules, req)
 	default:
 		return stayQuote{}, fmt.Errorf("loại đơn %q không hợp lệ: %w", req.Kind, models.ErrInvalidInput)
 	}
@@ -122,17 +124,77 @@ func priceHourStay(
 		return stayQuote{}, err
 	}
 
-	total, err := priceHours(rules, day, req.Hours)
+	nightRule, err := nightRuleFor(rules, day)
 	if err != nil {
 		return stayQuote{}, fmt.Errorf("price hours: %w", err)
+	}
+
+	prices, err := rooms.GetComboPrices(ctx, roomID)
+	if err != nil {
+		return stayQuote{}, fmt.Errorf("get combo prices: %w", err)
+	}
+
+	price, err := priceCombo(prices, req.StartHour, req.Hours, req.Combo, nightRule.NightVND)
+	if err != nil {
+		return stayQuote{}, err
 	}
 
 	return stayQuote{
 		RoomID:  roomID,
 		StartAt: start,
 		EndAt:   end,
-		Quote:   models.Quote{Kind: models.StayHour, Date: day, StartHour: req.StartHour, Hours: req.Hours, Total: total},
+		Quote: models.Quote{
+			Kind: models.StayHour, Date: day, StartHour: req.StartHour, Hours: req.Hours, Total: price.total,
+			AppliedCombo: price.applied, ExtraHours: price.extraHours, ChosenPrice: price.chosen,
+		},
 	}, nil
+}
+
+// priceOvernightStay báo giá combo đêm của ngày req.Date, không vượt giá một đêm của ngày đó.
+func priceOvernightStay(
+	ctx context.Context, rooms repository.RoomRepository, roomID int64, rules []models.PriceRule, req models.QuoteRequest,
+) (stayQuote, error) {
+	day, start, end, err := overnightWindow(req)
+	if err != nil {
+		return stayQuote{}, err
+	}
+
+	if err := ensureFree(ctx, rooms, roomID, start, end); err != nil {
+		return stayQuote{}, err
+	}
+
+	prices, err := rooms.GetComboPrices(ctx, roomID)
+	if err != nil {
+		return stayQuote{}, fmt.Errorf("get combo prices: %w", err)
+	}
+
+	nightRule, err := nightRuleFor(rules, day)
+	if err != nil {
+		return stayQuote{}, fmt.Errorf("price overnight: %w", err)
+	}
+
+	total := min(prices.Overnight, nightRule.NightVND)
+
+	return stayQuote{
+		RoomID:  roomID,
+		StartAt: start,
+		EndAt:   end,
+		Quote: models.Quote{
+			Kind: models.StayOvernight, Date: day, CheckIn: day, CheckOut: day.AddDate(0, 0, 1),
+			Lines: []models.QuoteLine{{StayDate: day, Amount: total}}, Total: total,
+		},
+	}, nil
+}
+
+// overnightWindow trả ngày và khoảng chiếm lịch của combo đêm.
+func overnightWindow(req models.QuoteRequest) (day, start, end time.Time, err error) {
+	if req.Date.IsZero() {
+		return time.Time{}, time.Time{}, time.Time{}, fmt.Errorf("thiếu ngày của combo đêm: %w", models.ErrInvalidInput)
+	}
+
+	day = dayOf(req.Date)
+
+	return day, localHour(day, overnightStartHour), localHour(day.AddDate(0, 0, 1), overnightEndHour), nil
 }
 
 // validateHourStay kiểm tra khung giờ thuê nằm trong giờ mở cửa và không ít hơn số giờ tối thiểu.
@@ -185,6 +247,10 @@ func stayWindow(
 		start := localHour(dayOf(req.Date), req.StartHour)
 
 		return start, start.Add(time.Duration(req.Hours) * time.Hour), nil
+	case models.StayOvernight:
+		_, start, end, err := overnightWindow(req)
+
+		return start, end, err
 	default:
 		return time.Time{}, time.Time{}, fmt.Errorf("loại đơn %q không hợp lệ: %w", req.Kind, models.ErrInvalidInput)
 	}

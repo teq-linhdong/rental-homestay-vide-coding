@@ -32,6 +32,15 @@ import {
   type RoomFormValues,
 } from "@/features/admin-rooms/utils/room-form";
 
+const PRICE_FIELDS = [
+  ["nightPrice", "Ngày (14h–12h)"],
+  ["comboTwoHours", "Combo 2h"],
+  ["comboFourHours", "Combo 4h"],
+  ["comboSevenHours", "Combo 7h (10h–21h)"],
+  ["comboOvernight", "Combo đêm (21h–9h)"],
+  ["comboExtraHour", "Thêm 1 giờ"],
+] as const;
+
 type RoomFormProps =
   | {
       mode: "create";
@@ -166,35 +175,19 @@ export function RoomForm({ mode, branches, room, onSaved }: RoomFormProps) {
       </div>
 
       <fieldset className="grid gap-4 rounded-xl border border-border p-4 sm:grid-cols-3">
-        <legend className="px-1 text-sm font-medium">Giá chung</legend>
-        <TextField
-          id={`${idPrefix}-night`}
-          label="Giá đêm (VND)"
-          error={formState.errors.nightPrice?.message}
-        >
-          <Input id={`${idPrefix}-night`} inputMode="numeric" {...register("nightPrice")} />
-        </TextField>
-        <TextField
-          id={`${idPrefix}-hour-first`}
-          label="Giá giờ đầu (VND)"
-          error={formState.errors.hourFirstPrice?.message}
-        >
-          <Input
-            id={`${idPrefix}-hour-first`}
-            inputMode="numeric"
-            {...register("hourFirstPrice")}
-          />
-        </TextField>
-        <TextField
-          id={`${idPrefix}-hour-next`}
-          label="Giá mỗi giờ sau (VND)"
-          error={formState.errors.hourNextPrice?.message}
-        >
-          <Input id={`${idPrefix}-hour-next`} inputMode="numeric" {...register("hourNextPrice")} />
-        </TextField>
+        <legend className="px-1 text-sm font-medium">Giá chung (VND)</legend>
+        {PRICE_FIELDS.map(([name, label]) => (
+          <TextField
+            key={name}
+            id={`${idPrefix}-${name}`}
+            label={label}
+            error={formState.errors[name]?.message}
+          >
+            <Input id={`${idPrefix}-${name}`} inputMode="numeric" {...register(name)} />
+          </TextField>
+        ))}
         <p className="text-xs text-muted-foreground sm:col-span-3">
-          Để trống cả giá giờ đầu và giá mỗi giờ sau thì phòng chỉ cho thuê theo đêm. Đổi giá không
-          ảnh hưởng đơn đã đặt.
+          Đổi giá không ảnh hưởng đơn đã đặt.
         </p>
       </fieldset>
 
@@ -266,8 +259,11 @@ function roomToValues(room: AdminRoom): RoomFormValues {
     includedGuests: String(room.includedGuests),
     extraGuestFee: String(room.extraGuestFeeVnd),
     nightPrice: String(room.nightPrice),
-    hourFirstPrice: room.hourFirstPrice === null ? "" : String(room.hourFirstPrice),
-    hourNextPrice: room.hourNextPrice === null ? "" : String(room.hourNextPrice),
+    comboTwoHours: String(room.comboPrices.twoHours),
+    comboFourHours: String(room.comboPrices.fourHours),
+    comboSevenHours: String(room.comboPrices.sevenHours),
+    comboOvernight: String(room.comboPrices.overnight),
+    comboExtraHour: String(room.comboPrices.extraHour),
     isActive: room.isActive,
   };
 }
@@ -283,8 +279,11 @@ function emptyValues(branches: AdminBranch[]): RoomFormValues {
     includedGuests: "2",
     extraGuestFee: "0",
     nightPrice: "",
-    hourFirstPrice: "",
-    hourNextPrice: "",
+    comboTwoHours: "",
+    comboFourHours: "",
+    comboSevenHours: "",
+    comboOvernight: "",
+    comboExtraHour: "",
     isActive: true,
   };
 }

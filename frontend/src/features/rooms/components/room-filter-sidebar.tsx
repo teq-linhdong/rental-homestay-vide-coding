@@ -15,6 +15,8 @@ export function RoomFilterSidebar({
   search: RoomListSearch;
 }) {
   const { navigate } = useRoomListNavigation();
+  // Bộ lọc giá là giá một đêm, ẩn khi tìm theo combo.
+  const isDaySearch = (search.kind ?? "night") === "night";
   const hasFilter = search.price !== undefined || search.amenities.length > 0;
 
   return (
@@ -34,16 +36,18 @@ export function RoomFilterSidebar({
           </Button>
         )}
       </div>
-      <section aria-labelledby="loc-gia" className="rounded-xl border bg-card p-4">
-        <h3 id="loc-gia" className="mb-2 font-semibold">
-          Giá mỗi đêm
-        </h3>
-        <PriceOptions
-          idPrefix="loc-gia"
-          value={search.price}
-          onChange={(price) => navigate({ ...search, price })}
-        />
-      </section>
+      {isDaySearch && (
+        <section aria-labelledby="loc-gia" className="rounded-xl border bg-card p-4">
+          <h3 id="loc-gia" className="mb-2 font-semibold">
+            Giá mỗi đêm
+          </h3>
+          <PriceOptions
+            idPrefix="loc-gia"
+            value={search.price}
+            onChange={(price) => navigate({ ...search, price })}
+          />
+        </section>
+      )}
       <section aria-labelledby="loc-tien-nghi" className="rounded-xl border bg-card p-4">
         <h3 id="loc-tien-nghi" className="mb-2 font-semibold">
           Tiện nghi

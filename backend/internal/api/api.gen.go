@@ -267,6 +267,21 @@ func (e BookingNightStayKind) Valid() bool {
 	}
 }
 
+// Defines values for BookingOvernightStayKind.
+const (
+	BookingOvernightStayKindOvernight BookingOvernightStayKind = "overnight"
+)
+
+// Valid indicates whether the value is a known member of the BookingOvernightStayKind enum.
+func (e BookingOvernightStayKind) Valid() bool {
+	switch e {
+	case BookingOvernightStayKindOvernight:
+		return true
+	default:
+		return false
+	}
+}
+
 // Defines values for HealthStatusStatus.
 const (
 	Ok HealthStatusStatus = "ok"
@@ -402,6 +417,90 @@ func (e NightStayBookedKind) Valid() bool {
 	}
 }
 
+// Defines values for OvernightStayAvailableIsAvailable.
+const (
+	OvernightStayAvailableIsAvailableTrue OvernightStayAvailableIsAvailable = true
+)
+
+// Valid indicates whether the value is a known member of the OvernightStayAvailableIsAvailable enum.
+func (e OvernightStayAvailableIsAvailable) Valid() bool {
+	switch e {
+	case OvernightStayAvailableIsAvailableTrue:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for OvernightStayAvailableKind.
+const (
+	OvernightStayAvailableKindOvernight OvernightStayAvailableKind = "overnight"
+)
+
+// Valid indicates whether the value is a known member of the OvernightStayAvailableKind enum.
+func (e OvernightStayAvailableKind) Valid() bool {
+	switch e {
+	case OvernightStayAvailableKindOvernight:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for OvernightStayBookedIsAvailable.
+const (
+	OvernightStayBookedIsAvailableFalse OvernightStayBookedIsAvailable = false
+)
+
+// Valid indicates whether the value is a known member of the OvernightStayBookedIsAvailable enum.
+func (e OvernightStayBookedIsAvailable) Valid() bool {
+	switch e {
+	case OvernightStayBookedIsAvailableFalse:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for OvernightStayBookedKind.
+const (
+	OvernightStayBookedKindOvernight OvernightStayBookedKind = "overnight"
+)
+
+// Valid indicates whether the value is a known member of the OvernightStayBookedKind enum.
+func (e OvernightStayBookedKind) Valid() bool {
+	switch e {
+	case OvernightStayBookedKindOvernight:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for QuoteHourAppliedCombo.
+const (
+	QuoteHourAppliedComboDay QuoteHourAppliedCombo = "day"
+	QuoteHourAppliedComboN2h QuoteHourAppliedCombo = "2h"
+	QuoteHourAppliedComboN4h QuoteHourAppliedCombo = "4h"
+	QuoteHourAppliedComboN7h QuoteHourAppliedCombo = "7h"
+)
+
+// Valid indicates whether the value is a known member of the QuoteHourAppliedCombo enum.
+func (e QuoteHourAppliedCombo) Valid() bool {
+	switch e {
+	case QuoteHourAppliedComboDay:
+		return true
+	case QuoteHourAppliedComboN2h:
+		return true
+	case QuoteHourAppliedComboN4h:
+		return true
+	case QuoteHourAppliedComboN7h:
+		return true
+	default:
+		return false
+	}
+}
+
 // Defines values for QuoteHourKind.
 const (
 	QuoteHourKindHour QuoteHourKind = "hour"
@@ -426,6 +525,21 @@ const (
 func (e QuoteNightKind) Valid() bool {
 	switch e {
 	case QuoteNightKindNight:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for QuoteOvernightKind.
+const (
+	QuoteOvernightKindOvernight QuoteOvernightKind = "overnight"
+)
+
+// Valid indicates whether the value is a known member of the QuoteOvernightKind enum.
+func (e QuoteOvernightKind) Valid() bool {
+	switch e {
+	case QuoteOvernightKindOvernight:
 		return true
 	default:
 		return false
@@ -462,15 +576,39 @@ func (e AdminBookingStatusQuery) Valid() bool {
 	}
 }
 
+// Defines values for ComboQuery.
+const (
+	ComboQueryN2h ComboQuery = "2h"
+	ComboQueryN4h ComboQuery = "4h"
+	ComboQueryN7h ComboQuery = "7h"
+)
+
+// Valid indicates whether the value is a known member of the ComboQuery enum.
+func (e ComboQuery) Valid() bool {
+	switch e {
+	case ComboQueryN2h:
+		return true
+	case ComboQueryN4h:
+		return true
+	case ComboQueryN7h:
+		return true
+	default:
+		return false
+	}
+}
+
 // Defines values for KindQuery.
 const (
-	KindQueryGio KindQuery = "gio"
+	KindQueryGio    KindQuery = "gio"
+	KindQueryQuaDem KindQuery = "qua-dem"
 )
 
 // Valid indicates whether the value is a known member of the KindQuery enum.
 func (e KindQuery) Valid() bool {
 	switch e {
 	case KindQueryGio:
+		return true
+	case KindQueryQuaDem:
 		return true
 	default:
 		return false
@@ -551,13 +689,16 @@ func (e ListAdminBookingsParamsTrangthai) Valid() bool {
 
 // Defines values for ListRoomsParamsKieu.
 const (
-	ListRoomsParamsKieuGio ListRoomsParamsKieu = "gio"
+	ListRoomsParamsKieuGio    ListRoomsParamsKieu = "gio"
+	ListRoomsParamsKieuQuaDem ListRoomsParamsKieu = "qua-dem"
 )
 
 // Valid indicates whether the value is a known member of the ListRoomsParamsKieu enum.
 func (e ListRoomsParamsKieu) Valid() bool {
 	switch e {
 	case ListRoomsParamsKieuGio:
+		return true
+	case ListRoomsParamsKieuQuaDem:
 		return true
 	default:
 		return false
@@ -608,13 +749,37 @@ func (e ListRoomsParamsXep) Valid() bool {
 
 // Defines values for GetRoomQuoteParamsKieu.
 const (
-	GetRoomQuoteParamsKieuGio GetRoomQuoteParamsKieu = "gio"
+	GetRoomQuoteParamsKieuGio    GetRoomQuoteParamsKieu = "gio"
+	GetRoomQuoteParamsKieuQuaDem GetRoomQuoteParamsKieu = "qua-dem"
 )
 
 // Valid indicates whether the value is a known member of the GetRoomQuoteParamsKieu enum.
 func (e GetRoomQuoteParamsKieu) Valid() bool {
 	switch e {
 	case GetRoomQuoteParamsKieuGio:
+		return true
+	case GetRoomQuoteParamsKieuQuaDem:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for GetRoomQuoteParamsCombo.
+const (
+	GetRoomQuoteParamsComboN2h GetRoomQuoteParamsCombo = "2h"
+	GetRoomQuoteParamsComboN4h GetRoomQuoteParamsCombo = "4h"
+	GetRoomQuoteParamsComboN7h GetRoomQuoteParamsCombo = "7h"
+)
+
+// Valid indicates whether the value is a known member of the GetRoomQuoteParamsCombo enum.
+func (e GetRoomQuoteParamsCombo) Valid() bool {
+	switch e {
+	case GetRoomQuoteParamsComboN2h:
+		return true
+	case GetRoomQuoteParamsComboN4h:
+		return true
+	case GetRoomQuoteParamsComboN7h:
 		return true
 	default:
 		return false
@@ -815,16 +980,19 @@ type AdminMe struct {
 
 // AdminRoom Phòng trong màn quản trị: gồm cả phòng ẩn và giá chung của phòng.
 //
-// Example: {"branchSlug":"ho-tay","code":"P.201","description":"Ban công nhìn ra hồ, giường đôi.","extraGuestFeeVnd":100000,"hourFirstPrice":160000,"hourNextPrice":60000,"imageCount":5,"includedGuests":2,"isActive":true,"maxGuests":3,"name":"Phòng Ban Công","nightPrice":450000,"slug":"phong-ban-cong"}
+// Example: {"branchSlug":"ho-tay","code":"P.201","comboPrices":{"extraHour":80000,"fourHours":510000,"overnight":810000,"sevenHours":760000,"twoHours":390000},"description":"Ban công nhìn ra hồ, giường đôi.","extraGuestFeeVnd":100000,"imageCount":5,"includedGuests":2,"isActive":true,"maxGuests":3,"name":"Phòng Ban Công","nightPrice":450000,"slug":"phong-ban-cong"}
 type AdminRoom struct {
-	BranchSlug  Slug   `json:"branchSlug"`
-	Code        string `json:"code"`
-	Description string `json:"description"`
+	BranchSlug Slug   `json:"branchSlug"`
+	Code       string `json:"code"`
+
+	// ComboPrices Giá combo của một phòng.
+	//
+	// Example: {"extraHour":80000,"fourHours":510000,"overnight":810000,"sevenHours":760000,"twoHours":390000}
+	ComboPrices ComboPrices `json:"comboPrices"`
+	Description string      `json:"description"`
 
 	// ExtraGuestFeeVnd Số tiền bằng đồng VND, số nguyên.
 	ExtraGuestFeeVnd Money  `json:"extraGuestFeeVnd"`
-	HourFirstPrice   *int   `json:"hourFirstPrice"`
-	HourNextPrice    *int   `json:"hourNextPrice"`
 	ImageCount       int    `json:"imageCount"`
 	IncludedGuests   int    `json:"includedGuests"`
 	IsActive         bool   `json:"isActive"`
@@ -855,16 +1023,19 @@ type AdminRoomBlockRequest_Stay struct {
 	union json.RawMessage
 }
 
-// AdminRoomCreate Example: {"branchSlug":"ho-tay","code":"P.105","description":"Phòng nhỏ, đủ tiện nghi cơ bản.","extraGuestFeeVnd":0,"hourFirstPrice":130000,"hourNextPrice":55000,"includedGuests":2,"isActive":true,"maxGuests":2,"name":"Phòng Studio","nightPrice":380000,"slug":"phong-studio"}
+// AdminRoomCreate Example: {"branchSlug":"ho-tay","code":"P.105","comboPrices":{"extraHour":80000,"fourHours":510000,"overnight":810000,"sevenHours":760000,"twoHours":390000},"description":"Phòng nhỏ, đủ tiện nghi cơ bản.","extraGuestFeeVnd":0,"includedGuests":2,"isActive":true,"maxGuests":2,"name":"Phòng Studio","nightPrice":380000,"slug":"phong-studio"}
 type AdminRoomCreate struct {
-	BranchSlug  Slug   `json:"branchSlug"`
-	Code        string `json:"code"`
-	Description string `json:"description"`
+	BranchSlug Slug   `json:"branchSlug"`
+	Code       string `json:"code"`
+
+	// ComboPrices Giá combo của một phòng.
+	//
+	// Example: {"extraHour":80000,"fourHours":510000,"overnight":810000,"sevenHours":760000,"twoHours":390000}
+	ComboPrices ComboPrices `json:"comboPrices"`
+	Description string      `json:"description"`
 
 	// ExtraGuestFeeVnd Số tiền bằng đồng VND, số nguyên.
 	ExtraGuestFeeVnd Money  `json:"extraGuestFeeVnd"`
-	HourFirstPrice   *int   `json:"hourFirstPrice"`
-	HourNextPrice    *int   `json:"hourNextPrice"`
 	IncludedGuests   int    `json:"includedGuests"`
 	IsActive         bool   `json:"isActive"`
 	MaxGuests        int    `json:"maxGuests"`
@@ -905,15 +1076,18 @@ type AdminRoomList struct {
 	Items []AdminRoom `json:"items"`
 }
 
-// AdminRoomUpdate Example: {"code":"P.201","description":"Ban công nhìn ra hồ, giường đôi.","extraGuestFeeVnd":100000,"hourFirstPrice":160000,"hourNextPrice":60000,"includedGuests":2,"isActive":true,"maxGuests":3,"name":"Phòng Ban Công","nightPrice":450000}
+// AdminRoomUpdate Example: {"code":"P.201","comboPrices":{"extraHour":80000,"fourHours":510000,"overnight":810000,"sevenHours":760000,"twoHours":390000},"description":"Ban công nhìn ra hồ, giường đôi.","extraGuestFeeVnd":100000,"includedGuests":2,"isActive":true,"maxGuests":3,"name":"Phòng Ban Công","nightPrice":450000}
 type AdminRoomUpdate struct {
-	Code        string `json:"code"`
-	Description string `json:"description"`
+	Code string `json:"code"`
+
+	// ComboPrices Giá combo của một phòng.
+	//
+	// Example: {"extraHour":80000,"fourHours":510000,"overnight":810000,"sevenHours":760000,"twoHours":390000}
+	ComboPrices ComboPrices `json:"comboPrices"`
+	Description string      `json:"description"`
 
 	// ExtraGuestFeeVnd Số tiền bằng đồng VND, số nguyên.
 	ExtraGuestFeeVnd Money  `json:"extraGuestFeeVnd"`
-	HourFirstPrice   *int   `json:"hourFirstPrice"`
-	HourNextPrice    *int   `json:"hourNextPrice"`
 	IncludedGuests   int    `json:"includedGuests"`
 	IsActive         bool   `json:"isActive"`
 	MaxGuests        int    `json:"maxGuests"`
@@ -1041,6 +1215,15 @@ type BookingNightStay struct {
 // BookingNightStayKind defines model for BookingNightStay.Kind.
 type BookingNightStayKind string
 
+// BookingOvernightStay Combo đêm, từ 21:00 ngày `date` đến 09:00 hôm sau.
+type BookingOvernightStay struct {
+	Date openapi_types.Date       `json:"date"`
+	Kind BookingOvernightStayKind `json:"kind"`
+}
+
+// BookingOvernightStayKind defines model for BookingOvernightStay.Kind.
+type BookingOvernightStayKind string
+
 // BookingRequest defines model for BookingRequest.
 type BookingRequest struct {
 	Guest  BookingGuest `json:"guest"`
@@ -1076,6 +1259,21 @@ type Branch struct {
 	MapUrl *string `json:"mapUrl"`
 	Name   string  `json:"name"`
 	Slug   Slug    `json:"slug"`
+}
+
+// ComboPrices Giá combo của một phòng.
+//
+// Example: {"extraHour":80000,"fourHours":510000,"overnight":810000,"sevenHours":760000,"twoHours":390000}
+type ComboPrices struct {
+	ExtraHour int `json:"extraHour"`
+	FourHours int `json:"fourHours"`
+
+	// Overnight 21:00 đến 09:00 hôm sau.
+	Overnight int `json:"overnight"`
+
+	// SevenHours Chỉ áp dụng khi cả khoảng thuê nằm trong 10:00–21:00.
+	SevenHours int `json:"sevenHours"`
+	TwoHours   int `json:"twoHours"`
 }
 
 // HealthStatus defines model for HealthStatus.
@@ -1115,18 +1313,12 @@ type HourStayBookedIsAvailable bool
 // HourStayBookedKind defines model for HourStayBooked.Kind.
 type HourStayBookedKind string
 
-// HourlyRule Khung giờ và giá thuê theo giờ của một phòng. Một đơn là giờ đầu cộng các giờ tiếp theo, không quá giá một đêm.
+// HourlyRule Khung giờ cho thuê combo theo giờ.
 type HourlyRule struct {
 	// CloseHour Đơn phải kết thúc không muộn hơn giờ này.
 	CloseHour int `json:"closeHour"`
-
-	// FirstHourPrice Số tiền bằng đồng VND, số nguyên.
-	FirstHourPrice Money `json:"firstHourPrice"`
-	MinHours       int   `json:"minHours"`
-
-	// NextHourPrice Số tiền bằng đồng VND, số nguyên.
-	NextHourPrice Money `json:"nextHourPrice"`
-	OpenHour      int   `json:"openHour"`
+	MinHours  int `json:"minHours"`
+	OpenHour  int `json:"openHour"`
 }
 
 // Money Số tiền bằng đồng VND, số nguyên.
@@ -1161,6 +1353,33 @@ type NightStayBookedIsAvailable bool
 // NightStayBookedKind defines model for NightStayBooked.Kind.
 type NightStayBookedKind string
 
+// OvernightStayAvailable defines model for OvernightStayAvailable.
+type OvernightStayAvailable struct {
+	IsAvailable OvernightStayAvailableIsAvailable `json:"isAvailable"`
+	Kind        OvernightStayAvailableKind        `json:"kind"`
+
+	// TotalPrice Số tiền bằng đồng VND, số nguyên.
+	TotalPrice Money `json:"totalPrice"`
+}
+
+// OvernightStayAvailableIsAvailable defines model for OvernightStayAvailable.IsAvailable.
+type OvernightStayAvailableIsAvailable bool
+
+// OvernightStayAvailableKind defines model for OvernightStayAvailable.Kind.
+type OvernightStayAvailableKind string
+
+// OvernightStayBooked defines model for OvernightStayBooked.
+type OvernightStayBooked struct {
+	IsAvailable OvernightStayBookedIsAvailable `json:"isAvailable"`
+	Kind        OvernightStayBookedKind        `json:"kind"`
+}
+
+// OvernightStayBookedIsAvailable defines model for OvernightStayBooked.IsAvailable.
+type OvernightStayBookedIsAvailable bool
+
+// OvernightStayBookedKind defines model for OvernightStayBooked.Kind.
+type OvernightStayBookedKind string
+
 // PriceTier defines model for PriceTier.
 type PriceTier struct {
 	Label string `json:"label"`
@@ -1180,14 +1399,25 @@ type Problem struct {
 
 // QuoteHour defines model for QuoteHour.
 type QuoteHour struct {
-	Date      openapi_types.Date `json:"date"`
-	Hours     int                `json:"hours"`
-	Kind      QuoteHourKind      `json:"kind"`
-	StartHour int                `json:"startHour"`
+	// AppliedCombo Combo API dùng để tính giá; `day` là giá chạm trần bằng một ngày.
+	AppliedCombo QuoteHourAppliedCombo `json:"appliedCombo"`
+
+	// ChosenPrice Giá theo đúng combo khách chọn cộng giờ thêm; null khi không gửi `combo`.
+	ChosenPrice *int               `json:"chosenPrice"`
+	Date        openapi_types.Date `json:"date"`
+
+	// ExtraHours Số giờ thêm ngoài combo được áp.
+	ExtraHours int           `json:"extraHours"`
+	Hours      int           `json:"hours"`
+	Kind       QuoteHourKind `json:"kind"`
+	StartHour  int           `json:"startHour"`
 
 	// TotalPrice Số tiền bằng đồng VND, số nguyên.
 	TotalPrice Money `json:"totalPrice"`
 }
+
+// QuoteHourAppliedCombo Combo API dùng để tính giá; `day` là giá chạm trần bằng một ngày.
+type QuoteHourAppliedCombo string
 
 // QuoteHourKind defines model for QuoteHour.Kind.
 type QuoteHourKind string
@@ -1215,6 +1445,18 @@ type QuoteNightLine struct {
 	// StayDate Ngày của đêm, YYYY-MM-DD.
 	StayDate openapi_types.Date `json:"stayDate"`
 }
+
+// QuoteOvernight defines model for QuoteOvernight.
+type QuoteOvernight struct {
+	Date openapi_types.Date `json:"date"`
+	Kind QuoteOvernightKind `json:"kind"`
+
+	// TotalPrice Số tiền bằng đồng VND, số nguyên.
+	TotalPrice Money `json:"totalPrice"`
+}
+
+// QuoteOvernightKind defines model for QuoteOvernight.Kind.
+type QuoteOvernightKind string
 
 // RoomAvailability defines model for RoomAvailability.
 type RoomAvailability struct {
@@ -1257,16 +1499,21 @@ type RoomDetail struct {
 	CheckInTime string `json:"checkInTime"`
 
 	// CheckOutTime Giờ trả phòng, dạng HH:mm.
-	CheckOutTime string     `json:"checkOutTime"`
-	Code         string     `json:"code"`
-	CoverImage   *RoomImage `json:"coverImage"`
-	Description  string     `json:"description"`
+	CheckOutTime string `json:"checkOutTime"`
+	Code         string `json:"code"`
+
+	// ComboPrices Giá combo của một phòng.
+	//
+	// Example: {"extraHour":80000,"fourHours":510000,"overnight":810000,"sevenHours":760000,"twoHours":390000}
+	ComboPrices ComboPrices `json:"comboPrices"`
+	CoverImage  *RoomImage  `json:"coverImage"`
+	Description string      `json:"description"`
 
 	// Features Mọi tiện ích trong phòng, đủ hơn `amenities`.
 	Features []string `json:"features"`
 	Floor    int      `json:"floor"`
 
-	// Hourly Khung giờ và giá thuê theo giờ của một phòng. Một đơn là giờ đầu cộng các giờ tiếp theo, không quá giá một đêm.
+	// Hourly Khung giờ cho thuê combo theo giờ.
 	Hourly HourlyRule `json:"hourly"`
 
 	// HourlyPriceFrom Số tiền bằng đồng VND, số nguyên.
@@ -1303,7 +1550,7 @@ type RoomListItem struct {
 	Code       string     `json:"code"`
 	CoverImage *RoomImage `json:"coverImage"`
 
-	// HourlyPriceFrom Giá thấp nhất một đơn theo giờ (số giờ tối thiểu).
+	// HourlyPriceFrom Giá combo 2 giờ của phòng.
 	HourlyPriceFrom Money  `json:"hourlyPriceFrom"`
 	MaxGuests       int    `json:"maxGuests"`
 	Name            string `json:"name"`
@@ -1362,7 +1609,7 @@ type RoomSummary struct {
 	Code       string     `json:"code"`
 	CoverImage *RoomImage `json:"coverImage"`
 
-	// HourlyPriceFrom Giá thấp nhất một đơn theo giờ (số giờ tối thiểu).
+	// HourlyPriceFrom Giá combo 2 giờ của phòng.
 	HourlyPriceFrom Money  `json:"hourlyPriceFrom"`
 	MaxGuests       int    `json:"maxGuests"`
 	Name            string `json:"name"`
@@ -1401,6 +1648,9 @@ type CheckInQuery = openapi_types.Date
 
 // CheckOutQuery defines model for CheckOutQuery.
 type CheckOutQuery = openapi_types.Date
+
+// ComboQuery defines model for ComboQuery.
+type ComboQuery string
 
 // DateQuery defines model for DateQuery.
 type DateQuery = openapi_types.Date
@@ -1518,10 +1768,10 @@ type ListRoomsParams struct {
 	// Tra Ngày trả phòng khi thuê theo đêm, không tính đêm ở. Phải sau `nhan`.
 	Tra *CheckOutQuery `form:"tra,omitempty" json:"tra,omitempty"`
 
-	// Kieu Thuê theo giờ thì là `gio`; bỏ trống là theo đêm.
+	// Kieu Combo theo giờ là `gio`, combo đêm là `qua-dem`; bỏ trống là theo ngày.
 	Kieu *ListRoomsParamsKieu `form:"kieu,omitempty" json:"kieu,omitempty"`
 
-	// Ngay Ngày thuê khi thuê theo giờ.
+	// Ngay Ngày thuê của combo theo giờ hoặc combo đêm.
 	Ngay *DateQuery `form:"ngay,omitempty" json:"ngay,omitempty"`
 
 	// Tu Giờ bắt đầu khi thuê theo giờ, 0 đến 23.
@@ -1566,7 +1816,7 @@ type GetRoomAvailabilityParams struct {
 
 // GetRoomQuoteParams defines parameters for GetRoomQuote.
 type GetRoomQuoteParams struct {
-	// Kieu Thuê theo giờ thì là `gio`; bỏ trống là theo đêm.
+	// Kieu Combo theo giờ là `gio`, combo đêm là `qua-dem`; bỏ trống là theo ngày.
 	Kieu *GetRoomQuoteParamsKieu `form:"kieu,omitempty" json:"kieu,omitempty"`
 
 	// Nhan Ngày nhận phòng khi thuê theo đêm.
@@ -1575,7 +1825,7 @@ type GetRoomQuoteParams struct {
 	// Tra Ngày trả phòng khi thuê theo đêm, không tính đêm ở. Phải sau `nhan`.
 	Tra *CheckOutQuery `form:"tra,omitempty" json:"tra,omitempty"`
 
-	// Ngay Ngày thuê khi thuê theo giờ.
+	// Ngay Ngày thuê của combo theo giờ hoặc combo đêm.
 	Ngay *DateQuery `form:"ngay,omitempty" json:"ngay,omitempty"`
 
 	// Tu Giờ bắt đầu khi thuê theo giờ, 0 đến 23.
@@ -1583,10 +1833,16 @@ type GetRoomQuoteParams struct {
 
 	// SoGio Số giờ khi thuê theo giờ. Số giờ tối thiểu của từng phòng do API kiểm tra.
 	SoGio *HoursQuery `form:"so-gio,omitempty" json:"so-gio,omitempty"`
+
+	// Combo Combo khách chọn, chỉ dùng với `kieu=gio`. Không làm đổi giá, chỉ để báo số tiền tiết kiệm.
+	Combo *GetRoomQuoteParamsCombo `form:"combo,omitempty" json:"combo,omitempty"`
 }
 
 // GetRoomQuoteParamsKieu defines parameters for GetRoomQuote.
 type GetRoomQuoteParamsKieu string
+
+// GetRoomQuoteParamsCombo defines parameters for GetRoomQuote.
+type GetRoomQuoteParamsCombo string
 
 // CreateAdminBookingJSONRequestBody defines body for CreateAdminBooking for application/json ContentType.
 type CreateAdminBookingJSONRequestBody = AdminBookingCreate
@@ -1682,6 +1938,32 @@ func (t *AdminBookingCreate_Stay) MergeBookingHourStay(v BookingHourStay) error 
 	return err
 }
 
+// AsBookingOvernightStay returns the union data inside the AdminBookingCreate_Stay as a BookingOvernightStay
+func (t AdminBookingCreate_Stay) AsBookingOvernightStay() (BookingOvernightStay, error) {
+	var body BookingOvernightStay
+	err := runtime.JSONUnmarshal(t.union, &body)
+	return body, err
+}
+
+// FromBookingOvernightStay overwrites any union data inside the AdminBookingCreate_Stay as the provided BookingOvernightStay
+func (t *AdminBookingCreate_Stay) FromBookingOvernightStay(v BookingOvernightStay) error {
+	b, err := runtime.JSONMarshal(v)
+	t.union = b
+	return err
+}
+
+// MergeBookingOvernightStay performs a merge with any union data inside the AdminBookingCreate_Stay, using the provided BookingOvernightStay
+func (t *AdminBookingCreate_Stay) MergeBookingOvernightStay(v BookingOvernightStay) error {
+	b, err := runtime.JSONMarshal(v)
+	if err != nil {
+		return err
+	}
+
+	merged, err := runtime.JSONMerge(t.union, b)
+	t.union = merged
+	return err
+}
+
 func (t AdminBookingCreate_Stay) MarshalJSON() ([]byte, error) {
 	b, err := t.union.MarshalJSON()
 	return b, err
@@ -1744,6 +2026,32 @@ func (t *AdminBookingDetail_Stay) MergeBookingHourStay(v BookingHourStay) error 
 	return err
 }
 
+// AsBookingOvernightStay returns the union data inside the AdminBookingDetail_Stay as a BookingOvernightStay
+func (t AdminBookingDetail_Stay) AsBookingOvernightStay() (BookingOvernightStay, error) {
+	var body BookingOvernightStay
+	err := runtime.JSONUnmarshal(t.union, &body)
+	return body, err
+}
+
+// FromBookingOvernightStay overwrites any union data inside the AdminBookingDetail_Stay as the provided BookingOvernightStay
+func (t *AdminBookingDetail_Stay) FromBookingOvernightStay(v BookingOvernightStay) error {
+	b, err := runtime.JSONMarshal(v)
+	t.union = b
+	return err
+}
+
+// MergeBookingOvernightStay performs a merge with any union data inside the AdminBookingDetail_Stay, using the provided BookingOvernightStay
+func (t *AdminBookingDetail_Stay) MergeBookingOvernightStay(v BookingOvernightStay) error {
+	b, err := runtime.JSONMarshal(v)
+	if err != nil {
+		return err
+	}
+
+	merged, err := runtime.JSONMerge(t.union, b)
+	t.union = merged
+	return err
+}
+
 func (t AdminBookingDetail_Stay) MarshalJSON() ([]byte, error) {
 	b, err := t.union.MarshalJSON()
 	return b, err
@@ -1796,6 +2104,32 @@ func (t *AdminBookingListItem_Stay) FromBookingHourStay(v BookingHourStay) error
 
 // MergeBookingHourStay performs a merge with any union data inside the AdminBookingListItem_Stay, using the provided BookingHourStay
 func (t *AdminBookingListItem_Stay) MergeBookingHourStay(v BookingHourStay) error {
+	b, err := runtime.JSONMarshal(v)
+	if err != nil {
+		return err
+	}
+
+	merged, err := runtime.JSONMerge(t.union, b)
+	t.union = merged
+	return err
+}
+
+// AsBookingOvernightStay returns the union data inside the AdminBookingListItem_Stay as a BookingOvernightStay
+func (t AdminBookingListItem_Stay) AsBookingOvernightStay() (BookingOvernightStay, error) {
+	var body BookingOvernightStay
+	err := runtime.JSONUnmarshal(t.union, &body)
+	return body, err
+}
+
+// FromBookingOvernightStay overwrites any union data inside the AdminBookingListItem_Stay as the provided BookingOvernightStay
+func (t *AdminBookingListItem_Stay) FromBookingOvernightStay(v BookingOvernightStay) error {
+	b, err := runtime.JSONMarshal(v)
+	t.union = b
+	return err
+}
+
+// MergeBookingOvernightStay performs a merge with any union data inside the AdminBookingListItem_Stay, using the provided BookingOvernightStay
+func (t *AdminBookingListItem_Stay) MergeBookingOvernightStay(v BookingOvernightStay) error {
 	b, err := runtime.JSONMarshal(v)
 	if err != nil {
 		return err
@@ -1930,6 +2264,32 @@ func (t *BookingDetail_Stay) MergeBookingHourStay(v BookingHourStay) error {
 	return err
 }
 
+// AsBookingOvernightStay returns the union data inside the BookingDetail_Stay as a BookingOvernightStay
+func (t BookingDetail_Stay) AsBookingOvernightStay() (BookingOvernightStay, error) {
+	var body BookingOvernightStay
+	err := runtime.JSONUnmarshal(t.union, &body)
+	return body, err
+}
+
+// FromBookingOvernightStay overwrites any union data inside the BookingDetail_Stay as the provided BookingOvernightStay
+func (t *BookingDetail_Stay) FromBookingOvernightStay(v BookingOvernightStay) error {
+	b, err := runtime.JSONMarshal(v)
+	t.union = b
+	return err
+}
+
+// MergeBookingOvernightStay performs a merge with any union data inside the BookingDetail_Stay, using the provided BookingOvernightStay
+func (t *BookingDetail_Stay) MergeBookingOvernightStay(v BookingOvernightStay) error {
+	b, err := runtime.JSONMarshal(v)
+	if err != nil {
+		return err
+	}
+
+	merged, err := runtime.JSONMerge(t.union, b)
+	t.union = merged
+	return err
+}
+
 func (t BookingDetail_Stay) MarshalJSON() ([]byte, error) {
 	b, err := t.union.MarshalJSON()
 	return b, err
@@ -1982,6 +2342,32 @@ func (t *BookingRequest_Stay) FromBookingHourStay(v BookingHourStay) error {
 
 // MergeBookingHourStay performs a merge with any union data inside the BookingRequest_Stay, using the provided BookingHourStay
 func (t *BookingRequest_Stay) MergeBookingHourStay(v BookingHourStay) error {
+	b, err := runtime.JSONMarshal(v)
+	if err != nil {
+		return err
+	}
+
+	merged, err := runtime.JSONMerge(t.union, b)
+	t.union = merged
+	return err
+}
+
+// AsBookingOvernightStay returns the union data inside the BookingRequest_Stay as a BookingOvernightStay
+func (t BookingRequest_Stay) AsBookingOvernightStay() (BookingOvernightStay, error) {
+	var body BookingOvernightStay
+	err := runtime.JSONUnmarshal(t.union, &body)
+	return body, err
+}
+
+// FromBookingOvernightStay overwrites any union data inside the BookingRequest_Stay as the provided BookingOvernightStay
+func (t *BookingRequest_Stay) FromBookingOvernightStay(v BookingOvernightStay) error {
+	b, err := runtime.JSONMarshal(v)
+	t.union = b
+	return err
+}
+
+// MergeBookingOvernightStay performs a merge with any union data inside the BookingRequest_Stay, using the provided BookingOvernightStay
+func (t *BookingRequest_Stay) MergeBookingOvernightStay(v BookingOvernightStay) error {
 	b, err := runtime.JSONMarshal(v)
 	if err != nil {
 		return err
@@ -2106,6 +2492,58 @@ func (t *RoomListItem_Stay) MergeHourStayBooked(v HourStayBooked) error {
 	return err
 }
 
+// AsOvernightStayAvailable returns the union data inside the RoomListItem_Stay as a OvernightStayAvailable
+func (t RoomListItem_Stay) AsOvernightStayAvailable() (OvernightStayAvailable, error) {
+	var body OvernightStayAvailable
+	err := runtime.JSONUnmarshal(t.union, &body)
+	return body, err
+}
+
+// FromOvernightStayAvailable overwrites any union data inside the RoomListItem_Stay as the provided OvernightStayAvailable
+func (t *RoomListItem_Stay) FromOvernightStayAvailable(v OvernightStayAvailable) error {
+	b, err := runtime.JSONMarshal(v)
+	t.union = b
+	return err
+}
+
+// MergeOvernightStayAvailable performs a merge with any union data inside the RoomListItem_Stay, using the provided OvernightStayAvailable
+func (t *RoomListItem_Stay) MergeOvernightStayAvailable(v OvernightStayAvailable) error {
+	b, err := runtime.JSONMarshal(v)
+	if err != nil {
+		return err
+	}
+
+	merged, err := runtime.JSONMerge(t.union, b)
+	t.union = merged
+	return err
+}
+
+// AsOvernightStayBooked returns the union data inside the RoomListItem_Stay as a OvernightStayBooked
+func (t RoomListItem_Stay) AsOvernightStayBooked() (OvernightStayBooked, error) {
+	var body OvernightStayBooked
+	err := runtime.JSONUnmarshal(t.union, &body)
+	return body, err
+}
+
+// FromOvernightStayBooked overwrites any union data inside the RoomListItem_Stay as the provided OvernightStayBooked
+func (t *RoomListItem_Stay) FromOvernightStayBooked(v OvernightStayBooked) error {
+	b, err := runtime.JSONMarshal(v)
+	t.union = b
+	return err
+}
+
+// MergeOvernightStayBooked performs a merge with any union data inside the RoomListItem_Stay, using the provided OvernightStayBooked
+func (t *RoomListItem_Stay) MergeOvernightStayBooked(v OvernightStayBooked) error {
+	b, err := runtime.JSONMarshal(v)
+	if err != nil {
+		return err
+	}
+
+	merged, err := runtime.JSONMerge(t.union, b)
+	t.union = merged
+	return err
+}
+
 func (t RoomListItem_Stay) MarshalJSON() ([]byte, error) {
 	b, err := t.union.MarshalJSON()
 	return b, err
@@ -2158,6 +2596,32 @@ func (t *RoomQuote) FromQuoteHour(v QuoteHour) error {
 
 // MergeQuoteHour performs a merge with any union data inside the RoomQuote, using the provided QuoteHour
 func (t *RoomQuote) MergeQuoteHour(v QuoteHour) error {
+	b, err := runtime.JSONMarshal(v)
+	if err != nil {
+		return err
+	}
+
+	merged, err := runtime.JSONMerge(t.union, b)
+	t.union = merged
+	return err
+}
+
+// AsQuoteOvernight returns the union data inside the RoomQuote as a QuoteOvernight
+func (t RoomQuote) AsQuoteOvernight() (QuoteOvernight, error) {
+	var body QuoteOvernight
+	err := runtime.JSONUnmarshal(t.union, &body)
+	return body, err
+}
+
+// FromQuoteOvernight overwrites any union data inside the RoomQuote as the provided QuoteOvernight
+func (t *RoomQuote) FromQuoteOvernight(v QuoteOvernight) error {
+	b, err := runtime.JSONMarshal(v)
+	t.union = b
+	return err
+}
+
+// MergeQuoteOvernight performs a merge with any union data inside the RoomQuote, using the provided QuoteOvernight
+func (t *RoomQuote) MergeQuoteOvernight(v QuoteOvernight) error {
 	b, err := runtime.JSONMarshal(v)
 	if err != nil {
 		return err
@@ -2272,6 +2736,58 @@ func (t *RoomStay) FromHourStayBooked(v HourStayBooked) error {
 
 // MergeHourStayBooked performs a merge with any union data inside the RoomStay, using the provided HourStayBooked
 func (t *RoomStay) MergeHourStayBooked(v HourStayBooked) error {
+	b, err := runtime.JSONMarshal(v)
+	if err != nil {
+		return err
+	}
+
+	merged, err := runtime.JSONMerge(t.union, b)
+	t.union = merged
+	return err
+}
+
+// AsOvernightStayAvailable returns the union data inside the RoomStay as a OvernightStayAvailable
+func (t RoomStay) AsOvernightStayAvailable() (OvernightStayAvailable, error) {
+	var body OvernightStayAvailable
+	err := runtime.JSONUnmarshal(t.union, &body)
+	return body, err
+}
+
+// FromOvernightStayAvailable overwrites any union data inside the RoomStay as the provided OvernightStayAvailable
+func (t *RoomStay) FromOvernightStayAvailable(v OvernightStayAvailable) error {
+	b, err := runtime.JSONMarshal(v)
+	t.union = b
+	return err
+}
+
+// MergeOvernightStayAvailable performs a merge with any union data inside the RoomStay, using the provided OvernightStayAvailable
+func (t *RoomStay) MergeOvernightStayAvailable(v OvernightStayAvailable) error {
+	b, err := runtime.JSONMarshal(v)
+	if err != nil {
+		return err
+	}
+
+	merged, err := runtime.JSONMerge(t.union, b)
+	t.union = merged
+	return err
+}
+
+// AsOvernightStayBooked returns the union data inside the RoomStay as a OvernightStayBooked
+func (t RoomStay) AsOvernightStayBooked() (OvernightStayBooked, error) {
+	var body OvernightStayBooked
+	err := runtime.JSONUnmarshal(t.union, &body)
+	return body, err
+}
+
+// FromOvernightStayBooked overwrites any union data inside the RoomStay as the provided OvernightStayBooked
+func (t *RoomStay) FromOvernightStayBooked(v OvernightStayBooked) error {
+	b, err := runtime.JSONMarshal(v)
+	t.union = b
+	return err
+}
+
+// MergeOvernightStayBooked performs a merge with any union data inside the RoomStay, using the provided OvernightStayBooked
+func (t *RoomStay) MergeOvernightStayBooked(v OvernightStayBooked) error {
 	b, err := runtime.JSONMarshal(v)
 	if err != nil {
 		return err
@@ -2399,7 +2915,7 @@ type ServerInterface interface {
 	// GetRoomAvailability Các đêm và giờ đã kín của phòng trong một khoảng ngày
 	// (GET /api/v1/rooms/{slug}/availability)
 	GetRoomAvailability(c *gin.Context, slug RoomSlugPath, params GetRoomAvailabilityParams)
-	// GetRoomQuote Giá và tổng tiền cho một đơn theo đêm hoặc theo giờ
+	// GetRoomQuote Giá và tổng tiền cho một đơn theo ngày, combo theo giờ hoặc combo đêm
 	// (GET /api/v1/rooms/{slug}/quote)
 	GetRoomQuote(c *gin.Context, slug RoomSlugPath, params GetRoomQuoteParams)
 	// GetLiveness Tiến trình còn chạy
@@ -3362,6 +3878,14 @@ func (siw *ServerInterfaceWrapper) GetRoomQuote(c *gin.Context) {
 	err = runtime.BindQueryParameterWithOptions("form", true, false, "so-gio", c.Request.URL.Query(), &params.SoGio, runtime.BindQueryParameterOptions{Type: "integer", Format: ""})
 	if err != nil {
 		siw.ErrorHandler(c, fmt.Errorf("Invalid format for parameter so-gio: %w", err), http.StatusBadRequest)
+		return
+	}
+
+	// ------------- Optional query parameter "combo" -------------
+
+	err = runtime.BindQueryParameterWithOptions("form", true, false, "combo", c.Request.URL.Query(), &params.Combo, runtime.BindQueryParameterOptions{Type: "string", Format: ""})
+	if err != nil {
+		siw.ErrorHandler(c, fmt.Errorf("Invalid format for parameter combo: %w", err), http.StatusBadRequest)
 		return
 	}
 
@@ -6079,7 +6603,7 @@ type StrictServerInterface interface {
 	// GetRoomAvailability Các đêm và giờ đã kín của phòng trong một khoảng ngày
 	// (GET /api/v1/rooms/{slug}/availability)
 	GetRoomAvailability(ctx context.Context, request GetRoomAvailabilityRequestObject) (GetRoomAvailabilityResponseObject, error)
-	// GetRoomQuote Giá và tổng tiền cho một đơn theo đêm hoặc theo giờ
+	// GetRoomQuote Giá và tổng tiền cho một đơn theo ngày, combo theo giờ hoặc combo đêm
 	// (GET /api/v1/rooms/{slug}/quote)
 	GetRoomQuote(ctx context.Context, request GetRoomQuoteRequestObject) (GetRoomQuoteResponseObject, error)
 	// GetLiveness Tiến trình còn chạy

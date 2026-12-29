@@ -12,13 +12,11 @@ import (
 // errUnexpectedRepoCall báo rằng nghiệp vụ đã gọi repository khi lẽ ra phải dừng ở kiểm tra đầu vào.
 var errUnexpectedRepoCall = errors.New("unexpected repository call")
 
-func i64(v int64) *int64 { return &v }
-
 func validRoom() models.AdminRoomInput {
 	return models.AdminRoomInput{
 		Slug: "phong-moi", BranchSlug: "ho-tay", Code: "P.401", Name: "Phòng Mới",
 		MaxGuests: 3, IncludedGuests: 2, ExtraGuestFeeVND: 100000, IsActive: true,
-		NightPriceVND: 450000, HourFirstVND: i64(160000), HourNextVND: i64(60000),
+		NightPriceVND: 450000, Combos: samplePrices(),
 	}
 }
 
@@ -31,9 +29,9 @@ func TestCreateAdminRoomRejectsInvalidRulesBeforeWriting(t *testing.T) {
 		"số khách đã gồm vượt sức chứa": func(r *models.AdminRoomInput) { r.IncludedGuests = 4 },
 		"giá đêm bằng 0":                func(r *models.AdminRoomInput) { r.NightPriceVND = 0 },
 		"phụ thu âm":                    func(r *models.AdminRoomInput) { r.ExtraGuestFeeVND = -1 },
-		"chỉ có giá giờ đầu":            func(r *models.AdminRoomInput) { r.HourNextVND = nil },
-		"chỉ có giá giờ tiếp theo":      func(r *models.AdminRoomInput) { r.HourFirstVND = nil },
-		"giá giờ đầu âm":                func(r *models.AdminRoomInput) { r.HourFirstVND = i64(-5) },
+		"thiếu giá combo 2h":            func(r *models.AdminRoomInput) { r.Combos.TwoHours = 0 },
+		"giá combo đêm âm":              func(r *models.AdminRoomInput) { r.Combos.Overnight = -5 },
+		"thiếu giá thêm giờ":            func(r *models.AdminRoomInput) { r.Combos.ExtraHour = 0 },
 	}
 
 	for name, mutate := range cases {
@@ -50,9 +48,9 @@ func TestCreateAdminRoomRejectsInvalidRulesBeforeWriting(t *testing.T) {
 	}
 }
 
-func TestUpdateAdminRoomRejectsOneSidedHourlyPriceBeforeWriting(t *testing.T) {
+func TestUpdateAdminRoomRejectsMissingComboPriceBeforeWriting(t *testing.T) {
 	room := validRoom()
-	room.HourNextVND = nil
+	room.Combos.FourHours = 0
 
 	svc := service.NewRoomService(&fakeRooms{}, clock.System{})
 	_, err := svc.UpdateAdminRoom(t.Context(), "phong-moi", room)

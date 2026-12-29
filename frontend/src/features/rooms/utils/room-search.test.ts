@@ -222,7 +222,7 @@ describe("tìm theo giờ", () => {
   it("cho phép bỏ trống ngày để xem mọi phòng", () => {
     expect(validateRoomSearch({ ...hourInput, date: "" }, today)).toEqual({
       isValid: true,
-      search: { kind: "hour", hourly: undefined, guests: 2 },
+      search: { kind: "hour", combo: "2h", hourly: undefined, guests: 2 },
     });
   });
 
@@ -252,10 +252,11 @@ describe("tìm theo giờ", () => {
   it("ghi lên URL và đọc lại ra cùng khung giờ", () => {
     const query = toRoomListQuery({
       kind: "hour",
+      combo: "2h",
       hourly: { date: "2026-12-20", startHour: 14, hours: 3 },
       guests: 2,
     });
-    expect(query).toBe("kieu=gio&ngay=2026-12-20&tu=14&so-gio=3&khach=2");
+    expect(query).toBe("kieu=gio&ngay=2026-12-20&tu=14&so-gio=3&combo=2h&khach=2");
     expect(parseRoomListSearch(Object.fromEntries(new URLSearchParams(query)))).toMatchObject({
       kind: "hour",
       hourly: { date: "2026-12-20", startHour: 14, hours: 3 },
@@ -280,6 +281,43 @@ describe("tìm theo giờ", () => {
     const search = parseRoomListSearch({ kieu: "gio", ngay: "2026-12-20", ...fields });
     expect(search.kind).toBe("hour");
     expect(search.hourly).toBeUndefined();
+  });
+
+  it("URL không ghi combo thì suy ra từ số giờ", () => {
+    const combo = (tu: string, hours: string) =>
+      parseRoomListSearch({ kieu: "gio", ngay: "2026-12-20", tu, "so-gio": hours }).combo;
+    expect(combo("14", "3")).toBe("2h");
+    expect(combo("14", "5")).toBe("4h");
+    expect(combo("10", "7")).toBe("7h");
+    // 15:00 thêm 7 giờ quá 21:00 nên không phải combo 7h.
+    expect(combo("15", "7")).toBe("4h");
+  });
+
+  it("combo 7h chỉ nhận giờ trong khung 10:00–21:00", () => {
+    const search = (startHour: string) =>
+      validateRoomSearch(
+        { ...hourInput, combo: "7h", date: "2026-12-20", startHour, hours: "7" },
+        today,
+      );
+    expect(search("14").isValid).toBe(true);
+    expect(search("15").isValid).toBe(false);
+    expect(search("9").isValid).toBe(false);
+  });
+
+  it("combo đêm ghi kieu=qua-dem và bỏ bộ lọc giá", () => {
+    const query = toRoomListQuery({
+      kind: "overnight",
+      overnightDate: "2026-12-20",
+      price: "duoi-500",
+      guests: 2,
+    });
+    expect(query).toBe("kieu=qua-dem&ngay=2026-12-20&khach=2");
+    expect(
+      parseRoomListSearch({ kieu: "qua-dem", ngay: "2026-12-20", gia: "duoi-500" }),
+    ).toMatchObject({ kind: "overnight", overnightDate: "2026-12-20", price: undefined });
+    expect(describeStay({ kind: "overnight", overnightDate: "2026-12-31" })).toBe(
+      "21:00 31/12 – 09:00 01/01",
+    );
   });
 
   it("mô tả thời gian đã chọn", () => {

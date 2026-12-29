@@ -7,14 +7,27 @@ import { BookingInvalid } from "@/features/bookings/components/booking-invalid";
 import type { QuoteRequest } from "@/features/rooms/api/get-room-quote";
 import { getRoomQuoteOnServer } from "@/features/rooms/api/get-room-quote-server";
 import { getRoom } from "@/features/rooms/api/get-rooms";
+import type { RoomQuote } from "@/features/rooms/types/room";
 import { toRoomListQuery } from "@/features/rooms/utils/room-search";
 import { isBookingAllowed, parseBookingQuery } from "@/features/rooms/utils/room-stay";
+import { COMBO_LABELS, comboForHours, describeCombo } from "@/utils/combo";
 import { hourInVietnam, todayInVietnam } from "@/utils/date";
 
 export const metadata: Metadata = {
   title: "Gửi yêu cầu đặt phòng",
   robots: { index: false },
 };
+
+/** Dòng giải thích tổng tiền theo báo giá của API. */
+function describeQuote(quote: RoomQuote): string {
+  if (quote.kind === "night") return `${quote.nights} đêm`;
+  if (quote.kind === "overnight") return COMBO_LABELS.overnight;
+  const applied =
+    quote.appliedCombo === "day"
+      ? "giá một ngày"
+      : describeCombo(quote.appliedCombo, quote.extraHours);
+  return `${quote.hours} giờ · ${applied}`;
+}
 
 export default async function BookingPage({ searchParams }: PageProps<"/dat-phong">) {
   const query = parseBookingQuery(await searchParams);
@@ -28,12 +41,12 @@ export default async function BookingPage({ searchParams }: PageProps<"/dat-phon
     );
   }
 
-  const { stay } = query;
+  const { stay, combo } = query;
   // Giá do API báo; trang không tự tính tổng tiền.
-  const quoteRequest: QuoteRequest =
-    stay.kind === "night"
-      ? { kind: "night", checkIn: stay.checkIn, checkOut: stay.checkOut }
-      : { kind: "hour", date: stay.date, startHour: stay.startHour, hours: stay.hours };
+  let quoteRequest: QuoteRequest;
+  if (stay.kind === "night") quoteRequest = stay;
+  else if (stay.kind === "overnight") quoteRequest = stay;
+  else quoteRequest = { ...stay, combo };
   const quote = await getRoomQuoteOnServer(room.slug, quoteRequest);
 
   if (quote.status === "booked") {
@@ -54,14 +67,12 @@ export default async function BookingPage({ searchParams }: PageProps<"/dat-phon
     );
   }
 
-  const price = {
-    total: quote.quote.totalPrice,
-    label: quote.quote.kind === "hour" ? `${quote.quote.hours} giờ` : `${quote.quote.nights} đêm`,
-  };
   const searchStay =
     stay.kind === "hour"
-      ? { kind: "hour" as const, hourly: stay }
-      : { checkIn: stay.checkIn, checkOut: stay.checkOut };
+      ? { kind: stay.kind, hourly: stay, combo: combo ?? comboForHours(stay.startHour, stay.hours) }
+      : stay.kind === "overnight"
+        ? { kind: stay.kind, overnightDate: stay.date }
+        : { checkIn: stay.checkIn, checkOut: stay.checkOut };
   const stayQuery = toRoomListQuery({ ...searchStay, guests: query.guests });
 
   return (
@@ -73,8 +84,8 @@ export default async function BookingPage({ searchParams }: PageProps<"/dat-phon
         branchName={room.branch.name}
         stay={stay}
         guests={query.guests}
-        priceLabel={price.label}
-        total={price.total}
+        priceLabel={describeQuote(quote.quote)}
+        total={quote.quote.totalPrice}
         changeDatesHref={`${paths.room(room.slug)}?${stayQuery}`}
         otherRoomsHref={`${paths.rooms}?${stayQuery}`}
       />

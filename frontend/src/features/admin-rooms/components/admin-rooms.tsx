@@ -216,10 +216,10 @@ function RoomTable({
               Tên · cơ sở
             </th>
             <th scope="col" className="px-2 py-2 font-semibold whitespace-nowrap sm:px-3">
-              Giá đêm
+              Giá ngày
             </th>
             <th scope="col" className="px-2 py-2 font-semibold whitespace-nowrap sm:px-3">
-              Giờ đầu / giờ sau
+              Combo 2h / đêm
             </th>
             <th scope="col" className="px-2 py-2 font-semibold whitespace-nowrap sm:px-3">
               Ảnh
@@ -254,9 +254,7 @@ function RoomTable({
                   {formatVnd(room.nightPrice)}
                 </td>
                 <td className="px-2 py-3 whitespace-nowrap sm:px-3">
-                  {room.hourFirstPrice === null || room.hourNextPrice === null
-                    ? "—"
-                    : `${formatVnd(room.hourFirstPrice)} / ${formatVnd(room.hourNextPrice)}`}
+                  {formatVnd(room.comboPrices.twoHours)} / {formatVnd(room.comboPrices.overnight)}
                 </td>
                 <td className="px-2 py-3 whitespace-nowrap sm:px-3">{room.imageCount}</td>
                 <td className="px-2 py-3 whitespace-nowrap sm:px-3">

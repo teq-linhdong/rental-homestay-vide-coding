@@ -119,6 +119,13 @@ func quoteFromRaw(raw []byte) (models.QuoteRequest, error) {
 		}
 
 		return models.QuoteRequest{Kind: models.StayHour, Date: hour.Date.Time, StartHour: hour.StartHour, Hours: hour.Hours}, nil
+	case models.StayOvernight:
+		var overnight api.BookingOvernightStay
+		if err := json.Unmarshal(raw, &overnight); err != nil {
+			return models.QuoteRequest{}, fmt.Errorf("overnight stay: %w", models.ErrInvalidInput)
+		}
+
+		return models.QuoteRequest{Kind: models.StayOvernight, Date: overnight.Date.Time}, nil
 	default:
 		return models.QuoteRequest{}, fmt.Errorf("kind %q: %w", probe.Kind, models.ErrInvalidInput)
 	}
@@ -140,6 +147,15 @@ func toBookingDetail(booking models.Booking) (api.BookingDetail, error) {
 			Kind:     api.BookingNightStayKindNight,
 			CheckIn:  openapi_types.Date{Time: booking.CheckIn},
 			CheckOut: openapi_types.Date{Time: booking.CheckOut},
+		})
+
+		return out, err
+	}
+
+	if booking.StayKind == models.StayOvernight {
+		err := out.Stay.FromBookingOvernightStay(api.BookingOvernightStay{
+			Kind: api.BookingOvernightStayKind(models.StayOvernight),
+			Date: openapi_types.Date{Time: booking.BookingDate},
 		})
 
 		return out, err

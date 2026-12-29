@@ -172,8 +172,8 @@ export interface paths {
             cookie?: never;
         };
         /**
-         * Giá và tổng tiền cho một đơn theo đêm hoặc theo giờ
-         * @description Đơn theo đêm cần `nhan` và `tra`; đơn theo giờ cần `kieu=gio`, `ngay`, `tu` và `so-gio`. Trả 409 khi khoảng khách chọn đã kín.
+         * Giá và tổng tiền cho một đơn theo ngày, combo theo giờ hoặc combo đêm
+         * @description Đơn theo ngày cần `nhan` và `tra`; combo theo giờ cần `kieu=gio`, `ngay`, `tu`, `so-gio` (và `combo` nếu khách đã chọn); combo đêm cần `kieu=qua-dem` và `ngay`. Giá combo theo giờ là cách ghép rẻ nhất. Trả 409 khi khoảng khách chọn đã kín.
          */
         get: operations["getRoomQuote"];
         put?: never;
@@ -713,7 +713,7 @@ export interface components {
             status: "pending" | "confirmed" | "rejected" | "cancelled" | "expired" | "completed";
             branchName: string;
             roomName: string;
-            stay: components["schemas"]["BookingNightStay"] | components["schemas"]["BookingHourStay"];
+            stay: components["schemas"]["BookingNightStay"] | components["schemas"]["BookingHourStay"] | components["schemas"]["BookingOvernightStay"];
             guests: number;
             totalPrice: components["schemas"]["Money"];
             /** @description Giá từng đêm của đơn theo đêm. Đơn theo giờ không có dòng nào, chỉ có tổng. */
@@ -734,7 +734,7 @@ export interface components {
             /** @enum {string} */
             status: "pending" | "confirmed" | "rejected" | "cancelled" | "expired" | "completed";
             roomName: string;
-            stay: components["schemas"]["BookingNightStay"] | components["schemas"]["BookingHourStay"];
+            stay: components["schemas"]["BookingNightStay"] | components["schemas"]["BookingHourStay"] | components["schemas"]["BookingOvernightStay"];
             customerName: string;
             /** Format: date-time */
             createdAt: string;
@@ -820,12 +820,12 @@ export interface components {
             amenities: components["schemas"]["Amenity"][];
             /** @description Giá thấp nhất một đêm. */
             nightlyPriceFrom: components["schemas"]["Money"];
-            /** @description Giá thấp nhất một đơn theo giờ (số giờ tối thiểu). */
+            /** @description Giá combo 2 giờ của phòng. */
             hourlyPriceFrom: components["schemas"]["Money"];
             coverImage: components["schemas"]["RoomImage"] | null;
         };
         /** @description Tình trạng phòng trong khoảng khách chọn. API tính, frontend chỉ hiển thị. */
-        RoomStay: components["schemas"]["NightStayAvailable"] | components["schemas"]["NightStayBooked"] | components["schemas"]["HourStayAvailable"] | components["schemas"]["HourStayBooked"];
+        RoomStay: components["schemas"]["NightStayAvailable"] | components["schemas"]["NightStayBooked"] | components["schemas"]["HourStayAvailable"] | components["schemas"]["HourStayBooked"] | components["schemas"]["OvernightStayAvailable"] | components["schemas"]["OvernightStayBooked"];
         NightStayAvailable: {
             /** @enum {string} */
             kind: "night";
@@ -856,9 +856,22 @@ export interface components {
             isAvailable: false;
             hours: number;
         };
+        OvernightStayAvailable: {
+            /** @enum {string} */
+            kind: "overnight";
+            /** @enum {boolean} */
+            isAvailable: true;
+            totalPrice: components["schemas"]["Money"];
+        };
+        OvernightStayBooked: {
+            /** @enum {string} */
+            kind: "overnight";
+            /** @enum {boolean} */
+            isAvailable: false;
+        };
         RoomListItem: components["schemas"]["RoomSummary"] & {
             /** @description Null khi khách chưa chọn ngày hoặc giờ. */
-            stay: (components["schemas"]["NightStayAvailable"] | components["schemas"]["NightStayBooked"] | components["schemas"]["HourStayAvailable"] | components["schemas"]["HourStayBooked"]) | null;
+            stay: (components["schemas"]["NightStayAvailable"] | components["schemas"]["NightStayBooked"] | components["schemas"]["HourStayAvailable"] | components["schemas"]["HourStayBooked"] | components["schemas"]["OvernightStayAvailable"] | components["schemas"]["OvernightStayBooked"]) | null;
         };
         /** @description Một trang danh sách phòng. Cắt trang, sắp xếp và đếm tổng đều do API làm. */
         RoomListPage: {
@@ -876,14 +889,31 @@ export interface components {
             label: string;
             price: components["schemas"]["Money"];
         };
-        /** @description Khung giờ và giá thuê theo giờ của một phòng. Một đơn là giờ đầu cộng các giờ tiếp theo, không quá giá một đêm. */
+        /** @description Khung giờ cho thuê combo theo giờ. */
         HourlyRule: {
             openHour: number;
             /** @description Đơn phải kết thúc không muộn hơn giờ này. */
             closeHour: number;
             minHours: number;
-            firstHourPrice: components["schemas"]["Money"];
-            nextHourPrice: components["schemas"]["Money"];
+        };
+        /**
+         * @description Giá combo của một phòng.
+         * @example {
+         *       "twoHours": 390000,
+         *       "fourHours": 510000,
+         *       "sevenHours": 760000,
+         *       "overnight": 810000,
+         *       "extraHour": 80000
+         *     }
+         */
+        ComboPrices: {
+            twoHours: number;
+            fourHours: number;
+            /** @description Chỉ áp dụng khi cả khoảng thuê nằm trong 10:00–21:00. */
+            sevenHours: number;
+            /** @description 21:00 đến 09:00 hôm sau. */
+            overnight: number;
+            extraHour: number;
         };
         /** @description Các giờ đã kín theo ngày (YYYY-MM-DD → danh sách giờ 0 đến 23). */
         BookedHours: {
@@ -928,6 +958,7 @@ export interface components {
             /** @description Các đêm đã có khách, API tính. */
             bookedNights: string[];
             hourly: components["schemas"]["HourlyRule"];
+            comboPrices: components["schemas"]["ComboPrices"];
             bookedHours: components["schemas"]["BookedHours"];
         };
         RoomAvailability: {
@@ -953,6 +984,13 @@ export interface components {
             totalPrice: components["schemas"]["Money"];
             lines: components["schemas"]["QuoteNightLine"][];
         };
+        QuoteOvernight: {
+            /** @enum {string} */
+            kind: "overnight";
+            /** Format: date */
+            date: string;
+            totalPrice: components["schemas"]["Money"];
+        };
         QuoteHour: {
             /** @enum {string} */
             kind: "hour";
@@ -961,9 +999,18 @@ export interface components {
             startHour: number;
             hours: number;
             totalPrice: components["schemas"]["Money"];
+            /**
+             * @description Combo API dùng để tính giá; `day` là giá chạm trần bằng một ngày.
+             * @enum {string}
+             */
+            appliedCombo: "2h" | "4h" | "7h" | "day";
+            /** @description Số giờ thêm ngoài combo được áp. */
+            extraHours: number;
+            /** @description Giá theo đúng combo khách chọn cộng giờ thêm; null khi không gửi `combo`. */
+            chosenPrice: number | null;
         };
         /** @description Giá của một đơn, API tính. Đơn theo đêm có giá từng đêm trong `lines`. */
-        RoomQuote: components["schemas"]["QuoteNight"] | components["schemas"]["QuoteHour"];
+        RoomQuote: components["schemas"]["QuoteNight"] | components["schemas"]["QuoteHour"] | components["schemas"]["QuoteOvernight"];
         BookingGuest: {
             name: string;
             /** @description Số điện thoại khách, lưu đầy đủ, không ghi vào log. */
@@ -983,6 +1030,13 @@ export interface components {
              */
             checkOut: string;
         };
+        /** @description Combo đêm, từ 21:00 ngày `date` đến 09:00 hôm sau. */
+        BookingOvernightStay: {
+            /** @enum {string} */
+            kind: "overnight";
+            /** Format: date */
+            date: string;
+        };
         BookingHourStay: {
             /** @enum {string} */
             kind: "hour";
@@ -995,7 +1049,7 @@ export interface components {
         BookingRequest: {
             roomSlug: components["schemas"]["Slug"];
             /** @description Thuê theo đêm hoặc theo giờ. */
-            stay: components["schemas"]["BookingNightStay"] | components["schemas"]["BookingHourStay"];
+            stay: components["schemas"]["BookingNightStay"] | components["schemas"]["BookingHourStay"] | components["schemas"]["BookingOvernightStay"];
             guests: number;
             guest: components["schemas"]["BookingGuest"];
             /** @description Gửi lại cùng khóa thì không tạo thêm đơn. */
@@ -1080,8 +1134,13 @@ export interface components {
          *       "extraGuestFeeVnd": 100000,
          *       "isActive": true,
          *       "nightPrice": 450000,
-         *       "hourFirstPrice": 160000,
-         *       "hourNextPrice": 60000,
+         *       "comboPrices": {
+         *         "twoHours": 390000,
+         *         "fourHours": 510000,
+         *         "sevenHours": 760000,
+         *         "overnight": 810000,
+         *         "extraHour": 80000
+         *       },
          *       "imageCount": 5
          *     }
          */
@@ -1096,8 +1155,7 @@ export interface components {
             extraGuestFeeVnd: components["schemas"]["Money"];
             isActive: boolean;
             nightPrice: components["schemas"]["Money"];
-            hourFirstPrice: number | null;
-            hourNextPrice: number | null;
+            comboPrices: components["schemas"]["ComboPrices"];
             imageCount: number;
         };
         AdminRoomList: {
@@ -1138,8 +1196,13 @@ export interface components {
          *       "extraGuestFeeVnd": 0,
          *       "isActive": true,
          *       "nightPrice": 380000,
-         *       "hourFirstPrice": 130000,
-         *       "hourNextPrice": 55000
+         *       "comboPrices": {
+         *         "twoHours": 390000,
+         *         "fourHours": 510000,
+         *         "sevenHours": 760000,
+         *         "overnight": 810000,
+         *         "extraHour": 80000
+         *       }
          *     }
          */
         AdminRoomCreate: {
@@ -1153,8 +1216,7 @@ export interface components {
             extraGuestFeeVnd: components["schemas"]["Money"];
             isActive: boolean;
             nightPrice: number;
-            hourFirstPrice: number | null;
-            hourNextPrice: number | null;
+            comboPrices: components["schemas"]["ComboPrices"];
         };
         /**
          * @example {
@@ -1166,8 +1228,13 @@ export interface components {
          *       "extraGuestFeeVnd": 100000,
          *       "isActive": true,
          *       "nightPrice": 450000,
-         *       "hourFirstPrice": 160000,
-         *       "hourNextPrice": 60000
+         *       "comboPrices": {
+         *         "twoHours": 390000,
+         *         "fourHours": 510000,
+         *         "sevenHours": 760000,
+         *         "overnight": 810000,
+         *         "extraHour": 80000
+         *       }
          *     }
          */
         AdminRoomUpdate: {
@@ -1179,8 +1246,7 @@ export interface components {
             extraGuestFeeVnd: components["schemas"]["Money"];
             isActive: boolean;
             nightPrice: number;
-            hourFirstPrice: number | null;
-            hourNextPrice: number | null;
+            comboPrices: components["schemas"]["ComboPrices"];
         };
         AdminSettingUpdate: {
             value: string;
@@ -1203,7 +1269,7 @@ export interface components {
         };
         AdminBookingCreate: {
             roomSlug: components["schemas"]["Slug"];
-            stay: components["schemas"]["BookingNightStay"] | components["schemas"]["BookingHourStay"];
+            stay: components["schemas"]["BookingNightStay"] | components["schemas"]["BookingHourStay"] | components["schemas"]["BookingOvernightStay"];
             guests: number;
             guest: components["schemas"]["AdminBookingGuest"];
             idempotencyKey: string;
@@ -1217,7 +1283,7 @@ export interface components {
             /** @enum {string} */
             status: "pending" | "confirmed" | "rejected" | "cancelled" | "expired" | "completed";
             roomName: string;
-            stay: components["schemas"]["BookingNightStay"] | components["schemas"]["BookingHourStay"];
+            stay: components["schemas"]["BookingNightStay"] | components["schemas"]["BookingHourStay"] | components["schemas"]["BookingOvernightStay"];
             guests: number;
             totalPrice: components["schemas"]["Money"];
             /**
@@ -1477,10 +1543,10 @@ export interface components {
          * @example 2026-12-26
          */
         CheckOutQuery: string;
-        /** @description Thuê theo giờ thì là `gio`; bỏ trống là theo đêm. */
-        KindQuery: "gio";
+        /** @description Combo theo giờ là `gio`, combo đêm là `qua-dem`; bỏ trống là theo ngày. */
+        KindQuery: "gio" | "qua-dem";
         /**
-         * @description Ngày thuê khi thuê theo giờ.
+         * @description Ngày thuê của combo theo giờ hoặc combo đêm.
          * @example 2026-12-24
          */
         DateQuery: string;
@@ -1494,6 +1560,8 @@ export interface components {
          * @example 3
          */
         HoursQuery: number;
+        /** @description Combo khách chọn, chỉ dùng với `kieu=gio`. Không làm đổi giá, chỉ để báo số tiền tiết kiệm. */
+        ComboQuery: "2h" | "4h" | "7h";
         /**
          * @description Số khách, từ 1 đến 6.
          * @example 2
@@ -1662,10 +1730,10 @@ export interface operations {
                  * @example 2026-12-26
                  */
                 tra?: components["parameters"]["CheckOutQuery"];
-                /** @description Thuê theo giờ thì là `gio`; bỏ trống là theo đêm. */
+                /** @description Combo theo giờ là `gio`, combo đêm là `qua-dem`; bỏ trống là theo ngày. */
                 kieu?: components["parameters"]["KindQuery"];
                 /**
-                 * @description Ngày thuê khi thuê theo giờ.
+                 * @description Ngày thuê của combo theo giờ hoặc combo đêm.
                  * @example 2026-12-24
                  */
                 ngay?: components["parameters"]["DateQuery"];
@@ -1923,9 +1991,14 @@ export interface operations {
                      *       "hourly": {
                      *         "openHour": 8,
                      *         "closeHour": 22,
-                     *         "minHours": 2,
-                     *         "firstHourPrice": 130000,
-                     *         "nextHourPrice": 64000
+                     *         "minHours": 2
+                     *       },
+                     *       "comboPrices": {
+                     *         "twoHours": 390000,
+                     *         "fourHours": 510000,
+                     *         "sevenHours": 760000,
+                     *         "overnight": 810000,
+                     *         "extraHour": 80000
                      *       },
                      *       "bookedHours": {
                      *         "2026-12-24": [
@@ -2028,7 +2101,7 @@ export interface operations {
     getRoomQuote: {
         parameters: {
             query?: {
-                /** @description Thuê theo giờ thì là `gio`; bỏ trống là theo đêm. */
+                /** @description Combo theo giờ là `gio`, combo đêm là `qua-dem`; bỏ trống là theo ngày. */
                 kieu?: components["parameters"]["KindQuery"];
                 /**
                  * @description Ngày nhận phòng khi thuê theo đêm.
@@ -2041,7 +2114,7 @@ export interface operations {
                  */
                 tra?: components["parameters"]["CheckOutQuery"];
                 /**
-                 * @description Ngày thuê khi thuê theo giờ.
+                 * @description Ngày thuê của combo theo giờ hoặc combo đêm.
                  * @example 2026-12-24
                  */
                 ngay?: components["parameters"]["DateQuery"];
@@ -2055,6 +2128,8 @@ export interface operations {
                  * @example 3
                  */
                 "so-gio"?: components["parameters"]["HoursQuery"];
+                /** @description Combo khách chọn, chỉ dùng với `kieu=gio`. Không làm đổi giá, chỉ để báo số tiền tiết kiệm. */
+                combo?: components["parameters"]["ComboQuery"];
             };
             header?: never;
             path: {

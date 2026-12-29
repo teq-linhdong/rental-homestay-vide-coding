@@ -95,15 +95,19 @@ function CreatePhoneBookingForm({ branches }: { branches: BranchOption[] }) {
   const submit = form.handleSubmit(async (values) => {
     setOutcome(null);
 
-    const stay: AdminBookingStay =
-      values.kind === "night"
-        ? { kind: "night", checkIn: values.checkIn, checkOut: values.checkOut }
-        : {
-            kind: "hour",
-            date: values.date,
-            startHour: Number(values.startHour),
-            hours: Number(values.hours),
-          };
+    let stay: AdminBookingStay;
+    if (values.kind === "night") {
+      stay = { kind: "night", checkIn: values.checkIn, checkOut: values.checkOut };
+    } else if (values.kind === "overnight") {
+      stay = { kind: "overnight", date: values.date };
+    } else {
+      stay = {
+        kind: "hour",
+        date: values.date,
+        startHour: Number(values.startHour),
+        hours: Number(values.hours),
+      };
+    }
 
     const result = await createAdminBooking({
       roomSlug: values.roomSlug,
@@ -216,12 +220,13 @@ function CreatePhoneBookingForm({ branches }: { branches: BranchOption[] }) {
           name="kind"
           render={({ field }) => (
             <StayKindToggle
-              label="Kiểu thuê"
+              label="Kiểu đặt"
               value={field.value}
               onChange={field.onChange}
               options={[
-                { value: "night", label: "Theo đêm" },
-                { value: "hour", label: "Theo giờ" },
+                { value: "night", label: "Theo ngày" },
+                { value: "hour", label: "Combo giờ" },
+                { value: "overnight", label: "Combo đêm" },
               ]}
             />
           )}
@@ -266,7 +271,7 @@ function CreatePhoneBookingForm({ branches }: { branches: BranchOption[] }) {
                 name="date"
                 render={({ field }) => (
                   <DatePicker
-                    label="Ngày thuê"
+                    label={kind === "overnight" ? "Ngày nhận (21:00)" : "Ngày thuê"}
                     value={field.value || undefined}
                     onChange={(value) => {
                       field.onChange(value ?? "");
@@ -275,38 +280,40 @@ function CreatePhoneBookingForm({ branches }: { branches: BranchOption[] }) {
                   />
                 )}
               />
-              <div className="grid grid-cols-2 gap-3">
-                <div className="flex flex-col gap-1.5">
-                  <Label htmlFor="don-gio-bat-dau">Giờ bắt đầu</Label>
-                  <Controller
-                    control={form.control}
-                    name="startHour"
-                    render={({ field }) => (
-                      <Select value={field.value} onValueChange={field.onChange}>
-                        <SelectTrigger id="don-gio-bat-dau" className="h-11 w-full">
-                          <SelectValue />
-                        </SelectTrigger>
-                        <SelectContent>
-                          {Array.from({ length: 24 }, (_, hour) => (
-                            <SelectItem key={hour} value={String(hour)}>
-                              {String(hour).padStart(2, "0")}:00
-                            </SelectItem>
-                          ))}
-                        </SelectContent>
-                      </Select>
-                    )}
-                  />
+              {kind === "hour" && (
+                <div className="grid grid-cols-2 gap-3">
+                  <div className="flex flex-col gap-1.5">
+                    <Label htmlFor="don-gio-bat-dau">Giờ bắt đầu</Label>
+                    <Controller
+                      control={form.control}
+                      name="startHour"
+                      render={({ field }) => (
+                        <Select value={field.value} onValueChange={field.onChange}>
+                          <SelectTrigger id="don-gio-bat-dau" className="h-11 w-full">
+                            <SelectValue />
+                          </SelectTrigger>
+                          <SelectContent>
+                            {Array.from({ length: 24 }, (_, hour) => (
+                              <SelectItem key={hour} value={String(hour)}>
+                                {String(hour).padStart(2, "0")}:00
+                              </SelectItem>
+                            ))}
+                          </SelectContent>
+                        </Select>
+                      )}
+                    />
+                  </div>
+                  <div className="flex flex-col gap-1.5">
+                    <Label htmlFor="don-so-gio">Số giờ</Label>
+                    <Input id="don-so-gio" inputMode="numeric" {...form.register("hours")} />
+                    {form.formState.errors.hours ? (
+                      <p role="alert" className="text-sm text-destructive">
+                        {form.formState.errors.hours.message}
+                      </p>
+                    ) : null}
+                  </div>
                 </div>
-                <div className="flex flex-col gap-1.5">
-                  <Label htmlFor="don-so-gio">Số giờ</Label>
-                  <Input id="don-so-gio" inputMode="numeric" {...form.register("hours")} />
-                  {form.formState.errors.hours ? (
-                    <p role="alert" className="text-sm text-destructive">
-                      {form.formState.errors.hours.message}
-                    </p>
-                  ) : null}
-                </div>
-              </div>
+              )}
             </>
           )}
         </div>

@@ -71,4 +71,9 @@ FROM (VALUES
 ) AS v(room_slug, kind, weekdays, night_vnd, hour_first, hour_next, priority, label)
 JOIN rooms r ON r.slug = v.room_slug;
 
+-- Giá combo ban đầu cho mọi phòng mẫu (docs/design.md mục 11).
+INSERT INTO room_combo_prices (room_id, two_hours_vnd, four_hours_vnd, seven_hours_vnd, overnight_vnd, extra_hour_vnd)
+SELECT id, 390000, 510000, 760000, 810000, 80000 FROM rooms
+ON CONFLICT (room_id) DO NOTHING;
+
 COMMIT;

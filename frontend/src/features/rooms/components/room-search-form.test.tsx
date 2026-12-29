@@ -96,27 +96,44 @@ it("cơ sở trên URL không còn tồn tại thì ô hiện tất cả cơ s�
   expect(screen.getByRole("combobox", { name: "Cơ sở" })).toHaveTextContent("Tất cả cơ sở");
 });
 
-it("chọn Theo giờ thì tìm theo ngày, giờ nhận và số giờ", async () => {
+it("chọn Combo thì tìm theo combo, ngày và giờ nhận", async () => {
   const user = setupUser();
   render(<RoomSearchForm branches={branches} />);
 
-  await user.click(screen.getByRole("button", { name: "Theo giờ" }));
+  await user.click(screen.getByRole("button", { name: "Combo" }));
   expect(screen.queryByRole("button", { name: /Trả phòng/ })).not.toBeInTheDocument();
-  await user.click(screen.getByRole("button", { name: /Ngày thuê/ }));
+  await user.click(screen.getByRole("combobox", { name: "Combo" }));
+  await user.click(await screen.findByRole("option", { name: "Combo 4h" }));
+  await user.click(screen.getByRole("button", { name: /Ngày/ }));
   await user.click(await screen.findByRole("button", { name: /ngày 20 tháng 12 năm 2026/ }));
-  await user.click(screen.getByRole("combobox", { name: "Số giờ" }));
-  await user.click(await screen.findByRole("option", { name: "3 giờ" }));
   await user.click(search());
 
-  expect(push).toHaveBeenCalledWith("/phong?kieu=gio&ngay=2026-12-20&tu=14&so-gio=3&khach=2");
+  expect(push).toHaveBeenCalledWith(
+    "/phong?kieu=gio&ngay=2026-12-20&tu=14&so-gio=4&combo=4h&khach=2",
+  );
 });
 
-it("theo giờ không chọn ngày thì vẫn tìm, giữ kiểu thuê trên URL", async () => {
+it("combo đêm chỉ hỏi ngày nhận", async () => {
   const user = setupUser();
   render(<RoomSearchForm branches={branches} />);
 
-  await user.click(screen.getByRole("button", { name: "Theo giờ" }));
+  await user.click(screen.getByRole("button", { name: "Combo" }));
+  await user.click(screen.getByRole("combobox", { name: "Combo" }));
+  await user.click(await screen.findByRole("option", { name: "Combo đêm" }));
+  expect(screen.queryByRole("combobox", { name: "Giờ nhận" })).not.toBeInTheDocument();
+  await user.click(screen.getByRole("button", { name: /Ngày nhận/ }));
+  await user.click(await screen.findByRole("button", { name: /ngày 20 tháng 12 năm 2026/ }));
   await user.click(search());
 
-  expect(push).toHaveBeenCalledWith("/phong?kieu=gio&khach=2");
+  expect(push).toHaveBeenCalledWith("/phong?kieu=qua-dem&ngay=2026-12-20&khach=2");
+});
+
+it("combo không chọn ngày thì vẫn tìm, giữ combo trên URL", async () => {
+  const user = setupUser();
+  render(<RoomSearchForm branches={branches} />);
+
+  await user.click(screen.getByRole("button", { name: "Combo" }));
+  await user.click(search());
+
+  expect(push).toHaveBeenCalledWith("/phong?kieu=gio&combo=2h&khach=2");
 });

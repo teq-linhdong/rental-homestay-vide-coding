@@ -140,8 +140,15 @@ func listStay(params api.ListRoomsParams) (*models.QuoteRequest, error) {
 	hasNight := params.Nhan != nil || params.Tra != nil
 	hasHour := params.Ngay != nil || params.Tu != nil || params.SoGio != nil
 	byHour := params.Kieu != nil && string(*params.Kieu) == "gio"
+	overnight := params.Kieu != nil && string(*params.Kieu) == "qua-dem"
 
 	switch {
+	case overnight:
+		if params.Ngay == nil || hasNight || params.Tu != nil || params.SoGio != nil {
+			return nil, fmt.Errorf("combo đêm chỉ nhận ngay: %w", models.ErrInvalidInput)
+		}
+
+		return &models.QuoteRequest{Kind: models.StayOvernight, Date: params.Ngay.Time}, nil
 	case byHour && hasNight:
 		return nil, fmt.Errorf("thuê theo giờ không nhận nhan và tra: %w", models.ErrInvalidInput)
 	case byHour:
@@ -185,6 +192,17 @@ func toListStay(price *models.StayPrice) (*api.RoomListItem_Stay, error) {
 			Kind:        api.NightStayBookedKind(models.StayNight),
 			IsAvailable: api.NightStayBookedIsAvailable(false),
 			Nights:      price.Nights,
+		})
+	case price.Kind == models.StayOvernight && price.Available:
+		err = stay.FromOvernightStayAvailable(api.OvernightStayAvailable{
+			Kind:        api.OvernightStayAvailableKind(models.StayOvernight),
+			IsAvailable: api.OvernightStayAvailableIsAvailable(true),
+			TotalPrice:  int(price.Total),
+		})
+	case price.Kind == models.StayOvernight:
+		err = stay.FromOvernightStayBooked(api.OvernightStayBooked{
+			Kind:        api.OvernightStayBookedKind(models.StayOvernight),
+			IsAvailable: api.OvernightStayBookedIsAvailable(false),
 		})
 	case price.Available:
 		err = stay.FromHourStayAvailable(api.HourStayAvailable{
@@ -381,12 +399,11 @@ func toRoomDetail(room models.RoomDetail) (api.RoomDetail, error) {
 		Rules:               rules,
 		CancellationSummary: room.CancellationSummary,
 		Hourly: api.HourlyRule{
-			OpenHour:       room.Hourly.OpenHour,
-			CloseHour:      room.Hourly.CloseHour,
-			MinHours:       room.Hourly.MinHours,
-			FirstHourPrice: int(room.Hourly.FirstHourPrice),
-			NextHourPrice:  int(room.Hourly.NextHourPrice),
+			OpenHour:  room.Hourly.OpenHour,
+			CloseHour: room.Hourly.CloseHour,
+			MinHours:  room.Hourly.MinHours,
 		},
+		ComboPrices: toComboPrices(room.Combos),
 	}
 
 	out.Branch.Slug = room.Branch.Slug
@@ -452,11 +469,18 @@ func (h *RoomHandler) GetRoomQuote(
 	req := models.QuoteRequest{Kind: quoteNightKind, StartHour: -1}
 
 	if params.Kieu != nil {
-		if *params.Kieu != "gio" {
+		switch string(*params.Kieu) {
+		case "gio":
+			req.Kind = quoteHourKind
+		case "qua-dem":
+			req.Kind = models.StayOvernight
+		default:
 			return nil, fmt.Errorf("kieu %q: %w", *params.Kieu, models.ErrInvalidInput)
 		}
+	}
 
-		req.Kind = quoteHourKind
+	if params.Combo != nil {
+		req.Combo = string(*params.Combo)
 	}
 
 	if params.Nhan != nil {
@@ -497,11 +521,30 @@ func toRoomQuote(quote models.Quote) (api.RoomQuote, error) {
 	var out api.RoomQuote
 
 	if quote.Kind == quoteHourKind {
+		var chosen *int
+		if quote.ChosenPrice != nil {
+			value := int(*quote.ChosenPrice)
+			chosen = &value
+		}
+
 		err := out.FromQuoteHour(api.QuoteHour{
-			Kind:       api.QuoteHourKind(quoteHourKind),
+			AppliedCombo: api.QuoteHourAppliedCombo(quote.AppliedCombo),
+			ExtraHours:   quote.ExtraHours,
+			ChosenPrice:  chosen,
+			Kind:         api.QuoteHourKind(quoteHourKind),
+			Date:         openapi_types.Date{Time: quote.Date},
+			StartHour:    quote.StartHour,
+			Hours:        quote.Hours,
+			TotalPrice:   int(quote.Total),
+		})
+
+		return out, err
+	}
+
+	if quote.Kind == models.StayOvernight {
+		err := out.FromQuoteOvernight(api.QuoteOvernight{
+			Kind:       api.QuoteOvernightKind(models.StayOvernight),
 			Date:       openapi_types.Date{Time: quote.Date},
-			StartHour:  quote.StartHour,
-			Hours:      quote.Hours,
 			TotalPrice: int(quote.Total),
 		})
 
@@ -533,3 +576,13 @@ const (
 	quoteNightKind = "night"
 	quoteHourKind  = "hour"
 )
+
+func toComboPrices(prices models.ComboPrices) api.ComboPrices {
+	return api.ComboPrices{
+		TwoHours:   int(prices.TwoHours),
+		FourHours:  int(prices.FourHours),
+		SevenHours: int(prices.SevenHours),
+		Overnight:  int(prices.Overnight),
+		ExtraHour:  int(prices.ExtraHour),
+	}
+}
