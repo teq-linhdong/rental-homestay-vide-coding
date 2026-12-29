@@ -20,12 +20,37 @@ type stayQuote struct {
 // GetRoomQuote báo giá một đơn theo ngày, combo theo giờ hoặc combo đêm. Khoảng khách chọn đã kín thì trả models.ErrConflict.
 // Giá chỉ tính ở đây; phụ thu khách chưa tính vì báo giá không nhận số khách (việc 3.5 tính khi đặt).
 func (s *roomService) GetRoomQuote(ctx context.Context, slug string, req models.QuoteRequest) (models.Quote, error) {
+	if err := ensureNotStarted(req, s.clock.Now()); err != nil {
+		return models.Quote{}, err
+	}
+
 	stay, err := priceStay(ctx, s.repository, slug, req)
 	if err != nil {
 		return models.Quote{}, err
 	}
 
 	return stay.Quote, nil
+}
+
+// ensureNotStarted trả models.ErrInvalidInput nếu khách chọn thời gian đã qua theo giờ Việt Nam: ngày nhận trước
+// hôm nay, hoặc giờ bắt đầu (đơn giờ, combo đêm) không còn ở phía trước. Chỉ áp cho khách; quản trị được ghi lùi.
+func ensureNotStarted(req models.QuoteRequest, now time.Time) error {
+	var started bool
+
+	switch req.Kind {
+	case models.StayNight:
+		started = localHour(dayOf(req.CheckIn), 0).Before(localHour(now.In(vietnam()), 0))
+	case models.StayHour:
+		started = !localHour(dayOf(req.Date), req.StartHour).After(now)
+	case models.StayOvernight:
+		started = !localHour(dayOf(req.Date), overnightStartHour).After(now)
+	}
+
+	if started {
+		return fmt.Errorf("thời gian khách chọn đã qua: %w", models.ErrInvalidInput)
+	}
+
+	return nil
 }
 
 // priceStay báo giá một đơn cho phòng công khai slug, và kiểm tra khoảng đơn không trùng lịch.

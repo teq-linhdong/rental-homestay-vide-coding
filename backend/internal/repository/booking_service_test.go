@@ -399,3 +399,35 @@ func TestOvernightBookingHoldsTheRoomUntilNextMorning(t *testing.T) {
 		t.Errorf("08:00 hôm sau: error = %v, want models.ErrConflict", err)
 	}
 }
+
+// TestPastStayIsRejectedForCustomersButNotForAdmin: khách không đặt được thời gian đã qua; quản trị ghi lùi được.
+// Đơn đã nhận vẫn trả lại đúng khi khách gửi lại cùng khóa sau giờ bắt đầu.
+func TestPastStayIsRejectedForCustomersButNotForAdmin(t *testing.T) {
+	t.Parallel()
+
+	svc, fixed, admin, _ := newAdminBookingFixture(t)
+	ctx := clientip.NewContext(t.Context(), "203.0.113.97")
+
+	past := nightRequest("key-past-0001", "0900000097", utcDay(2026, 12, 20), utcDay(2026, 12, 21))
+	if _, err := svc.CreateBooking(ctx, past); !errors.Is(err, models.ErrInvalidInput) {
+		t.Errorf("khách đặt ngày đã qua: error = %v, want models.ErrInvalidInput", err)
+	}
+
+	soon := nightRequest("key-past-0002", "0900000098", utcDay(2026, 12, 23), utcDay(2026, 12, 24))
+	created, err := svc.CreateBooking(ctx, soon)
+	if err != nil {
+		t.Fatalf("CreateBooking(hôm nay) error = %v", err)
+	}
+
+	fixed.Advance(20 * time.Hour)
+
+	replay, err := svc.CreateBooking(ctx, soon)
+	if err != nil || replay.Code != created.Code {
+		t.Errorf("gửi lại sau nửa đêm = %q, %v; want cùng mã %s", replay.Code, err, created.Code)
+	}
+
+	past.IdempotencyKey = "key-past-0003"
+	if _, err := svc.CreateAdminBooking(ctx, admin, past); err != nil {
+		t.Errorf("quản trị ghi lùi: error = %v, want nil", err)
+	}
+}

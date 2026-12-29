@@ -141,3 +141,37 @@ func TestGetRoomQuoteOvernightIsCappedByTheDayPriceAndBlocksOverlap(t *testing.T
 		t.Errorf("đã kín sáng hôm sau: error = %v, want models.ErrConflict", err)
 	}
 }
+
+// testClock là 16:00 ngày 23/12/2026 giờ Việt Nam.
+func TestGetRoomQuoteRejectsStaysThatAlreadyStarted(t *testing.T) {
+	t.Parallel()
+
+	day := func(d int) time.Time { return time.Date(2026, 12, d, 0, 0, 0, 0, time.UTC) }
+
+	tests := map[string]struct {
+		req  models.QuoteRequest
+		past bool
+	}{
+		"theo ngày, nhận hôm qua":      {models.QuoteRequest{Kind: "night", CheckIn: day(22), CheckOut: day(24)}, true},
+		"theo ngày, nhận hôm nay":      {models.QuoteRequest{Kind: "night", CheckIn: day(23), CheckOut: day(24)}, false},
+		"theo giờ, hôm qua":            {models.QuoteRequest{Kind: "hour", Date: day(22), StartHour: 18, Hours: 2}, true},
+		"theo giờ, đúng giờ đang chạy": {models.QuoteRequest{Kind: "hour", Date: day(23), StartHour: 16, Hours: 2}, true},
+		"theo giờ, giờ kế tiếp":        {models.QuoteRequest{Kind: "hour", Date: day(23), StartHour: 17, Hours: 2}, false},
+		"combo đêm hôm qua":            {models.QuoteRequest{Kind: "overnight", Date: day(22)}, true},
+		"combo đêm nay trước 21h":      {models.QuoteRequest{Kind: "overnight", Date: day(23)}, false},
+	}
+
+	for name, test := range tests {
+		t.Run(name, func(t *testing.T) {
+			t.Parallel()
+
+			_, err := service.NewRoomService(quoteRooms(), testClock()).GetRoomQuote(t.Context(), "phong-ban-cong", test.req)
+			if test.past && !errors.Is(err, models.ErrInvalidInput) {
+				t.Errorf("error = %v, want models.ErrInvalidInput", err)
+			}
+			if !test.past && err != nil {
+				t.Errorf("error = %v, want nil", err)
+			}
+		})
+	}
+}

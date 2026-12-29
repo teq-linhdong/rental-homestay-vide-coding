@@ -173,7 +173,7 @@ export interface paths {
         };
         /**
          * Giá và tổng tiền cho một đơn theo ngày, combo theo giờ hoặc combo đêm
-         * @description Đơn theo ngày cần `nhan` và `tra`; combo theo giờ cần `kieu=gio`, `ngay`, `tu`, `so-gio` (và `combo` nếu khách đã chọn); combo đêm cần `kieu=qua-dem` và `ngay`. Giá combo theo giờ là cách ghép rẻ nhất. Trả 409 khi khoảng khách chọn đã kín.
+         * @description Đơn theo ngày cần `nhan` và `tra`; combo theo giờ cần `kieu=gio`, `ngay`, `tu`, `so-gio` (và `combo` nếu khách đã chọn); combo đêm cần `kieu=qua-dem` và `ngay`. Giá combo theo giờ là cách ghép rẻ nhất. Trả 409 khi khoảng khách chọn đã kín, 400 khi thời gian khách chọn đã qua (giờ Việt Nam).
          */
         get: operations["getRoomQuote"];
         put?: never;
@@ -195,7 +195,7 @@ export interface paths {
         put?: never;
         /**
          * Gửi yêu cầu đặt phòng, chờ admin duyệt
-         * @description Gửi cùng `idempotencyKey` thì không tạo thêm đơn: trả lại đơn cũ nếu nội dung giống, trả 409 nếu khác. Khoảng đã kín trả 409. Giới hạn số lần gửi theo IP và theo số điện thoại trả 429.
+         * @description Gửi cùng `idempotencyKey` thì không tạo thêm đơn: trả lại đơn cũ nếu nội dung giống, trả 409 nếu khác. Khoảng đã kín trả 409, thời gian đã qua trả 400. Giới hạn số lần gửi theo IP và theo số điện thoại trả 429.
          */
         post: operations["createBooking"];
         delete?: never;

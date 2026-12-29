@@ -129,6 +129,11 @@ func (s *bookingService) createBooking(ctx context.Context, req models.BookingRe
 		}
 
 		if actor == nil {
+			// Kiểm sau phần gửi lại cùng khóa: đơn đã nhận vẫn trả về được dù giờ bắt đầu đã qua.
+			if err := ensureNotStarted(req.Quote, now); err != nil {
+				return err
+			}
+
 			if err := s.checkRateLimits(ctx, ipHash, req.CustomerPhone, now); err != nil {
 				return err
 			}
