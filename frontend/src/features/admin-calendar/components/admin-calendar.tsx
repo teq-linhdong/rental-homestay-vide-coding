@@ -35,6 +35,7 @@ import { calendarHref, type CalendarSearch } from "@/features/admin-calendar/uti
 import {
   addDays,
   dayMonth,
+  hourRange,
   itemCoversDay,
   weekDays,
   weekStartOf,
@@ -488,9 +489,12 @@ function RoomRow({
         {name}
       </div>
       {days.map((day) => {
-        const item = items.find((candidate) => itemCoversDay(candidate, day));
+        // Một ngày có thể có nhiều lượt theo giờ, nên hiện mọi mục phủ ngày đó, sớm trước.
+        const dayItems = items
+          .filter((item) => itemCoversDay(item, day))
+          .sort((a, b) => Date.parse(a.startAt) - Date.parse(b.startAt));
 
-        if (!item) {
+        if (dayItems.length === 0) {
           return (
             <div
               key={day}
@@ -500,41 +504,77 @@ function RoomRow({
           );
         }
 
-        if (item.kind === "block") {
-          const id = item.blockId ?? null;
-          const selected = id !== null && id === selectedBlockId;
-
-          return (
-            <div key={day} className="border-t border-l border-border p-1">
-              <button
-                type="button"
-                aria-pressed={selected}
-                aria-label={`${name} ${day}: đã khóa`}
-                className={`h-full min-h-9 w-full rounded px-1 text-xs text-muted-foreground ${selected ? "ring-2 ring-primary" : ""}`}
-                style={HATCH}
-                onClick={() => {
-                  if (id !== null) onSelectBlock(id);
-                }}
-              >
-                Đã khóa
-              </button>
-            </div>
-          );
-        }
-
-        const confirmed = item.status === "confirmed";
-
         return (
-          <div key={day} className="border-t border-l border-border p-1">
-            <div
-              aria-label={`${name} ${day}: đơn ${item.bookingCode ?? ""}`}
-              className={`flex min-h-9 items-center justify-center rounded px-1 text-xs font-semibold ${confirmed ? "bg-secondary text-primary-deep" : "bg-accent/30 text-accent-foreground"}`}
-            >
-              {item.bookingCode}
-            </div>
+          <div key={day} className="flex flex-col gap-1 border-t border-l border-border p-1">
+            {dayItems.map((item) => (
+              <CalendarChip
+                key={`${item.startAt}-${item.bookingCode ?? item.blockId ?? ""}`}
+                label={`${name} ${day}`}
+                item={item}
+                selectedBlockId={selectedBlockId}
+                onSelectBlock={onSelectBlock}
+              />
+            ))}
           </div>
         );
       })}
     </>
+  );
+}
+
+/** Chữ trong một mục: khung giờ (nếu có) và mã đơn hoặc "Đã khóa" ở hai dòng, không ngắt giữa chừng. */
+function ChipText({ range, text }: { range: string | null; text: string }) {
+  return (
+    <>
+      {range ? <span className="whitespace-nowrap">{range}</span> : null}
+      <span className="whitespace-nowrap">{text}</span>
+    </>
+  );
+}
+
+/** Một đơn hoặc một khóa trong ô ngày. Lượt theo giờ ghi kèm khung giờ. */
+function CalendarChip({
+  label,
+  item,
+  selectedBlockId,
+  onSelectBlock,
+}: {
+  label: string;
+  item: AdminCalendarItem;
+  selectedBlockId: number | null;
+  onSelectBlock: (id: number) => void;
+}) {
+  const range = hourRange(item);
+  const labelSuffix = range ? ` ${range}` : "";
+
+  if (item.kind === "block") {
+    const id = item.blockId ?? null;
+    const selected = id !== null && id === selectedBlockId;
+
+    return (
+      <button
+        type="button"
+        aria-pressed={selected}
+        aria-label={`${label}: đã khóa${labelSuffix}`}
+        className={`flex min-h-9 w-full grow flex-col items-center justify-center rounded px-1 text-xs text-muted-foreground ${selected ? "ring-2 ring-primary" : ""}`}
+        style={HATCH}
+        onClick={() => {
+          if (id !== null) onSelectBlock(id);
+        }}
+      >
+        <ChipText range={range} text="Đã khóa" />
+      </button>
+    );
+  }
+
+  const confirmed = item.status === "confirmed";
+
+  return (
+    <div
+      aria-label={`${label}: đơn ${item.bookingCode ?? ""}${labelSuffix}`}
+      className={`flex min-h-9 grow flex-col items-center justify-center rounded px-1 text-center text-xs font-semibold ${confirmed ? "bg-secondary text-primary-deep" : "bg-accent/30 text-accent-foreground"}`}
+    >
+      <ChipText range={range} text={item.bookingCode ?? ""} />
+    </div>
   );
 }
