@@ -4,7 +4,10 @@
 
 Phần tiếp của [giai đoạn 2](phase-2-static-frontend.md), việc 2.10 đến 2.19. Việc 2.20 (deploy thử và duyệt) nằm ở file giai đoạn 2, làm sau khi xong các việc ở đây.
 
-Làm **sau khi xong các việc 2.0 đến 2.9a**, trước khi deploy thử. Mỗi trang một việc, khoảng một PR. Mục đích: đi lại từng trang đã dựng ở 2.4 đến 2.9a, chỉnh chi tiết giao diện (khoảng cách, kiểu chữ, hình ảnh, trạng thái, chuyển động) cho khớp bản vẽ và đủ tinh tế để duyệt. Chỉ sửa giao diện, không đổi nghiệp vụ hay dữ liệu mock; yêu cầu đổi nghiệp vụ thì dừng và hỏi.
+- Làm **sau khi xong các việc 2.0 đến 2.9a**, trước khi deploy thử.
+- Mỗi trang một việc, khoảng một PR.
+- Mục đích: đi lại từng trang đã dựng ở 2.4 đến 2.9a, chỉnh chi tiết giao diện (khoảng cách, kiểu chữ, hình ảnh, trạng thái, chuyển động) cho khớp bản vẽ và đủ tinh tế để duyệt.
+- Chỉ sửa giao diện, không đổi nghiệp vụ hay dữ liệu mock; yêu cầu đổi nghiệp vụ thì dừng và hỏi.
 
 **Làm cho mỗi trang:**
 - Đối chiếu bản vẽ trong [docs/ui](../ui/README.md) ở điện thoại (375px) và máy tính (1280px); trang chưa có bản vẽ thì vẽ bổ sung và duyệt bố cục trước khi sửa code.
