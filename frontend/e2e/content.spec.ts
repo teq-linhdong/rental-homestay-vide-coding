@@ -75,6 +75,13 @@ test("sitemap liệt kê trang tĩnh và từng phòng", async ({ request }) => 
   expect(body).not.toContain("/dat-phong");
 });
 
+test("metadata của chi tiết phòng nằm trong head của HTML trả về", async ({ request }) => {
+  const html = await (await request.get("/phong/phong-ban-cong")).text();
+  const head = html.slice(0, html.indexOf("</head>"));
+  expect(head).toContain('<meta name="description"');
+  expect(head).toContain('rel="canonical"');
+});
+
 test("chi tiết phòng có canonical không kèm ngày và dữ liệu có cấu trúc", async ({ page }) => {
   await page.goto("/phong/phong-ban-cong?nhan=2099-12-20&tra=2099-12-22&khach=2");
   await expect(page.locator('link[rel="canonical"]')).toHaveAttribute(
