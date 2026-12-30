@@ -1,8 +1,8 @@
 import { CheckIcon, MapPinIcon, MaximizeIcon, UsersIcon } from "lucide-react";
 import Link from "next/link";
 
+import { GoogleMapEmbed } from "@/components/maps/google-map-embed";
 import { Badge } from "@/components/ui/badge";
-import { ImagePlaceholder } from "@/components/ui/image-placeholder";
 import { paths } from "@/config/paths";
 import { getRoomAvailability } from "@/features/rooms/api/get-room-availability";
 import { getOtherRooms } from "@/features/rooms/api/get-rooms";
@@ -252,7 +252,12 @@ export async function RoomDetail({ room, search }: { room: RoomDetailData; searc
             </Section>
 
             <Section title="Vị trí">
-              <ImagePlaceholder label="Bản đồ" className="aspect-[16/9] rounded-xl" />
+              <GoogleMapEmbed
+                location={room.branch.location}
+                address={room.branch.address}
+                title={`Bản đồ cơ sở ${room.branch.name}`}
+                className="aspect-[16/9] rounded-xl"
+              />
               <p>{room.branch.address}</p>
               {room.branch.mapUrl && (
                 <a href={room.branch.mapUrl} className="font-semibold text-primary-deep underline">
