@@ -99,7 +99,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Phòng nổi bật trên trang chủ */
+        /** Phòng nổi bật trên trang chủ, tối đa 6 phòng theo thứ tự hiển thị */
         get: operations["listFeaturedRooms"];
         put?: never;
         post?: never;

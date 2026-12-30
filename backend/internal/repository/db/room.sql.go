@@ -651,6 +651,7 @@ WHERE r.is_active
   AND EXISTS (SELECT 1 FROM price_rules p WHERE p.room_id = r.id AND p.kind = 'base')
   AND r.is_featured
 ORDER BY r.sort_order, r.id
+LIMIT 6
 `
 
 type ListFeaturedRoomsRow struct {
@@ -669,6 +670,7 @@ type ListFeaturedRoomsRow struct {
 	HourlyFromHours int32
 }
 
+// Trang chủ chỉ hiện tối đa 6 thẻ (hai hàng trên máy tính).
 func (q *Queries) ListFeaturedRooms(ctx context.Context) ([]ListFeaturedRoomsRow, error) {
 	rows, err := q.db.Query(ctx, listFeaturedRooms)
 	if err != nil {
