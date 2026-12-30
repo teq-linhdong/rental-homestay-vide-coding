@@ -15,6 +15,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
+import { LoadingArea } from "@/components/ui/spinner";
 import { paths } from "@/config/paths";
 import {
   listAdminBookings,
@@ -143,7 +144,7 @@ type ListBodyProps = {
 
 function ListBody({ isPending, result, search }: ListBodyProps) {
   if (isPending || !result) {
-    return <p className="text-muted-foreground">Đang tải đơn…</p>;
+    return <LoadingArea label="Đang tải đơn" />;
   }
 
   if (result.status === "unauthorized") {

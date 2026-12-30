@@ -123,6 +123,8 @@ Nhãn **[GĐ]** là giả định chưa được chốt, xem [bảng giả đị
 
 Việc 2.10 đến 2.19 (mỗi trang một việc) nằm ở [phase-2-page-ui.md](phase-2-page-ui.md), mỗi việc một file riêng. Làm sau 2.9a, trước 2.20.
 
+- [x] **2.9b Spinner khi chờ dữ liệu** *(yêu cầu thêm ngày 2026-12-30)*: theo bản vẽ `docs/ui/loading-states.html`, quy tắc ở `docs/design.md` mục 11, "Trạng thái chờ dữ liệu".
+
 ## Duyệt
 
 - [ ] **2.20 Deploy thử và duyệt:** đưa lên một địa chỉ thử, chặn Google lập chỉ mục.

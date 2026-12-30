@@ -22,6 +22,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
+import { LoadingArea } from "@/components/ui/spinner";
 import { paths } from "@/config/paths";
 import {
   listAdminBranches,
@@ -120,11 +121,7 @@ export function AdminRooms({ branch }: { branch?: string | undefined }) {
           </div>
         </div>
 
-        {isLoading ? (
-          <p role="status" className="text-sm text-muted-foreground">
-            Đang tải phòng và giá…
-          </p>
-        ) : null}
+        {isLoading ? <LoadingArea label="Đang tải phòng và giá" /> : null}
 
         {hasFailure ? (
           <p role="alert" className="text-sm text-destructive">

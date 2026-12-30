@@ -9,6 +9,7 @@ import { useForm } from "react-hook-form";
 import { AdminTopBar } from "@/components/admin-top-bar";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
+import { LoadingArea, Spinner } from "@/components/ui/spinner";
 import { Textarea } from "@/components/ui/textarea";
 import { useToast } from "@/components/ui/toast";
 import { paths } from "@/config/paths";
@@ -126,7 +127,7 @@ export function AdminBookingDetail({ code }: AdminBookingDetailProps) {
   }, [isDetailUnauthorized, router]);
 
   if (!detailQuery.data) {
-    return <p className="text-muted-foreground">Đang tải đơn…</p>;
+    return <LoadingArea label="Đang tải đơn" />;
   }
 
   const detail = detailQuery.data;
@@ -184,6 +185,7 @@ export function AdminBookingDetail({ code }: AdminBookingDetailProps) {
                 disabled={mutation.isPending}
                 onClick={() => handleAction(action)}
               >
+                {mutation.isPending && mutation.variables.action === action ? <Spinner /> : null}
                 {ACTION_LABELS[action]}
               </Button>
             ))}
@@ -215,6 +217,7 @@ export function AdminBookingDetail({ code }: AdminBookingDetailProps) {
             ) : null}
             <div className="flex gap-2">
               <Button type="submit" variant="destructive" disabled={mutation.isPending}>
+                {mutation.isPending ? <Spinner /> : null}
                 {REASON_SUBMIT_LABELS[reasonAction]}
               </Button>
               <Button type="button" variant="ghost" onClick={() => setReasonAction(null)}>
@@ -300,7 +303,7 @@ function HistoryCard({ result }: HistoryCardProps) {
   return (
     <div className="flex flex-col gap-3 rounded-xl border border-border bg-card p-4 text-sm">
       <h2 className="text-base font-semibold">Lịch sử</h2>
-      {!result ? <p className="text-muted-foreground">Đang tải lịch sử…</p> : null}
+      {!result ? <LoadingArea label="Đang tải lịch sử" className="py-4" /> : null}
       {result?.status === "ok" ? (
         <ol className="flex flex-col gap-3">
           {result.data.map((entry, index) => (

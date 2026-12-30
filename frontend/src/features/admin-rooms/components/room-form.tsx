@@ -16,6 +16,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
+import { Spinner } from "@/components/ui/spinner";
 import { Textarea } from "@/components/ui/textarea";
 import { useToast } from "@/components/ui/toast";
 import { paths } from "@/config/paths";
@@ -233,6 +234,7 @@ export function RoomForm({ mode, branches, room, onSaved }: RoomFormProps) {
 
       <div className="flex justify-end">
         <Button type="submit" disabled={!formState.isDirty || formState.isSubmitting}>
+          {formState.isSubmitting ? <Spinner /> : null}
           {mode === "create" ? "Thêm phòng" : "Lưu"}
         </Button>
       </div>
