@@ -107,6 +107,7 @@ Nhãn **[GĐ]** là giả định chưa được chốt, xem [bảng giả đị
   - Lighthouse trên điện thoại (bản build, `ALLOW_INDEXING=true`):
     - trang chủ 100 ở cả bốn mục ba lần đo liên tiếp.
     - Chi tiết phòng Truy cập, Thực hành tốt và SEO đều 100, Hiệu năng 87–100 tùy lần đo vì máy đo đang quá tải (load average hơn 20), cần đo lại trên máy rảnh hoặc CI.
+  - Đo lại ngày 2026-12-30 (Lighthouse 13, chỉ Thực hành tốt và SEO): chi tiết phòng mất điểm SEO vì metadata bị stream xuống `<body>`, đã tắt stream. Bản thử (`ALLOW_INDEXING=false`) vẫn bị trừ SEO do chủ ý chặn lập chỉ mục; `/dat-phong` luôn `noindex`.
   - Đã sửa hai lỗi tìm thấy khi đo: lịch trên trang phòng tự cướp focus làm trang cuộn xuống, và chân trang bị đẩy xuống khi khung chờ được thay bằng nội dung (CLS 0,26 về 0).
 
 - [x] **2.9a Thuê theo giờ** *(yêu cầu thêm ngày 2026-12-18)*: bổ sung đặt theo giờ bên cạnh đặt theo đêm, chung lịch phòng. Quy tắc ở `docs/design.md` mục 11, "Thuê theo đêm và theo giờ".
