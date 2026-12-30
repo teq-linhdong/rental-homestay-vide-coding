@@ -30,6 +30,10 @@ Thay phần chọn "Theo đêm / Theo giờ" trong các bản vẽ ở bảng tr
 - [room-type.html](room-type.html) (duyệt 2026-12-30, việc 3.15): nhãn loại phòng trên thẻ và trang chi tiết, ô chọn loại trong form thêm và sửa phòng. Canvas: artboard `RoomType`, `AdminAddRoom`, `AdminRoomEdit`.
 - [room-type-filter.html](room-type-filter.html) (duyệt 2026-12-30, việc 3.16): lọc theo loại phòng ở trang danh sách, khối "Loại phòng" trong cột bộ lọc và nút "Loại" trên điện thoại. Canvas: artboard `Rooms`, `RoomsMobile`.
 
+## Trạng thái chờ dữ liệu (duyệt 2026-12-30)
+
+[loading-states.html](loading-states.html): spinner ở trang quản trị, dòng tính giá và nút đang gửi; trang chủ, danh sách và chi tiết phòng giữ khung xám. Canvas: artboard `LoadingStates`.
+
 ## Lưu ý
 
 - Chi tiết phòng (việc 3.7): khung giá máy tính có ba dòng trạng thái giá (đang tính, khoảng vừa có khách, lỗi), vẽ trong `room-desktop.html` và artboard `Room` của canvas. Bản điện thoại không có dòng này vì thanh đặt phòng dưới màn hình chỉ hiện giá, không hiện trạng thái báo giá.

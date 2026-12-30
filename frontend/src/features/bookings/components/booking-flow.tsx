@@ -11,6 +11,7 @@ import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Field, FieldError, FieldLabel } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
+import { Spinner } from "@/components/ui/spinner";
 import { Textarea } from "@/components/ui/textarea";
 import { paths } from "@/config/paths";
 import { site } from "@/config/site";
@@ -289,6 +290,7 @@ export function BookingFlow({
                   </div>
                 </dl>
                 <Button size="lg" onClick={() => void handleSend()} disabled={isSubmitting}>
+                  {isSubmitting ? <Spinner /> : null}
                   {isSubmitting ? "Đang gửi…" : "Gửi yêu cầu"}
                 </Button>
                 <p className="text-center text-sm text-muted-foreground">

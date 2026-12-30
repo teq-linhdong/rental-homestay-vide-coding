@@ -18,6 +18,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
+import { LoadingArea, Spinner } from "@/components/ui/spinner";
 import { useToast } from "@/components/ui/toast";
 import { paths } from "@/config/paths";
 import {
@@ -108,6 +109,7 @@ export function AdminCalendar({ search }: { search: CalendarSearch }) {
   const [hours, setHours] = useState("2");
   const [formError, setFormError] = useState<string | null>(null);
   const [selectedBlockId, setSelectedBlockId] = useState<number | null>(null);
+  const [pendingAction, setPendingAction] = useState<"block" | "unblock" | null>(null);
 
   useEffect(() => {
     if (calendarResult?.status === "unauthorized") router.replace(paths.adminLogin);
@@ -152,7 +154,9 @@ export function AdminCalendar({ search }: { search: CalendarSearch }) {
       return;
     }
 
+    setPendingAction("block");
     const result = await createRoomBlock({ slug: roomSlug, stay, reason: trimmed });
+    setPendingAction(null);
 
     if (result.status === "ok") {
       resetBlockForm();
@@ -188,7 +192,9 @@ export function AdminCalendar({ search }: { search: CalendarSearch }) {
   async function unblock() {
     if (selectedBlockId === null) return;
 
+    setPendingAction("unblock");
     const result = await deleteRoomBlock(selectedBlockId);
+    setPendingAction(null);
 
     if (result.status === "ok") {
       setSelectedBlockId(null);
@@ -258,6 +264,10 @@ export function AdminCalendar({ search }: { search: CalendarSearch }) {
           <p role="alert" className="text-sm text-destructive">
             Không tải được lịch. Thử lại sau.
           </p>
+        ) : null}
+
+        {!calendar && (branchesQuery.isPending || (branch && calendarQuery.isPending)) ? (
+          <LoadingArea label="Đang tải lịch" />
         ) : null}
 
         {calendar ? (
@@ -437,14 +447,18 @@ export function AdminCalendar({ search }: { search: CalendarSearch }) {
               <Button
                 type="button"
                 variant="outline"
-                disabled={!selectedBlock}
+                disabled={!selectedBlock || pendingAction !== null}
                 onClick={() => {
                   void unblock();
                 }}
               >
+                {pendingAction === "unblock" ? <Spinner /> : null}
                 Mở lại
               </Button>
-              <Button type="submit">Khóa</Button>
+              <Button type="submit" disabled={pendingAction !== null}>
+                {pendingAction === "block" ? <Spinner /> : null}
+                Khóa
+              </Button>
             </div>
             <p className="text-xs text-muted-foreground">
               Bấm vào ô “Đã khóa” trong lịch để chọn khóa cần mở lại.

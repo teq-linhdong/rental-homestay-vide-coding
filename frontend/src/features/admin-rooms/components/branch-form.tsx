@@ -8,6 +8,7 @@ import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { Spinner } from "@/components/ui/spinner";
 import { useToast } from "@/components/ui/toast";
 import { paths } from "@/config/paths";
 import {
@@ -149,6 +150,7 @@ export function BranchForm({ mode, branch, onSaved }: BranchFormProps) {
 
       <div className="flex justify-end">
         <Button type="submit" disabled={!formState.isDirty || formState.isSubmitting}>
+          {formState.isSubmitting ? <Spinner /> : null}
           {mode === "create" ? "Thêm cơ sở" : "Lưu"}
         </Button>
       </div>

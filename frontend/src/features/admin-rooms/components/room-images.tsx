@@ -9,6 +9,7 @@ import { useEffect, useRef, useState, type ChangeEvent, type DragEvent } from "r
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { LoadingArea, Spinner } from "@/components/ui/spinner";
 import { useToast } from "@/components/ui/toast";
 import { paths } from "@/config/paths";
 import {
@@ -49,6 +50,7 @@ export function RoomImages({
   const [rejected, setRejected] = useState<string[]>([]);
   const [progress, setProgress] = useState<string | null>(null);
   const [isSaving, setIsSaving] = useState(false);
+  const [deletingId, setDeletingId] = useState<number | null>(null);
   const [confirmingId, setConfirmingId] = useState<number | null>(null);
   const nextKey = useRef(0);
   const fileInput = useRef<HTMLInputElement>(null);
@@ -161,12 +163,14 @@ export function RoomImages({
 
   async function handleDelete(id: number) {
     setIsSaving(true);
+    setDeletingId(id);
     const removal = await deleteAdminRoomImage(slug, id);
     if (removal.status === "ok") notify({ tone: "success", title: "Đã xóa ảnh." });
     else fail(removal.status, "Không xóa được ảnh. Thử lại.");
 
     await refresh();
     setConfirmingId(null);
+    setDeletingId(null);
     setIsSaving(false);
   }
 
@@ -244,16 +248,13 @@ export function RoomImages({
             disabled={isBusy}
             onClick={() => void handleUpload()}
           >
+            {progress ? <Spinner /> : null}
             {progress ?? `Tải lên ${pending.length} ảnh`}
           </Button>
         </section>
       ) : null}
 
-      {query.isPending ? (
-        <p role="status" className="text-sm text-muted-foreground">
-          Đang tải ảnh…
-        </p>
-      ) : null}
+      {query.isPending ? <LoadingArea label="Đang tải ảnh" /> : null}
       {result?.status === "error" || result?.status === "not_found" ? (
         <p role="alert" className="text-sm text-destructive">
           Không tải được ảnh của phòng. Thử lại sau.
@@ -271,6 +272,7 @@ export function RoomImages({
               isLast={index === images.length - 1}
               isBusy={isBusy}
               isConfirming={confirmingId === image.id}
+              isDeleting={deletingId === image.id}
               onMove={(offset) => void handleMove(index, offset)}
               onAskDelete={() => setConfirmingId(image.id)}
               onCancelDelete={() => setConfirmingId(null)}
@@ -295,6 +297,7 @@ function ImageItem({
   isLast,
   isBusy,
   isConfirming,
+  isDeleting,
   onMove,
   onAskDelete,
   onCancelDelete,
@@ -306,6 +309,7 @@ function ImageItem({
   isLast: boolean;
   isBusy: boolean;
   isConfirming: boolean;
+  isDeleting: boolean;
   onMove: (offset: -1 | 1) => void;
   onAskDelete: () => void;
   onCancelDelete: () => void;
@@ -337,6 +341,7 @@ function ImageItem({
             <p className="text-sm">Ảnh bị xóa khỏi kho, không khôi phục được.</p>
             <div className="flex flex-wrap gap-2">
               <Button type="button" variant="destructive" disabled={isBusy} onClick={onDelete}>
+                {isDeleting ? <Spinner /> : null}
                 Xóa ảnh
               </Button>
               <Button type="button" variant="outline" disabled={isBusy} onClick={onCancelDelete}>

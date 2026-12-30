@@ -119,4 +119,31 @@ describe("AdminSettings", () => {
     expect(within(row).getByRole("alert")).toHaveTextContent("HH-M3QX8D");
     expect(within(row).getByRole("alert")).toHaveTextContent("P.201 Ban Công");
   });
+
+  it("đang lưu thì khóa nút, bấm lại không gửi thêm, xong thì mở lại", async () => {
+    const user = userEvent.setup();
+    const gate = Promise.withResolvers<void>();
+    const put = vi.fn(async () => {
+      await gate.promise;
+
+      return HttpResponse.json({ setting: SETTINGS_BODY.items[1], affectedBookings: [] });
+    });
+    mockServer.use(
+      http.get(SETTINGS, () => HttpResponse.json(SETTINGS_BODY)),
+      http.put(SETTING, put),
+    );
+
+    renderSettings();
+
+    const row = await rowFor("Giờ đóng cửa thuê theo giờ");
+    const button = within(row).getByRole("button", { name: "Lưu" });
+    await user.click(button);
+    expect(button).toBeDisabled();
+    await user.click(button);
+
+    gate.resolve();
+    expect(await within(row).findByRole("status")).toHaveTextContent("Đã lưu.");
+    expect(button).toBeEnabled();
+    expect(put).toHaveBeenCalledTimes(1);
+  });
 });

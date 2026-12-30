@@ -28,6 +28,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
+import { Spinner } from "@/components/ui/spinner";
 import { Textarea } from "@/components/ui/textarea";
 import { paths } from "@/config/paths";
 import {
@@ -394,6 +395,7 @@ function CreatePhoneBookingForm({ branches }: { branches: BranchOption[] }) {
             </Button>
           </DialogClose>
           <Button type="submit" disabled={form.formState.isSubmitting || outcome?.tone === "ok"}>
+            {form.formState.isSubmitting ? <Spinner /> : null}
             Tạo đơn
           </Button>
         </DialogFooter>

@@ -9,6 +9,7 @@ import { useForm } from "react-hook-form";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { Spinner } from "@/components/ui/spinner";
 import { paths } from "@/config/paths";
 import { login, type LoginResult } from "@/features/admin-auth/api/login";
 import { loginSchema, type LoginValues } from "@/features/admin-auth/utils/login-schema";
@@ -88,6 +89,7 @@ export function AdminLoginForm() {
       ) : null}
 
       <Button type="submit" size="lg" disabled={form.formState.isSubmitting}>
+        {form.formState.isSubmitting ? <Spinner /> : null}
         {form.formState.isSubmitting ? "Đang đăng nhập…" : "Đăng nhập"}
       </Button>
     </form>
