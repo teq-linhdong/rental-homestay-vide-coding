@@ -163,11 +163,11 @@ describe("AdminRooms", () => {
 
     await user.click(select);
     await user.click(screen.getByRole("option", { name: "Hồ Tây" }));
-    expect(push).toHaveBeenLastCalledWith("/admin/phong-va-gia?co-so=ho-tay");
+    expect(push).toHaveBeenLastCalledWith("/admin/phong-va-gia?co-so=ho-tay", { scroll: false });
 
     await user.click(select);
     await user.click(screen.getByRole("option", { name: "Tất cả cơ sở" }));
-    expect(push).toHaveBeenLastCalledWith("/admin/phong-va-gia");
+    expect(push).toHaveBeenLastCalledWith("/admin/phong-va-gia", { scroll: false });
   });
 
   it("hiện giá ngày, giá combo và trạng thái của phòng", async () => {

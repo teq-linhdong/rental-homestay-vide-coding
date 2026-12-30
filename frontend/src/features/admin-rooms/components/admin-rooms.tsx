@@ -78,32 +78,7 @@ export function AdminRooms({ branch }: { branch?: string | undefined }) {
 
   return (
     <>
-      <AdminTopBar
-        left="Phòng và giá"
-        right={
-          <div className="flex items-center gap-2">
-            <Label htmlFor="co-so-phong">Cơ sở:</Label>
-            <Select
-              value={filterBranch?.slug ?? ALL_BRANCHES}
-              onValueChange={(value) => {
-                router.push(roomListHref(value === ALL_BRANCHES ? undefined : value));
-              }}
-            >
-              <SelectTrigger id="co-so-phong" className="h-9 w-auto min-w-40 text-sm">
-                <SelectValue placeholder="Tất cả cơ sở" />
-              </SelectTrigger>
-              <SelectContent align="end">
-                <SelectItem value={ALL_BRANCHES}>Tất cả cơ sở</SelectItem>
-                {branches.map((option) => (
-                  <SelectItem key={option.slug} value={option.slug}>
-                    {option.name}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
-          </div>
-        }
-      />
+      <AdminTopBar left="Phòng và giá" />
       <section className="flex flex-col gap-6 p-7">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div className="flex flex-col gap-1">
@@ -161,13 +136,44 @@ export function AdminRooms({ branch }: { branch?: string | undefined }) {
           <>
             <BranchList branches={branches} onSaved={refresh} />
 
-            <RoomTable
-              rooms={visibleRooms}
-              emptyText={filterBranch ? "Cơ sở này chưa có phòng nào." : "Chưa có phòng nào."}
-              branches={branches}
-              selectedSlug={selectedSlug}
-              onSelect={setSelectedSlug}
-            />
+            <section aria-labelledby="room-heading" className="flex flex-col gap-3">
+              <div className="flex flex-wrap items-center justify-between gap-3">
+                <h2 id="room-heading" className="text-lg font-semibold">
+                  Phòng
+                </h2>
+                <div className="flex items-center gap-2">
+                  <Label htmlFor="co-so-phong">Cơ sở:</Label>
+                  <Select
+                    value={filterBranch?.slug ?? ALL_BRANCHES}
+                    onValueChange={(value) => {
+                      router.push(roomListHref(value === ALL_BRANCHES ? undefined : value), {
+                        scroll: false,
+                      });
+                    }}
+                  >
+                    <SelectTrigger id="co-so-phong" className="h-9 w-auto min-w-40 text-sm">
+                      <SelectValue placeholder="Tất cả cơ sở" />
+                    </SelectTrigger>
+                    <SelectContent align="end">
+                      <SelectItem value={ALL_BRANCHES}>Tất cả cơ sở</SelectItem>
+                      {branches.map((option) => (
+                        <SelectItem key={option.slug} value={option.slug}>
+                          {option.name}
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                </div>
+              </div>
+
+              <RoomTable
+                rooms={visibleRooms}
+                emptyText={filterBranch ? "Cơ sở này chưa có phòng nào." : "Chưa có phòng nào."}
+                branches={branches}
+                selectedSlug={selectedSlug}
+                onSelect={setSelectedSlug}
+              />
+            </section>
 
             {selected ? (
               <RoomEditDialog
