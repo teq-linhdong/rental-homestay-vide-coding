@@ -8,6 +8,8 @@ import (
 	"strings"
 	"testing"
 
+	"github.com/google/uuid"
+
 	"happy-home/backend/internal/models"
 	"happy-home/backend/internal/service"
 )
@@ -24,19 +26,19 @@ func (f *fakeImages) Transact(ctx context.Context, fn func(context.Context) erro
 	return fn(ctx)
 }
 
-func (f *fakeImages) FindRoomID(_ context.Context, slug string) (int64, error) {
+func (f *fakeImages) FindRoomID(_ context.Context, slug string) (uuid.UUID, error) {
 	if slug != "phong-ban-cong" {
-		return 0, models.ErrNotFound
+		return uuid.Nil, models.ErrNotFound
 	}
 
-	return 1, nil
+	return testRoomID(), nil
 }
 
-func (f *fakeImages) ListRoomImages(context.Context, int64) ([]models.RoomImage, error) {
+func (f *fakeImages) ListRoomImages(context.Context, uuid.UUID) ([]models.RoomImage, error) {
 	return slices.Clone(f.images), nil
 }
 
-func (f *fakeImages) AppendRoomImage(_ context.Context, _ int64, key, alt string) (models.RoomImage, error) {
+func (f *fakeImages) AppendRoomImage(_ context.Context, _ uuid.UUID, key, alt string) (models.RoomImage, error) {
 	if f.appendErr != nil {
 		return models.RoomImage{}, f.appendErr
 	}
@@ -47,7 +49,7 @@ func (f *fakeImages) AppendRoomImage(_ context.Context, _ int64, key, alt string
 	return image, nil
 }
 
-func (f *fakeImages) FindRoomImageKey(_ context.Context, _, imageID int64) (string, error) {
+func (f *fakeImages) FindRoomImageKey(_ context.Context, _ uuid.UUID, imageID int64) (string, error) {
 	for _, image := range f.images {
 		if image.ID == imageID {
 			return image.Key, nil
@@ -57,14 +59,14 @@ func (f *fakeImages) FindRoomImageKey(_ context.Context, _, imageID int64) (stri
 	return "", models.ErrNotFound
 }
 
-func (f *fakeImages) DeleteRoomImage(_ context.Context, _, imageID int64) error {
+func (f *fakeImages) DeleteRoomImage(_ context.Context, _ uuid.UUID, imageID int64) error {
 	f.deleteRows++
 	f.images = slices.DeleteFunc(f.images, func(image models.RoomImage) bool { return image.ID == imageID })
 
 	return nil
 }
 
-func (f *fakeImages) UpdateRoomImageSortOrder(_ context.Context, _, imageID int64, sortOrder int) error {
+func (f *fakeImages) UpdateRoomImageSortOrder(_ context.Context, _ uuid.UUID, imageID int64, sortOrder int) error {
 	for i := range f.images {
 		if f.images[i].ID == imageID {
 			f.images[i].SortOrder = sortOrder

@@ -12,6 +12,8 @@ import (
 	"strings"
 	"time"
 
+	"github.com/google/uuid"
+
 	"happy-home/backend/internal/clientip"
 	"happy-home/backend/internal/clock"
 	"happy-home/backend/internal/models"
@@ -326,7 +328,7 @@ func newBooking(code string, stay stayQuote, req models.BookingRequest, hold tim
 
 // sameRequest cho biết đơn cũ có cùng nội dung với yêu cầu gửi lại không. Dùng để phân biệt gửi lại
 // (trả đơn cũ) với dùng lại khóa cho yêu cầu khác (409).
-func sameRequest(existing models.Booking, roomID int64, req models.BookingRequest) bool {
+func sameRequest(existing models.Booking, roomID uuid.UUID, req models.BookingRequest) bool {
 	if existing.RoomID != roomID || existing.StayKind != req.Quote.Kind {
 		return false
 	}

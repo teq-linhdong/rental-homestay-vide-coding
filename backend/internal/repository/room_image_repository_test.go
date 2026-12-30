@@ -4,6 +4,8 @@ import (
 	"errors"
 	"testing"
 
+	"github.com/google/uuid"
+
 	"github.com/jackc/pgx/v5/pgxpool"
 
 	"happy-home/backend/internal/models"
@@ -56,7 +58,7 @@ func TestRoomImagesAppendOrderAndDelete(t *testing.T) {
 	}
 }
 
-func roomIDBySlug(t *testing.T, pool *pgxpool.Pool, slug string) int64 {
+func roomIDBySlug(t *testing.T, pool *pgxpool.Pool, slug string) uuid.UUID {
 	t.Helper()
 	id, err := repository.NewRoomRepository(pool, "").FindRoomID(t.Context(), slug)
 	if err != nil {

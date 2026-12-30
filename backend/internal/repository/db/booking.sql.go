@@ -8,6 +8,7 @@ package db
 import (
 	"context"
 
+	"github.com/google/uuid"
 	"github.com/jackc/pgx/v5/pgtype"
 )
 
@@ -146,7 +147,7 @@ WHERE b.code = $1
 type FindAdminBookingByCodeRow struct {
 	ID             int64
 	Code           string
-	RoomID         int64
+	RoomID         uuid.UUID
 	RoomName       string
 	BranchName     string
 	StayKind       string
@@ -238,7 +239,7 @@ type FindBookingByCodeAndPhoneParams struct {
 type FindBookingByCodeAndPhoneRow struct {
 	ID             int64
 	Code           string
-	RoomID         int64
+	RoomID         uuid.UUID
 	RoomName       string
 	StayKind       string
 	BookingDate    pgtype.Date
@@ -319,7 +320,7 @@ WHERE b.idempotency_key = $1
 type FindBookingByIdempotencyKeyRow struct {
 	ID             int64
 	Code           string
-	RoomID         int64
+	RoomID         uuid.UUID
 	RoomName       string
 	StayKind       string
 	BookingDate    pgtype.Date
@@ -394,7 +395,7 @@ WHERE id = $1 AND booking_id IS NULL AND active
 
 type FindRoomBlockRow struct {
 	ID          int64
-	RoomID      int64
+	RoomID      uuid.UUID
 	BlockReason pgtype.Text
 	StartAt     pgtype.Timestamptz
 	EndAt       pgtype.Timestamptz
@@ -502,7 +503,7 @@ RETURNING id
 
 type InsertBookingParams struct {
 	Code           string
-	RoomID         int64
+	RoomID         uuid.UUID
 	StayKind       string
 	BookingDate    pgtype.Date
 	CheckIn        pgtype.Date
@@ -553,7 +554,7 @@ VALUES ($1, $2, $3::timestamptz, $4::timestamptz, true)
 `
 
 type InsertBookingOccupancyParams struct {
-	RoomID    int64
+	RoomID    uuid.UUID
 	BookingID pgtype.Int8
 	StartAt   pgtype.Timestamptz
 	EndAt     pgtype.Timestamptz
@@ -624,7 +625,7 @@ RETURNING id
 `
 
 type InsertRoomBlockParams struct {
-	RoomID  int64
+	RoomID  uuid.UUID
 	Reason  pgtype.Text
 	StartAt pgtype.Timestamptz
 	EndAt   pgtype.Timestamptz
@@ -826,7 +827,7 @@ type ListCalendarOccupanciesParams struct {
 
 type ListCalendarOccupanciesRow struct {
 	ID            int64
-	RoomID        int64
+	RoomID        uuid.UUID
 	Kind          string
 	BookingCode   string
 	BookingStatus string
@@ -870,7 +871,7 @@ SELECT id, slug, name FROM rooms WHERE branch_id = $1 AND is_active ORDER BY id
 `
 
 type ListCalendarRoomsRow struct {
-	ID   int64
+	ID   uuid.UUID
 	Slug string
 	Name string
 }
@@ -970,7 +971,7 @@ FOR UPDATE OF b
 type ListOverdueHoldsForUpdateRow struct {
 	ID             int64
 	Code           string
-	RoomID         int64
+	RoomID         uuid.UUID
 	RoomName       string
 	StayKind       string
 	BookingDate    pgtype.Date
@@ -1043,7 +1044,7 @@ ORDER BY start_at
 `
 
 type ListRoomBlocksParams struct {
-	RoomID  int64
+	RoomID  uuid.UUID
 	EndAt   pgtype.Timestamptz
 	StartAt pgtype.Timestamptz
 }

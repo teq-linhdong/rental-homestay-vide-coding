@@ -6,6 +6,8 @@ import (
 	"slices"
 	"testing"
 
+	"github.com/google/uuid"
+
 	"github.com/jackc/pgx/v5/pgxpool"
 	"github.com/testcontainers/testcontainers-go"
 	"github.com/testcontainers/testcontainers-go/modules/postgres"
@@ -297,7 +299,7 @@ func TestComboPricesKeepUnsoldCombosEmptyAndFeedBranchCombos(t *testing.T) {
 	rooms, pool := seededRooms(t)
 	ctx := t.Context()
 
-	var roomID int64
+	var roomID uuid.UUID
 	if err := pool.QueryRow(ctx, "SELECT id FROM rooms WHERE slug = 'phong-an'").Scan(&roomID); err != nil {
 		t.Fatalf("find room: %v", err)
 	}
