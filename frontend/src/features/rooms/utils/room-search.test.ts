@@ -132,7 +132,7 @@ describe("phân trang trên URL", () => {
 describe("parseRoomListSearch", () => {
   it("đọc đủ bộ lọc từ URL, và ghi lại ra đúng URL ban đầu", () => {
     const url =
-      "co-so=ho-tay&nhan=2026-12-31&tra=2027-01-02&khach=3&gia=tren-800&tien-nghi=ban-cong,bep&xep=rong-nhat";
+      "co-so=ho-tay&nhan=2026-12-31&tra=2027-01-02&khach=3&gia=tren-800&loai=deluxe,premium&tien-nghi=ban-cong,bep&xep=rong-nhat";
     const search = parseRoomListSearch(Object.fromEntries(new URLSearchParams(url)));
 
     expect(search).toEqual({
@@ -141,6 +141,7 @@ describe("parseRoomListSearch", () => {
       checkOut: "2027-01-02",
       guests: 3,
       price: "tren-800",
+      roomTypes: ["deluxe", "premium"],
       amenities: ["ban-cong", "bep"],
       sort: "rong-nhat",
     });
@@ -154,6 +155,7 @@ describe("parseRoomListSearch", () => {
       checkOut: undefined,
       guests: undefined,
       price: undefined,
+      roomTypes: [],
       amenities: [],
       sort: "gia-tang",
     });
@@ -165,6 +167,7 @@ describe("parseRoomListSearch", () => {
         "co-so": "Hồ Tây",
         khach: "99",
         gia: "re-nhat",
+        loai: "premium,vip,,deluxe,premium",
         "tien-nghi": "ban-cong,,BEP,ban-cong,<script>",
         xep: "ngau-nhien",
       }),
@@ -172,6 +175,7 @@ describe("parseRoomListSearch", () => {
       branch: undefined,
       guests: undefined,
       price: undefined,
+      roomTypes: ["deluxe", "premium"],
       amenities: ["ban-cong"],
       sort: "gia-tang",
     });

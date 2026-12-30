@@ -32,6 +32,7 @@ const search: RoomListSearch = {
   checkOut: "2026-12-22",
   guests: 3,
   price: undefined,
+  roomTypes: [],
   amenities: ["bon-tam"],
   sort: "gia-giam",
 };

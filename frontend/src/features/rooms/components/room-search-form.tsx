@@ -145,6 +145,7 @@ export function RoomSearchForm({
     const query = toRoomListQuery({
       ...result.search,
       price: defaultSearch?.price,
+      roomTypes: defaultSearch?.roomTypes ?? [],
       amenities: defaultSearch?.amenities ?? [],
       sort: defaultSearch?.sort,
     });

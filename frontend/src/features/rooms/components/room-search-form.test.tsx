@@ -90,7 +90,7 @@ it("cơ sở trên URL không còn tồn tại thì ô hiện tất cả cơ s�
   render(
     <RoomSearchForm
       branches={branches}
-      defaultSearch={{ branch: "da-dong-cua", amenities: [], sort: "gia-tang" }}
+      defaultSearch={{ branch: "da-dong-cua", roomTypes: [], amenities: [], sort: "gia-tang" }}
     />,
   );
 

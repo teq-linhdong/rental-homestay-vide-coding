@@ -1883,6 +1883,9 @@ type RoomImageIdPath = int64
 // RoomSlugPath defines model for RoomSlugPath.
 type RoomSlugPath = Slug
 
+// RoomTypesQuery defines model for RoomTypesQuery.
+type RoomTypesQuery = string
+
 // SortQuery defines model for SortQuery.
 type SortQuery string
 
@@ -1989,6 +1992,9 @@ type ListRoomsParams struct {
 
 	// TienNghi Slug tiện nghi, cách nhau bằng dấu phẩy. Phòng phải có đủ mọi tiện nghi đã chọn.
 	TienNghi *AmenitiesQuery `form:"tien-nghi,omitempty" json:"tien-nghi,omitempty"`
+
+	// Loai Loại phòng (`standard`, `deluxe`, `premium`, `family-sky-villa`), cách nhau bằng dấu phẩy. Phòng thuộc một trong các loại đã chọn; bỏ trống là mọi loại.
+	Loai *RoomTypesQuery `form:"loai,omitempty" json:"loai,omitempty"`
 
 	// Xep Thứ tự sắp xếp; bỏ trống là giá thấp trước.
 	Xep *ListRoomsParamsXep `form:"xep,omitempty" json:"xep,omitempty"`
@@ -3918,6 +3924,14 @@ func (siw *ServerInterfaceWrapper) ListRooms(c *gin.Context) {
 	err = runtime.BindQueryParameterWithOptions("form", true, false, "tien-nghi", c.Request.URL.Query(), &params.TienNghi, runtime.BindQueryParameterOptions{Type: "string", Format: ""})
 	if err != nil {
 		siw.ErrorHandler(c, fmt.Errorf("Invalid format for parameter tien-nghi: %w", err), http.StatusBadRequest)
+		return
+	}
+
+	// ------------- Optional query parameter "loai" -------------
+
+	err = runtime.BindQueryParameterWithOptions("form", true, false, "loai", c.Request.URL.Query(), &params.Loai, runtime.BindQueryParameterOptions{Type: "string", Format: ""})
+	if err != nil {
+		siw.ErrorHandler(c, fmt.Errorf("Invalid format for parameter loai: %w", err), http.StatusBadRequest)
 		return
 	}
 

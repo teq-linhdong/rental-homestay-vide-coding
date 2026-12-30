@@ -28,6 +28,7 @@ Thay phần chọn "Theo đêm / Theo giờ" trong các bản vẽ ở bảng tr
 - Canvas: các artboard trang chủ, danh sách, chi tiết phòng và sửa phòng được cập nhật theo.
 - [room-combo-3h6h.html](room-combo-3h6h.html) (duyệt 2026-12-30, việc 3.13): thêm combo 3h, 6h, mỗi phòng bán gói riêng, phòng chỉ đặt theo ngày. Canvas: artboard `ComboShort` và hộp thoại sửa phòng.
 - [room-type.html](room-type.html) (duyệt 2026-12-30, việc 3.15): nhãn loại phòng trên thẻ và trang chi tiết, ô chọn loại trong form thêm và sửa phòng. Canvas: artboard `RoomType`, `AdminAddRoom`, `AdminRoomEdit`.
+- [room-type-filter.html](room-type-filter.html) (duyệt 2026-12-30, việc 3.16): lọc theo loại phòng ở trang danh sách, khối "Loại phòng" trong cột bộ lọc và nút "Loại" trên điện thoại. Canvas: artboard `Rooms`, `RoomsMobile`.
 
 ## Lưu ý
 

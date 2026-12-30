@@ -40,6 +40,7 @@ WHERE r.is_active
           WHERE ra.room_id = r.id AND a.code = want.code
       )
   )
+  AND (cardinality(@room_types::text[]) = 0 OR r.room_type = ANY(@room_types::text[]))
   AND (NOT @needs_hourly::boolean OR EXISTS (
       SELECT 1 FROM room_combo_prices c
       WHERE c.room_id = r.id AND COALESCE(c.two_hours_vnd, c.three_hours_vnd, c.four_hours_vnd, c.six_hours_vnd, c.seven_hours_vnd) IS NOT NULL
@@ -109,6 +110,7 @@ WHERE r.is_active
           WHERE ra.room_id = r.id AND a.code = want.code
       )
   )
+  AND (cardinality(@room_types::text[]) = 0 OR r.room_type = ANY(@room_types::text[]))
   AND (NOT @needs_hourly::boolean OR EXISTS (
       SELECT 1 FROM room_combo_prices c
       WHERE c.room_id = r.id AND COALESCE(c.two_hours_vnd, c.three_hours_vnd, c.four_hours_vnd, c.six_hours_vnd, c.seven_hours_vnd) IS NOT NULL

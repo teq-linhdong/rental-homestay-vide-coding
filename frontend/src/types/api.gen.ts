@@ -1611,6 +1611,11 @@ export interface components {
          * @example ban-cong,bon-tam
          */
         AmenitiesQuery: string;
+        /**
+         * @description Loại phòng (`standard`, `deluxe`, `premium`, `family-sky-villa`), cách nhau bằng dấu phẩy. Phòng thuộc một trong các loại đã chọn; bỏ trống là mọi loại.
+         * @example deluxe,premium
+         */
+        RoomTypesQuery: string;
         /** @description Thứ tự sắp xếp; bỏ trống là giá thấp trước. */
         SortQuery: "gia-tang" | "gia-giam" | "rong-nhat";
         /**
@@ -1808,6 +1813,11 @@ export interface operations {
                  * @example ban-cong,bon-tam
                  */
                 "tien-nghi"?: components["parameters"]["AmenitiesQuery"];
+                /**
+                 * @description Loại phòng (`standard`, `deluxe`, `premium`, `family-sky-villa`), cách nhau bằng dấu phẩy. Phòng thuộc một trong các loại đã chọn; bỏ trống là mọi loại.
+                 * @example deluxe,premium
+                 */
+                loai?: components["parameters"]["RoomTypesQuery"];
                 /** @description Thứ tự sắp xếp; bỏ trống là giá thấp trước. */
                 xep?: components["parameters"]["SortQuery"];
                 /**
