@@ -1,5 +1,5 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { render, screen, within } from "@testing-library/react";
+import { render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { http, HttpResponse } from "msw";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -196,5 +196,28 @@ describe("CreatePhoneBookingDialog", () => {
       const option = within(dialog).queryByRole("button", { name: label });
       expect(option !== null).toBe((offered as string[]).includes(label));
     }
+  });
+
+  it("ô phòng khóa và báo đang tải cho tới khi có danh sách", async () => {
+    const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime });
+    const gate = Promise.withResolvers<void>();
+    mockServer.use(
+      http.get(ROOMS, async () => {
+        await gate.promise;
+
+        return HttpResponse.json(ROOMS_BODY);
+      }),
+    );
+
+    renderDialog();
+    const dialog = await openDialog(user);
+    const room = within(dialog).getByRole("combobox", { name: "Phòng" });
+    // Một cơ sở thì form đã chọn sẵn, nên danh sách phòng đang được tải ngay khi mở.
+    expect(room).toBeDisabled();
+    expect(room).toHaveTextContent("Đang tải phòng…");
+
+    gate.resolve();
+    await waitFor(() => expect(room).toBeEnabled());
+    expect(room).toHaveTextContent("Chọn phòng");
   });
 });

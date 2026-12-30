@@ -1,5 +1,6 @@
 "use client";
 
+import { Spinner } from "@/components/ui/spinner";
 import { useRoomBooking } from "@/features/rooms/components/room-booking-provider";
 import type { RoomQuote } from "@/features/rooms/types/room";
 import {
@@ -29,7 +30,8 @@ export function QuoteSummary() {
   return (
     <>
       {quote.status === "loading" && (
-        <p role="status" className="text-sm text-muted-foreground">
+        <p role="status" className="flex items-center gap-2 text-sm text-muted-foreground">
+          <Spinner className="size-4" />
           Đang tính giá…
         </p>
       )}

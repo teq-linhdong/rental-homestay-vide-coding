@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Trạng thái chờ dữ liệu (duyệt 2026-12-30)</title>
+<style>
+:root{--primary:#388534;--fg:#1D2A22;--muted:#5E6A62;--bg:#F7F3EA;--card:#FFF;--border:#E3DDD0;--danger:#B3261E}
+*{box-sizing:border-box}
+body{margin:0;padding:24px;background:#EDE8DC;font:14px 'Be Vietnam Pro',system-ui,sans-serif;color:var(--fg)}
+h1{font-size:20px;margin:0 0 4px}
+.wrap{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:20px;margin-top:20px}
+.box{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:18px;display:flex;flex-direction:column;gap:12px}
+.box h2{font-size:14px;margin:0}
+.note{font-size:12px;color:var(--muted);margin:0}
+.area{background:var(--bg);border-radius:10px;min-height:140px;display:flex;align-items:center;justify-content:center;gap:8px;color:var(--muted)}
+.spin{width:32px;height:32px;border-radius:50%;border:3px solid currentColor;border-right-color:transparent;color:var(--primary);animation:s 1s linear infinite;flex:none}
+.spin.s{width:16px;height:16px;border-width:2px;color:inherit}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;height:44px;padding:0 18px;border-radius:10px;border:1px solid var(--border);background:var(--card);font:600 14px inherit;color:var(--fg);opacity:.6}
+.btn.p{background:var(--primary);border-color:var(--primary);color:#fff}
+@keyframes s{to{transform:rotate(360deg)}}
+@media (prefers-reduced-motion:reduce){.spin{animation:none}}
+</style>
+</head>
+<body>
+<h1>Trạng thái chờ dữ liệu</h1>
+<p class="note">Đã duyệt 2026-12-30.</p>
+<div class="wrap">
+<section class="box"><h2>A. Chuyển trang quản trị</h2><div class="area"><span class="spin" aria-label="Đang tải"></span></div><p class="note">Đơn, chi tiết đơn, lịch, phòng và giá: spinner giữa vùng nội dung, thanh bên giữ nguyên.</p></section>
+<section class="box"><h2>B. Vùng dữ liệu trong trang quản trị</h2><div class="area"><span class="spin" aria-label="Đang tải"></span></div><p class="note">Danh sách đơn, chi tiết đơn, lịch sử, phòng và giá, tab Ảnh, cấu hình. Thay chữ “Đang tải…”; chữ chỉ còn cho trình đọc màn hình.</p></section>
+<section class="box"><h2>C. Tính giá (chi tiết phòng, đặt phòng)</h2><div class="area" style="min-height:60px"><span class="spin s"></span>Đang tính giá…</div><p class="note">Spinner nhỏ cạnh chữ, vì vùng này hẹp.</p></section>
+<section class="box"><h2>D. Nút đang gửi</h2><button class="btn p" disabled><span class="spin s"></span>Đang gửi…</button><button class="btn" disabled><span class="spin s"></span>Đang đăng nhập…</button><p class="note">Đăng nhập, gửi yêu cầu, tạo đơn, lưu, xác nhận, từ chối, hủy, tải ảnh, đăng xuất, kiểm tra lại. Spinner nhỏ, giữ chữ, khóa nút.</p></section>
+<section class="box"><h2>E. Ô chọn phòng</h2><p class="note">Đang tải (ô bị khóa)</p><div style="border:1px solid var(--border);border-radius:10px;height:44px;padding:0 12px;display:flex;align-items:center;gap:8px;background:var(--card);color:var(--muted);opacity:.6"><span class="spin s"></span>Đang tải phòng…</div><p class="note">Tải xong</p><div style="border:1px solid var(--border);border-radius:10px;height:44px;padding:0 12px;display:flex;align-items:center;gap:8px;background:var(--card);justify-content:space-between">Chọn phòng<span aria-hidden="true">⌄</span></div><p class="note">Dùng ở hộp thoại tạo đơn cho khách gọi điện (sau khi chọn cơ sở) và form khóa lịch. Chưa chọn cơ sở thì ô giữ “Chọn phòng” như hiện nay.</p></section>
+<section class="box"><h2>Không đổi</h2><div class="area"><div style="width:70%;display:flex;flex-direction:column;gap:8px"><div style="height:60px;background:var(--border);border-radius:8px"></div><div style="height:12px;width:60%;background:var(--border);border-radius:6px"></div></div></div><p class="note">Trang chủ, danh sách phòng, chi tiết phòng giữ khung xám. Các trang công khai khác giữ spinner toàn trang đã có.</p></section>
+</div>
+</body>
+</html>

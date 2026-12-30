@@ -4,6 +4,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 
+import { Spinner } from "@/components/ui/spinner";
 import { paths } from "@/config/paths";
 import { getCurrentAdmin, logoutAdmin } from "@/features/admin-auth/api/admin-session";
 
@@ -50,10 +51,11 @@ export function AdminSessionBar() {
       ) : null}
       <button
         type="button"
-        className="self-start rounded-md px-2 py-1 font-semibold hover:bg-white/10 disabled:opacity-50"
+        className="flex items-center gap-2 self-start rounded-md px-2 py-1 font-semibold hover:bg-white/10 disabled:opacity-50"
         disabled={logout.isPending}
         onClick={() => logout.mutate()}
       >
+        {logout.isPending ? <Spinner className="size-4" /> : null}
         Đăng xuất
       </button>
       {message ? (

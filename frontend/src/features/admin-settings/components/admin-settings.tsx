@@ -8,6 +8,7 @@ import { AdminTopBar } from "@/components/admin-top-bar";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { LoadingArea, Spinner } from "@/components/ui/spinner";
 import { paths } from "@/config/paths";
 import {
   listSettings,
@@ -41,11 +42,7 @@ export function AdminSettings() {
           </p>
         </div>
 
-        {settingsQuery.isPending ? (
-          <p role="status" className="text-sm text-muted-foreground">
-            Đang tải cấu hình…
-          </p>
-        ) : null}
+        {settingsQuery.isPending ? <LoadingArea label="Đang tải cấu hình" /> : null}
 
         {result?.status === "error" || result?.status === "not_found" ? (
           <p role="alert" className="text-sm text-destructive">
@@ -73,6 +70,7 @@ function SettingRow({ setting }: { setting: AdminSetting }) {
   const [error, setError] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
   const [affected, setAffected] = useState<AffectedBooking[]>([]);
+  const [isSaving, setIsSaving] = useState(false);
 
   if (!rule) return null;
 
@@ -92,7 +90,9 @@ function SettingRow({ setting }: { setting: AdminSetting }) {
       return;
     }
 
+    setIsSaving(true);
     const saved = await updateSetting({ key: setting.key, value: draft.trim() });
+    setIsSaving(false);
 
     if (saved.status === "ok") {
       setNotice("Đã lưu.");
@@ -135,7 +135,10 @@ function SettingRow({ setting }: { setting: AdminSetting }) {
             setDraft(event.target.value);
           }}
         />
-        <Button type="submit">Lưu</Button>
+        <Button type="submit" disabled={isSaving}>
+          {isSaving ? <Spinner /> : null}
+          Lưu
+        </Button>
       </form>
 
       {error ? (

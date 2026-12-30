@@ -278,4 +278,76 @@ describe("AdminCalendar", () => {
     expect(await screen.findByText("Không mở lại được. Thử lại sau.")).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Mở lại" })).toBeEnabled();
   });
+
+  it("hiện vùng chờ tới khi lịch về", async () => {
+    const gate = Promise.withResolvers<void>();
+    mockServer.use(
+      http.get(BRANCHES, () => HttpResponse.json([{ slug: "ho-tay", name: "Hồ Tây" }])),
+      http.get(CALENDAR, async () => {
+        await gate.promise;
+
+        return HttpResponse.json(CALENDAR_BODY);
+      }),
+    );
+
+    renderCalendar();
+
+    expect(screen.getByText("Đang tải lịch")).toBeInTheDocument();
+    gate.resolve();
+    await screen.findByLabelText("P.201 Ban Công 2027-01-07: trống");
+    expect(screen.queryByText("Đang tải lịch")).not.toBeInTheDocument();
+  });
+
+  it("đang mở lại thì khóa cả hai nút và chỉ gửi một lần", async () => {
+    const user = userEvent.setup();
+    const gate = Promise.withResolvers<void>();
+    const remove = vi.fn(async () => {
+      await gate.promise;
+
+      return new HttpResponse(null, { status: 204 });
+    });
+    mockServer.use(
+      http.get(BRANCHES, () => HttpResponse.json([{ slug: "ho-tay", name: "Hồ Tây" }])),
+      http.get(CALENDAR, () => HttpResponse.json(CALENDAR_BODY)),
+      http.delete(BLOCK_BY_ID, remove),
+    );
+
+    renderCalendar();
+
+    await user.click(
+      await screen.findByRole("button", { name: "P.201 Ban Công 2027-01-08: đã khóa 14–17" }),
+    );
+    const unblock = screen.getByRole("button", { name: "Mở lại" });
+    const block = screen.getByRole("button", { name: "Khóa" });
+    await user.click(unblock);
+    expect(unblock).toBeDisabled();
+    expect(block).toBeDisabled();
+    await user.click(unblock);
+
+    gate.resolve();
+    await waitFor(() => expect(block).toBeEnabled());
+    expect(remove).toHaveBeenCalledTimes(1);
+  });
+
+  it("ô phòng của form khóa bị khóa tới khi có danh sách phòng", async () => {
+    const gate = Promise.withResolvers<void>();
+    mockServer.use(
+      http.get(BRANCHES, () => HttpResponse.json([{ slug: "ho-tay", name: "Hồ Tây" }])),
+      http.get(CALENDAR, async () => {
+        await gate.promise;
+
+        return HttpResponse.json(CALENDAR_BODY);
+      }),
+    );
+
+    renderCalendar();
+    const room = screen.getByRole("combobox", { name: "Phòng" });
+    // Chờ danh sách cơ sở về, để ô còn khóa chỉ vì chưa có danh sách phòng.
+    await waitFor(() => expect(screen.queryAllByText("Hồ Tây").length).toBeGreaterThan(0));
+    expect(room).toBeDisabled();
+    expect(room).toHaveTextContent("Đang tải phòng…");
+
+    gate.resolve();
+    await waitFor(() => expect(room).toBeEnabled());
+  });
 });

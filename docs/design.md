@@ -449,6 +449,15 @@ Bản vẽ được duyệt ngày 2026-12-30: [room-combo-3h6h.html](ui/room-com
 - Trang quản trị tạo đơn điện thoại chỉ cho chọn kiểu đặt mà phòng bán; phòng chỉ có giá ngày thì không có nút chọn kiểu.
 - Thẻ phòng ghi giá gói theo giờ ngắn nhất kèm số giờ (`hourlyPriceFrom`, `hourlyFromHours`); hai trường này null khi phòng không có combo giờ, thẻ ghi giá ngày.
 
+### Trạng thái chờ dữ liệu (duyệt 2026-12-30)
+
+Bản vẽ [loading-states.html](ui/loading-states.html). Spinner dùng chung ở `components/ui/spinner.tsx` (`Spinner`, `LoadingArea`); không tự viết chữ "Đang tải…" thay cho nó.
+
+- Trang chủ, danh sách phòng, chi tiết phòng giữ khung xám (skeleton): giữ đúng chỗ nên chân trang không nhảy.
+- Chuyển trang quản trị và vùng dữ liệu trong quản trị: spinner giữa vùng, chữ chỉ dành cho trình đọc màn hình. Trang công khai còn lại giữ spinner toàn trang.
+- "Đang tính giá…" và nút đang gửi: spinner nhỏ kèm chữ, khóa nút.
+- Ô chọn phòng (tạo đơn gọi điện, form khóa lịch): đang tải thì khóa ô, hiện spinner nhỏ kèm "Đang tải phòng…". Ô chọn khác không cần.
+
 ### Thuê theo đêm và theo giờ (chốt ngày 2026-12-18, phần theo giờ được thay bằng combo ở trên)
 
 Phòng cho thuê theo đêm (mặc định, như cũ) và thêm thuê theo giờ. Hai kiểu **chung một lịch phòng**: đã kín theo đêm thì không thuê giờ được và ngược lại.

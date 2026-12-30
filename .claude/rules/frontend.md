@@ -56,7 +56,7 @@ Theo https://react.dev/reference/rules/rules-of-hooks; ESLint chặn bằng `rea
 - Boolean bắt đầu bằng `is`, `has`, `can` hoặc `should`, trừ prop theo tên của HTML hay thư viện như `disabled`, `asChild`.
 
 ## Giao diện
-- Làm đủ trạng thái đang tải, trống và lỗi.
+- Làm đủ trạng thái đang tải, trống và lỗi. Đang tải dùng `Spinner`/`LoadingArea` của `components/ui/spinner` (nơi có khung xám thì giữ khung), xem `docs/design.md` mục 11.
 - Thiết kế cho điện thoại trước.
 - Dùng đúng thẻ HTML, có nhãn cho ô nhập, dùng được bằng bàn phím.
 - Ảnh dùng `next/image` và có `alt`.
