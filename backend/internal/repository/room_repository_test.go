@@ -370,3 +370,43 @@ func TestComboPricesKeepUnsoldCombosEmptyAndFeedBranchCombos(t *testing.T) {
 		t.Error("database nhận combo giờ mà thiếu giá thêm giờ")
 	}
 }
+
+func TestListFeaturedRoomsReturnsAtMostSixInDisplayOrder(t *testing.T) {
+	t.Parallel()
+
+	rooms, pool := seededRooms(t)
+	ctx := t.Context()
+
+	// Thêm đủ phòng nổi bật để vượt giới hạn, mỗi phòng có giá gốc như một phòng mẫu.
+	_, err := pool.Exec(ctx, `
+		WITH added AS (
+			INSERT INTO rooms (id, branch_id, slug, code, name, max_guests, included_guests, is_featured, sort_order)
+			SELECT uuidv7(), r.branch_id, 'noi-bat-' || n, 'NB.' || n, 'Nổi bật ' || n, 2, 2, true, 100 + n
+			FROM rooms r CROSS JOIN generate_series(1, 7) AS n
+			WHERE r.slug = 'phong-an'
+			RETURNING id
+		)
+		INSERT INTO price_rules (room_id, kind, night_vnd)
+		SELECT id, 'base', 400000 FROM added`)
+	if err != nil {
+		t.Fatalf("add featured rooms: %v", err)
+	}
+
+	_, err = pool.Exec(ctx, `UPDATE rooms SET is_featured = true, sort_order = 0 WHERE slug = 'phong-an'`)
+	if err != nil {
+		t.Fatalf("feature first room: %v", err)
+	}
+
+	got, err := rooms.ListFeaturedRooms(ctx)
+	if err != nil {
+		t.Fatalf("ListFeaturedRooms() error = %v", err)
+	}
+
+	if len(got) != 6 {
+		t.Fatalf("ListFeaturedRooms() returned %d rooms, want 6", len(got))
+	}
+
+	if got[0].Slug != "phong-an" {
+		t.Errorf("first room = %q, want %q", got[0].Slug, "phong-an")
+	}
+}
