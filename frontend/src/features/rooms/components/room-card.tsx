@@ -18,6 +18,7 @@ import type { RoomStay, RoomSummary } from "@/features/rooms/types/room";
 import type { StayKind } from "@/features/rooms/utils/room-search";
 import { cn } from "@/utils/cn";
 import { formatVnd } from "@/utils/format";
+import { ROOM_TYPE_LABELS } from "@/utils/room-type";
 
 type RoomCardProps = {
   room: RoomSummary;
@@ -90,7 +91,12 @@ export function RoomCard({
         className={cn("flex flex-1 flex-col gap-3 p-4", isHorizontal && "md:py-5 md:pr-5 md:pl-2")}
       >
         <div className="flex flex-col gap-1">
-          <p className="text-xs font-semibold tracking-wide text-muted-foreground">{room.code}</p>
+          <div className="flex items-center justify-between gap-2">
+            <p className="text-xs font-semibold tracking-wide text-muted-foreground">{room.code}</p>
+            <Badge variant="secondary" className="font-bold tracking-wide uppercase">
+              {ROOM_TYPE_LABELS[room.roomType]}
+            </Badge>
+          </div>
           <h3
             className={cn(
               "text-lg leading-snug font-semibold",

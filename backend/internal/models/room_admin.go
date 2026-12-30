@@ -25,6 +25,7 @@ type AdminRoom struct {
 	Slug             string
 	BranchSlug       string
 	Code             string
+	RoomType         string
 	Name             string
 	Description      string
 	MaxGuests        int
@@ -41,6 +42,7 @@ type AdminRoomInput struct {
 	Slug             string
 	BranchSlug       string
 	Code             string
+	RoomType         string
 	Name             string
 	Description      string
 	MaxGuests        int

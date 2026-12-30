@@ -37,6 +37,7 @@ const ROOM_BODY = {
   slug: "phong-ban-cong",
   branchSlug: "ho-tay",
   code: "P.201",
+  roomType: "deluxe",
   name: "Phòng Ban Công",
   description: "Ban công nhìn ra hồ.",
   maxGuests: 3,
@@ -122,6 +123,28 @@ describe("AdminRooms", () => {
     expect(within(form).getByLabelText("Combo 2h")).toHaveValue("390000");
     expect(within(form).getByLabelText("Combo đêm (21h–9h)")).toHaveValue("810000");
     expect(within(form).getByLabelText("Sức chứa (khách)")).toHaveValue("3");
+  });
+
+  it("hiện loại của phòng và gửi loại mới khi đổi", async () => {
+    const user = userEvent.setup();
+    let sent: unknown;
+    useFixtures(async ({ request }) => {
+      sent = await request.json();
+
+      return HttpResponse.json({ ...ROOM_BODY, roomType: "family-sky-villa" });
+    });
+
+    renderRooms();
+    const form = await openEditRoom(user);
+    const select = within(form).getByRole("combobox", { name: "Loại phòng" });
+    expect(select).toHaveTextContent("Deluxe");
+
+    await user.click(select);
+    await user.click(screen.getByRole("option", { name: "Family Sky Villa" }));
+    await user.click(within(form).getByRole("button", { name: "Lưu" }));
+
+    expect(await screen.findByText("Đã lưu phòng P.201.")).toBeInTheDocument();
+    expect(sent).toMatchObject({ roomType: "family-sky-villa" });
   });
 
   // Test này kiểm tra nút Lưu chỉ bật khi form có thay đổi so với giá trị ban đầu.

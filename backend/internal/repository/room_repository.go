@@ -139,6 +139,7 @@ func (r *roomRepository) ListAdminRooms(ctx context.Context) ([]models.AdminRoom
 			Slug:             row.Slug,
 			BranchSlug:       row.BranchSlug,
 			Code:             row.Code,
+			RoomType:         row.RoomType,
 			Name:             row.Name,
 			Description:      row.Description,
 			MaxGuests:        int(row.MaxGuests),
@@ -163,6 +164,7 @@ func (r *roomRepository) InsertRoom(ctx context.Context, branchID int64, room mo
 		BranchID:         branchID,
 		Slug:             room.Slug,
 		Code:             room.Code,
+		RoomType:         room.RoomType,
 		Name:             room.Name,
 		Description:      room.Description,
 		MaxGuests:        guestCount(room.MaxGuests),
@@ -184,6 +186,7 @@ func (r *roomRepository) UpdateRoom(ctx context.Context, slug string, room model
 	affected, err := r.writer(ctx).UpdateRoom(ctx, db.UpdateRoomParams{
 		Slug:             slug,
 		Code:             room.Code,
+		RoomType:         room.RoomType,
 		Name:             room.Name,
 		Description:      room.Description,
 		MaxGuests:        guestCount(room.MaxGuests),
@@ -342,7 +345,7 @@ func (r *roomRepository) ListRooms(
 	summaries := make([]roomSummaryRow, 0, len(rows))
 	for _, row := range rows {
 		summaries = append(summaries, roomSummaryRow{
-			ID: row.ID, Slug: row.Slug, Code: row.Code, Name: row.Name, MaxGuests: row.MaxGuests,
+			ID: row.ID, Slug: row.Slug, Code: row.Code, RoomType: row.RoomType, Name: row.Name, MaxGuests: row.MaxGuests,
 			AreaM2: row.AreaM2, BranchSlug: row.BranchSlug, BranchName: row.BranchName,
 			BranchDistrict: row.BranchDistrict, NightlyFrom: row.NightlyFrom, HourlyFrom: row.HourlyFrom,
 			HourlyFromHours: row.HourlyFromHours,
@@ -362,7 +365,7 @@ func (r *roomRepository) ListFeaturedRooms(ctx context.Context) ([]models.RoomSu
 	summaries := make([]roomSummaryRow, 0, len(rows))
 	for _, row := range rows {
 		summaries = append(summaries, roomSummaryRow{
-			ID: row.ID, Slug: row.Slug, Code: row.Code, Name: row.Name, MaxGuests: row.MaxGuests,
+			ID: row.ID, Slug: row.Slug, Code: row.Code, RoomType: row.RoomType, Name: row.Name, MaxGuests: row.MaxGuests,
 			AreaM2: row.AreaM2, BranchSlug: row.BranchSlug, BranchName: row.BranchName,
 			BranchDistrict: row.BranchDistrict, NightlyFrom: row.NightlyFrom, HourlyFrom: row.HourlyFrom,
 			HourlyFromHours: row.HourlyFromHours,
@@ -414,9 +417,10 @@ func (r *roomRepository) GetRoom(ctx context.Context, slug string) (models.RoomD
 	images := media.images[row.ID]
 
 	return models.RoomDetail{
-		ID:   row.ID,
-		Slug: row.Slug,
-		Code: row.Code,
+		ID:       row.ID,
+		Slug:     row.Slug,
+		Code:     row.Code,
+		RoomType: row.RoomType,
 		Branch: models.RoomDetailBranch{
 			Slug:     row.BranchSlug,
 			Name:     row.BranchName,
@@ -463,6 +467,7 @@ type roomSummaryRow struct {
 	ID              uuid.UUID
 	Slug            string
 	Code            string
+	RoomType        string
 	Name            string
 	MaxGuests       int32
 	AreaM2          pgtype.Int4
@@ -501,9 +506,10 @@ func (r *roomRepository) assembleSummaries(ctx context.Context, rows []roomSumma
 		}
 
 		summaries = append(summaries, models.RoomSummary{
-			Slug:   row.Slug,
-			Code:   row.Code,
-			Booked: row.Booked,
+			Slug:     row.Slug,
+			Code:     row.Code,
+			RoomType: row.RoomType,
+			Booked:   row.Booked,
 			Branch: models.RoomBranch{
 				Slug:     row.BranchSlug,
 				Name:     row.BranchName,

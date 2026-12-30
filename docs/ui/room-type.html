@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Loại phòng (đã duyệt)</title>
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+body{margin:0;padding:24px;background:#F7F3EA;color:#1D2A22;font-family:'Be Vietnam Pro',system-ui,sans-serif}
+h1{font-size:24px} ul{max-width:900px;line-height:1.7}
+.grid{display:flex;flex-wrap:wrap;gap:24px;align-items:flex-start}
+figure{margin:0;max-width:100%} figcaption{font-weight:700;margin-bottom:8px}
+.card{background:#fff;border:1px solid #E3DDD0;border-radius:12px;border-radius:16px;padding:20px;display:flex;flex-direction:column;gap:12px}
+.muted,small{color:#5E6A62} small{font-size:13px} .big{font-size:26px;color:#1D2A22}
+.tabs{display:grid;grid-template-columns:1fr 1fr;gap:4px;padding:4px;border:1px solid #E3DDD0;border-radius:12px}
+.tab{height:44px;display:flex;align-items:center;justify-content:center;border-radius:8px;font-weight:600}
+.tab.on,.cta{background:#388534;color:#fff}
+.opt{display:flex;align-items:center;gap:10px;min-height:56px;padding:8px 12px;border:1px solid #E3DDD0;border-radius:12px}
+.opt.on{border:2px solid #388534;background:#E4EFE7}
+.dot{width:14px;height:14px;border-radius:50%;border:1px solid #5E6A62}
+.opt.on .dot{border:5px solid #388534;width:6px;height:6px;background:#fff}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.field{display:flex;flex-direction:column;gap:4px;padding:10px 12px;border:1px solid #E3DDD0;border-radius:12px;font-size:12px;font-weight:600;color:#5E6A62}
+.field span{font-size:15px;font-weight:400;color:#1D2A22}
+.row{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.total{border-top:1px solid #E3DDD0;padding-top:10px;font-weight:700;font-size:17px}
+.cta{height:52px;display:flex;align-items:center;justify-content:center;border-radius:12px;font-weight:700}
+.step{display:flex;align-items:center;gap:12px}
+.step i{width:44px;height:44px;border:1px solid #E3DDD0;border-radius:12px;display:flex;align-items:center;justify-content:center;font-style:normal;font-size:18px}
+.note{background:#E4EFE7;color:#1F4D3A;border-radius:10px;padding:10px 12px;font-size:14px}
+.menu{border:1px solid #E3DDD0;border-radius:12px;overflow:hidden} .menu div{padding:11px 12px;border-bottom:1px solid #E3DDD0}
+.input{width:130px;height:44px;border:1px solid #E3DDD0;border-radius:12px;display:flex;align-items:center;justify-content:flex-end;padding:0 12px;box-sizing:border-box}
+.tag{display:inline-block;font-size:12px;font-weight:700;letter-spacing:.04em;padding:3px 10px;border-radius:999px;background:#E4EFE7;color:#1F4D3A}
+.ph{height:170px;background:#E0ECE3;border-radius:12px;display:flex;align-items:center;justify-content:center;color:#1F4D3A}
+.box{height:44px;border:1px solid #E3DDD0;border-radius:12px;display:flex;align-items:center;justify-content:space-between;padding:0 12px}
+</style>
+</head>
+<body>
+<h1>Loại phòng (đã duyệt 2026-12-30)</h1>
+<ul>
+<li>Bốn loại cố định: Standard, Deluxe, Premium, Family Sky Villa. Mỗi phòng có đúng một loại.</li>
+<li>Quản trị chọn loại trong form thêm và sửa phòng. Phòng mới mặc định Standard.</li>
+<li>Khách thấy nhãn loại trên thẻ phòng và trang chi tiết. Chưa có bộ lọc theo loại.</li>
+<li>Phòng Kove lấy loại theo dữ liệu gốc bạn gửi. “Nổi bật ở trang chủ” giữ như hiện tại, không gắn với loại.</li>
+</ul>
+<div class="grid">
+<figure style="width:320px"><figcaption>A. Thẻ phòng</figcaption><div class="card"><div class="ph">Ảnh phòng</div><div class="row"><small>201</small><span class="tag">PREMIUM</span></div><b style="font-size:18px">Phòng 201</b><div class="muted">Cơ sở Kove Living · Tân Cảng</div><div class="row total"><span>Từ <b>610.000đ</b> / 3 giờ</span><span class="cta" style="height:40px;padding:0 14px">Xem phòng</span></div></div></figure>
+<figure style="width:320px"><figcaption>B. Tên loại dài nhất</figcaption><div class="card"><div class="ph">Ảnh phòng</div><div class="row"><small>501</small><span class="tag">FAMILY SKY VILLA</span></div><b style="font-size:18px">Phòng 501</b><div class="muted">Cơ sở Kove Living · Tân Cảng</div><div class="row total"><span>Từ <b>2.280.000đ</b> / ngày</span><span class="cta" style="height:40px;padding:0 14px">Xem phòng</span></div></div></figure>
+<figure style="width:360px"><figcaption>C. Đầu trang chi tiết phòng</figcaption><div class="card"><div class="row" style="justify-content:flex-start"><small>201 · TẦNG 2</small><span class="tag">PREMIUM</span></div><b style="font-size:26px">Phòng 201</b><div class="muted">Cơ sở Kove Living · Tân Cảng</div></div></figure>
+<figure style="width:360px"><figcaption>D. Quản trị · form sửa phòng</figcaption><div class="card"><div class="field">TÊN PHÒNG<span>Phòng 201</span></div><div><b style="font-size:14px">Loại phòng</b><div class="box">Premium <span>▾</span></div></div><div class="menu"><div>Standard</div><div>Deluxe</div><div><b>Premium ✓</b></div><div>Family Sky Villa</div></div><small>Các ô còn lại của form giữ nguyên.</small></div></figure>
+</div>
+</body>
+</html>

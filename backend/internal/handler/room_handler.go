@@ -117,6 +117,7 @@ func (h *RoomHandler) ListRooms(
 		items = append(items, api.RoomListItem{
 			Slug:             room.Slug,
 			Code:             room.Code,
+			RoomType:         api.RoomType(room.RoomType),
 			Branch:           toRoomBranch(room.Branch),
 			Name:             room.Name,
 			MaxGuests:        room.MaxGuests,
@@ -362,6 +363,7 @@ func toRoomSummary(room models.RoomSummary) api.RoomSummary {
 	return api.RoomSummary{
 		Slug:             room.Slug,
 		Code:             room.Code,
+		RoomType:         api.RoomType(room.RoomType),
 		Branch:           toRoomBranch(room.Branch),
 		Name:             room.Name,
 		MaxGuests:        room.MaxGuests,
@@ -403,6 +405,7 @@ func toRoomDetail(room models.RoomDetail) (api.RoomDetail, error) {
 	out := api.RoomDetail{
 		Slug:                room.Slug,
 		Code:                room.Code,
+		RoomType:            api.RoomType(room.RoomType),
 		Name:                room.Name,
 		MaxGuests:           room.MaxGuests,
 		AreaM2:              room.AreaM2,

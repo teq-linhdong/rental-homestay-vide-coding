@@ -663,6 +663,30 @@ func (e RoomSummaryHourlyFromHours) Valid() bool {
 	}
 }
 
+// Defines values for RoomType.
+const (
+	Deluxe         RoomType = "deluxe"
+	FamilySkyVilla RoomType = "family-sky-villa"
+	Premium        RoomType = "premium"
+	Standard       RoomType = "standard"
+)
+
+// Valid indicates whether the value is a known member of the RoomType enum.
+func (e RoomType) Valid() bool {
+	switch e {
+	case Deluxe:
+		return true
+	case FamilySkyVilla:
+		return true
+	case Premium:
+		return true
+	case Standard:
+		return true
+	default:
+		return false
+	}
+}
+
 // Defines values for AdminBookingStatusQuery.
 const (
 	AdminBookingStatusQueryCancelled AdminBookingStatusQuery = "cancelled"
@@ -1109,7 +1133,7 @@ type AdminMe struct {
 
 // AdminRoom Phòng trong màn quản trị: gồm cả phòng ẩn và giá chung của phòng.
 //
-// Example: {"branchSlug":"ho-tay","code":"P.201","comboPrices":{"extraHour":80000,"fourHours":510000,"overnight":810000,"sevenHours":760000,"sixHours":null,"threeHours":null,"twoHours":390000},"description":"Ban công nhìn ra hồ, giường đôi.","extraGuestFeeVnd":100000,"imageCount":5,"includedGuests":2,"isActive":true,"maxGuests":3,"name":"Phòng Ban Công","nightPrice":450000,"slug":"phong-ban-cong"}
+// Example: {"branchSlug":"ho-tay","code":"P.201","comboPrices":{"extraHour":80000,"fourHours":510000,"overnight":810000,"sevenHours":760000,"sixHours":null,"threeHours":null,"twoHours":390000},"description":"Ban công nhìn ra hồ, giường đôi.","extraGuestFeeVnd":100000,"imageCount":5,"includedGuests":2,"isActive":true,"maxGuests":3,"name":"Phòng Ban Công","nightPrice":450000,"roomType":"standard","slug":"phong-ban-cong"}
 type AdminRoom struct {
 	BranchSlug Slug   `json:"branchSlug"`
 	Code       string `json:"code"`
@@ -1130,7 +1154,10 @@ type AdminRoom struct {
 
 	// NightPrice Số tiền bằng đồng VND, số nguyên.
 	NightPrice Money `json:"nightPrice"`
-	Slug       Slug  `json:"slug"`
+
+	// RoomType Loại phòng, một trong bốn loại cố định.
+	RoomType RoomType `json:"roomType"`
+	Slug     Slug     `json:"slug"`
 }
 
 // AdminRoomBlock defines model for AdminRoomBlock.
@@ -1152,7 +1179,7 @@ type AdminRoomBlockRequest_Stay struct {
 	union json.RawMessage
 }
 
-// AdminRoomCreate Example: {"branchSlug":"ho-tay","code":"P.105","comboPrices":{"extraHour":80000,"fourHours":510000,"overnight":810000,"sevenHours":760000,"sixHours":null,"threeHours":null,"twoHours":390000},"description":"Phòng nhỏ, đủ tiện nghi cơ bản.","extraGuestFeeVnd":0,"includedGuests":2,"isActive":true,"maxGuests":2,"name":"Phòng Studio","nightPrice":380000,"slug":"phong-studio"}
+// AdminRoomCreate Example: {"branchSlug":"ho-tay","code":"P.105","comboPrices":{"extraHour":80000,"fourHours":510000,"overnight":810000,"sevenHours":760000,"sixHours":null,"threeHours":null,"twoHours":390000},"description":"Phòng nhỏ, đủ tiện nghi cơ bản.","extraGuestFeeVnd":0,"includedGuests":2,"isActive":true,"maxGuests":2,"name":"Phòng Studio","nightPrice":380000,"roomType":"standard","slug":"phong-studio"}
 type AdminRoomCreate struct {
 	BranchSlug Slug   `json:"branchSlug"`
 	Code       string `json:"code"`
@@ -1170,7 +1197,10 @@ type AdminRoomCreate struct {
 	MaxGuests        int    `json:"maxGuests"`
 	Name             string `json:"name"`
 	NightPrice       int    `json:"nightPrice"`
-	Slug             Slug   `json:"slug"`
+
+	// RoomType Loại phòng, một trong bốn loại cố định.
+	RoomType RoomType `json:"roomType"`
+	Slug     Slug     `json:"slug"`
 }
 
 // AdminRoomImage Một ảnh của phòng trong màn quản trị. `url` là địa chỉ công khai để hiển thị ảnh.
@@ -1205,7 +1235,7 @@ type AdminRoomList struct {
 	Items []AdminRoom `json:"items"`
 }
 
-// AdminRoomUpdate Example: {"code":"P.201","comboPrices":{"extraHour":80000,"fourHours":510000,"overnight":810000,"sevenHours":760000,"sixHours":null,"threeHours":null,"twoHours":390000},"description":"Ban công nhìn ra hồ, giường đôi.","extraGuestFeeVnd":100000,"includedGuests":2,"isActive":true,"maxGuests":3,"name":"Phòng Ban Công","nightPrice":450000}
+// AdminRoomUpdate Example: {"code":"P.201","comboPrices":{"extraHour":80000,"fourHours":510000,"overnight":810000,"sevenHours":760000,"sixHours":null,"threeHours":null,"twoHours":390000},"description":"Ban công nhìn ra hồ, giường đôi.","extraGuestFeeVnd":100000,"includedGuests":2,"isActive":true,"maxGuests":3,"name":"Phòng Ban Công","nightPrice":450000,"roomType":"standard"}
 type AdminRoomUpdate struct {
 	Code string `json:"code"`
 
@@ -1222,6 +1252,9 @@ type AdminRoomUpdate struct {
 	MaxGuests        int    `json:"maxGuests"`
 	Name             string `json:"name"`
 	NightPrice       int    `json:"nightPrice"`
+
+	// RoomType Loại phòng, một trong bốn loại cố định.
+	RoomType RoomType `json:"roomType"`
 }
 
 // AdminSetting defines model for AdminSetting.
@@ -1666,8 +1699,11 @@ type RoomDetail struct {
 	// NightlyPriceFrom Số tiền bằng đồng VND, số nguyên.
 	NightlyPriceFrom Money       `json:"nightlyPriceFrom"`
 	PriceTiers       []PriceTier `json:"priceTiers"`
-	Rules            []string    `json:"rules"`
-	Slug             Slug        `json:"slug"`
+
+	// RoomType Loại phòng, một trong bốn loại cố định.
+	RoomType RoomType `json:"roomType"`
+	Rules    []string `json:"rules"`
+	Slug     Slug     `json:"slug"`
 }
 
 // RoomDetailHourlyFromHours Số giờ của gói ở `hourlyPriceFrom`.
@@ -1704,7 +1740,10 @@ type RoomListItem struct {
 
 	// NightlyPriceFrom Giá thấp nhất một đêm.
 	NightlyPriceFrom Money `json:"nightlyPriceFrom"`
-	Slug             Slug  `json:"slug"`
+
+	// RoomType Loại phòng, một trong bốn loại cố định.
+	RoomType RoomType `json:"roomType"`
+	Slug     Slug     `json:"slug"`
 
 	// Stay Null khi khách chưa chọn ngày hoặc giờ.
 	Stay *RoomListItem_Stay `json:"stay"`
@@ -1769,11 +1808,17 @@ type RoomSummary struct {
 
 	// NightlyPriceFrom Giá thấp nhất một đêm.
 	NightlyPriceFrom Money `json:"nightlyPriceFrom"`
-	Slug             Slug  `json:"slug"`
+
+	// RoomType Loại phòng, một trong bốn loại cố định.
+	RoomType RoomType `json:"roomType"`
+	Slug     Slug     `json:"slug"`
 }
 
 // RoomSummaryHourlyFromHours Số giờ của gói ở `hourlyPriceFrom`.
 type RoomSummaryHourlyFromHours int
+
+// RoomType Loại phòng, một trong bốn loại cố định.
+type RoomType string
 
 // Slug defines model for Slug.
 type Slug = string

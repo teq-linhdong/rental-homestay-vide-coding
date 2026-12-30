@@ -152,6 +152,11 @@ func validateAdminRoom(room models.AdminRoomInput) error {
 	if strings.TrimSpace(room.Name) == "" || strings.TrimSpace(room.Code) == "" {
 		return fmt.Errorf("thiếu tên hoặc mã phòng: %w", models.ErrInvalidInput)
 	}
+	switch room.RoomType {
+	case models.RoomStandard, models.RoomDeluxe, models.RoomPremium, models.RoomFamilySkyVilla:
+	default:
+		return fmt.Errorf("loại phòng không hợp lệ: %w", models.ErrInvalidInput)
+	}
 	if room.MaxGuests < 1 || room.MaxGuests > maxRoomGuests || room.IncludedGuests < 1 || room.IncludedGuests > room.MaxGuests {
 		return fmt.Errorf("số khách không hợp lệ: %w", models.ErrInvalidInput)
 	}

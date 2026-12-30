@@ -3,7 +3,7 @@
 -- Ngoại lệ: các cơ sở mẫu của dev.sql (nếu có) bị ẩn, không bị xóa. Không chạy dev.sql hay e2e.sql kèm theo
 -- trên database thật.
 --
--- Gói để NULL là phòng không bán gói đó. Chưa có: ảnh, giảm giá, điểm đánh giá, loại phòng.
+-- Gói để NULL là phòng không bán gói đó. Chưa có: ảnh, giảm giá, điểm đánh giá.
 
 BEGIN;
 
@@ -169,13 +169,34 @@ INSERT INTO kove_rooms (branch_slug, slug, code, name, floor, is_featured, sort_
      ARRAY['2-phong-ngu', 'nha-ve-sinh-rieng', 'ban-trang-diem', 'bep', 'tu-lanh', 'tv-netflix', 'landmark-view', 'may-giat', 'san-vuon'],
      NULL, NULL, NULL, 2280000, NULL);
 
+-- Loại phòng theo nguồn.
+ALTER TABLE kove_rooms
+    ADD COLUMN room_type text NOT NULL DEFAULT 'standard';
+
+UPDATE kove_rooms SET room_type = 'deluxe'
+WHERE slug IN ('vinh-dap', 'vinh-man', 'vinh-me', 'vinh-mai', 'vinh-ha', 'vinh-hien', 'vinh-to',
+               'kove-living-203', 'kove-living-303', 'kove-living-403');
+
+UPDATE kove_rooms SET room_type = 'premium'
+WHERE slug IN ('vinh-som', 'vinh-chuy', 'vinh-moc', 'vinh-nhien', 'vinh-may',
+               'kove-living-201', 'kove-living-202', 'kove-living-301', 'kove-living-302', 'kove-living-402');
+
+UPDATE kove_rooms SET room_type = 'family-sky-villa'
+WHERE slug = 'kove-living-501';
+
 INSERT INTO rooms (branch_id, slug, code, name, description, max_guests, included_guests, floor,
-                   cancellation_summary, is_featured, sort_order)
+                   cancellation_summary, is_featured, sort_order, room_type)
 SELECT b.id, k.slug, k.code, k.name, k.description, 2, 2, k.floor,
-       'Theo chính sách hủy phòng.', k.is_featured, k.sort_order
+       'Theo chính sách hủy phòng.', k.is_featured, k.sort_order, k.room_type
 FROM kove_rooms k
 JOIN branches b ON b.slug = k.branch_slug
 ON CONFLICT (slug) DO NOTHING;
+
+-- Phòng đã nạp trước khi có cột loại: điền loại, chỉ khi admin chưa sửa phòng đó.
+UPDATE rooms r
+SET room_type = k.room_type
+FROM kove_rooms k
+WHERE r.slug = k.slug AND r.room_type = 'standard' AND r.updated_at = r.created_at;
 
 INSERT INTO room_amenities (room_id, amenity_id)
 SELECT r.id, a.id
