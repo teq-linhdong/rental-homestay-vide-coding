@@ -34,6 +34,7 @@ Nhãn **[GĐ]** là giả định chưa được chốt, xem [bảng giả đị
 | 3.14 | ID phòng dùng UUIDv7 | 3.13 | [3.14](phase-3-features/3.14-id-phong-uuid.md) |
 | 3.15 | Loại phòng | 3.14 | [3.15](phase-3-features/3.15-loai-phong.md) |
 | 3.16 | Lọc theo loại phòng | 3.15 | [3.16](phase-3-features/3.16-loc-loai-phong.md) |
+| 3.17 | Icon tiện nghi | 3.7 | [3.17](phase-3-features/3.17-icon-tien-nghi.md) |
 
 - Việc làm theo thứ tự trong bảng, mỗi việc một PR.
 - Mã việc giữ nguyên theo tên file, nên thứ tự thực hiện không luôn tăng theo mã: 3.10 làm trước 3.11 (quyết định 2026-12-25).
