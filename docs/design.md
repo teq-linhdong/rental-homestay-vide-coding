@@ -414,6 +414,8 @@ Bản vẽ được duyệt ngày 2026-12-29: [room-combo.html](ui/room-combo.ht
 - Combo đêm là loại đơn mới (`stay_kind = overnight`, `check_out` = `check_in` + 1), chung lịch với mọi đơn khác. Giờ 21:00, 09:00 và khung 10:00–21:00 cố định trong code, chưa đưa vào `settings`.
 - URL: `kieu=gio&ngay=&tu=&so-gio=&combo=2h|4h|7h` cho combo theo giờ, `kieu=qua-dem&ngay=` cho combo đêm.
 - Tìm theo combo thì ẩn bộ lọc giá một đêm.
+- **Dữ liệu phòng thật (2026-12-30):** `backend/seed/kove.sql` (`make db-seed-kove`) thêm Kove Home 1 và 2, ẩn cơ sở mẫu, không xóa dữ liệu. Giá một ngày lấy từ "Combo ngày". Không nạp giảm giá, điểm đánh giá, loại phòng (schema không có; phòng PREMIUM được đánh dấu nổi bật); ảnh chưa nạp.
+- **Kove Living (chốt 2026-12-30):** bán combo 3h, 6h (phòng 501 chỉ có combo ngày), sẽ thêm hai loại này vào web rồi mới nạp. Cách tính giá và giao diện chưa chốt; cần duyệt bản vẽ trước khi code.
 
 ### Thuê theo đêm và theo giờ (chốt ngày 2026-12-18, phần theo giờ được thay bằng combo ở trên)
 
