@@ -80,6 +80,10 @@ func (s *roomService) ListRooms(ctx context.Context, query models.RoomQuery) (mo
 		filter.FreeTo = &end
 	}
 
+	// Lọc theo kiểu đặt cả khi chưa chọn ngày: tìm combo thì không liệt kê phòng không bán combo đó.
+	filter.NeedsHourly = query.Kind == models.StayHour
+	filter.NeedsOvernight = query.Kind == models.StayOvernight
+
 	// Total đếm mọi phòng khớp bộ lọc, kể cả phòng kín; availableTotal chỉ đếm phòng còn trống.
 	all := filter
 	all.FreeFrom, all.FreeTo = nil, nil

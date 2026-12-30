@@ -28,7 +28,7 @@ Thư mục này ghi **việc cần làm và thứ tự**, mỗi giai đoạn m�
 
 | Giả định | Nếu đổi thì ảnh hưởng |
 |---|---|
-| Thuê **theo ngày và theo combo** (chốt ngày 2026-12-29, thay đặt theo giờ tự do; combo 2h, 4h, 7h, thêm giờ, combo đêm; giá riêng từng phòng; xem [design.md mục 11](../design.md#đặt-theo-ngày-và-theo-combo-chốt-2026-12-29-thay-cách-đặt-theo-giờ)) | Theo tháng: thêm kiểu thuê, giá và lịch riêng. Khung giờ 08:00–22:00 và giờ nhận/trả 14:00/12:00 nằm trong `settings`; giờ của combo đêm và combo 7h cố định trong code (3.12) |
+| Thuê **theo ngày và theo combo** (chốt ngày 2026-12-29, thay đặt theo giờ tự do; combo 2h, 3h, 4h, 6h, 7h, thêm giờ, combo đêm; giá và gói bán riêng từng phòng (việc 3.13); xem [design.md mục 11](../design.md#đặt-theo-ngày-và-theo-combo-chốt-2026-12-29-thay-cách-đặt-theo-giờ)) | Theo tháng: thêm kiểu thuê, giá và lịch riêng. Khung giờ 08:00–22:00 và giờ nhận/trả 14:00/12:00 nằm trong `settings`; giờ của combo đêm và combo 7h cố định trong code (3.12) |
 | Khách gửi yêu cầu, admin duyệt | Thanh toán online: thêm cổng thanh toán, hoàn tiền và tài khoản merchant (2.7, 3.0, 3.5) |
 | Chỉ tiếng Việt | Song ngữ: nên làm từ 2.3, vì thêm sau phải sửa mọi trang |
 | Đơn chờ duyệt giữ chỗ 12 giờ | Chỉ đổi một cấu hình (3.5) |

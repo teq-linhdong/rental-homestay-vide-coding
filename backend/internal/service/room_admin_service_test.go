@@ -29,9 +29,11 @@ func TestCreateAdminRoomRejectsInvalidRulesBeforeWriting(t *testing.T) {
 		"số khách đã gồm vượt sức chứa": func(r *models.AdminRoomInput) { r.IncludedGuests = 4 },
 		"giá đêm bằng 0":                func(r *models.AdminRoomInput) { r.NightPriceVND = 0 },
 		"phụ thu âm":                    func(r *models.AdminRoomInput) { r.ExtraGuestFeeVND = -1 },
-		"thiếu giá combo 2h":            func(r *models.AdminRoomInput) { r.Combos.TwoHours = 0 },
-		"giá combo đêm âm":              func(r *models.AdminRoomInput) { r.Combos.Overnight = -5 },
-		"thiếu giá thêm giờ":            func(r *models.AdminRoomInput) { r.Combos.ExtraHour = 0 },
+		"chỉ có combo 7h": func(r *models.AdminRoomInput) {
+			r.Combos = models.ComboPrices{SevenHours: 760000, ExtraHour: 80000}
+		},
+		"giá combo đêm âm":   func(r *models.AdminRoomInput) { r.Combos.Overnight = -5 },
+		"thiếu giá thêm giờ": func(r *models.AdminRoomInput) { r.Combos.ExtraHour = 0 },
 	}
 
 	for name, mutate := range cases {
@@ -48,9 +50,9 @@ func TestCreateAdminRoomRejectsInvalidRulesBeforeWriting(t *testing.T) {
 	}
 }
 
-func TestUpdateAdminRoomRejectsMissingComboPriceBeforeWriting(t *testing.T) {
+func TestUpdateAdminRoomRejectsHourlyComboWithoutExtraHourBeforeWriting(t *testing.T) {
 	room := validRoom()
-	room.Combos.FourHours = 0
+	room.Combos = models.ComboPrices{ThreeHours: 610000}
 
 	svc := service.NewRoomService(&fakeRooms{}, clock.System{})
 	_, err := svc.UpdateAdminRoom(t.Context(), "phong-moi", room)

@@ -16,6 +16,7 @@
   *Xong khi:* không còn lỗi mức cao.
 - [ ] **4.5 Nội dung và pháp lý:** ảnh và nội dung thật, chính sách bảo mật, thời hạn lưu dữ liệu khách. Bạn cần tự xác nhận các thủ tục áp dụng cho website nhận đặt phòng và dữ liệu cá nhân.
   *Xong khi:* không còn nội dung tạm.
+  Đã có `backend/seed/kove.sql` cho Kove Home 1, 2 và Kove Living. Còn thiếu: ảnh, địa chỉ đầy đủ, quận và tọa độ của cơ sở, nội dung hủy phòng.
 - [ ] **4.6 Chạy thử:** vài khách quen đặt thật, admin vận hành thử.
   *Xong khi:* một đơn đi trọn từ đặt đến trả phòng mà không phải sửa tay trong database.
 - [ ] **4.7 Mở chính thức:** cho Google lập chỉ mục, khai báo sitemap, đo lượt truy cập.

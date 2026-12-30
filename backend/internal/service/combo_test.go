@@ -87,3 +87,43 @@ func TestPriceComboRejectsChosenComboThatDoesNotFit(t *testing.T) {
 		}
 	}
 }
+
+// Phòng chỉ bán 3h và 6h (Kove Living): thuê ngắn hơn trả giá 3h, chọn gói phòng không bán thì bỏ qua.
+func TestPriceComboUsesOnlyTheCombosTheRoomSells(t *testing.T) {
+	t.Parallel()
+
+	prices := models.ComboPrices{ThreeHours: 610000, SixHours: 870000, ExtraHour: 90000}
+
+	for name, test := range map[string]struct {
+		hours   int
+		chosen  string
+		want    int64
+		applied string
+		priced  bool
+	}{
+		"2 giờ tính giá 3h":          {2, models.Combo2h, 610000, models.Combo3h, false},
+		"4 giờ là 3h cộng 1 giờ":     {4, "", 700000, models.Combo3h, false},
+		"6 giờ chọn 3h được áp 6h":   {6, models.Combo3h, 870000, models.Combo6h, true},
+		"7 giờ là 6h cộng 1 giờ":     {7, "", 960000, models.Combo6h, false},
+		"chọn gói phòng không bán 7": {7, models.Combo7h, 960000, models.Combo6h, false},
+	} {
+		got, err := priceCombo(prices, 10, test.hours, test.chosen, 1600000)
+		if err != nil {
+			t.Fatalf("%s: priceCombo() error = %v", name, err)
+		}
+
+		if got.total != test.want || got.applied != test.applied || (got.chosen != nil) != test.priced {
+			t.Errorf("%s: priceCombo() = %d %s chosen=%v, want %d %s priced=%v",
+				name, got.total, got.applied, got.chosen, test.want, test.applied, test.priced)
+		}
+	}
+}
+
+func TestPriceComboRejectsRoomWithoutHourlyCombos(t *testing.T) {
+	t.Parallel()
+
+	_, err := priceCombo(models.ComboPrices{Overnight: 920000}, 10, 3, "", 1600000)
+	if !errors.Is(err, models.ErrInvalidInput) {
+		t.Fatalf("priceCombo() error = %v, want ErrInvalidInput", err)
+	}
+}

@@ -20,7 +20,9 @@ const BASE: RoomFormValues = {
   extraGuestFee: "100.000",
   nightPrice: "450.000",
   comboTwoHours: "390.000",
+  comboThreeHours: "",
   comboFourHours: "510.000",
+  comboSixHours: "",
   comboSevenHours: "760.000",
   comboOvernight: "810.000",
   comboExtraHour: "80.000",
@@ -40,22 +42,50 @@ describe("parseVnd", () => {
   });
 });
 
-// Test này kiểm tra phòng nào cũng phải có đủ giá ngày và các giá combo.
+// Ô giá gói để trống là không bán gói đó; combo giờ cần giá thêm giờ.
 describe("roomFormSchema giá combo", () => {
+  const NO_COMBOS = {
+    comboTwoHours: "",
+    comboThreeHours: "",
+    comboFourHours: "",
+    comboSixHours: "",
+    comboSevenHours: "",
+    comboOvernight: "",
+    comboExtraHour: "",
+  };
+  const errorFields = (values: object) =>
+    roomFormSchema.safeParse(values).error?.issues.map((issue) => issue.path[0]) ?? [];
+
   it("chấp nhận khi đủ mọi mức giá", () => {
     expect(roomFormSchema.safeParse(BASE).success).toBe(true);
   });
 
-  it.each(["comboTwoHours", "comboOvernight", "comboExtraHour"] as const)(
-    "báo lỗi khi %s trống hoặc bằng 0",
-    (field) => {
-      for (const value of ["", "0"]) {
-        const result = roomFormSchema.safeParse({ ...BASE, [field]: value });
+  it("chấp nhận phòng chỉ có giá ngày, gửi mọi gói là null", () => {
+    const values = { ...BASE, ...NO_COMBOS };
 
-        expect(result.error?.issues.map((issue) => issue.path[0])).toEqual([field]);
-      }
+    expect(errorFields(values)).toEqual([]);
+    expect(Object.values(toRoomUpdate(values).comboPrices).every((price) => price === null)).toBe(
+      true,
+    );
+  });
+
+  it.each(["comboTwoHours", "comboOvernight"] as const)(
+    "bỏ trống %s được, bằng 0 thì báo lỗi",
+    (field) => {
+      expect(errorFields({ ...BASE, [field]: "" })).toEqual([]);
+      expect(errorFields({ ...BASE, [field]: "0" })).toEqual([field]);
     },
   );
+
+  it("bắt nhập giá thêm giờ khi có combo theo giờ", () => {
+    expect(errorFields({ ...BASE, comboExtraHour: "" })).toEqual(["comboExtraHour"]);
+  });
+
+  it("không cho chỉ bán combo 7h", () => {
+    const values = { ...BASE, ...NO_COMBOS, comboSevenHours: "760.000", comboExtraHour: "80.000" };
+
+    expect(errorFields(values)).toEqual(["comboSevenHours"]);
+  });
 });
 
 describe("roomFormSchema số khách", () => {
@@ -76,7 +106,9 @@ describe("toRoomUpdate và toRoomCreate", () => {
       extraGuestFeeVnd: 100000,
       comboPrices: {
         twoHours: 390000,
+        threeHours: null,
         fourHours: 510000,
+        sixHours: null,
         sevenHours: 760000,
         overnight: 810000,
         extraHour: 80000,

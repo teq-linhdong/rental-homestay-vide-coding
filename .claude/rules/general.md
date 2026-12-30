@@ -19,6 +19,7 @@ Lý do của các quyết định nằm ở `docs/design.md`. Nếu yêu cầu m
 - Khoảng ngày ở không tính ngày trả phòng: `[check_in, check_out)`.
 - Thuê theo giờ: một ngày, giờ tròn, tối thiểu 2 giờ, `[start, start + hours)`; chung lịch với đơn đêm (đêm chiếm từ giờ nhận phòng tới giờ trả phòng hôm sau). Chi tiết ở `docs/design.md` mục 11.
 - Đặt theo combo (chốt 2026-12-29): đặt theo giờ tự do đã ẩn, đơn giờ tính giá combo rẻ nhất; combo đêm là `stay_kind = overnight`, 21:00 đến 09:00 hôm sau (`check_out = check_in + 1`). Chi tiết ở `docs/design.md` mục 11.
+- Gói combo theo từng phòng (chốt 2026-12-30): gói 2h, 3h, 4h, 6h, 7h và combo đêm, phòng nào bán gói nào thì có giá gói đó, để trống (NULL) là không bán. Phòng chỉ có giá ngày chỉ đặt theo ngày. Không giả định phòng nào cũng đủ gói. Chi tiết ở `docs/design.md` mục 11.
 - Một chủ có nhiều cơ sở, mỗi cơ sở nhiều phòng. Cơ sở trong code, database và API gọi là `branch`, trên URL là `co-so`.
 
 ## Bảo mật

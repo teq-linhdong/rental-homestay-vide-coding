@@ -30,6 +30,7 @@ Nhãn **[GĐ]** là giả định chưa được chốt, xem [bảng giả đị
 | 3.10 | Thông báo | 3.5 | [3.10](phase-3-features/3.10-thong-bao.md) |
 | 3.11 | Admin: phòng và giá | 3.8 | [3.11](phase-3-features/3.11-admin-phong-va-gia.md) |
 | 3.12 | Đặt theo combo | 3.11 | [3.12](phase-3-features/3.12-dat-theo-combo.md) |
+| 3.13 | Combo 3h, 6h và gói theo từng phòng | 3.12 | [3.13](phase-3-features/3.13-combo-theo-phong.md) |
 
 - Việc làm theo thứ tự trong bảng, mỗi việc một PR.
 - Mã việc giữ nguyên theo tên file, nên thứ tự thực hiện không luôn tăng theo mã: 3.10 làm trước 3.11 (quyết định 2026-12-25).

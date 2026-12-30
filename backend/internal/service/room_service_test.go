@@ -306,3 +306,26 @@ func (f *fakeRooms) GetComboPrices(context.Context, int64) (models.ComboPrices, 
 func samplePrices() models.ComboPrices {
 	return models.ComboPrices{TwoHours: 390000, FourHours: 510000, SevenHours: 760000, Overnight: 810000, ExtraHour: 80000}
 }
+
+// Tìm combo mà chưa chọn ngày vẫn lọc theo phòng bán kiểu combo đó.
+func TestListRoomsFiltersByComboKindWithoutDate(t *testing.T) {
+	t.Parallel()
+
+	for kind, want := range map[string]struct{ hourly, overnight bool }{
+		"":                   {},
+		models.StayHour:      {hourly: true},
+		models.StayOvernight: {overnight: true},
+	} {
+		repo := &fakeRooms{total: 1}
+		svc := service.NewRoomService(repo, testClock())
+
+		if _, err := svc.ListRooms(t.Context(), models.RoomQuery{Page: 1, Kind: kind}); err != nil {
+			t.Fatalf("kind %q: ListRooms() error = %v", kind, err)
+		}
+
+		got := repo.lastPrice
+		if got.NeedsHourly != want.hourly || got.NeedsOvernight != want.overnight || got.FreeFrom != nil {
+			t.Errorf("kind %q: filter = %+v, want hourly=%v overnight=%v", kind, got, want.hourly, want.overnight)
+		}
+	}
+}

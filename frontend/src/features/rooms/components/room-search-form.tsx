@@ -54,7 +54,7 @@ const ALL_BRANCHES = "tat-ca";
  */
 type Layout = "hero" | "bar" | "sheet";
 
-type BranchOption = { slug: string; name: string };
+type BranchOption = { slug: string; name: string; combos: readonly ComboChoice[] };
 
 type RoomSearchFormProps = {
   id?: string;
@@ -85,13 +85,30 @@ export function RoomSearchForm({
   // Tính khi render: ngày sớm nhất chọn được trên lịch, theo giờ Việt Nam.
   const today = todayInVietnam();
   const [isCombo, setIsCombo] = useState((defaultSearch?.kind ?? "night") !== "night");
-  const [combo, setCombo] = useState<ComboChoice>(
+  const [branch, setBranch] = useState(
+    defaultSearch?.branch && branches.some((item) => item.slug === defaultSearch.branch)
+      ? defaultSearch.branch
+      : ALL_BRANCHES,
+  );
+  const [wantedCombo, setCombo] = useState<ComboChoice>(
     defaultSearch?.kind === "overnight" ? "overnight" : (defaultSearch?.combo ?? "2h"),
   );
   const [date, setDate] = useState(defaultSearch?.hourly?.date ?? defaultSearch?.overnightDate);
   const [startHour, setStartHour] = useState(
     defaultSearch?.hourly?.startHour ?? DEFAULT_START_HOUR,
   );
+  // Chỉ liệt kê gói mà cơ sở đang chọn có bán.
+  const offered = new Set(
+    branches
+      .filter((item) => branch === ALL_BRANCHES || item.slug === branch)
+      .flatMap((item) => item.combos),
+  );
+  // Giữ gói đang có trên URL để ô tìm khớp với kết quả, kể cả khi cơ sở không bán gói đó.
+  const listed = COMBO_CHOICES.filter(
+    (choice) => offered.has(choice) || choice === defaultSearch?.combo,
+  );
+  const comboChoices = listed.length > 0 ? listed : COMBO_CHOICES;
+  const combo = comboChoices.includes(wantedCombo) ? wantedCombo : (comboChoices[0] ?? "2h");
   // Hôm nay chỉ chọn được giờ sau giờ hiện tại.
   const earliestHour = date === today ? hourInVietnam() + 1 : undefined;
   const isOvernight = combo === "overnight";
@@ -144,14 +161,7 @@ export function RoomSearchForm({
       )}
     >
       <FieldLabel htmlFor={`${id ?? layout}-co-so`}>Cơ sở</FieldLabel>
-      <Select
-        name="co-so"
-        defaultValue={
-          defaultSearch?.branch && branches.some((item) => item.slug === defaultSearch.branch)
-            ? defaultSearch.branch
-            : ALL_BRANCHES
-        }
-      >
+      <Select name="co-so" value={branch} onValueChange={setBranch}>
         <SelectTrigger id={`${id ?? layout}-co-so`}>
           <SelectValue />
         </SelectTrigger>
@@ -185,7 +195,7 @@ export function RoomSearchForm({
         <Select
           value={combo}
           onValueChange={(next) => {
-            setCombo(COMBO_CHOICES.find((choice) => choice === next) ?? "2h");
+            setCombo(comboChoices.find((choice) => choice === next) ?? "2h");
             setErrors({});
           }}
         >
@@ -193,7 +203,7 @@ export function RoomSearchForm({
             <SelectValue />
           </SelectTrigger>
           <SelectContent>
-            {COMBO_CHOICES.map((choice) => (
+            {comboChoices.map((choice) => (
               <SelectItem key={choice} value={choice}>
                 {COMBO_LABELS[choice]}
               </SelectItem>

@@ -250,3 +250,86 @@ func addRoomImages(t *testing.T, pool *pgxpool.Pool) {
 		t.Fatalf("insert room images: %v", err)
 	}
 }
+
+// Phòng chỉ có giá ngày vẫn hiện, nhưng không nằm trong kết quả tìm theo combo.
+func TestRoomWithoutCombosIsListedOnlyForDayStays(t *testing.T) {
+	t.Parallel()
+
+	rooms, pool := seededRooms(t)
+	ctx := t.Context()
+
+	if _, err := pool.Exec(ctx, `DELETE FROM room_combo_prices
+		WHERE room_id = (SELECT id FROM rooms WHERE slug = 'phong-an')`); err != nil {
+		t.Fatalf("delete combos: %v", err)
+	}
+
+	for name, test := range map[string]struct {
+		filter models.RoomFilter
+		listed bool
+	}{
+		"không lọc":     {models.RoomFilter{}, true},
+		"tìm combo giờ": {models.RoomFilter{NeedsHourly: true}, false},
+		"tìm combo đêm": {models.RoomFilter{NeedsOvernight: true}, false},
+	} {
+		got, err := rooms.ListRooms(ctx, test.filter, 20, 0)
+		if err != nil {
+			t.Fatalf("%s: ListRooms() error = %v", name, err)
+		}
+
+		if listed := slices.Contains(slugsOf(got), "phong-an"); listed != test.listed {
+			t.Errorf("%s: listed = %v, want %v", name, listed, test.listed)
+		}
+	}
+
+	detail, err := rooms.GetRoom(ctx, "phong-an")
+	if err != nil {
+		t.Fatalf("GetRoom() error = %v", err)
+	}
+
+	if detail.HourlyPriceFrom != 0 || detail.HourlyFromHours != 0 {
+		t.Errorf("hourly from = %d/%d, want 0/0", detail.HourlyPriceFrom, detail.HourlyFromHours)
+	}
+}
+
+func TestComboPricesKeepUnsoldCombosEmptyAndFeedBranchCombos(t *testing.T) {
+	t.Parallel()
+
+	rooms, pool := seededRooms(t)
+	ctx := t.Context()
+
+	var roomID int64
+	if err := pool.QueryRow(ctx, "SELECT id FROM rooms WHERE slug = 'phong-an'").Scan(&roomID); err != nil {
+		t.Fatalf("find room: %v", err)
+	}
+
+	prices := models.ComboPrices{ThreeHours: 610000, SixHours: 870000, ExtraHour: 90000}
+	if err := rooms.UpsertComboPrices(ctx, roomID, prices); err != nil {
+		t.Fatalf("UpsertComboPrices() error = %v", err)
+	}
+
+	got, err := rooms.GetComboPrices(ctx, roomID)
+	if err != nil || got != prices {
+		t.Fatalf("GetComboPrices() = %+v, %v; want %+v", got, err, prices)
+	}
+
+	branches, err := rooms.ListBranches(ctx)
+	if err != nil {
+		t.Fatalf("ListBranches() error = %v", err)
+	}
+
+	for _, branch := range branches {
+		if branch.Slug != "hoan-kiem" {
+			continue
+		}
+
+		// phong-bon-tam bán 2h, 4h, 7h, đêm; phong-an vừa đổi sang 3h, 6h.
+		if want := []string{"2h", "3h", "4h", "6h", "7h", "overnight"}; !slices.Equal(branch.Combos, want) {
+			t.Errorf("Combos = %v, want %v", branch.Combos, want)
+		}
+	}
+
+	_, err = pool.Exec(ctx, "UPDATE room_combo_prices SET extra_hour_vnd = NULL WHERE room_id = $1", roomID)
+	if err == nil {
+		t.Error("database nhận combo giờ mà thiếu giá thêm giờ")
+	}
+}

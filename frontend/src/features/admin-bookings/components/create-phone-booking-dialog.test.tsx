@@ -17,7 +17,31 @@ vi.mock("next/navigation", () => ({
 
 const ROOMS = "http://localhost:3000/api/v1/rooms";
 const CREATE = "http://localhost:3000/api/v1/admin/bookings";
+const ROOM = "http://localhost:3000/api/v1/rooms/:slug";
 const BRANCHES = [{ slug: "ho-tay", name: "Hồ Tây" }];
+
+const ALL_COMBOS = {
+  twoHours: 390000,
+  threeHours: null,
+  fourHours: 510000,
+  sixHours: null,
+  sevenHours: 760000,
+  overnight: 810000,
+  extraHour: 80000,
+};
+const NO_COMBOS = {
+  twoHours: null,
+  threeHours: null,
+  fourHours: null,
+  sixHours: null,
+  sevenHours: null,
+  overnight: null,
+  extraHour: null,
+};
+
+/** Chi tiết phòng: form chỉ đọc giá combo để biết phòng bán kiểu nào. */
+const roomDetail = (comboPrices: object) =>
+  http.get(ROOM, () => HttpResponse.json({ comboPrices }));
 
 const ROOMS_BODY = {
   items: [{ slug: "phong-ban-cong", code: "P.201", name: "P.201 Ban Công" }],
@@ -61,6 +85,7 @@ describe("CreatePhoneBookingDialog", () => {
     );
     mockServer.use(
       http.get(ROOMS, () => HttpResponse.json(ROOMS_BODY)),
+      roomDetail(ALL_COMBOS),
       http.post(CREATE, create),
     );
 
@@ -79,6 +104,7 @@ describe("CreatePhoneBookingDialog", () => {
     let sent: unknown;
     mockServer.use(
       http.get(ROOMS, () => HttpResponse.json(ROOMS_BODY)),
+      roomDetail(ALL_COMBOS),
       http.post(CREATE, async ({ request }) => {
         sent = await request.json();
 
@@ -117,6 +143,7 @@ describe("CreatePhoneBookingDialog", () => {
     const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime });
     mockServer.use(
       http.get(ROOMS, () => HttpResponse.json(ROOMS_BODY)),
+      roomDetail(ALL_COMBOS),
       http.post(CREATE, () =>
         HttpResponse.json({ title: "Conflict", status: 409 }, { status: 409 }),
       ),
@@ -138,5 +165,36 @@ describe("CreatePhoneBookingDialog", () => {
     expect(await within(dialog).findByRole("alert")).toHaveTextContent(
       "Khoảng này đã kín hoặc đã khóa. Chọn phòng hoặc ngày khác.",
     );
+  });
+
+  it.each([
+    { name: "chỉ có giá ngày", prices: NO_COMBOS, offered: [] },
+    {
+      name: "không bán combo giờ",
+      prices: { ...NO_COMBOS, overnight: 920000 },
+      offered: ["Theo ngày", "Combo đêm"],
+    },
+  ])("phòng $name: chỉ cho chọn kiểu đặt phòng bán", async ({ prices, offered }) => {
+    const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime });
+    mockServer.use(
+      http.get(ROOMS, () => HttpResponse.json(ROOMS_BODY)),
+      roomDetail(prices),
+    );
+
+    renderDialog();
+    const dialog = await openDialog(user);
+    await user.click(within(dialog).getByRole("button", { name: "Combo giờ" }));
+
+    await user.click(within(dialog).getByRole("combobox", { name: "Phòng" }));
+    await user.click(await screen.findByRole("option", { name: "P.201 Ban Công" }));
+
+    // Đang chọn "Combo giờ" mà phòng không bán thì về đặt theo ngày.
+    expect(
+      await within(dialog).findByRole("button", { name: /Ngày nhận phòng/ }),
+    ).toBeInTheDocument();
+    for (const label of ["Theo ngày", "Combo giờ", "Combo đêm"]) {
+      const option = within(dialog).queryByRole("button", { name: label });
+      expect(option !== null).toBe((offered as string[]).includes(label));
+    }
   });
 });

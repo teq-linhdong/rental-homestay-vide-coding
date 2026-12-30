@@ -15,7 +15,7 @@ import { Card } from "@/components/ui/card";
 import { ImagePlaceholder } from "@/components/ui/image-placeholder";
 import { paths } from "@/config/paths";
 import type { RoomStay, RoomSummary } from "@/features/rooms/types/room";
-import { DEFAULT_HOURLY_WINDOW, type StayKind } from "@/features/rooms/utils/room-search";
+import type { StayKind } from "@/features/rooms/utils/room-search";
 import { cn } from "@/utils/cn";
 import { formatVnd } from "@/utils/format";
 
@@ -25,8 +25,6 @@ type RoomCardProps = {
   stay?: RoomStay | null;
   /** Kiểu thuê đang xem; quyết định giá "từ" khi chưa chọn ngày. Mặc định theo đêm. */
   kind?: StayKind;
-  /** Tên combo khách đang tìm, như "Combo 2h"; hiện dưới tổng tiền của combo theo giờ. */
-  comboLabel?: string | undefined;
   /** `horizontal`: ảnh bên trái từ màn hình md, dùng cho danh sách phòng. */
   orientation?: "vertical" | "horizontal";
 };
@@ -36,7 +34,6 @@ export function RoomCard({
   room,
   stay = null,
   kind = "night",
-  comboLabel,
   orientation = "vertical",
 }: RoomCardProps) {
   const isHorizontal = orientation === "horizontal";
@@ -138,7 +135,7 @@ export function RoomCard({
           </ul>
         )}
         <div className="mt-auto flex items-end justify-between gap-3 border-t pt-3">
-          <RoomPrice room={room} stay={stay} kind={kind} comboLabel={comboLabel} />
+          <RoomPrice room={room} stay={stay} kind={kind} />
           {/* Chỉ để nhìn: liên kết thật là tên phòng phủ cả thẻ. */}
           <span
             aria-hidden="true"
@@ -168,21 +165,21 @@ function RoomPrice({
   room,
   stay,
   kind,
-  comboLabel,
 }: {
   room: RoomSummary;
   stay: RoomStay | null;
   kind: StayKind;
-  comboLabel: string | undefined;
 }) {
   if (stay === null) {
+    // Phòng không bán combo giờ thì luôn ghi giá ngày.
+    const hourlyPrice = kind === "night" ? null : room.hourlyPriceFrom;
     return (
       <p className="text-sm text-muted-foreground">
         Từ{" "}
         <strong className="text-xl font-bold text-foreground">
-          {formatVnd(kind === "night" ? room.nightlyPriceFrom : room.hourlyPriceFrom)}
+          {formatVnd(hourlyPrice ?? room.nightlyPriceFrom)}
         </strong>{" "}
-        / {kind === "night" ? "ngày" : `${DEFAULT_HOURLY_WINDOW.minHours} giờ`}
+        / {hourlyPrice === null ? "ngày" : `${room.hourlyFromHours} giờ`}
       </p>
     );
   }
@@ -195,7 +192,8 @@ function RoomPrice({
   }
   let unit: string;
   if (stay.kind === "overnight") unit = "Combo đêm";
-  else if (stay.kind === "hour") unit = comboLabel ?? `cho ${stay.hours} giờ`;
+  // Không ghi tên combo: phòng có thể không bán gói khách tìm, giá là của gói rẻ nhất phủ số giờ.
+  else if (stay.kind === "hour") unit = `cho ${stay.hours} giờ`;
   else unit = `cho ${stay.nights} đêm`;
   return (
     <p className="flex flex-col text-sm text-muted-foreground">

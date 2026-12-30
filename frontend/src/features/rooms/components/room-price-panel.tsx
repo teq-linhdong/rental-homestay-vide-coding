@@ -34,7 +34,7 @@ export function RoomPricePanel() {
     maxGuests,
     nightlyPriceFrom,
     hourlyPriceFrom,
-    hourly,
+    hourlyFromHours,
     checkInTime,
     checkOutTime,
     bookingHref,
@@ -72,9 +72,9 @@ export function RoomPricePanel() {
         <p className="text-sm text-muted-foreground">
           Từ{" "}
           <strong className="text-2xl font-bold text-foreground">
-            {formatVnd(isDay ? nightlyPriceFrom : hourlyPriceFrom)}
+            {formatVnd(isDay ? nightlyPriceFrom : (hourlyPriceFrom ?? nightlyPriceFrom))}
           </strong>{" "}
-          / {isDay ? "ngày" : `${hourly.minHours} giờ`}
+          / {isDay || hourlyFromHours === null ? "ngày" : `${hourlyFromHours} giờ`}
         </p>
         <RoomStayKindToggle className="w-full" disabled={unavailable !== null} />
         {isDay ? (

@@ -198,6 +198,10 @@ func priceOvernightStay(
 		return stayQuote{}, fmt.Errorf("price overnight: %w", err)
 	}
 
+	if prices.Overnight == 0 {
+		return stayQuote{}, fmt.Errorf("phòng không bán combo đêm: %w", models.ErrInvalidInput)
+	}
+
 	total := min(prices.Overnight, nightRule.NightVND)
 
 	return stayQuote{

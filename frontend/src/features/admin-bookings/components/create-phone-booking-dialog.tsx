@@ -3,7 +3,7 @@
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useRouter } from "next/navigation";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Controller, useForm, useWatch } from "react-hook-form";
 
 import { DatePicker } from "@/components/forms/date-picker";
@@ -34,12 +34,23 @@ import {
   createAdminBooking,
   type AdminBookingStay,
 } from "@/features/admin-bookings/api/create-admin-booking";
+import {
+  ALL_BOOKING_KINDS,
+  getRoomBookingKinds,
+  type BookingKind,
+} from "@/features/admin-bookings/api/get-room-kinds";
 import type { BranchOption } from "@/features/admin-bookings/api/list-branches";
 import { listRoomOptions } from "@/features/admin-bookings/api/list-rooms";
 import {
   createBookingSchema,
   type CreateBookingValues,
 } from "@/features/admin-bookings/utils/create-booking-schema";
+
+const KIND_LABELS: Record<BookingKind, string> = {
+  night: "Theo ngày",
+  hour: "Combo giờ",
+  overnight: "Combo đêm",
+};
 
 type Outcome = { tone: "ok" | "error"; text: string } | null;
 
@@ -91,6 +102,21 @@ function CreatePhoneBookingForm({ branches }: { branches: BranchOption[] }) {
     enabled: Boolean(branch),
   });
   const rooms = roomsQuery.data ?? [];
+
+  // Chỉ cho chọn kiểu đặt mà phòng bán; chưa chọn phòng thì hiện đủ.
+  const roomSlug = useWatch({ control: form.control, name: "roomSlug" });
+  const kindsQuery = useQuery({
+    queryKey: ["admin-booking-room-kinds", roomSlug],
+    queryFn: () => getRoomBookingKinds(roomSlug),
+    enabled: Boolean(roomSlug),
+  });
+  const kinds = kindsQuery.data ?? ALL_BOOKING_KINDS;
+  const isKindOffered = kinds.includes(kind);
+  const { setValue } = form;
+
+  useEffect(() => {
+    if (!isKindOffered) setValue("kind", "night");
+  }, [isKindOffered, setValue]);
 
   const submit = form.handleSubmit(async (values) => {
     setOutcome(null);
@@ -215,22 +241,20 @@ function CreatePhoneBookingForm({ branches }: { branches: BranchOption[] }) {
           </div>
         </div>
 
-        <Controller
-          control={form.control}
-          name="kind"
-          render={({ field }) => (
-            <StayKindToggle
-              label="Kiểu đặt"
-              value={field.value}
-              onChange={field.onChange}
-              options={[
-                { value: "night", label: "Theo ngày" },
-                { value: "hour", label: "Combo giờ" },
-                { value: "overnight", label: "Combo đêm" },
-              ]}
-            />
-          )}
-        />
+        {kinds.length > 1 && (
+          <Controller
+            control={form.control}
+            name="kind"
+            render={({ field }) => (
+              <StayKindToggle
+                label="Kiểu đặt"
+                value={field.value}
+                onChange={field.onChange}
+                options={kinds.map((value) => ({ value, label: KIND_LABELS[value] }))}
+              />
+            )}
+          />
+        )}
 
         <div className="grid gap-3 sm:grid-cols-2">
           {kind === "night" ? (

@@ -140,8 +140,8 @@ describe("AdminRooms", () => {
     expect(save).toBeEnabled();
   });
 
-  // Test này kiểm tra không gửi khi thiếu giá combo: phòng nào cũng phải đủ sáu mức giá.
-  it("không gửi khi bỏ trống một giá combo", async () => {
+  // Test này kiểm tra không gửi khi phòng bán combo giờ mà thiếu giá thêm giờ.
+  it("không gửi khi có combo giờ mà bỏ trống giá thêm giờ", async () => {
     const user = userEvent.setup();
     const put = vi.fn(() => HttpResponse.json(ROOM_BODY));
     useFixtures(put);
@@ -152,7 +152,9 @@ describe("AdminRooms", () => {
     await user.clear(within(form).getByLabelText("Thêm 1 giờ"));
     await user.click(within(form).getByRole("button", { name: "Lưu" }));
 
-    expect(await within(form).findByText("Nhập giá bằng số, lớn hơn 0.")).toBeInTheDocument();
+    expect(
+      await within(form).findByText("Có combo theo giờ thì phải nhập giá thêm giờ."),
+    ).toBeInTheDocument();
     expect(put).not.toHaveBeenCalled();
   });
 

@@ -169,12 +169,14 @@ type RoomAmenity struct {
 
 type RoomComboPrice struct {
 	RoomID        int64
-	TwoHoursVnd   int64
-	FourHoursVnd  int64
-	SevenHoursVnd int64
-	OvernightVnd  int64
-	ExtraHourVnd  int64
+	TwoHoursVnd   pgtype.Int8
+	FourHoursVnd  pgtype.Int8
+	SevenHoursVnd pgtype.Int8
+	OvernightVnd  pgtype.Int8
+	ExtraHourVnd  pgtype.Int8
 	UpdatedAt     pgtype.Timestamptz
+	ThreeHoursVnd pgtype.Int8
+	SixHoursVnd   pgtype.Int8
 }
 
 type RoomImage struct {

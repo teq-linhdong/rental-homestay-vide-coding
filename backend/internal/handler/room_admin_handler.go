@@ -193,10 +193,21 @@ func toAdminRoom(room models.AdminRoom) api.AdminRoom {
 
 func fromComboPrices(prices api.ComboPrices) models.ComboPrices {
 	return models.ComboPrices{
-		TwoHours:   int64(prices.TwoHours),
-		FourHours:  int64(prices.FourHours),
-		SevenHours: int64(prices.SevenHours),
-		Overnight:  int64(prices.Overnight),
-		ExtraHour:  int64(prices.ExtraHour),
+		TwoHours:   offeredPrice(prices.TwoHours),
+		ThreeHours: offeredPrice(prices.ThreeHours),
+		FourHours:  offeredPrice(prices.FourHours),
+		SixHours:   offeredPrice(prices.SixHours),
+		SevenHours: offeredPrice(prices.SevenHours),
+		Overnight:  offeredPrice(prices.Overnight),
+		ExtraHour:  offeredPrice(prices.ExtraHour),
 	}
+}
+
+// offeredPrice đổi null của hợp đồng (không bán) thành 0.
+func offeredPrice(price *int) int64 {
+	if price == nil {
+		return 0
+	}
+
+	return int64(*price)
 }

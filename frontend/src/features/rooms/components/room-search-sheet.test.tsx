@@ -21,9 +21,10 @@ afterEach(() => {
 
 const setupUser = () => userEvent.setup({ advanceTimers: vi.advanceTimersByTime });
 
+const combos = ["2h", "4h", "7h", "overnight"] as const;
 const branches = [
-  { slug: "ho-tay", name: "Hồ Tây" },
-  { slug: "cau-giay", name: "Cầu Giấy" },
+  { slug: "ho-tay", name: "Hồ Tây", combos: [...combos] },
+  { slug: "cau-giay", name: "Cầu Giấy", combos: [...combos] },
 ];
 
 const search: RoomListSearch = {

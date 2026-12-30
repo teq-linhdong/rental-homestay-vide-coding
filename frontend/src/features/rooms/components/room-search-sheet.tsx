@@ -19,7 +19,7 @@ import {
   type RoomListSearch,
 } from "@/features/rooms/utils/room-search";
 
-type BranchOption = Pick<Branch, "slug" | "name">;
+type BranchOption = Pick<Branch, "slug" | "name" | "combos">;
 
 function describeSearch(search: RoomListSearch): string {
   const guests = `${search.guests ?? DEFAULT_GUESTS} khách`;

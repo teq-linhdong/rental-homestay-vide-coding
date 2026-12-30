@@ -50,7 +50,9 @@ func TestListStayReadsParameters(t *testing.T) {
 			params: api.ListRoomsParams{Kieu: &overnight, Ngay: date(24)},
 			want:   &models.QuoteRequest{Kind: models.StayOvernight, Date: date(24).Time},
 		},
-		"combo đêm thiếu ngày": {params: api.ListRoomsParams{Kieu: &overnight}, wantErr: true},
+		"combo đêm chưa chọn ngày": {params: api.ListRoomsParams{Kieu: &overnight}},
+		"combo giờ chưa chọn ngày": {params: api.ListRoomsParams{Kieu: &gio}},
+		"combo đêm chỉ có giờ":     {params: api.ListRoomsParams{Kieu: &overnight, Tu: &hour}, wantErr: true},
 		"combo đêm lẫn giờ": {
 			params:  api.ListRoomsParams{Kieu: &overnight, Ngay: date(24), Tu: &hour},
 			wantErr: true,

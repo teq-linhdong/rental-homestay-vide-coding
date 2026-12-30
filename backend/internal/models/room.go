@@ -16,6 +16,8 @@ type Branch struct {
 	Address  string
 	MapURL   *string
 	Location *Coordinates
+	// Combos là mã các gói mà phòng đang hiện của cơ sở có bán: mã combo theo giờ hoặc "overnight".
+	Combos []string
 }
 
 // Amenity là một tiện nghi. Highlight đánh dấu tiện nghi nổi bật hiện trên thẻ phòng.
@@ -54,8 +56,10 @@ type RoomSummary struct {
 	AreaM2           *int
 	Amenities        []Amenity
 	NightlyPriceFrom int64
-	HourlyPriceFrom  int64
-	CoverImage       *Image
+	// HourlyPriceFrom là giá gói theo giờ ngắn nhất, HourlyFromHours là số giờ của gói đó; 0 khi không có.
+	HourlyPriceFrom int64
+	HourlyFromHours int
+	CoverImage      *Image
 	// Booked là phòng đã kín trong khoảng khách chọn. Chỉ có trong danh sách phòng khi khách chọn ngày.
 	Booked bool
 }
@@ -72,6 +76,9 @@ type RoomFilter struct {
 	// FreeFrom và FreeTo là khoảng [FreeFrom, FreeTo) mà phòng phải còn trống; nil nghĩa là không lọc theo lịch.
 	FreeFrom *time.Time
 	FreeTo   *time.Time
+	// NeedsHourly và NeedsOvernight chỉ giữ phòng có bán combo theo giờ hoặc combo đêm.
+	NeedsHourly    bool
+	NeedsOvernight bool
 }
 
 // RoomPage là một trang danh sách phòng.
@@ -112,6 +119,7 @@ type RoomDetail struct {
 	Amenities           []Amenity
 	NightlyPriceFrom    int64
 	HourlyPriceFrom     int64
+	HourlyFromHours     int
 	CoverImage          *Image
 	Floor               int
 	Description         string
@@ -156,6 +164,8 @@ type RoomQuery struct {
 	Page         int
 	// Stay là khoảng khách chọn để lọc phòng còn trống. nil nghĩa là không chọn ngày.
 	Stay *QuoteRequest
+	// Kind là kiểu đặt khách tìm (StayHour, StayOvernight) kể cả khi chưa chọn ngày; rỗng là theo ngày.
+	Kind string
 }
 
 // Occupancy là một khoảng chiếm lịch của phòng, [Start, End). Đơn đêm có Start là giờ nhận phòng
@@ -186,15 +196,19 @@ type PriceRule struct {
 // Mã combo theo giờ. ComboDay là giá chạm trần bằng một ngày, không phải combo khách chọn được.
 const (
 	Combo2h  = "2h"
+	Combo3h  = "3h"
 	Combo4h  = "4h"
+	Combo6h  = "6h"
 	Combo7h  = "7h"
 	ComboDay = "day"
 )
 
-// ComboPrices là giá combo của một phòng.
+// ComboPrices là giá combo của một phòng; 0 nghĩa là phòng không bán gói đó.
 type ComboPrices struct {
 	TwoHours   int64
+	ThreeHours int64
 	FourHours  int64
+	SixHours   int64
 	SevenHours int64
 	Overnight  int64
 	ExtraHour  int64

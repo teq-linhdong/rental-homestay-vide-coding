@@ -786,6 +786,8 @@ export interface components {
             name: string;
             /** @description Quận, huyện; hiện trên thẻ phòng cho gọn. */
             district: string;
+            /** @description Các gói mà phòng đang hiện của cơ sở có bán, cho ô tìm kiếm. */
+            combos: ("2h" | "3h" | "4h" | "6h" | "7h" | "overnight")[];
             address: string;
             /** @description Link Google Maps, null khi chưa có. */
             mapUrl: string | null;
@@ -820,8 +822,13 @@ export interface components {
             amenities: components["schemas"]["Amenity"][];
             /** @description Giá thấp nhất một đêm. */
             nightlyPriceFrom: components["schemas"]["Money"];
-            /** @description Giá combo 2 giờ của phòng. */
-            hourlyPriceFrom: components["schemas"]["Money"];
+            /** @description Giá gói theo giờ ngắn nhất phòng bán; null khi phòng không có combo theo giờ. */
+            hourlyPriceFrom: number | null;
+            /**
+             * @description Số giờ của gói ở `hourlyPriceFrom`.
+             * @enum {integer|null}
+             */
+            hourlyFromHours: 2 | 3 | 4 | 6 | 7 | null;
             coverImage: components["schemas"]["RoomImage"] | null;
         };
         /** @description Tình trạng phòng trong khoảng khách chọn. API tính, frontend chỉ hiển thị. */
@@ -897,23 +904,28 @@ export interface components {
             minHours: number;
         };
         /**
-         * @description Giá combo của một phòng.
+         * @description Giá combo của một phòng. null là phòng không bán gói đó.
          * @example {
          *       "twoHours": 390000,
+         *       "threeHours": null,
          *       "fourHours": 510000,
+         *       "sixHours": null,
          *       "sevenHours": 760000,
          *       "overnight": 810000,
          *       "extraHour": 80000
          *     }
          */
         ComboPrices: {
-            twoHours: number;
-            fourHours: number;
-            /** @description Chỉ áp dụng khi cả khoảng thuê nằm trong 10:00–21:00. */
-            sevenHours: number;
+            twoHours: number | null;
+            threeHours: number | null;
+            fourHours: number | null;
+            sixHours: number | null;
+            /** @description Chỉ áp dụng khi cả khoảng thuê nằm trong 10:00–21:00; phải có kèm một combo giờ ngắn hơn. */
+            sevenHours: number | null;
             /** @description 21:00 đến 09:00 hôm sau. */
-            overnight: number;
-            extraHour: number;
+            overnight: number | null;
+            /** @description Bắt buộc khi có combo theo giờ. */
+            extraHour: number | null;
         };
         /** @description Các giờ đã kín theo ngày (YYYY-MM-DD → danh sách giờ 0 đến 23). */
         BookedHours: {
@@ -941,7 +953,13 @@ export interface components {
             areaM2: number | null;
             amenities: components["schemas"]["Amenity"][];
             nightlyPriceFrom: components["schemas"]["Money"];
-            hourlyPriceFrom: components["schemas"]["Money"];
+            /** @description Giá gói theo giờ ngắn nhất phòng bán; null khi phòng không có combo theo giờ. */
+            hourlyPriceFrom: number | null;
+            /**
+             * @description Số giờ của gói ở `hourlyPriceFrom`.
+             * @enum {integer|null}
+             */
+            hourlyFromHours: 2 | 3 | 4 | 6 | 7 | null;
             coverImage: components["schemas"]["RoomImage"] | null;
             floor: number;
             description: string;
@@ -1003,10 +1021,10 @@ export interface components {
              * @description Combo API dùng để tính giá; `day` là giá chạm trần bằng một ngày.
              * @enum {string}
              */
-            appliedCombo: "2h" | "4h" | "7h" | "day";
+            appliedCombo: "2h" | "3h" | "4h" | "6h" | "7h" | "day";
             /** @description Số giờ thêm ngoài combo được áp. */
             extraHours: number;
-            /** @description Giá theo đúng combo khách chọn cộng giờ thêm; null khi không gửi `combo`. */
+            /** @description Giá theo đúng combo khách chọn cộng giờ thêm; null khi không gửi `combo` hoặc phòng không bán gói đó. */
             chosenPrice: number | null;
         };
         /** @description Giá của một đơn, API tính. Đơn theo đêm có giá từng đêm trong `lines`. */
@@ -1136,7 +1154,9 @@ export interface components {
          *       "nightPrice": 450000,
          *       "comboPrices": {
          *         "twoHours": 390000,
+         *         "threeHours": null,
          *         "fourHours": 510000,
+         *         "sixHours": null,
          *         "sevenHours": 760000,
          *         "overnight": 810000,
          *         "extraHour": 80000
@@ -1198,7 +1218,9 @@ export interface components {
          *       "nightPrice": 380000,
          *       "comboPrices": {
          *         "twoHours": 390000,
+         *         "threeHours": null,
          *         "fourHours": 510000,
+         *         "sixHours": null,
          *         "sevenHours": 760000,
          *         "overnight": 810000,
          *         "extraHour": 80000
@@ -1230,7 +1252,9 @@ export interface components {
          *       "nightPrice": 450000,
          *       "comboPrices": {
          *         "twoHours": 390000,
+         *         "threeHours": null,
          *         "fourHours": 510000,
+         *         "sixHours": null,
          *         "sevenHours": 760000,
          *         "overnight": 810000,
          *         "extraHour": 80000
@@ -1543,7 +1567,7 @@ export interface components {
          * @example 2026-12-26
          */
         CheckOutQuery: string;
-        /** @description Combo theo giờ là `gio`, combo đêm là `qua-dem`; bỏ trống là theo ngày. */
+        /** @description Combo theo giờ là `gio`, combo đêm là `qua-dem`; bỏ trống là theo ngày. Danh sách phòng nhận `kieu` không kèm ngày để chỉ liệt kê phòng bán kiểu combo đó; báo giá thì bắt buộc có ngày. */
         KindQuery: "gio" | "qua-dem";
         /**
          * @description Ngày thuê của combo theo giờ hoặc combo đêm.
@@ -1560,8 +1584,8 @@ export interface components {
          * @example 3
          */
         HoursQuery: number;
-        /** @description Combo khách chọn, chỉ dùng với `kieu=gio`. Không làm đổi giá, chỉ để báo số tiền tiết kiệm. */
-        ComboQuery: "2h" | "4h" | "7h";
+        /** @description Combo khách chọn, chỉ dùng với `kieu=gio`. Không làm đổi giá, chỉ để báo số tiền tiết kiệm; phòng không bán gói đó thì bỏ qua. */
+        ComboQuery: "2h" | "3h" | "4h" | "6h" | "7h";
         /**
          * @description Số khách, từ 1 đến 6.
          * @example 2
@@ -1654,7 +1678,13 @@ export interface operations {
                      *         "location": {
                      *           "lat": 21.0583,
                      *           "lng": 105.82
-                     *         }
+                     *         },
+                     *         "combos": [
+                     *           "2h",
+                     *           "4h",
+                     *           "7h",
+                     *           "overnight"
+                     *         ]
                      *       },
                      *       {
                      *         "slug": "hoan-kiem",
@@ -1665,7 +1695,13 @@ export interface operations {
                      *         "location": {
                      *           "lat": 21.0285,
                      *           "lng": 105.8522
-                     *         }
+                     *         },
+                     *         "combos": [
+                     *           "2h",
+                     *           "4h",
+                     *           "7h",
+                     *           "overnight"
+                     *         ]
                      *       }
                      *     ]
                      */
@@ -1730,7 +1766,7 @@ export interface operations {
                  * @example 2026-12-26
                  */
                 tra?: components["parameters"]["CheckOutQuery"];
-                /** @description Combo theo giờ là `gio`, combo đêm là `qua-dem`; bỏ trống là theo ngày. */
+                /** @description Combo theo giờ là `gio`, combo đêm là `qua-dem`; bỏ trống là theo ngày. Danh sách phòng nhận `kieu` không kèm ngày để chỉ liệt kê phòng bán kiểu combo đó; báo giá thì bắt buộc có ngày. */
                 kieu?: components["parameters"]["KindQuery"];
                 /**
                  * @description Ngày thuê của combo theo giờ hoặc combo đêm.
@@ -1809,6 +1845,7 @@ export interface operations {
                      *           ],
                      *           "nightlyPriceFrom": 450000,
                      *           "hourlyPriceFrom": 160000,
+                     *           "hourlyFromHours": 2,
                      *           "coverImage": null,
                      *           "stay": {
                      *             "kind": "night",
@@ -1836,6 +1873,7 @@ export interface operations {
                      *           ],
                      *           "nightlyPriceFrom": 620000,
                      *           "hourlyPriceFrom": 220000,
+                     *           "hourlyFromHours": 2,
                      *           "coverImage": null,
                      *           "stay": {
                      *             "kind": "night",
@@ -1888,6 +1926,7 @@ export interface operations {
                      *         ],
                      *         "nightlyPriceFrom": 450000,
                      *         "hourlyPriceFrom": 160000,
+                     *         "hourlyFromHours": 2,
                      *         "coverImage": null
                      *       }
                      *     ]
@@ -1949,6 +1988,7 @@ export interface operations {
                      *       ],
                      *       "nightlyPriceFrom": 450000,
                      *       "hourlyPriceFrom": 160000,
+                     *       "hourlyFromHours": 2,
                      *       "coverImage": null,
                      *       "floor": 2,
                      *       "description": "Phòng nhỏ gọn, có ban công nhìn ra hồ.",
@@ -1995,7 +2035,9 @@ export interface operations {
                      *       },
                      *       "comboPrices": {
                      *         "twoHours": 390000,
+                     *         "threeHours": null,
                      *         "fourHours": 510000,
+                     *         "sixHours": null,
                      *         "sevenHours": 760000,
                      *         "overnight": 810000,
                      *         "extraHour": 80000
@@ -2101,7 +2143,7 @@ export interface operations {
     getRoomQuote: {
         parameters: {
             query?: {
-                /** @description Combo theo giờ là `gio`, combo đêm là `qua-dem`; bỏ trống là theo ngày. */
+                /** @description Combo theo giờ là `gio`, combo đêm là `qua-dem`; bỏ trống là theo ngày. Danh sách phòng nhận `kieu` không kèm ngày để chỉ liệt kê phòng bán kiểu combo đó; báo giá thì bắt buộc có ngày. */
                 kieu?: components["parameters"]["KindQuery"];
                 /**
                  * @description Ngày nhận phòng khi thuê theo đêm.
@@ -2128,7 +2170,7 @@ export interface operations {
                  * @example 3
                  */
                 "so-gio"?: components["parameters"]["HoursQuery"];
-                /** @description Combo khách chọn, chỉ dùng với `kieu=gio`. Không làm đổi giá, chỉ để báo số tiền tiết kiệm. */
+                /** @description Combo khách chọn, chỉ dùng với `kieu=gio`. Không làm đổi giá, chỉ để báo số tiền tiết kiệm; phòng không bán gói đó thì bỏ qua. */
                 combo?: components["parameters"]["ComboQuery"];
             };
             header?: never;

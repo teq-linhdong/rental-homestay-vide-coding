@@ -282,6 +282,36 @@ func (e BookingOvernightStayKind) Valid() bool {
 	}
 }
 
+// Defines values for BranchCombos.
+const (
+	BranchCombosN2h       BranchCombos = "2h"
+	BranchCombosN3h       BranchCombos = "3h"
+	BranchCombosN4h       BranchCombos = "4h"
+	BranchCombosN6h       BranchCombos = "6h"
+	BranchCombosN7h       BranchCombos = "7h"
+	BranchCombosOvernight BranchCombos = "overnight"
+)
+
+// Valid indicates whether the value is a known member of the BranchCombos enum.
+func (e BranchCombos) Valid() bool {
+	switch e {
+	case BranchCombosN2h:
+		return true
+	case BranchCombosN3h:
+		return true
+	case BranchCombosN4h:
+		return true
+	case BranchCombosN6h:
+		return true
+	case BranchCombosN7h:
+		return true
+	case BranchCombosOvernight:
+		return true
+	default:
+		return false
+	}
+}
+
 // Defines values for HealthStatusStatus.
 const (
 	Ok HealthStatusStatus = "ok"
@@ -481,7 +511,9 @@ func (e OvernightStayBookedKind) Valid() bool {
 const (
 	QuoteHourAppliedComboDay QuoteHourAppliedCombo = "day"
 	QuoteHourAppliedComboN2h QuoteHourAppliedCombo = "2h"
+	QuoteHourAppliedComboN3h QuoteHourAppliedCombo = "3h"
 	QuoteHourAppliedComboN4h QuoteHourAppliedCombo = "4h"
+	QuoteHourAppliedComboN6h QuoteHourAppliedCombo = "6h"
 	QuoteHourAppliedComboN7h QuoteHourAppliedCombo = "7h"
 )
 
@@ -492,7 +524,11 @@ func (e QuoteHourAppliedCombo) Valid() bool {
 		return true
 	case QuoteHourAppliedComboN2h:
 		return true
+	case QuoteHourAppliedComboN3h:
+		return true
 	case QuoteHourAppliedComboN4h:
+		return true
+	case QuoteHourAppliedComboN6h:
 		return true
 	case QuoteHourAppliedComboN7h:
 		return true
@@ -546,6 +582,87 @@ func (e QuoteOvernightKind) Valid() bool {
 	}
 }
 
+// Defines values for RoomDetailHourlyFromHours.
+const (
+	RoomDetailHourlyFromHoursN2 RoomDetailHourlyFromHours = 2
+	RoomDetailHourlyFromHoursN3 RoomDetailHourlyFromHours = 3
+	RoomDetailHourlyFromHoursN4 RoomDetailHourlyFromHours = 4
+	RoomDetailHourlyFromHoursN6 RoomDetailHourlyFromHours = 6
+	RoomDetailHourlyFromHoursN7 RoomDetailHourlyFromHours = 7
+)
+
+// Valid indicates whether the value is a known member of the RoomDetailHourlyFromHours enum.
+func (e RoomDetailHourlyFromHours) Valid() bool {
+	switch e {
+	case RoomDetailHourlyFromHoursN2:
+		return true
+	case RoomDetailHourlyFromHoursN3:
+		return true
+	case RoomDetailHourlyFromHoursN4:
+		return true
+	case RoomDetailHourlyFromHoursN6:
+		return true
+	case RoomDetailHourlyFromHoursN7:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for RoomListItemHourlyFromHours.
+const (
+	RoomListItemHourlyFromHoursN2 RoomListItemHourlyFromHours = 2
+	RoomListItemHourlyFromHoursN3 RoomListItemHourlyFromHours = 3
+	RoomListItemHourlyFromHoursN4 RoomListItemHourlyFromHours = 4
+	RoomListItemHourlyFromHoursN6 RoomListItemHourlyFromHours = 6
+	RoomListItemHourlyFromHoursN7 RoomListItemHourlyFromHours = 7
+)
+
+// Valid indicates whether the value is a known member of the RoomListItemHourlyFromHours enum.
+func (e RoomListItemHourlyFromHours) Valid() bool {
+	switch e {
+	case RoomListItemHourlyFromHoursN2:
+		return true
+	case RoomListItemHourlyFromHoursN3:
+		return true
+	case RoomListItemHourlyFromHoursN4:
+		return true
+	case RoomListItemHourlyFromHoursN6:
+		return true
+	case RoomListItemHourlyFromHoursN7:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for RoomSummaryHourlyFromHours.
+const (
+	RoomSummaryHourlyFromHoursN2 RoomSummaryHourlyFromHours = 2
+	RoomSummaryHourlyFromHoursN3 RoomSummaryHourlyFromHours = 3
+	RoomSummaryHourlyFromHoursN4 RoomSummaryHourlyFromHours = 4
+	RoomSummaryHourlyFromHoursN6 RoomSummaryHourlyFromHours = 6
+	RoomSummaryHourlyFromHoursN7 RoomSummaryHourlyFromHours = 7
+)
+
+// Valid indicates whether the value is a known member of the RoomSummaryHourlyFromHours enum.
+func (e RoomSummaryHourlyFromHours) Valid() bool {
+	switch e {
+	case RoomSummaryHourlyFromHoursN2:
+		return true
+	case RoomSummaryHourlyFromHoursN3:
+		return true
+	case RoomSummaryHourlyFromHoursN4:
+		return true
+	case RoomSummaryHourlyFromHoursN6:
+		return true
+	case RoomSummaryHourlyFromHoursN7:
+		return true
+	default:
+		return false
+	}
+}
+
 // Defines values for AdminBookingStatusQuery.
 const (
 	AdminBookingStatusQueryCancelled AdminBookingStatusQuery = "cancelled"
@@ -579,7 +696,9 @@ func (e AdminBookingStatusQuery) Valid() bool {
 // Defines values for ComboQuery.
 const (
 	ComboQueryN2h ComboQuery = "2h"
+	ComboQueryN3h ComboQuery = "3h"
 	ComboQueryN4h ComboQuery = "4h"
+	ComboQueryN6h ComboQuery = "6h"
 	ComboQueryN7h ComboQuery = "7h"
 )
 
@@ -588,7 +707,11 @@ func (e ComboQuery) Valid() bool {
 	switch e {
 	case ComboQueryN2h:
 		return true
+	case ComboQueryN3h:
+		return true
 	case ComboQueryN4h:
+		return true
+	case ComboQueryN6h:
 		return true
 	case ComboQueryN7h:
 		return true
@@ -768,7 +891,9 @@ func (e GetRoomQuoteParamsKieu) Valid() bool {
 // Defines values for GetRoomQuoteParamsCombo.
 const (
 	GetRoomQuoteParamsComboN2h GetRoomQuoteParamsCombo = "2h"
+	GetRoomQuoteParamsComboN3h GetRoomQuoteParamsCombo = "3h"
 	GetRoomQuoteParamsComboN4h GetRoomQuoteParamsCombo = "4h"
+	GetRoomQuoteParamsComboN6h GetRoomQuoteParamsCombo = "6h"
 	GetRoomQuoteParamsComboN7h GetRoomQuoteParamsCombo = "7h"
 )
 
@@ -777,7 +902,11 @@ func (e GetRoomQuoteParamsCombo) Valid() bool {
 	switch e {
 	case GetRoomQuoteParamsComboN2h:
 		return true
+	case GetRoomQuoteParamsComboN3h:
+		return true
 	case GetRoomQuoteParamsComboN4h:
+		return true
+	case GetRoomQuoteParamsComboN6h:
 		return true
 	case GetRoomQuoteParamsComboN7h:
 		return true
@@ -980,14 +1109,14 @@ type AdminMe struct {
 
 // AdminRoom Phòng trong màn quản trị: gồm cả phòng ẩn và giá chung của phòng.
 //
-// Example: {"branchSlug":"ho-tay","code":"P.201","comboPrices":{"extraHour":80000,"fourHours":510000,"overnight":810000,"sevenHours":760000,"twoHours":390000},"description":"Ban công nhìn ra hồ, giường đôi.","extraGuestFeeVnd":100000,"imageCount":5,"includedGuests":2,"isActive":true,"maxGuests":3,"name":"Phòng Ban Công","nightPrice":450000,"slug":"phong-ban-cong"}
+// Example: {"branchSlug":"ho-tay","code":"P.201","comboPrices":{"extraHour":80000,"fourHours":510000,"overnight":810000,"sevenHours":760000,"sixHours":null,"threeHours":null,"twoHours":390000},"description":"Ban công nhìn ra hồ, giường đôi.","extraGuestFeeVnd":100000,"imageCount":5,"includedGuests":2,"isActive":true,"maxGuests":3,"name":"Phòng Ban Công","nightPrice":450000,"slug":"phong-ban-cong"}
 type AdminRoom struct {
 	BranchSlug Slug   `json:"branchSlug"`
 	Code       string `json:"code"`
 
-	// ComboPrices Giá combo của một phòng.
+	// ComboPrices Giá combo của một phòng. null là phòng không bán gói đó.
 	//
-	// Example: {"extraHour":80000,"fourHours":510000,"overnight":810000,"sevenHours":760000,"twoHours":390000}
+	// Example: {"extraHour":80000,"fourHours":510000,"overnight":810000,"sevenHours":760000,"sixHours":null,"threeHours":null,"twoHours":390000}
 	ComboPrices ComboPrices `json:"comboPrices"`
 	Description string      `json:"description"`
 
@@ -1023,14 +1152,14 @@ type AdminRoomBlockRequest_Stay struct {
 	union json.RawMessage
 }
 
-// AdminRoomCreate Example: {"branchSlug":"ho-tay","code":"P.105","comboPrices":{"extraHour":80000,"fourHours":510000,"overnight":810000,"sevenHours":760000,"twoHours":390000},"description":"Phòng nhỏ, đủ tiện nghi cơ bản.","extraGuestFeeVnd":0,"includedGuests":2,"isActive":true,"maxGuests":2,"name":"Phòng Studio","nightPrice":380000,"slug":"phong-studio"}
+// AdminRoomCreate Example: {"branchSlug":"ho-tay","code":"P.105","comboPrices":{"extraHour":80000,"fourHours":510000,"overnight":810000,"sevenHours":760000,"sixHours":null,"threeHours":null,"twoHours":390000},"description":"Phòng nhỏ, đủ tiện nghi cơ bản.","extraGuestFeeVnd":0,"includedGuests":2,"isActive":true,"maxGuests":2,"name":"Phòng Studio","nightPrice":380000,"slug":"phong-studio"}
 type AdminRoomCreate struct {
 	BranchSlug Slug   `json:"branchSlug"`
 	Code       string `json:"code"`
 
-	// ComboPrices Giá combo của một phòng.
+	// ComboPrices Giá combo của một phòng. null là phòng không bán gói đó.
 	//
-	// Example: {"extraHour":80000,"fourHours":510000,"overnight":810000,"sevenHours":760000,"twoHours":390000}
+	// Example: {"extraHour":80000,"fourHours":510000,"overnight":810000,"sevenHours":760000,"sixHours":null,"threeHours":null,"twoHours":390000}
 	ComboPrices ComboPrices `json:"comboPrices"`
 	Description string      `json:"description"`
 
@@ -1076,13 +1205,13 @@ type AdminRoomList struct {
 	Items []AdminRoom `json:"items"`
 }
 
-// AdminRoomUpdate Example: {"code":"P.201","comboPrices":{"extraHour":80000,"fourHours":510000,"overnight":810000,"sevenHours":760000,"twoHours":390000},"description":"Ban công nhìn ra hồ, giường đôi.","extraGuestFeeVnd":100000,"includedGuests":2,"isActive":true,"maxGuests":3,"name":"Phòng Ban Công","nightPrice":450000}
+// AdminRoomUpdate Example: {"code":"P.201","comboPrices":{"extraHour":80000,"fourHours":510000,"overnight":810000,"sevenHours":760000,"sixHours":null,"threeHours":null,"twoHours":390000},"description":"Ban công nhìn ra hồ, giường đôi.","extraGuestFeeVnd":100000,"includedGuests":2,"isActive":true,"maxGuests":3,"name":"Phòng Ban Công","nightPrice":450000}
 type AdminRoomUpdate struct {
 	Code string `json:"code"`
 
-	// ComboPrices Giá combo của một phòng.
+	// ComboPrices Giá combo của một phòng. null là phòng không bán gói đó.
 	//
-	// Example: {"extraHour":80000,"fourHours":510000,"overnight":810000,"sevenHours":760000,"twoHours":390000}
+	// Example: {"extraHour":80000,"fourHours":510000,"overnight":810000,"sevenHours":760000,"sixHours":null,"threeHours":null,"twoHours":390000}
 	ComboPrices ComboPrices `json:"comboPrices"`
 	Description string      `json:"description"`
 
@@ -1246,6 +1375,9 @@ type BookingRequest_Stay struct {
 type Branch struct {
 	Address string `json:"address"`
 
+	// Combos Các gói mà phòng đang hiện của cơ sở có bán, cho ô tìm kiếm.
+	Combos []BranchCombos `json:"combos"`
+
 	// District Quận, huyện; hiện trên thẻ phòng cho gọn.
 	District string `json:"district"`
 
@@ -1261,19 +1393,25 @@ type Branch struct {
 	Slug   Slug    `json:"slug"`
 }
 
-// ComboPrices Giá combo của một phòng.
+// BranchCombos defines model for Branch.Combos.
+type BranchCombos string
+
+// ComboPrices Giá combo của một phòng. null là phòng không bán gói đó.
 //
-// Example: {"extraHour":80000,"fourHours":510000,"overnight":810000,"sevenHours":760000,"twoHours":390000}
+// Example: {"extraHour":80000,"fourHours":510000,"overnight":810000,"sevenHours":760000,"sixHours":null,"threeHours":null,"twoHours":390000}
 type ComboPrices struct {
-	ExtraHour int `json:"extraHour"`
-	FourHours int `json:"fourHours"`
+	// ExtraHour Bắt buộc khi có combo theo giờ.
+	ExtraHour *int `json:"extraHour"`
+	FourHours *int `json:"fourHours"`
 
 	// Overnight 21:00 đến 09:00 hôm sau.
-	Overnight int `json:"overnight"`
+	Overnight *int `json:"overnight"`
 
-	// SevenHours Chỉ áp dụng khi cả khoảng thuê nằm trong 10:00–21:00.
-	SevenHours int `json:"sevenHours"`
-	TwoHours   int `json:"twoHours"`
+	// SevenHours Chỉ áp dụng khi cả khoảng thuê nằm trong 10:00–21:00; phải có kèm một combo giờ ngắn hơn.
+	SevenHours *int `json:"sevenHours"`
+	SixHours   *int `json:"sixHours"`
+	ThreeHours *int `json:"threeHours"`
+	TwoHours   *int `json:"twoHours"`
 }
 
 // HealthStatus defines model for HealthStatus.
@@ -1402,7 +1540,7 @@ type QuoteHour struct {
 	// AppliedCombo Combo API dùng để tính giá; `day` là giá chạm trần bằng một ngày.
 	AppliedCombo QuoteHourAppliedCombo `json:"appliedCombo"`
 
-	// ChosenPrice Giá theo đúng combo khách chọn cộng giờ thêm; null khi không gửi `combo`.
+	// ChosenPrice Giá theo đúng combo khách chọn cộng giờ thêm; null khi không gửi `combo` hoặc phòng không bán gói đó.
 	ChosenPrice *int               `json:"chosenPrice"`
 	Date        openapi_types.Date `json:"date"`
 
@@ -1502,9 +1640,9 @@ type RoomDetail struct {
 	CheckOutTime string `json:"checkOutTime"`
 	Code         string `json:"code"`
 
-	// ComboPrices Giá combo của một phòng.
+	// ComboPrices Giá combo của một phòng. null là phòng không bán gói đó.
 	//
-	// Example: {"extraHour":80000,"fourHours":510000,"overnight":810000,"sevenHours":760000,"twoHours":390000}
+	// Example: {"extraHour":80000,"fourHours":510000,"overnight":810000,"sevenHours":760000,"sixHours":null,"threeHours":null,"twoHours":390000}
 	ComboPrices ComboPrices `json:"comboPrices"`
 	CoverImage  *RoomImage  `json:"coverImage"`
 	Description string      `json:"description"`
@@ -1516,8 +1654,11 @@ type RoomDetail struct {
 	// Hourly Khung giờ cho thuê combo theo giờ.
 	Hourly HourlyRule `json:"hourly"`
 
-	// HourlyPriceFrom Số tiền bằng đồng VND, số nguyên.
-	HourlyPriceFrom Money       `json:"hourlyPriceFrom"`
+	// HourlyFromHours Số giờ của gói ở `hourlyPriceFrom`.
+	HourlyFromHours *RoomDetailHourlyFromHours `json:"hourlyFromHours"`
+
+	// HourlyPriceFrom Giá gói theo giờ ngắn nhất phòng bán; null khi phòng không có combo theo giờ.
+	HourlyPriceFrom *int        `json:"hourlyPriceFrom"`
 	Images          []RoomImage `json:"images"`
 	MaxGuests       int         `json:"maxGuests"`
 	Name            string      `json:"name"`
@@ -1528,6 +1669,9 @@ type RoomDetail struct {
 	Rules            []string    `json:"rules"`
 	Slug             Slug        `json:"slug"`
 }
+
+// RoomDetailHourlyFromHours Số giờ của gói ở `hourlyPriceFrom`.
+type RoomDetailHourlyFromHours int
 
 // RoomImage defines model for RoomImage.
 type RoomImage struct {
@@ -1550,8 +1694,11 @@ type RoomListItem struct {
 	Code       string     `json:"code"`
 	CoverImage *RoomImage `json:"coverImage"`
 
-	// HourlyPriceFrom Giá combo 2 giờ của phòng.
-	HourlyPriceFrom Money  `json:"hourlyPriceFrom"`
+	// HourlyFromHours Số giờ của gói ở `hourlyPriceFrom`.
+	HourlyFromHours *RoomListItemHourlyFromHours `json:"hourlyFromHours"`
+
+	// HourlyPriceFrom Giá gói theo giờ ngắn nhất phòng bán; null khi phòng không có combo theo giờ.
+	HourlyPriceFrom *int   `json:"hourlyPriceFrom"`
 	MaxGuests       int    `json:"maxGuests"`
 	Name            string `json:"name"`
 
@@ -1562,6 +1709,9 @@ type RoomListItem struct {
 	// Stay Null khi khách chưa chọn ngày hoặc giờ.
 	Stay *RoomListItem_Stay `json:"stay"`
 }
+
+// RoomListItemHourlyFromHours Số giờ của gói ở `hourlyPriceFrom`.
+type RoomListItemHourlyFromHours int
 
 // RoomListItem_Stay Null khi khách chưa chọn ngày hoặc giờ.
 type RoomListItem_Stay struct {
@@ -1609,8 +1759,11 @@ type RoomSummary struct {
 	Code       string     `json:"code"`
 	CoverImage *RoomImage `json:"coverImage"`
 
-	// HourlyPriceFrom Giá combo 2 giờ của phòng.
-	HourlyPriceFrom Money  `json:"hourlyPriceFrom"`
+	// HourlyFromHours Số giờ của gói ở `hourlyPriceFrom`.
+	HourlyFromHours *RoomSummaryHourlyFromHours `json:"hourlyFromHours"`
+
+	// HourlyPriceFrom Giá gói theo giờ ngắn nhất phòng bán; null khi phòng không có combo theo giờ.
+	HourlyPriceFrom *int   `json:"hourlyPriceFrom"`
 	MaxGuests       int    `json:"maxGuests"`
 	Name            string `json:"name"`
 
@@ -1618,6 +1771,9 @@ type RoomSummary struct {
 	NightlyPriceFrom Money `json:"nightlyPriceFrom"`
 	Slug             Slug  `json:"slug"`
 }
+
+// RoomSummaryHourlyFromHours Số giờ của gói ở `hourlyPriceFrom`.
+type RoomSummaryHourlyFromHours int
 
 // Slug defines model for Slug.
 type Slug = string
@@ -1768,7 +1924,7 @@ type ListRoomsParams struct {
 	// Tra Ngày trả phòng khi thuê theo đêm, không tính đêm ở. Phải sau `nhan`.
 	Tra *CheckOutQuery `form:"tra,omitempty" json:"tra,omitempty"`
 
-	// Kieu Combo theo giờ là `gio`, combo đêm là `qua-dem`; bỏ trống là theo ngày.
+	// Kieu Combo theo giờ là `gio`, combo đêm là `qua-dem`; bỏ trống là theo ngày. Danh sách phòng nhận `kieu` không kèm ngày để chỉ liệt kê phòng bán kiểu combo đó; báo giá thì bắt buộc có ngày.
 	Kieu *ListRoomsParamsKieu `form:"kieu,omitempty" json:"kieu,omitempty"`
 
 	// Ngay Ngày thuê của combo theo giờ hoặc combo đêm.
@@ -1816,7 +1972,7 @@ type GetRoomAvailabilityParams struct {
 
 // GetRoomQuoteParams defines parameters for GetRoomQuote.
 type GetRoomQuoteParams struct {
-	// Kieu Combo theo giờ là `gio`, combo đêm là `qua-dem`; bỏ trống là theo ngày.
+	// Kieu Combo theo giờ là `gio`, combo đêm là `qua-dem`; bỏ trống là theo ngày. Danh sách phòng nhận `kieu` không kèm ngày để chỉ liệt kê phòng bán kiểu combo đó; báo giá thì bắt buộc có ngày.
 	Kieu *GetRoomQuoteParamsKieu `form:"kieu,omitempty" json:"kieu,omitempty"`
 
 	// Nhan Ngày nhận phòng khi thuê theo đêm.
@@ -1834,7 +1990,7 @@ type GetRoomQuoteParams struct {
 	// SoGio Số giờ khi thuê theo giờ. Số giờ tối thiểu của từng phòng do API kiểm tra.
 	SoGio *HoursQuery `form:"so-gio,omitempty" json:"so-gio,omitempty"`
 
-	// Combo Combo khách chọn, chỉ dùng với `kieu=gio`. Không làm đổi giá, chỉ để báo số tiền tiết kiệm.
+	// Combo Combo khách chọn, chỉ dùng với `kieu=gio`. Không làm đổi giá, chỉ để báo số tiền tiết kiệm; phòng không bán gói đó thì bỏ qua.
 	Combo *GetRoomQuoteParamsCombo `form:"combo,omitempty" json:"combo,omitempty"`
 }
 

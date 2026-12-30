@@ -16,14 +16,18 @@ export function RoomStayKindToggle({
   className?: string;
   disabled?: boolean;
 }) {
-  const { kind, combo, onKindChange, onComboChange } = useRoomBooking();
+  const { kind, combo, comboChoices, onKindChange, onComboChange } = useRoomBooking();
+  const [firstChoice] = comboChoices;
+  // Phòng không bán combo nào thì chỉ đặt theo ngày, không có nút đổi.
+  if (firstChoice === undefined) return null;
+  const nextCombo = comboChoices.includes(combo) ? combo : firstChoice;
   return (
     <StayKindToggle
       label="Kiểu đặt"
       value={kind === "night" ? "day" : "combo"}
       options={options}
       // Đổi sang combo thì giữ combo khách đã chọn trước đó.
-      onChange={(next) => (next === "day" ? onKindChange("night") : onComboChange(combo))}
+      onChange={(next) => (next === "day" ? onKindChange("night") : onComboChange(nextCombo))}
       disabled={disabled}
       {...(className === undefined ? {} : { className })}
     />

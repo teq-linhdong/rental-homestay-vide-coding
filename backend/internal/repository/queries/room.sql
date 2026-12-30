@@ -1,8 +1,20 @@
 -- name: ListBranches :many
-SELECT slug, name, district, address, map_url, lat, lng
-FROM branches
-WHERE is_active
-ORDER BY sort_order, id;
+SELECT b.slug, b.name, b.district, b.address, b.map_url, b.lat, b.lng,
+    -- Gói các phòng đang hiện của cơ sở có bán, cho ô tìm kiếm.
+    ARRAY(
+        SELECT DISTINCT offer.code
+        FROM rooms r
+        JOIN room_combo_prices c ON c.room_id = r.id
+        CROSS JOIN LATERAL (VALUES
+            ('2h', c.two_hours_vnd), ('3h', c.three_hours_vnd), ('4h', c.four_hours_vnd),
+            ('6h', c.six_hours_vnd), ('7h', c.seven_hours_vnd), ('overnight', c.overnight_vnd)
+        ) AS offer(code, price)
+        WHERE r.branch_id = b.id AND r.is_active AND offer.price IS NOT NULL
+        ORDER BY offer.code
+    )::text[] AS combos
+FROM branches b
+WHERE b.is_active
+ORDER BY b.sort_order, b.id;
 
 -- name: ListAmenities :many
 SELECT code, name
@@ -16,7 +28,6 @@ JOIN branches b ON b.id = r.branch_id
 WHERE r.is_active
   AND b.is_active
   AND EXISTS (SELECT 1 FROM price_rules p WHERE p.room_id = r.id AND p.kind = 'base')
-  AND EXISTS (SELECT 1 FROM room_combo_prices c WHERE c.room_id = r.id)
   AND (sqlc.narg('branch_slug')::text IS NULL OR b.slug = sqlc.narg('branch_slug')::text)
   AND (sqlc.narg('min_guests')::integer IS NULL OR r.max_guests >= sqlc.narg('min_guests')::integer)
   AND NOT EXISTS (
@@ -29,6 +40,13 @@ WHERE r.is_active
           WHERE ra.room_id = r.id AND a.code = want.code
       )
   )
+  AND (NOT @needs_hourly::boolean OR EXISTS (
+      SELECT 1 FROM room_combo_prices c
+      WHERE c.room_id = r.id AND COALESCE(c.two_hours_vnd, c.three_hours_vnd, c.four_hours_vnd, c.six_hours_vnd, c.seven_hours_vnd) IS NOT NULL
+  ))
+  AND (NOT @needs_overnight::boolean OR EXISTS (
+      SELECT 1 FROM room_combo_prices c WHERE c.room_id = r.id AND c.overnight_vnd IS NOT NULL
+  ))
   AND (sqlc.narg('price_min')::bigint IS NULL OR (
       SELECT min(p.night_vnd) FROM price_rules p WHERE p.room_id = r.id
   ) >= sqlc.narg('price_min')::bigint)
@@ -62,13 +80,22 @@ SELECT
     b.name AS branch_name,
     b.district AS branch_district,
     (SELECT min(p.night_vnd) FROM price_rules p WHERE p.room_id = r.id)::bigint AS nightly_from,
-    (SELECT c.two_hours_vnd FROM room_combo_prices c WHERE c.room_id = r.id)::bigint AS hourly_from
+    -- Gói theo giờ ngắn nhất phòng bán; 0 nghĩa là phòng không có combo theo giờ.
+    COALESCE((SELECT COALESCE(c.two_hours_vnd, c.three_hours_vnd, c.four_hours_vnd, c.six_hours_vnd, c.seven_hours_vnd)
+        FROM room_combo_prices c WHERE c.room_id = r.id), 0)::bigint AS hourly_from,
+    COALESCE((SELECT CASE
+            WHEN c.two_hours_vnd IS NOT NULL THEN 2
+            WHEN c.three_hours_vnd IS NOT NULL THEN 3
+            WHEN c.four_hours_vnd IS NOT NULL THEN 4
+            WHEN c.six_hours_vnd IS NOT NULL THEN 6
+            WHEN c.seven_hours_vnd IS NOT NULL THEN 7
+        END
+        FROM room_combo_prices c WHERE c.room_id = r.id), 0)::integer AS hourly_from_hours
 FROM rooms r
 JOIN branches b ON b.id = r.branch_id
 WHERE r.is_active
   AND b.is_active
   AND EXISTS (SELECT 1 FROM price_rules p WHERE p.room_id = r.id AND p.kind = 'base')
-  AND EXISTS (SELECT 1 FROM room_combo_prices c WHERE c.room_id = r.id)
   AND (sqlc.narg('branch_slug')::text IS NULL OR b.slug = sqlc.narg('branch_slug')::text)
   AND (sqlc.narg('min_guests')::integer IS NULL OR r.max_guests >= sqlc.narg('min_guests')::integer)
   AND NOT EXISTS (
@@ -81,6 +108,13 @@ WHERE r.is_active
           WHERE ra.room_id = r.id AND a.code = want.code
       )
   )
+  AND (NOT @needs_hourly::boolean OR EXISTS (
+      SELECT 1 FROM room_combo_prices c
+      WHERE c.room_id = r.id AND COALESCE(c.two_hours_vnd, c.three_hours_vnd, c.four_hours_vnd, c.six_hours_vnd, c.seven_hours_vnd) IS NOT NULL
+  ))
+  AND (NOT @needs_overnight::boolean OR EXISTS (
+      SELECT 1 FROM room_combo_prices c WHERE c.room_id = r.id AND c.overnight_vnd IS NOT NULL
+  ))
   AND (sqlc.narg('price_min')::bigint IS NULL OR (
       SELECT min(p.night_vnd) FROM price_rules p WHERE p.room_id = r.id
   ) >= sqlc.narg('price_min')::bigint)
@@ -108,13 +142,22 @@ SELECT
     b.name AS branch_name,
     b.district AS branch_district,
     (SELECT min(p.night_vnd) FROM price_rules p WHERE p.room_id = r.id)::bigint AS nightly_from,
-    (SELECT c.two_hours_vnd FROM room_combo_prices c WHERE c.room_id = r.id)::bigint AS hourly_from
+    -- Gói theo giờ ngắn nhất phòng bán; 0 nghĩa là phòng không có combo theo giờ.
+    COALESCE((SELECT COALESCE(c.two_hours_vnd, c.three_hours_vnd, c.four_hours_vnd, c.six_hours_vnd, c.seven_hours_vnd)
+        FROM room_combo_prices c WHERE c.room_id = r.id), 0)::bigint AS hourly_from,
+    COALESCE((SELECT CASE
+            WHEN c.two_hours_vnd IS NOT NULL THEN 2
+            WHEN c.three_hours_vnd IS NOT NULL THEN 3
+            WHEN c.four_hours_vnd IS NOT NULL THEN 4
+            WHEN c.six_hours_vnd IS NOT NULL THEN 6
+            WHEN c.seven_hours_vnd IS NOT NULL THEN 7
+        END
+        FROM room_combo_prices c WHERE c.room_id = r.id), 0)::integer AS hourly_from_hours
 FROM rooms r
 JOIN branches b ON b.id = r.branch_id
 WHERE r.is_active
   AND b.is_active
   AND EXISTS (SELECT 1 FROM price_rules p WHERE p.room_id = r.id AND p.kind = 'base')
-  AND EXISTS (SELECT 1 FROM room_combo_prices c WHERE c.room_id = r.id)
   AND r.is_featured
 ORDER BY r.sort_order, r.id;
 
@@ -142,8 +185,7 @@ JOIN branches b ON b.id = r.branch_id
 WHERE r.slug = @slug::text
   AND r.is_active
   AND b.is_active
-  AND EXISTS (SELECT 1 FROM price_rules p WHERE p.room_id = r.id AND p.kind = 'base')
-  AND EXISTS (SELECT 1 FROM room_combo_prices c WHERE c.room_id = r.id);
+  AND EXISTS (SELECT 1 FROM price_rules p WHERE p.room_id = r.id AND p.kind = 'base');
 
 -- name: ListRoomImages :many
 SELECT room_id, storage_key, alt
@@ -175,8 +217,7 @@ JOIN branches b ON b.id = r.branch_id
 WHERE r.slug = @slug::text
   AND r.is_active
   AND b.is_active
-  AND EXISTS (SELECT 1 FROM price_rules p WHERE p.room_id = r.id AND p.kind = 'base')
-  AND EXISTS (SELECT 1 FROM room_combo_prices c WHERE c.room_id = r.id);
+  AND EXISTS (SELECT 1 FROM price_rules p WHERE p.room_id = r.id AND p.kind = 'base');
 
 -- name: ListActiveOccupancies :many
 SELECT start_at, end_at
@@ -227,7 +268,8 @@ SELECT id FROM branches WHERE slug = @slug::text;
 -- Mọi phòng, kể cả phòng đang ẩn, kèm giá chung (quy tắc base không theo thứ, không theo ngày).
 SELECT r.slug, b.slug AS branch_slug, r.code, r.name, r.description, r.max_guests, r.included_guests,
        r.extra_guest_fee_vnd, r.is_active, p.night_vnd,
-       c.two_hours_vnd, c.four_hours_vnd, c.seven_hours_vnd, c.overnight_vnd, c.extra_hour_vnd,
+       c.two_hours_vnd, c.three_hours_vnd, c.four_hours_vnd, c.six_hours_vnd, c.seven_hours_vnd,
+       c.overnight_vnd, c.extra_hour_vnd,
        (SELECT count(*)::int FROM room_images i WHERE i.room_id = r.id) AS image_count
 FROM rooms r
 JOIN branches b ON b.id = r.branch_id
@@ -271,17 +313,29 @@ INSERT INTO price_rules (room_id, kind, night_vnd, priority, label)
 VALUES (@room_id::bigint, 'base', @night_vnd::bigint, 0, 'Giá chung');
 
 -- name: GetRoomComboPrices :one
-SELECT two_hours_vnd, four_hours_vnd, seven_hours_vnd, overnight_vnd, extra_hour_vnd
+SELECT two_hours_vnd, three_hours_vnd, four_hours_vnd, six_hours_vnd, seven_hours_vnd, overnight_vnd, extra_hour_vnd
 FROM room_combo_prices
 WHERE room_id = @room_id::bigint;
 
 -- name: UpsertRoomComboPrices :exec
-INSERT INTO room_combo_prices (room_id, two_hours_vnd, four_hours_vnd, seven_hours_vnd, overnight_vnd, extra_hour_vnd)
-VALUES (@room_id::bigint, @two_hours_vnd::bigint, @four_hours_vnd::bigint, @seven_hours_vnd::bigint,
-        @overnight_vnd::bigint, @extra_hour_vnd::bigint)
+-- Giá 0 nghĩa là không bán, lưu thành NULL.
+INSERT INTO room_combo_prices (
+    room_id, two_hours_vnd, three_hours_vnd, four_hours_vnd, six_hours_vnd, seven_hours_vnd, overnight_vnd, extra_hour_vnd
+) VALUES (
+    @room_id::bigint,
+    NULLIF(@two_hours_vnd::bigint, 0),
+    NULLIF(@three_hours_vnd::bigint, 0),
+    NULLIF(@four_hours_vnd::bigint, 0),
+    NULLIF(@six_hours_vnd::bigint, 0),
+    NULLIF(@seven_hours_vnd::bigint, 0),
+    NULLIF(@overnight_vnd::bigint, 0),
+    NULLIF(@extra_hour_vnd::bigint, 0)
+)
 ON CONFLICT (room_id) DO UPDATE
 SET two_hours_vnd = excluded.two_hours_vnd,
+    three_hours_vnd = excluded.three_hours_vnd,
     four_hours_vnd = excluded.four_hours_vnd,
+    six_hours_vnd = excluded.six_hours_vnd,
     seven_hours_vnd = excluded.seven_hours_vnd,
     overnight_vnd = excluded.overnight_vnd,
     extra_hour_vnd = excluded.extra_hour_vnd,

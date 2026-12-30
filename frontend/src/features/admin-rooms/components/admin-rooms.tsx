@@ -25,6 +25,7 @@ import { BranchForm } from "@/features/admin-rooms/components/branch-form";
 import { RoomEditDialog } from "@/features/admin-rooms/components/room-edit-dialog";
 import { RoomForm } from "@/features/admin-rooms/components/room-form";
 import { formatVnd } from "@/features/admin-rooms/utils/room-form";
+import { comboPrice, offeredHourCombos } from "@/utils/combo";
 
 /** Màn quản trị phòng và giá: cơ sở, danh sách phòng và form sửa phòng. Ẩn thay vì xóa. */
 export function AdminRooms() {
@@ -219,7 +220,7 @@ function RoomTable({
               Giá ngày
             </th>
             <th scope="col" className="px-2 py-2 font-semibold whitespace-nowrap sm:px-3">
-              Combo 2h / đêm
+              Combo giờ / đêm
             </th>
             <th scope="col" className="px-2 py-2 font-semibold whitespace-nowrap sm:px-3">
               Ảnh
@@ -254,7 +255,7 @@ function RoomTable({
                   {formatVnd(room.nightPrice)}
                 </td>
                 <td className="px-2 py-3 whitespace-nowrap sm:px-3">
-                  {formatVnd(room.comboPrices.twoHours)} / {formatVnd(room.comboPrices.overnight)}
+                  {describeComboPrices(room.comboPrices)}
                 </td>
                 <td className="px-2 py-3 whitespace-nowrap sm:px-3">{room.imageCount}</td>
                 <td className="px-2 py-3 whitespace-nowrap sm:px-3">
@@ -337,4 +338,12 @@ function ActionDialog({
       </DialogContent>
     </Dialog>
   );
+}
+
+/** Giá gói giờ ngắn nhất và giá combo đêm; "—" khi phòng không bán gói đó. */
+function describeComboPrices(prices: AdminRoom["comboPrices"]): string {
+  const [shortest] = offeredHourCombos(prices);
+  return [shortest ? comboPrice(prices, shortest) : null, prices.overnight]
+    .map((price) => (price === null ? "—" : formatVnd(price)))
+    .join(" / ");
 }

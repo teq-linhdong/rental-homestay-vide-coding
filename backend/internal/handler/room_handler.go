@@ -72,6 +72,10 @@ func (h *RoomHandler) ListRooms(
 
 	query := models.RoomQuery{Page: 1, Stay: stay}
 
+	if params.Kieu != nil {
+		query.Kind = listKind(*params.Kieu)
+	}
+
 	if params.CoSo != nil {
 		query.BranchSlug = *params.CoSo
 	}
@@ -119,7 +123,8 @@ func (h *RoomHandler) ListRooms(
 			AreaM2:           room.AreaM2,
 			Amenities:        toAmenities(room.Amenities),
 			NightlyPriceFrom: int(room.NightlyPriceFrom),
-			HourlyPriceFrom:  int(room.HourlyPriceFrom),
+			HourlyPriceFrom:  soldPrice(room.HourlyPriceFrom),
+			HourlyFromHours:  (*api.RoomListItemHourlyFromHours)(soldPrice(int64(room.HourlyFromHours))),
 			CoverImage:       toImagePtr(room.CoverImage),
 			Stay:             stay,
 		})
@@ -134,8 +139,17 @@ func (h *RoomHandler) ListRooms(
 	}, nil
 }
 
+// listKind đổi tham số kieu sang kiểu đặt.
+func listKind(kieu api.ListRoomsParamsKieu) string {
+	if string(kieu) == "gio" {
+		return models.StayHour
+	}
+
+	return models.StayOvernight
+}
+
 // listStay đọc khoảng khách chọn từ tham số: theo đêm cần nhan và tra, theo giờ cần ngay, tu và so-gio.
-// Không chọn gì thì trả nil. Chọn thiếu hoặc lẫn hai kiểu thì trả models.ErrInvalidInput.
+// Không chọn ngày giờ thì trả nil, kể cả khi có kieu. Chọn thiếu hoặc lẫn hai kiểu thì trả models.ErrInvalidInput.
 func listStay(params api.ListRoomsParams) (*models.QuoteRequest, error) {
 	hasNight := params.Nhan != nil || params.Tra != nil
 	hasHour := params.Ngay != nil || params.Tu != nil || params.SoGio != nil
@@ -143,6 +157,8 @@ func listStay(params api.ListRoomsParams) (*models.QuoteRequest, error) {
 	overnight := params.Kieu != nil && string(*params.Kieu) == "qua-dem"
 
 	switch {
+	case (byHour || overnight) && !hasNight && !hasHour:
+		return nil, nil
 	case overnight:
 		if params.Ngay == nil || hasNight || params.Tu != nil || params.SoGio != nil {
 			return nil, fmt.Errorf("combo đêm chỉ nhận ngay: %w", models.ErrInvalidInput)
@@ -305,6 +321,10 @@ func toBranch(branch models.Branch) api.Branch {
 		District: branch.District,
 		Address:  branch.Address,
 		MapUrl:   branch.MapURL,
+		Combos:   make([]api.BranchCombos, 0, len(branch.Combos)),
+	}
+	for _, combo := range branch.Combos {
+		out.Combos = append(out.Combos, api.BranchCombos(combo))
 	}
 
 	if branch.Location != nil {
@@ -348,7 +368,8 @@ func toRoomSummary(room models.RoomSummary) api.RoomSummary {
 		AreaM2:           room.AreaM2,
 		Amenities:        toAmenities(room.Amenities),
 		NightlyPriceFrom: int(room.NightlyPriceFrom),
-		HourlyPriceFrom:  int(room.HourlyPriceFrom),
+		HourlyPriceFrom:  soldPrice(room.HourlyPriceFrom),
+		HourlyFromHours:  (*api.RoomSummaryHourlyFromHours)(soldPrice(int64(room.HourlyFromHours))),
 		CoverImage:       toImagePtr(room.CoverImage),
 	}
 }
@@ -387,7 +408,8 @@ func toRoomDetail(room models.RoomDetail) (api.RoomDetail, error) {
 		AreaM2:              room.AreaM2,
 		Amenities:           toAmenities(room.Amenities),
 		NightlyPriceFrom:    int(room.NightlyPriceFrom),
-		HourlyPriceFrom:     int(room.HourlyPriceFrom),
+		HourlyPriceFrom:     soldPrice(room.HourlyPriceFrom),
+		HourlyFromHours:     (*api.RoomDetailHourlyFromHours)(soldPrice(int64(room.HourlyFromHours))),
 		CoverImage:          toImagePtr(room.CoverImage),
 		Floor:               room.Floor,
 		Description:         room.Description,
@@ -579,10 +601,23 @@ const (
 
 func toComboPrices(prices models.ComboPrices) api.ComboPrices {
 	return api.ComboPrices{
-		TwoHours:   int(prices.TwoHours),
-		FourHours:  int(prices.FourHours),
-		SevenHours: int(prices.SevenHours),
-		Overnight:  int(prices.Overnight),
-		ExtraHour:  int(prices.ExtraHour),
+		TwoHours:   soldPrice(prices.TwoHours),
+		ThreeHours: soldPrice(prices.ThreeHours),
+		FourHours:  soldPrice(prices.FourHours),
+		SixHours:   soldPrice(prices.SixHours),
+		SevenHours: soldPrice(prices.SevenHours),
+		Overnight:  soldPrice(prices.Overnight),
+		ExtraHour:  soldPrice(prices.ExtraHour),
 	}
+}
+
+// soldPrice đổi giá 0 (không bán) thành null của hợp đồng.
+func soldPrice(price int64) *int {
+	if price == 0 {
+		return nil
+	}
+
+	value := int(price)
+
+	return &value
 }

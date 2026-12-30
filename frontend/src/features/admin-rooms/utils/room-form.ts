@@ -29,6 +29,15 @@ const priceField = (message: string) =>
     return value !== null && value >= 1;
   }, message);
 
+/** Ô giá gói: để trống là không bán, đã nhập thì phải lớn hơn 0. */
+const optionalPriceField = () =>
+  z.string().refine((v) => {
+    if (v.trim() === "") return true;
+    const value = parseVnd(v);
+
+    return value !== null && value >= 1;
+  }, "Nhập giá bằng số, lớn hơn 0, hoặc để trống.");
+
 /** Form phòng. Các ô là chuỗi như trên màn hình; đổi kiểu khi gửi. */
 export const roomFormSchema = z
   .object({
@@ -53,14 +62,36 @@ export const roomFormSchema = z
       .string()
       .refine((v) => parseVnd(v) !== null, "Nhập phụ thu bằng số, không âm."),
     nightPrice: priceField("Nhập giá ngày bằng số, lớn hơn 0."),
-    comboTwoHours: priceField("Nhập giá bằng số, lớn hơn 0."),
-    comboFourHours: priceField("Nhập giá bằng số, lớn hơn 0."),
-    comboSevenHours: priceField("Nhập giá bằng số, lớn hơn 0."),
-    comboOvernight: priceField("Nhập giá bằng số, lớn hơn 0."),
-    comboExtraHour: priceField("Nhập giá bằng số, lớn hơn 0."),
+    comboTwoHours: optionalPriceField(),
+    comboThreeHours: optionalPriceField(),
+    comboFourHours: optionalPriceField(),
+    comboSixHours: optionalPriceField(),
+    comboSevenHours: optionalPriceField(),
+    comboOvernight: optionalPriceField(),
+    comboExtraHour: optionalPriceField(),
     isActive: z.boolean(),
   })
   .superRefine((values, context) => {
+    const shorter = [
+      values.comboTwoHours,
+      values.comboThreeHours,
+      values.comboFourHours,
+      values.comboSixHours,
+    ].some((value) => value.trim() !== "");
+    if (values.comboSevenHours.trim() !== "" && !shorter) {
+      context.addIssue({
+        code: "custom",
+        path: ["comboSevenHours"],
+        message: "Combo 7h chỉ dùng ban ngày, cần thêm một combo giờ ngắn hơn.",
+      });
+    }
+    if (shorter && values.comboExtraHour.trim() === "") {
+      context.addIssue({
+        code: "custom",
+        path: ["comboExtraHour"],
+        message: "Có combo theo giờ thì phải nhập giá thêm giờ.",
+      });
+    }
     if (isGuestCount(values.maxGuests)) {
       const included = Number(values.includedGuests);
       if (!isGuestCount(values.includedGuests) || included > Number(values.maxGuests)) {
@@ -116,11 +147,14 @@ export function toRoomUpdate(values: RoomFormValues): AdminRoomUpdate {
     isActive: values.isActive,
     nightPrice: parseVnd(values.nightPrice) ?? 0,
     comboPrices: {
-      twoHours: parseVnd(values.comboTwoHours) ?? 0,
-      fourHours: parseVnd(values.comboFourHours) ?? 0,
-      sevenHours: parseVnd(values.comboSevenHours) ?? 0,
-      overnight: parseVnd(values.comboOvernight) ?? 0,
-      extraHour: parseVnd(values.comboExtraHour) ?? 0,
+      // Ô trống là không bán gói đó.
+      twoHours: parseVnd(values.comboTwoHours),
+      threeHours: parseVnd(values.comboThreeHours),
+      fourHours: parseVnd(values.comboFourHours),
+      sixHours: parseVnd(values.comboSixHours),
+      sevenHours: parseVnd(values.comboSevenHours),
+      overnight: parseVnd(values.comboOvernight),
+      extraHour: parseVnd(values.comboExtraHour),
     },
   };
 }
