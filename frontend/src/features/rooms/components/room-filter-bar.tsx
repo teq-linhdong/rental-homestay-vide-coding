@@ -1,6 +1,12 @@
 "use client";
 
-import { ArrowUpDownIcon, BanknoteIcon, SparklesIcon, type LucideIcon } from "lucide-react";
+import {
+  ArrowUpDownIcon,
+  BanknoteIcon,
+  BedDoubleIcon,
+  SparklesIcon,
+  type LucideIcon,
+} from "lucide-react";
 import { useState, type ReactNode } from "react";
 
 import { Button } from "@/components/ui/button";
@@ -15,6 +21,7 @@ import {
 import {
   AmenityOptions,
   PriceOptions,
+  RoomTypeOptions,
   SortOptions,
 } from "@/features/rooms/components/room-filter-options";
 import { useRoomListNavigation } from "@/features/rooms/hooks/use-room-list-navigation";
@@ -22,10 +29,10 @@ import type { Amenity } from "@/features/rooms/types/room";
 import { DEFAULT_SORT, type RoomListSearch } from "@/features/rooms/utils/room-search";
 import { cn } from "@/utils/cn";
 
-type Panel = "tien-nghi" | "gia" | "xep";
+type Panel = "loai" | "tien-nghi" | "gia" | "xep";
 
 /**
- * Điện thoại và máy tính bảng: hàng ba nút Tiện nghi, Giá, Sắp xếp; mỗi nút mở một bảng trượt.
+ * Điện thoại và máy tính bảng: hàng nút Loại, Tiện nghi, Giá, Sắp xếp; mỗi nút mở một bảng trượt.
  * Lựa chọn trong bảng chỉ áp dụng khi bấm "Áp dụng", để URL không đổi liên tục khi đang chọn.
  */
 export function RoomFilterBar({
@@ -51,6 +58,17 @@ export function RoomFilterBar({
   }
 
   const panels: Record<Panel, { title: string; description: string; content: ReactNode }> = {
+    loai: {
+      title: "Loại phòng",
+      description: "Chọn một hoặc nhiều loại phòng",
+      content: (
+        <RoomTypeOptions
+          idPrefix="bang-loai"
+          value={draft.roomTypes}
+          onChange={(roomTypes) => setDraft({ ...draft, roomTypes })}
+        />
+      ),
+    },
     "tien-nghi": {
       title: "Tiện nghi",
       description: "Chọn một hoặc nhiều tiện nghi phòng cần có",
@@ -95,9 +113,17 @@ export function RoomFilterBar({
       <div
         className={cn(
           "grid divide-x rounded-xl border bg-card",
-          isDaySearch ? "grid-cols-3" : "grid-cols-2",
+          // Bốn nút: cột rộng theo chữ vì chia đều thì "Tiện nghi" kèm số bị tràn; màn hẹp bỏ icon.
+          isDaySearch ? "grid-cols-[repeat(4,auto)] max-[479px]:[&_svg]:hidden" : "grid-cols-3",
         )}
       >
+        <FilterButton
+          icon={BedDoubleIcon}
+          label="Loại"
+          hiddenLabel="phòng"
+          count={search.roomTypes.length}
+          onClick={() => handleOpen("loai")}
+        />
         <FilterButton
           icon={SparklesIcon}
           label="Tiện nghi"
@@ -144,11 +170,14 @@ export function RoomFilterBar({
 function FilterButton({
   icon: Icon,
   label,
+  hiddenLabel,
   count,
   onClick,
 }: {
   icon: LucideIcon;
   label: string;
+  /** Phần tên chỉ dành cho trình đọc màn hình, khi nhãn hiển thị phải viết tắt. */
+  hiddenLabel?: string;
   count: number;
   onClick: () => void;
 }) {
@@ -159,12 +188,15 @@ function FilterButton({
       aria-haspopup="dialog"
       onClick={onClick}
       className={cn(
-        "flex min-h-11 items-center justify-center gap-1.5 px-1 text-sm font-medium whitespace-nowrap first:rounded-l-xl last:rounded-r-xl hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none",
+        "flex min-h-11 items-center justify-center gap-1 px-0.5 text-sm font-medium whitespace-nowrap first:rounded-l-xl last:rounded-r-xl hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none",
         isActive && "text-primary-deep",
       )}
     >
       <Icon aria-hidden="true" className="size-4 shrink-0 max-[399px]:hidden" />
       {label}
+      {/* Dấu cách nằm ngoài phần ẩn để tên đọc lên là "Loại phòng", không dính chữ. */}
+      {hiddenLabel && " "}
+      {hiddenLabel && <span className="sr-only">{hiddenLabel}</span>}
       {isActive && (
         <span className="rounded-full bg-primary px-1.5 text-xs leading-5 text-primary-foreground">
           <span className="sr-only">, đang chọn </span>

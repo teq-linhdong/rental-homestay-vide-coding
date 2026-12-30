@@ -83,9 +83,11 @@ type RoomFilter struct {
 	BranchSlug   string
 	MinGuests    int
 	AmenitySlugs []string
-	PriceMin     *int64
-	PriceMax     *int64
-	Sort         string
+	// RoomTypes giữ phòng thuộc một trong các loại này; rỗng là mọi loại.
+	RoomTypes []string
+	PriceMin  *int64
+	PriceMax  *int64
+	Sort      string
 	// FreeFrom và FreeTo là khoảng [FreeFrom, FreeTo) mà phòng phải còn trống; nil nghĩa là không lọc theo lịch.
 	FreeFrom *time.Time
 	FreeTo   *time.Time
@@ -173,9 +175,11 @@ type RoomQuery struct {
 	BranchSlug   string
 	MinGuests    int
 	AmenitySlugs []string
-	PriceRange   string
-	Sort         string
-	Page         int
+	// RoomTypes giữ phòng thuộc một trong các loại này; rỗng là mọi loại.
+	RoomTypes  []string
+	PriceRange string
+	Sort       string
+	Page       int
 	// Stay là khoảng khách chọn để lọc phòng còn trống. nil nghĩa là không chọn ngày.
 	Stay *QuoteRequest
 	// Kind là kiểu đặt khách tìm (StayHour, StayOvernight) kể cả khi chưa chọn ngày; rỗng là theo ngày.

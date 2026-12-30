@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Lọc theo loại phòng (đã duyệt)</title>
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+body{margin:0;padding:24px;background:#F7F3EA;color:#1D2A22;font-family:'Be Vietnam Pro',system-ui,sans-serif}
+h1{font-size:24px} ul{max-width:900px;line-height:1.7}
+.grid{display:flex;flex-wrap:wrap;gap:24px;align-items:flex-start}
+figure{margin:0;max-width:100%} figcaption{font-weight:700;margin-bottom:8px}
+.box{background:#fff;border:1px solid #E3DDD0;border-radius:14px;padding:16px;margin-bottom:16px}
+.box h3{margin:0 0 8px;font-size:16px}
+.head{display:flex;justify-content:space-between;align-items:center;min-height:44px;padding:0 16px}
+.link{color:#1F4D3A;font-weight:600;font-size:14px;text-decoration:underline}
+.opt{display:flex;align-items:center;gap:12px;min-height:44px;padding:0 8px;font-size:15px}
+.cb{width:20px;height:20px;box-sizing:border-box;border-radius:4px;border:1px solid #C9C2B5;display:flex;align-items:center;justify-content:center;font-size:13px}
+.cb.on{background:#388534;border-color:#388534;color:#fff}
+.phone{width:360px;background:#F7F3EA;border:1px solid #C9C2B5;border-radius:28px;padding:16px;box-sizing:border-box}
+.bar{display:grid;background:#fff;border:1px solid #E3DDD0;border-radius:12px}
+.bar div{height:44px;display:flex;align-items:center;justify-content:center;gap:6px;font-size:14px;font-weight:500;white-space:nowrap;border-left:1px solid #E3DDD0}
+.bar div:first-child{border-left:0}
+.badge{background:#388534;color:#fff;border-radius:999px;padding:0 6px;font-size:12px;line-height:20px}
+.on-label{color:#1F4D3A}
+.drawer{background:#fff;border:1px solid #E3DDD0;border-radius:16px 16px 0 0;padding:16px;margin-top:120px}
+.drawer h3{margin:0 0 8px;text-align:center;font-size:17px}
+.cta{height:52px;margin-top:12px;display:flex;align-items:center;justify-content:center;border-radius:12px;background:#388534;color:#fff;font-weight:700}
+</style>
+</head>
+<body>
+<h1>Lọc theo loại phòng ở trang /phong (đã duyệt 2026-12-30)</h1>
+<ul>
+<li>Chọn được nhiều loại cùng lúc; không chọn loại nào là mọi loại.</li>
+<li>Dùng cho cả “Theo ngày” và “Combo”.</li>
+<li>Máy tính: khối “Loại phòng” đứng đầu cột bộ lọc, chọn đến đâu danh sách đổi đến đó.</li>
+<li>Điện thoại: thêm nút “Loại” vào hàng bộ lọc, áp dụng khi bấm “Áp dụng”.</li>
+<li>Luôn hiện đủ bốn loại, kể cả loại mà cơ sở đang chọn không có.</li>
+<li>URL: <code>loai=deluxe,premium</code>. API lọc trước khi phân trang.</li>
+<li>“Xóa bộ lọc” xóa cả loại phòng.</li>
+</ul>
+<div class="grid">
+<figure style="width:260px"><figcaption>A. Cột bộ lọc (máy tính)</figcaption>
+<div class="box head"><strong>Bộ lọc</strong><span class="link">Xóa bộ lọc</span></div>
+<div class="box"><h3>Loại phòng</h3>
+<div class="opt"><span class="cb"></span>Standard</div>
+<div class="opt"><span class="cb on">✓</span>Deluxe</div>
+<div class="opt"><span class="cb on">✓</span>Premium</div>
+<div class="opt"><span class="cb"></span>Family Sky Villa</div></div>
+<div class="box"><h3>Giá mỗi đêm</h3><div class="opt">Giữ nguyên</div></div>
+<div class="box"><h3>Tiện nghi</h3><div class="opt">Giữ nguyên</div></div>
+</figure>
+<figure><figcaption>B. Điện thoại, theo ngày (4 nút)</figcaption>
+<div class="phone"><div class="bar" style="grid-template-columns:repeat(4,1fr)"><div class="on-label">Loại <span class="badge">2</span></div><div>Tiện nghi</div><div>Giá</div><div>Sắp xếp</div></div></div></figure>
+<figure><figcaption>C. Điện thoại, combo (3 nút)</figcaption>
+<div class="phone"><div class="bar" style="grid-template-columns:repeat(3,1fr)"><div>Loại</div><div>Tiện nghi</div><div>Sắp xếp</div></div></div></figure>
+<figure><figcaption>D. Bảng trượt “Loại phòng”</figcaption>
+<div class="phone"><div class="drawer"><h3>Loại phòng</h3>
+<div class="opt"><span class="cb"></span>Standard</div>
+<div class="opt"><span class="cb on">✓</span>Deluxe</div>
+<div class="opt"><span class="cb on">✓</span>Premium</div>
+<div class="opt"><span class="cb"></span>Family Sky Villa</div>
+<div class="cta">Áp dụng</div></div></div></figure>
+</div>
+</body>
+</html>

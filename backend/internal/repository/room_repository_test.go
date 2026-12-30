@@ -160,6 +160,41 @@ func TestListRoomsPaginatesInSQL(t *testing.T) {
 	}
 }
 
+func TestListRoomsByRoomType(t *testing.T) {
+	t.Parallel()
+
+	rooms, pool := seededRooms(t)
+	if _, err := pool.Exec(t.Context(), `UPDATE rooms SET room_type = CASE slug
+		WHEN 'phong-bon-tam' THEN 'deluxe' WHEN 'phong-gia-dinh' THEN 'premium' ELSE room_type END`); err != nil {
+		t.Fatalf("đổi loại phòng: %v", err)
+	}
+
+	filter := models.RoomFilter{Sort: "gia-tang", RoomTypes: []string{"deluxe", "premium"}}
+
+	got, err := rooms.ListRooms(t.Context(), filter, 8, 0)
+	if err != nil {
+		t.Fatalf("ListRooms() error = %v", err)
+	}
+
+	slugs := make([]string, 0, len(got))
+	for _, room := range got {
+		slugs = append(slugs, room.Slug)
+	}
+
+	if want := []string{"phong-bon-tam", "phong-gia-dinh"}; !slices.Equal(slugs, want) {
+		t.Errorf("phòng = %v, want %v", slugs, want)
+	}
+
+	total, err := rooms.CountRooms(t.Context(), filter)
+	if err != nil {
+		t.Fatalf("CountRooms() error = %v", err)
+	}
+
+	if total != 2 {
+		t.Errorf("CountRooms() = %d, want 2", total)
+	}
+}
+
 func TestListRoomsCarriesCoverAndHighlightAmenities(t *testing.T) {
 	t.Parallel()
 

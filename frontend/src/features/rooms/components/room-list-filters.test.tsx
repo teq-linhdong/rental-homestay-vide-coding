@@ -21,6 +21,7 @@ const search: RoomListSearch = {
   checkOut: "2026-12-22",
   guests: 2,
   price: undefined,
+  roomTypes: [],
   amenities: ["ban-cong"],
   sort: "gia-tang",
 };
@@ -52,6 +53,34 @@ describe("RoomFilterSidebar (máy tính)", () => {
     expect(push).toHaveBeenLastCalledWith(`${base}&gia=duoi-500&tien-nghi=ban-cong`, {
       scroll: false,
     });
+  });
+
+  it("chọn thêm loại phòng thì URL ghi theo thứ tự của danh sách loại", async () => {
+    const user = userEvent.setup();
+    render(
+      <RoomFilterSidebar amenities={amenities} search={{ ...search, roomTypes: ["premium"] }} />,
+    );
+
+    expect(screen.getByRole("checkbox", { name: "Premium" })).toBeChecked();
+    await user.click(screen.getByRole("checkbox", { name: "Deluxe" }));
+
+    expect(push).toHaveBeenLastCalledWith(`${base}&loai=deluxe,premium&tien-nghi=ban-cong`, {
+      scroll: false,
+    });
+  });
+
+  it("Xóa bộ lọc bỏ cả loại phòng", async () => {
+    const user = userEvent.setup();
+    render(
+      <RoomFilterSidebar
+        amenities={amenities}
+        search={{ ...search, roomTypes: ["deluxe"], amenities: [] }}
+      />,
+    );
+
+    await user.click(screen.getByRole("button", { name: "Xóa bộ lọc" }));
+
+    expect(push).toHaveBeenCalledWith(base, { scroll: false });
   });
 
   it("Xóa bộ lọc bỏ giá và tiện nghi, giữ ngày và số khách", async () => {
@@ -91,6 +120,20 @@ describe("RoomFilterBar (điện thoại)", () => {
 
     await user.click(within(sheet).getByRole("button", { name: "Áp dụng" }));
     expect(push).toHaveBeenCalledWith(`${base}&tien-nghi=ban-cong,bon-tam`, { scroll: false });
+  });
+
+  it("chọn loại phòng trong bảng rồi bấm Áp dụng", async () => {
+    const user = userEvent.setup();
+    render(<RoomFilterBar amenities={amenities} search={search} />);
+
+    await user.click(screen.getByRole("button", { name: "Loại phòng" }));
+    const sheet = await screen.findByRole("dialog", { name: "Loại phòng" });
+    await user.click(within(sheet).getByRole("checkbox", { name: "Family Sky Villa" }));
+    await user.click(within(sheet).getByRole("button", { name: "Áp dụng" }));
+
+    expect(push).toHaveBeenCalledWith(`${base}&loai=family-sky-villa&tien-nghi=ban-cong`, {
+      scroll: false,
+    });
   });
 
   it("đóng bảng mà không bấm Áp dụng thì URL giữ nguyên", async () => {

@@ -258,6 +258,7 @@ func roomFilter(query models.RoomQuery) (models.RoomFilter, error) {
 		BranchSlug:   query.BranchSlug,
 		MinGuests:    query.MinGuests,
 		AmenitySlugs: query.AmenitySlugs,
+		RoomTypes:    query.RoomTypes,
 		Sort:         sortOrder,
 	}
 

@@ -12,6 +12,7 @@ import {
 import { parseIsoDate } from "@/utils/date";
 import { formatDate, formatHourRange } from "@/utils/format";
 import type { HourlySlot, HourlyWindow } from "@/utils/hourly";
+import { ROOM_TYPES, type RoomType } from "@/utils/room-type";
 
 export const MAX_GUESTS = 6;
 export const DEFAULT_GUESTS = 2;
@@ -211,10 +212,12 @@ const MAX_PAGE = 10_000;
 
 /**
  * Bộ lọc của trang danh sách phòng, đọc từ URL:
- * /phong?co-so=&nhan=&tra=&khach=&gia=&tien-nghi=ban-cong,bon-tam&xep=&trang=2
+ * /phong?co-so=&nhan=&tra=&khach=&gia=&loai=deluxe,premium&tien-nghi=ban-cong,bon-tam&xep=&trang=2
  */
 export type RoomListSearch = RoomSearch & {
   price?: PriceRange | undefined;
+  /** Loại phòng đang lọc; rỗng là mọi loại. Trên URL là `loai`. */
+  roomTypes: RoomType[];
   amenities: string[];
   sort: RoomSort;
   /** Trang thứ mấy, từ 1; không có là trang đầu. Trên URL là `trang`. */
@@ -251,6 +254,18 @@ const urlSchema = z.object({
       .enum(PRICE_RANGES.map((range) => range.value))
       .optional()
       .catch(undefined),
+  ),
+  loai: z.preprocess(
+    firstValue,
+    z
+      .string()
+      .optional()
+      .catch(undefined)
+      // Giữ đúng thứ tự của danh sách loại, bỏ giá trị lạ và trùng.
+      .transform((value) => {
+        const selected = (value ?? "").split(",");
+        return ROOM_TYPES.filter((type) => selected.includes(type));
+      }),
   ),
   "tien-nghi": z.preprocess(
     firstValue,
@@ -311,6 +326,7 @@ export function parseRoomListSearch(params: SearchParams): RoomListSearch {
     guests: data.khach,
     // Bộ lọc giá là giá một đêm, không dùng khi tìm theo combo.
     price: isCombo ? undefined : data.gia,
+    roomTypes: data.loai,
     amenities: data["tien-nghi"],
     sort: data.xep,
     page: data.trang,
@@ -320,6 +336,7 @@ export function parseRoomListSearch(params: SearchParams): RoomListSearch {
 /** Chuỗi truy vấn cho trang danh sách phòng, bỏ qua tham số không có giá trị hay đang là mặc định. */
 type RoomListQueryInput = RoomSearch & {
   price?: PriceRange | undefined;
+  roomTypes?: RoomType[] | undefined;
   amenities?: string[] | undefined;
   sort?: RoomSort | undefined;
   page?: number | undefined;
@@ -345,6 +362,9 @@ export function toRoomListQuery(search: RoomListQueryInput): string {
   }
   if (search.guests !== undefined) params.set("khach", String(search.guests));
   if (search.price && (search.kind ?? "night") === "night") params.set("gia", search.price);
+  if (search.roomTypes && search.roomTypes.length > 0) {
+    params.set("loai", search.roomTypes.join(","));
+  }
   if (search.amenities && search.amenities.length > 0) {
     params.set("tien-nghi", search.amenities.join(","));
   }

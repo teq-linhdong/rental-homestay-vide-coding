@@ -1,7 +1,11 @@
 "use client";
 
 import { Button } from "@/components/ui/button";
-import { AmenityOptions, PriceOptions } from "@/features/rooms/components/room-filter-options";
+import {
+  AmenityOptions,
+  PriceOptions,
+  RoomTypeOptions,
+} from "@/features/rooms/components/room-filter-options";
 import { useRoomListNavigation } from "@/features/rooms/hooks/use-room-list-navigation";
 import type { Amenity } from "@/features/rooms/types/room";
 import type { RoomListSearch } from "@/features/rooms/utils/room-search";
@@ -17,7 +21,8 @@ export function RoomFilterSidebar({
   const { navigate } = useRoomListNavigation();
   // Bộ lọc giá là giá một đêm, ẩn khi tìm theo combo.
   const isDaySearch = (search.kind ?? "night") === "night";
-  const hasFilter = search.price !== undefined || search.amenities.length > 0;
+  const hasFilter =
+    search.price !== undefined || search.roomTypes.length > 0 || search.amenities.length > 0;
 
   return (
     <aside aria-labelledby="bo-loc" className="flex flex-col gap-4">
@@ -30,12 +35,22 @@ export function RoomFilterSidebar({
             variant="link"
             size="sm"
             className="h-auto px-0"
-            onClick={() => navigate({ ...search, price: undefined, amenities: [] })}
+            onClick={() => navigate({ ...search, price: undefined, roomTypes: [], amenities: [] })}
           >
             Xóa bộ lọc
           </Button>
         )}
       </div>
+      <section aria-labelledby="loc-loai" className="rounded-xl border bg-card p-4">
+        <h3 id="loc-loai" className="mb-2 font-semibold">
+          Loại phòng
+        </h3>
+        <RoomTypeOptions
+          idPrefix="loc-loai"
+          value={search.roomTypes}
+          onChange={(roomTypes) => navigate({ ...search, roomTypes })}
+        />
+      </section>
       {isDaySearch && (
         <section aria-labelledby="loc-gia" className="rounded-xl border bg-card p-4">
           <h3 id="loc-gia" className="mb-2 font-semibold">
