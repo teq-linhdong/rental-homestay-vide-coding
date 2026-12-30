@@ -6,6 +6,8 @@ import (
 	"slices"
 	"strings"
 
+	"github.com/google/uuid"
+
 	"happy-home/backend/internal/models"
 )
 
@@ -125,7 +127,7 @@ func (s *roomService) findAdminRoom(ctx context.Context, slug string) (models.Ad
 }
 
 // savePrices ghi giá một ngày và giá combo của phòng; gọi trong giao dịch.
-func (s *roomService) savePrices(ctx context.Context, roomID int64, room models.AdminRoomInput) error {
+func (s *roomService) savePrices(ctx context.Context, roomID uuid.UUID, room models.AdminRoomInput) error {
 	if err := s.repository.UpsertBasePrice(ctx, roomID, room.NightPriceVND); err != nil {
 		return err
 	}

@@ -1,6 +1,10 @@
 package models
 
-import "time"
+import (
+	"time"
+
+	"github.com/google/uuid"
+)
 
 // CalendarBranch là cơ sở trong lịch quản trị.
 type CalendarBranch struct {
@@ -11,7 +15,7 @@ type CalendarBranch struct {
 
 // CalendarRoom là phòng đang hoạt động của cơ sở.
 type CalendarRoom struct {
-	ID   int64
+	ID   uuid.UUID
 	Slug string
 	Name string
 }
@@ -20,7 +24,7 @@ type CalendarRoom struct {
 // Với khóa, BookingCode và BookingStatus rỗng. Khoảng là [StartAt, EndAt).
 type CalendarOccupancy struct {
 	ID            int64
-	RoomID        int64
+	RoomID        uuid.UUID
 	Kind          string
 	BookingCode   string
 	BookingStatus string

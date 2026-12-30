@@ -6,10 +6,15 @@ import (
 	"testing"
 	"time"
 
+	"github.com/google/uuid"
+
 	"happy-home/backend/internal/clock"
 	"happy-home/backend/internal/models"
 	"happy-home/backend/internal/service"
 )
+
+// testRoomID là ID phòng cố định mà các repository giả trả về.
+func testRoomID() uuid.UUID { return uuid.MustParse("019b7000-0000-7000-8000-000000000001") }
 
 // fakeRooms ghi lại bộ lọc service gửi xuống và trả dữ liệu cố định.
 type fakeRooms struct {
@@ -49,15 +54,15 @@ func (f *fakeRooms) GetRoom(context.Context, string) (models.RoomDetail, error) 
 	return f.room, f.roomErr
 }
 
-func (f *fakeRooms) FindPublicRoomID(context.Context, string) (int64, error) {
-	return 1, nil
+func (f *fakeRooms) FindPublicRoomID(context.Context, string) (uuid.UUID, error) {
+	return testRoomID(), nil
 }
 
-func (f *fakeRooms) ListPriceRules(context.Context, int64) ([]models.PriceRule, error) {
+func (f *fakeRooms) ListPriceRules(context.Context, uuid.UUID) ([]models.PriceRule, error) {
 	return f.rules, nil
 }
 
-func (f *fakeRooms) ListActiveOccupancies(context.Context, int64, time.Time, time.Time) ([]models.Occupancy, error) {
+func (f *fakeRooms) ListActiveOccupancies(context.Context, uuid.UUID, time.Time, time.Time) ([]models.Occupancy, error) {
 	return f.occupancy, nil
 }
 
@@ -279,27 +284,27 @@ func (f *fakeRooms) ListAdminRooms(context.Context) ([]models.AdminRoom, error) 
 	return nil, errUnexpectedRepoCall
 }
 
-func (f *fakeRooms) InsertRoom(context.Context, int64, models.AdminRoomInput) (int64, error) {
-	return 0, errUnexpectedRepoCall
+func (f *fakeRooms) InsertRoom(context.Context, int64, models.AdminRoomInput) (uuid.UUID, error) {
+	return uuid.Nil, errUnexpectedRepoCall
 }
 
 func (f *fakeRooms) UpdateRoom(context.Context, string, models.AdminRoomInput) error {
 	return errUnexpectedRepoCall
 }
 
-func (f *fakeRooms) FindRoomID(context.Context, string) (int64, error) {
-	return 0, errUnexpectedRepoCall
+func (f *fakeRooms) FindRoomID(context.Context, string) (uuid.UUID, error) {
+	return uuid.Nil, errUnexpectedRepoCall
 }
 
-func (f *fakeRooms) UpsertBasePrice(context.Context, int64, int64) error {
+func (f *fakeRooms) UpsertBasePrice(context.Context, uuid.UUID, int64) error {
 	return errUnexpectedRepoCall
 }
 
-func (f *fakeRooms) UpsertComboPrices(context.Context, int64, models.ComboPrices) error {
+func (f *fakeRooms) UpsertComboPrices(context.Context, uuid.UUID, models.ComboPrices) error {
 	return errUnexpectedRepoCall
 }
 
-func (f *fakeRooms) GetComboPrices(context.Context, int64) (models.ComboPrices, error) {
+func (f *fakeRooms) GetComboPrices(context.Context, uuid.UUID) (models.ComboPrices, error) {
 	return samplePrices(), nil
 }
 

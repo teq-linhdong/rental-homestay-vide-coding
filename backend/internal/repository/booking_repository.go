@@ -8,6 +8,8 @@ import (
 	"math"
 	"time"
 
+	"github.com/google/uuid"
+
 	"github.com/jackc/pgx/v5"
 	"github.com/jackc/pgx/v5/pgconn"
 	"github.com/jackc/pgx/v5/pgtype"
@@ -513,7 +515,7 @@ func checkedInt32OrZero(v int) int32 {
 }
 
 func (r *bookingRepository) CreateRoomBlock(
-	ctx context.Context, roomID int64, reason string, start, end time.Time,
+	ctx context.Context, roomID uuid.UUID, reason string, start, end time.Time,
 ) (models.RoomBlock, error) {
 	id, err := r.queries(ctx).InsertRoomBlock(ctx, db.InsertRoomBlockParams{
 		RoomID:  roomID,
@@ -533,7 +535,7 @@ func (r *bookingRepository) CreateRoomBlock(
 }
 
 func (r *bookingRepository) ListRoomBlocks(
-	ctx context.Context, roomID int64, start, end time.Time,
+	ctx context.Context, roomID uuid.UUID, start, end time.Time,
 ) ([]models.RoomBlock, error) {
 	rows, err := r.queries(ctx).ListRoomBlocks(ctx, db.ListRoomBlocksParams{
 		RoomID:  roomID,

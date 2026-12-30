@@ -1,6 +1,10 @@
 package models
 
-import "time"
+import (
+	"time"
+
+	"github.com/google/uuid"
+)
 
 // AdminBooking là đơn đầy đủ dành cho admin: thông tin đơn, tên cơ sở và thời điểm tạo, cập nhật.
 type AdminBooking struct {
@@ -69,7 +73,7 @@ type AuditEvent struct {
 // RoomBlock là khoảng phòng bị admin khóa, không gắn với đơn nào. Khoảng là [StartAt, EndAt).
 type RoomBlock struct {
 	ID      int64
-	RoomID  int64
+	RoomID  uuid.UUID
 	Reason  string
 	StartAt time.Time
 	EndAt   time.Time

@@ -8,6 +8,8 @@ import (
 	"strings"
 	"time"
 
+	"github.com/google/uuid"
+
 	"github.com/jackc/pgx/v5"
 	"github.com/jackc/pgx/v5/pgtype"
 	"github.com/jackc/pgx/v5/pgxpool"
@@ -156,7 +158,7 @@ func (r *roomRepository) ListAdminRooms(ctx context.Context) ([]models.AdminRoom
 	return rooms, nil
 }
 
-func (r *roomRepository) InsertRoom(ctx context.Context, branchID int64, room models.AdminRoomInput) (int64, error) {
+func (r *roomRepository) InsertRoom(ctx context.Context, branchID int64, room models.AdminRoomInput) (uuid.UUID, error) {
 	id, err := r.writer(ctx).InsertRoom(ctx, db.InsertRoomParams{
 		BranchID:         branchID,
 		Slug:             room.Slug,
@@ -169,10 +171,10 @@ func (r *roomRepository) InsertRoom(ctx context.Context, branchID int64, room mo
 		IsActive:         room.IsActive,
 	})
 	if hasPgCode(err, pgUniqueViolation) {
-		return 0, fmt.Errorf("insert room %s: %w", room.Slug, models.ErrConflict)
+		return uuid.Nil, fmt.Errorf("insert room %s: %w", room.Slug, models.ErrConflict)
 	}
 	if err != nil {
-		return 0, fmt.Errorf("insert room %s: %w", room.Slug, err)
+		return uuid.Nil, fmt.Errorf("insert room %s: %w", room.Slug, err)
 	}
 
 	return id, nil
@@ -202,23 +204,23 @@ func (r *roomRepository) UpdateRoom(ctx context.Context, slug string, room model
 	return nil
 }
 
-func (r *roomRepository) FindRoomID(ctx context.Context, slug string) (int64, error) {
+func (r *roomRepository) FindRoomID(ctx context.Context, slug string) (uuid.UUID, error) {
 	id, err := r.writer(ctx).FindRoomID(ctx, slug)
 	if errors.Is(err, pgx.ErrNoRows) {
-		return 0, fmt.Errorf("find room %s: %w", slug, models.ErrNotFound)
+		return uuid.Nil, fmt.Errorf("find room %s: %w", slug, models.ErrNotFound)
 	}
 	if err != nil {
-		return 0, fmt.Errorf("find room %s: %w", slug, err)
+		return uuid.Nil, fmt.Errorf("find room %s: %w", slug, err)
 	}
 
 	return id, nil
 }
 
-func (r *roomRepository) UpsertBasePrice(ctx context.Context, roomID int64, nightVND int64) error {
+func (r *roomRepository) UpsertBasePrice(ctx context.Context, roomID uuid.UUID, nightVND int64) error {
 	q := r.writer(ctx)
 	affected, err := q.UpdateBasePriceRule(ctx, db.UpdateBasePriceRuleParams{RoomID: roomID, NightVnd: nightVND})
 	if err != nil {
-		return fmt.Errorf("update base price of room %d: %w", roomID, err)
+		return fmt.Errorf("update base price of room %s: %w", roomID, err)
 	}
 	if affected > 0 {
 		return nil
@@ -226,20 +228,20 @@ func (r *roomRepository) UpsertBasePrice(ctx context.Context, roomID int64, nigh
 
 	err = q.InsertBasePriceRule(ctx, db.InsertBasePriceRuleParams{RoomID: roomID, NightVnd: nightVND})
 	if err != nil {
-		return fmt.Errorf("insert base price of room %d: %w", roomID, err)
+		return fmt.Errorf("insert base price of room %s: %w", roomID, err)
 	}
 
 	return nil
 }
 
-func (r *roomRepository) GetComboPrices(ctx context.Context, roomID int64) (models.ComboPrices, error) {
+func (r *roomRepository) GetComboPrices(ctx context.Context, roomID uuid.UUID) (models.ComboPrices, error) {
 	row, err := r.writer(ctx).GetRoomComboPrices(ctx, roomID)
 	if errors.Is(err, pgx.ErrNoRows) {
 		// Phòng chỉ đặt theo ngày không có dòng giá combo.
 		return models.ComboPrices{}, nil
 	}
 	if err != nil {
-		return models.ComboPrices{}, fmt.Errorf("combo prices of room %d: %w", roomID, err)
+		return models.ComboPrices{}, fmt.Errorf("combo prices of room %s: %w", roomID, err)
 	}
 
 	return models.ComboPrices{
@@ -249,14 +251,14 @@ func (r *roomRepository) GetComboPrices(ctx context.Context, roomID int64) (mode
 	}, nil
 }
 
-func (r *roomRepository) UpsertComboPrices(ctx context.Context, roomID int64, prices models.ComboPrices) error {
+func (r *roomRepository) UpsertComboPrices(ctx context.Context, roomID uuid.UUID, prices models.ComboPrices) error {
 	err := r.writer(ctx).UpsertRoomComboPrices(ctx, db.UpsertRoomComboPricesParams{
 		RoomID: roomID, TwoHoursVnd: prices.TwoHours, ThreeHoursVnd: prices.ThreeHours, FourHoursVnd: prices.FourHours,
 		SixHoursVnd: prices.SixHours, SevenHoursVnd: prices.SevenHours,
 		OvernightVnd: prices.Overnight, ExtraHourVnd: prices.ExtraHour,
 	})
 	if err != nil {
-		return fmt.Errorf("save combo prices of room %d: %w", roomID, err)
+		return fmt.Errorf("save combo prices of room %s: %w", roomID, err)
 	}
 
 	return nil
@@ -380,7 +382,7 @@ func (r *roomRepository) GetRoom(ctx context.Context, slug string) (models.RoomD
 		return models.RoomDetail{}, fmt.Errorf("get room %q: %w", slug, err)
 	}
 
-	media, err := r.loadMedia(ctx, []int64{row.ID})
+	media, err := r.loadMedia(ctx, []uuid.UUID{row.ID})
 	if err != nil {
 		return models.RoomDetail{}, err
 	}
@@ -458,7 +460,7 @@ func (r *roomRepository) ListSettings(ctx context.Context) (map[string]string, e
 
 // roomSummaryRow gom các cột chung của truy vấn danh sách và phòng nổi bật.
 type roomSummaryRow struct {
-	ID              int64
+	ID              uuid.UUID
 	Slug            string
 	Code            string
 	Name            string
@@ -479,7 +481,7 @@ func (r *roomRepository) assembleSummaries(ctx context.Context, rows []roomSumma
 		return []models.RoomSummary{}, nil
 	}
 
-	ids := make([]int64, 0, len(rows))
+	ids := make([]uuid.UUID, 0, len(rows))
 	for _, row := range rows {
 		ids = append(ids, row.ID)
 	}
@@ -523,9 +525,9 @@ func (r *roomRepository) assembleSummaries(ctx context.Context, rows []roomSumma
 
 // roomMedia là dữ liệu đi kèm phòng, tải theo lô cho cả danh sách.
 type roomMedia struct {
-	images    map[int64][]models.Image
-	amenities map[int64][]models.Amenity
-	prices    map[int64][]priceRule
+	images    map[uuid.UUID][]models.Image
+	amenities map[uuid.UUID][]models.Amenity
+	prices    map[uuid.UUID][]priceRule
 }
 
 // priceRule là một quy tắc giá đã đọc từ database.
@@ -534,7 +536,7 @@ type priceRule struct {
 	label string
 }
 
-func (r *roomRepository) loadMedia(ctx context.Context, ids []int64) (roomMedia, error) {
+func (r *roomRepository) loadMedia(ctx context.Context, ids []uuid.UUID) (roomMedia, error) {
 	images, err := r.queries.ListRoomImages(ctx, ids)
 	if err != nil {
 		return roomMedia{}, fmt.Errorf("list room images: %w", err)
@@ -551,9 +553,9 @@ func (r *roomRepository) loadMedia(ctx context.Context, ids []int64) (roomMedia,
 	}
 
 	media := roomMedia{
-		images:    make(map[int64][]models.Image),
-		amenities: make(map[int64][]models.Amenity),
-		prices:    make(map[int64][]priceRule),
+		images:    make(map[uuid.UUID][]models.Image),
+		amenities: make(map[uuid.UUID][]models.Amenity),
+		prices:    make(map[uuid.UUID][]priceRule),
 	}
 
 	for _, row := range images {
@@ -571,7 +573,7 @@ func (r *roomRepository) loadMedia(ctx context.Context, ids []int64) (roomMedia,
 			continue
 		}
 
-		media.prices[row.RoomID.Int64] = append(media.prices[row.RoomID.Int64], priceRule{
+		media.prices[row.RoomID.UUID] = append(media.prices[row.RoomID.UUID], priceRule{
 			night: row.NightVnd, label: row.Label,
 		})
 	}
@@ -681,21 +683,21 @@ func coordinates(lat, lng pgtype.Float8) *models.Coordinates {
 	return &models.Coordinates{Lat: lat.Float64, Lng: lng.Float64}
 }
 
-func (r *roomRepository) FindPublicRoomID(ctx context.Context, slug string) (int64, error) {
+func (r *roomRepository) FindPublicRoomID(ctx context.Context, slug string) (uuid.UUID, error) {
 	id, err := r.queries.FindPublicRoomID(ctx, slug)
 	if errors.Is(err, pgx.ErrNoRows) {
-		return 0, fmt.Errorf("room %q: %w", slug, models.ErrNotFound)
+		return uuid.Nil, fmt.Errorf("room %q: %w", slug, models.ErrNotFound)
 	}
 
 	if err != nil {
-		return 0, fmt.Errorf("find room %q: %w", slug, err)
+		return uuid.Nil, fmt.Errorf("find room %q: %w", slug, err)
 	}
 
 	return id, nil
 }
 
 func (r *roomRepository) ListActiveOccupancies(
-	ctx context.Context, roomID int64, since, until time.Time,
+	ctx context.Context, roomID uuid.UUID, since, until time.Time,
 ) ([]models.Occupancy, error) {
 	rows, err := r.queries.ListActiveOccupancies(ctx, db.ListActiveOccupanciesParams{
 		RoomID:  roomID,
@@ -703,7 +705,7 @@ func (r *roomRepository) ListActiveOccupancies(
 		UntilAt: pgtype.Timestamptz{Time: until, Valid: true},
 	})
 	if err != nil {
-		return nil, fmt.Errorf("list occupancies of room %d: %w", roomID, err)
+		return nil, fmt.Errorf("list occupancies of room %s: %w", roomID, err)
 	}
 
 	occupancies := make([]models.Occupancy, 0, len(rows))
@@ -714,10 +716,10 @@ func (r *roomRepository) ListActiveOccupancies(
 	return occupancies, nil
 }
 
-func (r *roomRepository) ListPriceRules(ctx context.Context, roomID int64) ([]models.PriceRule, error) {
+func (r *roomRepository) ListPriceRules(ctx context.Context, roomID uuid.UUID) ([]models.PriceRule, error) {
 	rows, err := r.queries.ListPriceRules(ctx, roomID)
 	if err != nil {
-		return nil, fmt.Errorf("list price rules of room %d: %w", roomID, err)
+		return nil, fmt.Errorf("list price rules of room %s: %w", roomID, err)
 	}
 
 	rules := make([]models.PriceRule, 0, len(rows))
@@ -769,10 +771,10 @@ func NewRoomImageRepository(pool *pgxpool.Pool, imageBaseURL string) RoomImageRe
 	return NewRoomRepository(pool, imageBaseURL).(*roomRepository)
 }
 
-func (r *roomRepository) ListRoomImages(ctx context.Context, roomID int64) ([]models.RoomImage, error) {
+func (r *roomRepository) ListRoomImages(ctx context.Context, roomID uuid.UUID) ([]models.RoomImage, error) {
 	rows, err := r.writer(ctx).ListRoomImagesByRoomID(ctx, roomID)
 	if err != nil {
-		return nil, fmt.Errorf("list room images %d: %w", roomID, err)
+		return nil, fmt.Errorf("list room images %s: %w", roomID, err)
 	}
 
 	images := make([]models.RoomImage, 0, len(rows))
@@ -783,25 +785,25 @@ func (r *roomRepository) ListRoomImages(ctx context.Context, roomID int64) ([]mo
 	return images, nil
 }
 
-func (r *roomRepository) AppendRoomImage(ctx context.Context, roomID int64, key, alt string) (models.RoomImage, error) {
+func (r *roomRepository) AppendRoomImage(ctx context.Context, roomID uuid.UUID, key, alt string) (models.RoomImage, error) {
 	q := r.writer(ctx)
 
 	sortOrder, err := q.NextRoomImageSortOrder(ctx, roomID)
 	if err != nil {
-		return models.RoomImage{}, fmt.Errorf("next room image order %d: %w", roomID, err)
+		return models.RoomImage{}, fmt.Errorf("next room image order %s: %w", roomID, err)
 	}
 
 	id, err := q.InsertRoomImage(ctx, db.InsertRoomImageParams{
 		RoomID: roomID, StorageKey: key, Alt: alt, SortOrder: sortOrder,
 	})
 	if err != nil {
-		return models.RoomImage{}, fmt.Errorf("insert room image %d: %w", roomID, err)
+		return models.RoomImage{}, fmt.Errorf("insert room image %s: %w", roomID, err)
 	}
 
 	return models.RoomImage{ID: id, Key: key, URL: r.imageURL(key), Alt: alt, SortOrder: int(sortOrder)}, nil
 }
 
-func (r *roomRepository) FindRoomImageKey(ctx context.Context, roomID, imageID int64) (string, error) {
+func (r *roomRepository) FindRoomImageKey(ctx context.Context, roomID uuid.UUID, imageID int64) (string, error) {
 	key, err := r.writer(ctx).FindRoomImageKey(ctx, db.FindRoomImageKeyParams{ID: imageID, RoomID: roomID})
 	if errors.Is(err, pgx.ErrNoRows) {
 		return "", fmt.Errorf("find room image %d: %w", imageID, models.ErrNotFound)
@@ -813,7 +815,7 @@ func (r *roomRepository) FindRoomImageKey(ctx context.Context, roomID, imageID i
 	return key, nil
 }
 
-func (r *roomRepository) DeleteRoomImage(ctx context.Context, roomID, imageID int64) error {
+func (r *roomRepository) DeleteRoomImage(ctx context.Context, roomID uuid.UUID, imageID int64) error {
 	affected, err := r.writer(ctx).DeleteRoomImage(ctx, db.DeleteRoomImageParams{ID: imageID, RoomID: roomID})
 	if err != nil {
 		return fmt.Errorf("delete room image %d: %w", imageID, err)
@@ -825,7 +827,7 @@ func (r *roomRepository) DeleteRoomImage(ctx context.Context, roomID, imageID in
 	return nil
 }
 
-func (r *roomRepository) UpdateRoomImageSortOrder(ctx context.Context, roomID, imageID int64, sortOrder int) error {
+func (r *roomRepository) UpdateRoomImageSortOrder(ctx context.Context, roomID uuid.UUID, imageID int64, sortOrder int) error {
 	if sortOrder < 0 || sortOrder > math.MaxInt32 {
 		return fmt.Errorf("update room image order %d: vị trí %d ngoài khoảng: %w", imageID, sortOrder, models.ErrInvalidInput)
 	}

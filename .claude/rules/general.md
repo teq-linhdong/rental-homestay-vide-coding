@@ -13,6 +13,7 @@ Lý do của các quyết định nằm ở `docs/design.md`. Nếu yêu cầu m
 - Không sửa tay code sinh tự động. Sửa nguồn rồi chạy `make generate`. Component shadcn/ui trong `frontend/src/components/ui/` không thuộc loại này, được sửa tay.
 
 ## Dữ liệu
+- ID phòng (`rooms.id`, `room_id`) là UUIDv7 (`uuid.UUID` trong Go); các bảng khác dùng `bigint` identity. API và URL gọi phòng bằng `slug`, không bằng ID. Chi tiết ở `docs/design.md` mục 10.
 - Tiền VND: số nguyên, đơn vị đồng. Không dùng số thực.
 - Ngày nhận và trả phòng: kiểu `date`, dạng `YYYY-MM-DD`, không kèm giờ hay múi giờ.
 - Mốc thời gian hệ thống: `timestamptz`, lưu UTC, hiển thị theo `Asia/Ho_Chi_Minh`.

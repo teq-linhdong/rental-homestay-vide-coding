@@ -5,6 +5,8 @@ import (
 	"context"
 	"time"
 
+	"github.com/google/uuid"
+
 	"happy-home/backend/internal/models"
 )
 
@@ -40,11 +42,11 @@ type RoomRepository interface {
 	// GetRoom trả về models.ErrNotFound khi không có phòng công khai với slug này.
 	GetRoom(ctx context.Context, slug string) (models.RoomDetail, error)
 	// FindPublicRoomID trả về models.ErrNotFound khi phòng không công khai.
-	FindPublicRoomID(ctx context.Context, slug string) (int64, error)
+	FindPublicRoomID(ctx context.Context, slug string) (uuid.UUID, error)
 	// ListActiveOccupancies trả các khoảng chiếm lịch đang hiệu lực giao với [since, until).
-	ListActiveOccupancies(ctx context.Context, roomID int64, since, until time.Time) ([]models.Occupancy, error)
+	ListActiveOccupancies(ctx context.Context, roomID uuid.UUID, since, until time.Time) ([]models.Occupancy, error)
 	// ListPriceRules trả các quy tắc giá của phòng và các quy tắc chung, theo thứ tự tạo.
-	ListPriceRules(ctx context.Context, roomID int64) ([]models.PriceRule, error)
+	ListPriceRules(ctx context.Context, roomID uuid.UUID) ([]models.PriceRule, error)
 	// ListSettings trả các cấu hình hệ thống theo khoá.
 	ListSettings(ctx context.Context) (map[string]string, error)
 	// Transact chạy fn trong một giao dịch; các hàm ghi bên trong dùng chung giao dịch đó.
@@ -60,16 +62,16 @@ type RoomRepository interface {
 	// ListAdminRooms trả mọi phòng, kể cả đang ẩn, kèm giá chung.
 	ListAdminRooms(ctx context.Context) ([]models.AdminRoom, error)
 	// InsertRoom thêm phòng vào cơ sở và trả id. Trùng slug hoặc mã phòng trong cơ sở trả models.ErrConflict.
-	InsertRoom(ctx context.Context, branchID int64, room models.AdminRoomInput) (int64, error)
+	InsertRoom(ctx context.Context, branchID int64, room models.AdminRoomInput) (uuid.UUID, error)
 	// UpdateRoom sửa phòng theo slug; không có slug trả models.ErrNotFound.
 	UpdateRoom(ctx context.Context, slug string, room models.AdminRoomInput) error
 	// FindRoomID trả models.ErrNotFound khi không có phòng với slug này.
-	FindRoomID(ctx context.Context, slug string) (int64, error)
+	FindRoomID(ctx context.Context, slug string) (uuid.UUID, error)
 	// UpsertBasePrice ghi giá chung của phòng: sửa quy tắc base có sẵn, hoặc thêm mới nếu chưa có.
-	UpsertBasePrice(ctx context.Context, roomID int64, nightVND int64) error
+	UpsertBasePrice(ctx context.Context, roomID uuid.UUID, nightVND int64) error
 	// GetComboPrices trả giá combo của phòng; UpsertComboPrices ghi đè giá đó.
-	GetComboPrices(ctx context.Context, roomID int64) (models.ComboPrices, error)
-	UpsertComboPrices(ctx context.Context, roomID int64, prices models.ComboPrices) error
+	GetComboPrices(ctx context.Context, roomID uuid.UUID) (models.ComboPrices, error)
+	UpsertComboPrices(ctx context.Context, roomID uuid.UUID, prices models.ComboPrices) error
 }
 
 // BookingRepository lưu đơn đặt phòng. Mọi hàm chạy trong giao dịch của Transact khi được gọi từ đó.
@@ -111,9 +113,9 @@ type BookingRepository interface {
 	// InsertAuditEvent ghi một dòng nhật ký thao tác của admin.
 	InsertAuditEvent(ctx context.Context, event models.AuditEvent) error
 	// CreateRoomBlock ghi khóa lịch. Khoảng giao đơn hoặc khóa khác trả models.ErrConflict.
-	CreateRoomBlock(ctx context.Context, roomID int64, reason string, start, end time.Time) (models.RoomBlock, error)
+	CreateRoomBlock(ctx context.Context, roomID uuid.UUID, reason string, start, end time.Time) (models.RoomBlock, error)
 	// ListRoomBlocks trả khóa của phòng giao với [start, end), không trả đơn.
-	ListRoomBlocks(ctx context.Context, roomID int64, start, end time.Time) ([]models.RoomBlock, error)
+	ListRoomBlocks(ctx context.Context, roomID uuid.UUID, start, end time.Time) ([]models.RoomBlock, error)
 	// FindCalendarBranch trả models.ErrNotFound khi cơ sở không có hoặc không hoạt động.
 	FindCalendarBranch(ctx context.Context, slug string) (models.CalendarBranch, error)
 	// ListCalendarRooms trả các phòng đang hoạt động của cơ sở, theo thứ tự tạo.
@@ -147,15 +149,15 @@ type RoomImageRepository interface {
 	// Transact chạy fn trong một giao dịch; các hàm ghi bên trong dùng chung giao dịch đó.
 	Transact(ctx context.Context, fn func(ctx context.Context) error) error
 	// FindRoomID trả models.ErrNotFound khi không có phòng với slug này.
-	FindRoomID(ctx context.Context, slug string) (int64, error)
+	FindRoomID(ctx context.Context, slug string) (uuid.UUID, error)
 	// ListRoomImages trả mọi ảnh của phòng, theo thứ tự hiển thị.
-	ListRoomImages(ctx context.Context, roomID int64) ([]models.RoomImage, error)
+	ListRoomImages(ctx context.Context, roomID uuid.UUID) ([]models.RoomImage, error)
 	// AppendRoomImage thêm ảnh xuống cuối danh sách và trả ảnh vừa lưu.
-	AppendRoomImage(ctx context.Context, roomID int64, key, alt string) (models.RoomImage, error)
+	AppendRoomImage(ctx context.Context, roomID uuid.UUID, key, alt string) (models.RoomImage, error)
 	// FindRoomImageKey trả khóa lưu trữ của ảnh; ảnh không thuộc phòng này trả models.ErrNotFound.
-	FindRoomImageKey(ctx context.Context, roomID, imageID int64) (string, error)
+	FindRoomImageKey(ctx context.Context, roomID uuid.UUID, imageID int64) (string, error)
 	// DeleteRoomImage xóa dòng ảnh; ảnh không thuộc phòng này trả models.ErrNotFound.
-	DeleteRoomImage(ctx context.Context, roomID, imageID int64) error
+	DeleteRoomImage(ctx context.Context, roomID uuid.UUID, imageID int64) error
 	// UpdateRoomImageSortOrder đặt vị trí của một ảnh trong phòng.
-	UpdateRoomImageSortOrder(ctx context.Context, roomID, imageID int64, sortOrder int) error
+	UpdateRoomImageSortOrder(ctx context.Context, roomID uuid.UUID, imageID int64, sortOrder int) error
 }

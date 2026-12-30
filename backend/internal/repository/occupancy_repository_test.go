@@ -7,6 +7,8 @@ import (
 	"testing"
 	"time"
 
+	"github.com/google/uuid"
+
 	"github.com/jackc/pgx/v5/pgconn"
 	"github.com/jackc/pgx/v5/pgxpool"
 )
@@ -180,7 +182,7 @@ func TestListActiveOccupanciesReturnsOnlyActiveOverlaps(t *testing.T) {
 	}
 	mustInsert(t, pool, span{local(2027, time.February, 1, 14), local(2027, time.February, 3, 12)})
 
-	var roomID int64
+	var roomID uuid.UUID
 	if err := pool.QueryRow(ctx, "SELECT id FROM rooms WHERE slug = 'phong-ban-cong'").Scan(&roomID); err != nil {
 		t.Fatalf("room id: %v", err)
 	}

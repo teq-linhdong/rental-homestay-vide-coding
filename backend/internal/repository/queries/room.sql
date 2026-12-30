@@ -190,20 +190,20 @@ WHERE r.slug = @slug::text
 -- name: ListRoomImages :many
 SELECT room_id, storage_key, alt
 FROM room_images
-WHERE room_id = ANY(@room_ids::bigint[])
+WHERE room_id = ANY(@room_ids::uuid[])
 ORDER BY room_id, sort_order, id;
 
 -- name: ListRoomAmenities :many
 SELECT ra.room_id, a.code, a.name, a.is_highlight
 FROM room_amenities ra
 JOIN amenities a ON a.id = ra.amenity_id
-WHERE ra.room_id = ANY(@room_ids::bigint[])
+WHERE ra.room_id = ANY(@room_ids::uuid[])
 ORDER BY ra.room_id, a.sort_order, a.id;
 
 -- name: ListRoomPriceRules :many
 SELECT room_id, night_vnd, label
 FROM price_rules
-WHERE room_id = ANY(@room_ids::bigint[])
+WHERE room_id = ANY(@room_ids::uuid[])
 ORDER BY room_id, priority, id;
 
 -- name: ListSettings :many
@@ -222,7 +222,7 @@ WHERE r.slug = @slug::text
 -- name: ListActiveOccupancies :many
 SELECT start_at, end_at
 FROM room_occupancies
-WHERE room_id = @room_id::bigint
+WHERE room_id = @room_id::uuid
   AND active
   AND start_at < @until_at::timestamptz
   AND end_at > @since_at::timestamptz
@@ -238,7 +238,7 @@ SELECT
     p.night_vnd,
     p.priority
 FROM price_rules p
-WHERE p.room_id = @room_id::bigint OR p.room_id IS NULL
+WHERE p.room_id = @room_id::uuid OR p.room_id IS NULL
 ORDER BY p.id;
 
 -- name: ListAdminBranches :many
@@ -305,24 +305,24 @@ SELECT id FROM rooms WHERE slug = @slug::text;
 UPDATE price_rules
 SET night_vnd = @night_vnd::bigint,
     updated_at = now()
-WHERE room_id = @room_id::bigint AND kind = 'base' AND weekdays IS NULL
+WHERE room_id = @room_id::uuid AND kind = 'base' AND weekdays IS NULL
   AND date_from IS NULL AND date_to IS NULL AND priority = 0;
 
 -- name: InsertBasePriceRule :exec
 INSERT INTO price_rules (room_id, kind, night_vnd, priority, label)
-VALUES (@room_id::bigint, 'base', @night_vnd::bigint, 0, 'Giá chung');
+VALUES (@room_id::uuid, 'base', @night_vnd::bigint, 0, 'Giá chung');
 
 -- name: GetRoomComboPrices :one
 SELECT two_hours_vnd, three_hours_vnd, four_hours_vnd, six_hours_vnd, seven_hours_vnd, overnight_vnd, extra_hour_vnd
 FROM room_combo_prices
-WHERE room_id = @room_id::bigint;
+WHERE room_id = @room_id::uuid;
 
 -- name: UpsertRoomComboPrices :exec
 -- Giá 0 nghĩa là không bán, lưu thành NULL.
 INSERT INTO room_combo_prices (
     room_id, two_hours_vnd, three_hours_vnd, four_hours_vnd, six_hours_vnd, seven_hours_vnd, overnight_vnd, extra_hour_vnd
 ) VALUES (
-    @room_id::bigint,
+    @room_id::uuid,
     NULLIF(@two_hours_vnd::bigint, 0),
     NULLIF(@three_hours_vnd::bigint, 0),
     NULLIF(@four_hours_vnd::bigint, 0),
@@ -344,28 +344,28 @@ SET two_hours_vnd = excluded.two_hours_vnd,
 -- name: ListRoomImagesByRoomID :many
 SELECT id, storage_key, alt, sort_order
 FROM room_images
-WHERE room_id = @room_id::bigint
+WHERE room_id = @room_id::uuid
 ORDER BY sort_order, id;
 
 -- name: NextRoomImageSortOrder :one
 SELECT (COALESCE(MAX(sort_order), -1) + 1)::integer
 FROM room_images
-WHERE room_id = @room_id::bigint;
+WHERE room_id = @room_id::uuid;
 
 -- name: InsertRoomImage :one
 INSERT INTO room_images (room_id, storage_key, alt, sort_order)
-VALUES (@room_id::bigint, @storage_key::text, @alt::text, @sort_order::integer)
+VALUES (@room_id::uuid, @storage_key::text, @alt::text, @sort_order::integer)
 RETURNING id;
 
 -- name: FindRoomImageKey :one
 SELECT storage_key FROM room_images
-WHERE id = @id::bigint AND room_id = @room_id::bigint;
+WHERE id = @id::bigint AND room_id = @room_id::uuid;
 
 -- name: DeleteRoomImage :execrows
 DELETE FROM room_images
-WHERE id = @id::bigint AND room_id = @room_id::bigint;
+WHERE id = @id::bigint AND room_id = @room_id::uuid;
 
 -- name: UpdateRoomImageSortOrder :execrows
 UPDATE room_images
 SET sort_order = @sort_order::integer
-WHERE id = @id::bigint AND room_id = @room_id::bigint;
+WHERE id = @id::bigint AND room_id = @room_id::uuid;

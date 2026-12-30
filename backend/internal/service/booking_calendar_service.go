@@ -5,6 +5,8 @@ import (
 	"fmt"
 	"time"
 
+	"github.com/google/uuid"
+
 	"happy-home/backend/internal/models"
 )
 
@@ -34,7 +36,7 @@ func (s *bookingService) AdminCalendar(
 	}
 
 	lanes := make([]models.CalendarRoomLane, 0, len(rooms))
-	laneOf := make(map[int64]int, len(rooms))
+	laneOf := make(map[uuid.UUID]int, len(rooms))
 
 	for _, room := range rooms {
 		laneOf[room.ID] = len(lanes)

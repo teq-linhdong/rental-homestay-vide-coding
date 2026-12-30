@@ -1,6 +1,10 @@
 package models
 
-import "time"
+import (
+	"time"
+
+	"github.com/google/uuid"
+)
 
 // Coordinates là toạ độ để ghim cơ sở lên bản đồ.
 type Coordinates struct {
@@ -109,7 +113,7 @@ type StayPrice struct {
 
 // RoomDetail là trang chi tiết phòng. BookedNights và BookedHours là lịch của khoảng ban đầu.
 type RoomDetail struct {
-	ID                  int64
+	ID                  uuid.UUID
 	Slug                string
 	Code                string
 	Branch              RoomDetailBranch

@@ -4,6 +4,8 @@ import (
 	"slices"
 	"testing"
 
+	"github.com/google/uuid"
+
 	"happy-home/backend/internal/models"
 )
 
@@ -12,7 +14,7 @@ func TestListPriceRulesReturnsRoomRulesWithWeekdays(t *testing.T) {
 
 	rooms, pool := seededRooms(t)
 
-	var roomID int64
+	var roomID uuid.UUID
 	if err := pool.QueryRow(t.Context(), "SELECT id FROM rooms WHERE slug = 'phong-ban-cong'").Scan(&roomID); err != nil {
 		t.Fatalf("room id: %v", err)
 	}

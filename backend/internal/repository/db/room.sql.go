@@ -8,6 +8,7 @@ package db
 import (
 	"context"
 
+	"github.com/google/uuid"
 	"github.com/jackc/pgx/v5/pgtype"
 )
 
@@ -82,12 +83,12 @@ func (q *Queries) CountRooms(ctx context.Context, arg CountRoomsParams) (int64, 
 
 const deleteRoomImage = `-- name: DeleteRoomImage :execrows
 DELETE FROM room_images
-WHERE id = $1::bigint AND room_id = $2::bigint
+WHERE id = $1::bigint AND room_id = $2::uuid
 `
 
 type DeleteRoomImageParams struct {
 	ID     int64
-	RoomID int64
+	RoomID uuid.UUID
 }
 
 func (q *Queries) DeleteRoomImage(ctx context.Context, arg DeleteRoomImageParams) (int64, error) {
@@ -119,9 +120,9 @@ WHERE r.slug = $1::text
   AND EXISTS (SELECT 1 FROM price_rules p WHERE p.room_id = r.id AND p.kind = 'base')
 `
 
-func (q *Queries) FindPublicRoomID(ctx context.Context, slug string) (int64, error) {
+func (q *Queries) FindPublicRoomID(ctx context.Context, slug string) (uuid.UUID, error) {
 	row := q.db.QueryRow(ctx, findPublicRoomID, slug)
-	var id int64
+	var id uuid.UUID
 	err := row.Scan(&id)
 	return id, err
 }
@@ -130,21 +131,21 @@ const findRoomID = `-- name: FindRoomID :one
 SELECT id FROM rooms WHERE slug = $1::text
 `
 
-func (q *Queries) FindRoomID(ctx context.Context, slug string) (int64, error) {
+func (q *Queries) FindRoomID(ctx context.Context, slug string) (uuid.UUID, error) {
 	row := q.db.QueryRow(ctx, findRoomID, slug)
-	var id int64
+	var id uuid.UUID
 	err := row.Scan(&id)
 	return id, err
 }
 
 const findRoomImageKey = `-- name: FindRoomImageKey :one
 SELECT storage_key FROM room_images
-WHERE id = $1::bigint AND room_id = $2::bigint
+WHERE id = $1::bigint AND room_id = $2::uuid
 `
 
 type FindRoomImageKeyParams struct {
 	ID     int64
-	RoomID int64
+	RoomID uuid.UUID
 }
 
 func (q *Queries) FindRoomImageKey(ctx context.Context, arg FindRoomImageKeyParams) (string, error) {
@@ -182,7 +183,7 @@ WHERE r.slug = $1::text
 `
 
 type GetRoomBySlugRow struct {
-	ID                  int64
+	ID                  uuid.UUID
 	Slug                string
 	Code                string
 	Name                string
@@ -229,7 +230,7 @@ func (q *Queries) GetRoomBySlug(ctx context.Context, slug string) (GetRoomBySlug
 const getRoomComboPrices = `-- name: GetRoomComboPrices :one
 SELECT two_hours_vnd, three_hours_vnd, four_hours_vnd, six_hours_vnd, seven_hours_vnd, overnight_vnd, extra_hour_vnd
 FROM room_combo_prices
-WHERE room_id = $1::bigint
+WHERE room_id = $1::uuid
 `
 
 type GetRoomComboPricesRow struct {
@@ -242,7 +243,7 @@ type GetRoomComboPricesRow struct {
 	ExtraHourVnd  pgtype.Int8
 }
 
-func (q *Queries) GetRoomComboPrices(ctx context.Context, roomID int64) (GetRoomComboPricesRow, error) {
+func (q *Queries) GetRoomComboPrices(ctx context.Context, roomID uuid.UUID) (GetRoomComboPricesRow, error) {
 	row := q.db.QueryRow(ctx, getRoomComboPrices, roomID)
 	var i GetRoomComboPricesRow
 	err := row.Scan(
@@ -259,11 +260,11 @@ func (q *Queries) GetRoomComboPrices(ctx context.Context, roomID int64) (GetRoom
 
 const insertBasePriceRule = `-- name: InsertBasePriceRule :exec
 INSERT INTO price_rules (room_id, kind, night_vnd, priority, label)
-VALUES ($1::bigint, 'base', $2::bigint, 0, 'Giá chung')
+VALUES ($1::uuid, 'base', $2::bigint, 0, 'Giá chung')
 `
 
 type InsertBasePriceRuleParams struct {
-	RoomID   int64
+	RoomID   uuid.UUID
 	NightVnd int64
 }
 
@@ -317,7 +318,7 @@ type InsertRoomParams struct {
 	IsActive         bool
 }
 
-func (q *Queries) InsertRoom(ctx context.Context, arg InsertRoomParams) (int64, error) {
+func (q *Queries) InsertRoom(ctx context.Context, arg InsertRoomParams) (uuid.UUID, error) {
 	row := q.db.QueryRow(ctx, insertRoom,
 		arg.BranchID,
 		arg.Slug,
@@ -329,19 +330,19 @@ func (q *Queries) InsertRoom(ctx context.Context, arg InsertRoomParams) (int64, 
 		arg.ExtraGuestFeeVnd,
 		arg.IsActive,
 	)
-	var id int64
+	var id uuid.UUID
 	err := row.Scan(&id)
 	return id, err
 }
 
 const insertRoomImage = `-- name: InsertRoomImage :one
 INSERT INTO room_images (room_id, storage_key, alt, sort_order)
-VALUES ($1::bigint, $2::text, $3::text, $4::integer)
+VALUES ($1::uuid, $2::text, $3::text, $4::integer)
 RETURNING id
 `
 
 type InsertRoomImageParams struct {
-	RoomID     int64
+	RoomID     uuid.UUID
 	StorageKey string
 	Alt        string
 	SortOrder  int32
@@ -362,7 +363,7 @@ func (q *Queries) InsertRoomImage(ctx context.Context, arg InsertRoomImageParams
 const listActiveOccupancies = `-- name: ListActiveOccupancies :many
 SELECT start_at, end_at
 FROM room_occupancies
-WHERE room_id = $1::bigint
+WHERE room_id = $1::uuid
   AND active
   AND start_at < $2::timestamptz
   AND end_at > $3::timestamptz
@@ -370,7 +371,7 @@ ORDER BY start_at
 `
 
 type ListActiveOccupanciesParams struct {
-	RoomID  int64
+	RoomID  uuid.UUID
 	UntilAt pgtype.Timestamptz
 	SinceAt pgtype.Timestamptz
 }
@@ -642,7 +643,7 @@ ORDER BY r.sort_order, r.id
 `
 
 type ListFeaturedRoomsRow struct {
-	ID              int64
+	ID              uuid.UUID
 	Slug            string
 	Code            string
 	Name            string
@@ -699,12 +700,12 @@ SELECT
     p.night_vnd,
     p.priority
 FROM price_rules p
-WHERE p.room_id = $1::bigint OR p.room_id IS NULL
+WHERE p.room_id = $1::uuid OR p.room_id IS NULL
 ORDER BY p.id
 `
 
 type ListPriceRulesRow struct {
-	RoomID   pgtype.Int8
+	RoomID   uuid.NullUUID
 	Kind     string
 	Weekdays []int16
 	DateFrom pgtype.Date
@@ -713,7 +714,7 @@ type ListPriceRulesRow struct {
 	Priority int32
 }
 
-func (q *Queries) ListPriceRules(ctx context.Context, roomID int64) ([]ListPriceRulesRow, error) {
+func (q *Queries) ListPriceRules(ctx context.Context, roomID uuid.UUID) ([]ListPriceRulesRow, error) {
 	rows, err := q.db.Query(ctx, listPriceRules, roomID)
 	if err != nil {
 		return nil, err
@@ -745,18 +746,18 @@ const listRoomAmenities = `-- name: ListRoomAmenities :many
 SELECT ra.room_id, a.code, a.name, a.is_highlight
 FROM room_amenities ra
 JOIN amenities a ON a.id = ra.amenity_id
-WHERE ra.room_id = ANY($1::bigint[])
+WHERE ra.room_id = ANY($1::uuid[])
 ORDER BY ra.room_id, a.sort_order, a.id
 `
 
 type ListRoomAmenitiesRow struct {
-	RoomID      int64
+	RoomID      uuid.UUID
 	Code        string
 	Name        string
 	IsHighlight bool
 }
 
-func (q *Queries) ListRoomAmenities(ctx context.Context, roomIds []int64) ([]ListRoomAmenitiesRow, error) {
+func (q *Queries) ListRoomAmenities(ctx context.Context, roomIds []uuid.UUID) ([]ListRoomAmenitiesRow, error) {
 	rows, err := q.db.Query(ctx, listRoomAmenities, roomIds)
 	if err != nil {
 		return nil, err
@@ -784,17 +785,17 @@ func (q *Queries) ListRoomAmenities(ctx context.Context, roomIds []int64) ([]Lis
 const listRoomImages = `-- name: ListRoomImages :many
 SELECT room_id, storage_key, alt
 FROM room_images
-WHERE room_id = ANY($1::bigint[])
+WHERE room_id = ANY($1::uuid[])
 ORDER BY room_id, sort_order, id
 `
 
 type ListRoomImagesRow struct {
-	RoomID     int64
+	RoomID     uuid.UUID
 	StorageKey string
 	Alt        string
 }
 
-func (q *Queries) ListRoomImages(ctx context.Context, roomIds []int64) ([]ListRoomImagesRow, error) {
+func (q *Queries) ListRoomImages(ctx context.Context, roomIds []uuid.UUID) ([]ListRoomImagesRow, error) {
 	rows, err := q.db.Query(ctx, listRoomImages, roomIds)
 	if err != nil {
 		return nil, err
@@ -817,7 +818,7 @@ func (q *Queries) ListRoomImages(ctx context.Context, roomIds []int64) ([]ListRo
 const listRoomImagesByRoomID = `-- name: ListRoomImagesByRoomID :many
 SELECT id, storage_key, alt, sort_order
 FROM room_images
-WHERE room_id = $1::bigint
+WHERE room_id = $1::uuid
 ORDER BY sort_order, id
 `
 
@@ -828,7 +829,7 @@ type ListRoomImagesByRoomIDRow struct {
 	SortOrder  int32
 }
 
-func (q *Queries) ListRoomImagesByRoomID(ctx context.Context, roomID int64) ([]ListRoomImagesByRoomIDRow, error) {
+func (q *Queries) ListRoomImagesByRoomID(ctx context.Context, roomID uuid.UUID) ([]ListRoomImagesByRoomIDRow, error) {
 	rows, err := q.db.Query(ctx, listRoomImagesByRoomID, roomID)
 	if err != nil {
 		return nil, err
@@ -856,17 +857,17 @@ func (q *Queries) ListRoomImagesByRoomID(ctx context.Context, roomID int64) ([]L
 const listRoomPriceRules = `-- name: ListRoomPriceRules :many
 SELECT room_id, night_vnd, label
 FROM price_rules
-WHERE room_id = ANY($1::bigint[])
+WHERE room_id = ANY($1::uuid[])
 ORDER BY room_id, priority, id
 `
 
 type ListRoomPriceRulesRow struct {
-	RoomID   pgtype.Int8
+	RoomID   uuid.NullUUID
 	NightVnd int64
 	Label    string
 }
 
-func (q *Queries) ListRoomPriceRules(ctx context.Context, roomIds []int64) ([]ListRoomPriceRulesRow, error) {
+func (q *Queries) ListRoomPriceRules(ctx context.Context, roomIds []uuid.UUID) ([]ListRoomPriceRulesRow, error) {
 	rows, err := q.db.Query(ctx, listRoomPriceRules, roomIds)
 	if err != nil {
 		return nil, err
@@ -974,7 +975,7 @@ type ListRoomsParams struct {
 
 type ListRoomsRow struct {
 	Booked          bool
-	ID              int64
+	ID              uuid.UUID
 	Slug            string
 	Code            string
 	Name            string
@@ -1068,10 +1069,10 @@ func (q *Queries) ListSettings(ctx context.Context) ([]ListSettingsRow, error) {
 const nextRoomImageSortOrder = `-- name: NextRoomImageSortOrder :one
 SELECT (COALESCE(MAX(sort_order), -1) + 1)::integer
 FROM room_images
-WHERE room_id = $1::bigint
+WHERE room_id = $1::uuid
 `
 
-func (q *Queries) NextRoomImageSortOrder(ctx context.Context, roomID int64) (int32, error) {
+func (q *Queries) NextRoomImageSortOrder(ctx context.Context, roomID uuid.UUID) (int32, error) {
 	row := q.db.QueryRow(ctx, nextRoomImageSortOrder, roomID)
 	var column_1 int32
 	err := row.Scan(&column_1)
@@ -1082,13 +1083,13 @@ const updateBasePriceRule = `-- name: UpdateBasePriceRule :execrows
 UPDATE price_rules
 SET night_vnd = $1::bigint,
     updated_at = now()
-WHERE room_id = $2::bigint AND kind = 'base' AND weekdays IS NULL
+WHERE room_id = $2::uuid AND kind = 'base' AND weekdays IS NULL
   AND date_from IS NULL AND date_to IS NULL AND priority = 0
 `
 
 type UpdateBasePriceRuleParams struct {
 	NightVnd int64
-	RoomID   int64
+	RoomID   uuid.UUID
 }
 
 // Không đụng hour_first_vnd, hour_next_vnd: dữ liệu giá giờ cũ được giữ nguyên.
@@ -1179,13 +1180,13 @@ func (q *Queries) UpdateRoom(ctx context.Context, arg UpdateRoomParams) (int64, 
 const updateRoomImageSortOrder = `-- name: UpdateRoomImageSortOrder :execrows
 UPDATE room_images
 SET sort_order = $1::integer
-WHERE id = $2::bigint AND room_id = $3::bigint
+WHERE id = $2::bigint AND room_id = $3::uuid
 `
 
 type UpdateRoomImageSortOrderParams struct {
 	SortOrder int32
 	ID        int64
-	RoomID    int64
+	RoomID    uuid.UUID
 }
 
 func (q *Queries) UpdateRoomImageSortOrder(ctx context.Context, arg UpdateRoomImageSortOrderParams) (int64, error) {
@@ -1200,7 +1201,7 @@ const upsertRoomComboPrices = `-- name: UpsertRoomComboPrices :exec
 INSERT INTO room_combo_prices (
     room_id, two_hours_vnd, three_hours_vnd, four_hours_vnd, six_hours_vnd, seven_hours_vnd, overnight_vnd, extra_hour_vnd
 ) VALUES (
-    $1::bigint,
+    $1::uuid,
     NULLIF($2::bigint, 0),
     NULLIF($3::bigint, 0),
     NULLIF($4::bigint, 0),
@@ -1221,7 +1222,7 @@ SET two_hours_vnd = excluded.two_hours_vnd,
 `
 
 type UpsertRoomComboPricesParams struct {
-	RoomID        int64
+	RoomID        uuid.UUID
 	TwoHoursVnd   int64
 	ThreeHoursVnd int64
 	FourHoursVnd  int64

@@ -225,6 +225,12 @@ Quy ước:
 - Đơn chờ duyệt hết hạn được nhả lịch trước mỗi lần nhận đơn mới (xem mục "Đơn chờ duyệt hết hạn" ở trên). Việc chuyển sang hết hạn và xếp email cho khách nằm trong cùng một giao dịch.
 - Chốt 2026-12-25: đơn có email khách thì mọi lần chuyển sang hết hạn đều gửi email cho khách. Đơn không có email (đơn admin tạo qua điện thoại) thì không gửi, theo cùng quy tắc với các trạng thái khác.
 
+### Kiểu ID (chốt 2026-12-30, việc 3.14)
+
+- `rooms.id` và mọi cột `room_id` là `uuid`, dùng UUIDv7 do Postgres 18 sinh (`uuidv7()`). UUIDv7 tăng theo thời gian nên `ORDER BY id` vẫn là thứ tự tạo phòng.
+- Các bảng khác giữ `bigint` identity.
+- ID phòng không lộ ra API: URL và API vẫn gọi phòng bằng `slug`.
+
 ### Sơ đồ quan hệ (đề xuất, chưa chốt)
 
 Sơ đồ chỉ gồm các bảng và cột chính. Kiểu cột và ràng buộc đầy đủ sẽ viết ở migration của từng việc 3.x. Ký hiệu: `PK` khóa chính, `FK` khóa ngoại, `UK` duy nhất.
@@ -255,7 +261,7 @@ erDiagram
         boolean is_active
     }
     rooms {
-        bigint id PK
+        uuid id PK "UUIDv7"
         bigint branch_id FK
         text slug UK
         text code "UK trong cơ sở"
@@ -264,7 +270,7 @@ erDiagram
     }
     room_images {
         bigint id PK
-        bigint room_id FK
+        uuid room_id FK
         text storage_key "khóa trên R2"
         int sort_order
     }
@@ -274,12 +280,12 @@ erDiagram
         text name
     }
     room_amenities {
-        bigint room_id PK, FK
+        uuid room_id PK, FK
         bigint amenity_id PK, FK
     }
     price_rules {
         bigint id PK
-        bigint room_id FK "null là toàn hệ thống"
+        uuid room_id FK "null là toàn hệ thống"
         text kind
         date date_from
         date date_to
@@ -287,7 +293,7 @@ erDiagram
         int priority
     }
     room_combo_prices {
-        bigint room_id PK, FK
+        uuid room_id PK, FK
         bigint two_hours_vnd "null là không bán"
         bigint three_hours_vnd "null là không bán"
         bigint four_hours_vnd "null là không bán"
@@ -298,7 +304,7 @@ erDiagram
     }
     room_occupancies {
         bigint id PK
-        bigint room_id FK
+        uuid room_id FK
         bigint booking_id FK "null nếu là ngày khóa"
         timestamptz start_at
         timestamptz end_at
@@ -307,7 +313,7 @@ erDiagram
     bookings {
         bigint id PK
         text code UK "HH-XXXXXX"
-        bigint room_id FK
+        uuid room_id FK
         text stay_kind "night, hour hoặc overnight"
         date booking_date "ngày ở; đơn đêm là ngày nhận"
         date check_in "chỉ đơn đêm"

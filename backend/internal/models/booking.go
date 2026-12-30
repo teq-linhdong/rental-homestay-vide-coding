@@ -1,6 +1,10 @@
 package models
 
-import "time"
+import (
+	"time"
+
+	"github.com/google/uuid"
+)
 
 // Trạng thái đơn đặt, khớp với bookings.status.
 const (
@@ -21,7 +25,7 @@ const (
 type Booking struct {
 	ID             int64
 	Code           string
-	RoomID         int64
+	RoomID         uuid.UUID
 	RoomName       string
 	StayKind       string
 	BookingDate    time.Time

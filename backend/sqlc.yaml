@@ -9,3 +9,10 @@ sql:
         out: internal/repository/db
         sql_package: pgx/v5
         emit_interface: false
+        # ID phòng là UUIDv7; cột cho phép null (price_rules.room_id) dùng NullUUID.
+        overrides:
+          - db_type: uuid
+            go_type: github.com/google/uuid.UUID
+          - db_type: uuid
+            nullable: true
+            go_type: github.com/google/uuid.NullUUID

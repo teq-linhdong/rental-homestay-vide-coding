@@ -5,13 +5,15 @@ import (
 	"fmt"
 	"time"
 
+	"github.com/google/uuid"
+
 	"happy-home/backend/internal/models"
 	"happy-home/backend/internal/repository"
 )
 
 // stayQuote là giá của một đơn cùng khoảng thời gian nó chiếm lịch, [StartAt, EndAt).
 type stayQuote struct {
-	RoomID  int64
+	RoomID  uuid.UUID
 	StartAt time.Time
 	EndAt   time.Time
 	Quote   models.Quote
@@ -101,7 +103,7 @@ func priceStay(ctx context.Context, rooms repository.RoomRepository, slug string
 // priceNightStay báo giá đơn theo đêm. Đơn chiếm từ giờ nhận phòng đến giờ trả phòng, nên đơn đêm đè lên
 // giờ đơn giờ của cùng ngày sẽ bị coi là kín.
 func priceNightStay(
-	ctx context.Context, rooms repository.RoomRepository, roomID int64, rules []models.PriceRule,
+	ctx context.Context, rooms repository.RoomRepository, roomID uuid.UUID, rules []models.PriceRule,
 	req models.QuoteRequest, checkInHour, checkOutHour int,
 ) (stayQuote, error) {
 	if err := validateWindow(req.CheckIn, req.CheckOut); err != nil {
@@ -133,7 +135,7 @@ func priceNightStay(
 
 // priceHourStay báo giá đơn theo giờ trong một ngày, trong giờ mở cửa, không ít hơn số giờ tối thiểu.
 func priceHourStay(
-	ctx context.Context, rooms repository.RoomRepository, roomID int64, rules []models.PriceRule,
+	ctx context.Context, rooms repository.RoomRepository, roomID uuid.UUID, rules []models.PriceRule,
 	req models.QuoteRequest, hourly models.HourlyRule,
 ) (stayQuote, error) {
 	if err := validateHourStay(req, hourly); err != nil {
@@ -177,7 +179,7 @@ func priceHourStay(
 
 // priceOvernightStay báo giá combo đêm của ngày req.Date, không vượt giá một đêm của ngày đó.
 func priceOvernightStay(
-	ctx context.Context, rooms repository.RoomRepository, roomID int64, rules []models.PriceRule, req models.QuoteRequest,
+	ctx context.Context, rooms repository.RoomRepository, roomID uuid.UUID, rules []models.PriceRule, req models.QuoteRequest,
 ) (stayQuote, error) {
 	day, start, end, err := overnightWindow(req)
 	if err != nil {
@@ -286,7 +288,7 @@ func stayWindow(
 }
 
 // ensureFree trả models.ErrConflict nếu có khoảng chiếm lịch nào giao với [start, end).
-func ensureFree(ctx context.Context, rooms repository.RoomRepository, roomID int64, start, end time.Time) error {
+func ensureFree(ctx context.Context, rooms repository.RoomRepository, roomID uuid.UUID, start, end time.Time) error {
 	occupancies, err := rooms.ListActiveOccupancies(ctx, roomID, start, end)
 	if err != nil {
 		return fmt.Errorf("check occupancies: %w", err)

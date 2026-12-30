@@ -5,6 +5,7 @@
 package db
 
 import (
+	"github.com/google/uuid"
 	"github.com/jackc/pgx/v5/pgtype"
 )
 
@@ -49,7 +50,7 @@ type AuditEvent struct {
 type Booking struct {
 	ID             int64
 	Code           string
-	RoomID         int64
+	RoomID         uuid.UUID
 	StayKind       string
 	BookingDate    pgtype.Date
 	CheckIn        pgtype.Date
@@ -127,7 +128,7 @@ type Notification struct {
 
 type PriceRule struct {
 	ID           int64
-	RoomID       pgtype.Int8
+	RoomID       uuid.NullUUID
 	Kind         string
 	Weekdays     []int16
 	DateFrom     pgtype.Date
@@ -142,7 +143,7 @@ type PriceRule struct {
 }
 
 type Room struct {
-	ID                  int64
+	ID                  uuid.UUID
 	BranchID            int64
 	Slug                string
 	Code                string
@@ -163,12 +164,12 @@ type Room struct {
 }
 
 type RoomAmenity struct {
-	RoomID    int64
+	RoomID    uuid.UUID
 	AmenityID int64
 }
 
 type RoomComboPrice struct {
-	RoomID        int64
+	RoomID        uuid.UUID
 	TwoHoursVnd   pgtype.Int8
 	FourHoursVnd  pgtype.Int8
 	SevenHoursVnd pgtype.Int8
@@ -181,7 +182,7 @@ type RoomComboPrice struct {
 
 type RoomImage struct {
 	ID         int64
-	RoomID     int64
+	RoomID     uuid.UUID
 	StorageKey string
 	Alt        string
 	SortOrder  int32
@@ -190,7 +191,7 @@ type RoomImage struct {
 
 type RoomOccupancy struct {
 	ID          int64
-	RoomID      int64
+	RoomID      uuid.UUID
 	BookingID   pgtype.Int8
 	BlockReason pgtype.Text
 	StartAt     pgtype.Timestamptz
