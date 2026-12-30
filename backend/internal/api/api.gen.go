@@ -3110,7 +3110,7 @@ type ServerInterface interface {
 	// ListBranches Các cơ sở, theo thứ tự hiển thị
 	// (GET /api/v1/branches)
 	ListBranches(c *gin.Context)
-	// ListFeaturedRooms Phòng nổi bật trên trang chủ
+	// ListFeaturedRooms Phòng nổi bật trên trang chủ, tối đa 6 phòng theo thứ tự hiển thị
 	// (GET /api/v1/featured-rooms)
 	ListFeaturedRooms(c *gin.Context)
 	// ListRooms Danh sách phòng theo bộ lọc, có phân trang
@@ -6806,7 +6806,7 @@ type StrictServerInterface interface {
 	// ListBranches Các cơ sở, theo thứ tự hiển thị
 	// (GET /api/v1/branches)
 	ListBranches(ctx context.Context, request ListBranchesRequestObject) (ListBranchesResponseObject, error)
-	// ListFeaturedRooms Phòng nổi bật trên trang chủ
+	// ListFeaturedRooms Phòng nổi bật trên trang chủ, tối đa 6 phòng theo thứ tự hiển thị
 	// (GET /api/v1/featured-rooms)
 	ListFeaturedRooms(ctx context.Context, request ListFeaturedRoomsRequestObject) (ListFeaturedRoomsResponseObject, error)
 	// ListRooms Danh sách phòng theo bộ lọc, có phân trang
