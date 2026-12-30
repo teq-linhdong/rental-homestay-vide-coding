@@ -132,6 +132,7 @@ paths:
                 items:
                   - slug: phong-ban-cong
                     code: P.201
+                    roomType: standard
                     branch:
                       slug: ho-tay
                       name: Hồ Tây
@@ -155,6 +156,7 @@ paths:
                       totalPrice: 900000
                   - slug: phong-bon-tam
                     code: P.301
+                    roomType: standard
                     branch:
                       slug: hoan-kiem
                       name: Hoàn Kiếm
@@ -195,6 +197,7 @@ paths:
               example:
                 - slug: phong-ban-cong
                   code: P.201
+                  roomType: standard
                   branch:
                     slug: ho-tay
                     name: Hồ Tây
@@ -229,6 +232,7 @@ paths:
               example:
                 slug: phong-ban-cong
                 code: P.201
+                roomType: standard
                 branch:
                   slug: ho-tay
                   name: Hồ Tây
@@ -2105,13 +2109,19 @@ components:
         alt:
           type: string
 
+    RoomType:
+      type: string
+      description: Loại phòng, một trong bốn loại cố định.
+      enum: [standard, deluxe, premium, family-sky-villa]
     RoomSummary:
       type: object
       additionalProperties: false
-      required: [slug, code, branch, name, maxGuests, areaM2, amenities, nightlyPriceFrom, hourlyPriceFrom, hourlyFromHours, coverImage]
+      required: [slug, code, roomType, branch, name, maxGuests, areaM2, amenities, nightlyPriceFrom, hourlyPriceFrom, hourlyFromHours, coverImage]
       properties:
         slug:
           $ref: "#/components/schemas/Slug"
+        roomType:
+          $ref: "#/components/schemas/RoomType"
         code:
           type: string
           description: Mã phòng hiển thị, như "P.201"; chỉ duy nhất trong một cơ sở.
@@ -2375,10 +2385,12 @@ components:
       description: Trang chi tiết phòng. `bookedNights` và `bookedHours` là lịch của khoảng ban đầu; đổi khoảng xem thì gọi `getRoomAvailability`.
       type: object
       additionalProperties: false
-      required: [slug, code, branch, name, maxGuests, areaM2, amenities, nightlyPriceFrom, hourlyPriceFrom, hourlyFromHours, coverImage, floor, description, images, features, checkInTime, checkOutTime, priceTiers, rules, cancellationSummary, bookedNights, hourly, bookedHours, comboPrices]
+      required: [slug, code, roomType, branch, name, maxGuests, areaM2, amenities, nightlyPriceFrom, hourlyPriceFrom, hourlyFromHours, coverImage, floor, description, images, features, checkInTime, checkOutTime, priceTiers, rules, cancellationSummary, bookedNights, hourly, bookedHours, comboPrices]
       properties:
         slug:
           $ref: "#/components/schemas/Slug"
+        roomType:
+          $ref: "#/components/schemas/RoomType"
         code:
           type: string
         branch:
@@ -2794,12 +2806,14 @@ components:
       description: "Phòng trong màn quản trị: gồm cả phòng ẩn và giá chung của phòng."
       type: object
       additionalProperties: false
-      required: [slug, branchSlug, code, name, description, maxGuests, includedGuests, extraGuestFeeVnd, isActive, nightPrice, comboPrices, imageCount]
+      required: [slug, branchSlug, code, roomType, name, description, maxGuests, includedGuests, extraGuestFeeVnd, isActive, nightPrice, comboPrices, imageCount]
       properties:
         slug:
           $ref: "#/components/schemas/Slug"
         branchSlug:
           $ref: "#/components/schemas/Slug"
+        roomType:
+          $ref: "#/components/schemas/RoomType"
         code:
           type: string
         name:
@@ -2825,6 +2839,7 @@ components:
         slug: phong-ban-cong
         branchSlug: ho-tay
         code: P.201
+        roomType: standard
         name: Phòng Ban Công
         description: Ban công nhìn ra hồ, giường đôi.
         maxGuests: 3
@@ -2904,12 +2919,14 @@ components:
     AdminRoomCreate:
       type: object
       additionalProperties: false
-      required: [slug, branchSlug, code, name, description, maxGuests, includedGuests, extraGuestFeeVnd, isActive, nightPrice, comboPrices]
+      required: [slug, branchSlug, code, roomType, name, description, maxGuests, includedGuests, extraGuestFeeVnd, isActive, nightPrice, comboPrices]
       properties:
         slug:
           $ref: "#/components/schemas/Slug"
         branchSlug:
           $ref: "#/components/schemas/Slug"
+        roomType:
+          $ref: "#/components/schemas/RoomType"
         code:
           type: string
           pattern: "^[A-Za-z0-9.-]{1,12}$"
@@ -2941,6 +2958,7 @@ components:
         slug: phong-studio
         branchSlug: ho-tay
         code: P.105
+        roomType: standard
         name: Phòng Studio
         description: Phòng nhỏ, đủ tiện nghi cơ bản.
         maxGuests: 2
@@ -2959,8 +2977,10 @@ components:
     AdminRoomUpdate:
       type: object
       additionalProperties: false
-      required: [code, name, description, maxGuests, includedGuests, extraGuestFeeVnd, isActive, nightPrice, comboPrices]
+      required: [code, roomType, name, description, maxGuests, includedGuests, extraGuestFeeVnd, isActive, nightPrice, comboPrices]
       properties:
+        roomType:
+          $ref: "#/components/schemas/RoomType"
         code:
           type: string
           pattern: "^[A-Za-z0-9.-]{1,12}$"
@@ -2990,6 +3010,7 @@ components:
           $ref: "#/components/schemas/ComboPrices"
       example:
         code: P.201
+        roomType: standard
         name: Phòng Ban Công
         description: Ban công nhìn ra hồ, giường đôi.
         maxGuests: 3

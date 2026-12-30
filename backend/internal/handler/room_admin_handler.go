@@ -117,6 +117,7 @@ func (h *RoomHandler) CreateAdminRoom(
 		Slug:             body.Slug,
 		BranchSlug:       body.BranchSlug,
 		Code:             body.Code,
+		RoomType:         string(body.RoomType),
 		Name:             body.Name,
 		Description:      body.Description,
 		MaxGuests:        body.MaxGuests,
@@ -147,6 +148,7 @@ func (h *RoomHandler) UpdateAdminRoom(
 	body := request.Body
 	room, err := h.service.UpdateAdminRoom(ctx, request.Slug, models.AdminRoomInput{
 		Code:             body.Code,
+		RoomType:         string(body.RoomType),
 		Name:             body.Name,
 		Description:      body.Description,
 		MaxGuests:        body.MaxGuests,
@@ -179,6 +181,7 @@ func toAdminRoom(room models.AdminRoom) api.AdminRoom {
 		Slug:             room.Slug,
 		BranchSlug:       room.BranchSlug,
 		Code:             room.Code,
+		RoomType:         api.RoomType(room.RoomType),
 		Name:             room.Name,
 		Description:      room.Description,
 		MaxGuests:        room.MaxGuests,

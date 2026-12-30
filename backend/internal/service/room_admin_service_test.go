@@ -14,7 +14,7 @@ var errUnexpectedRepoCall = errors.New("unexpected repository call")
 
 func validRoom() models.AdminRoomInput {
 	return models.AdminRoomInput{
-		Slug: "phong-moi", BranchSlug: "ho-tay", Code: "P.401", Name: "Phòng Mới",
+		Slug: "phong-moi", BranchSlug: "ho-tay", Code: "P.401", RoomType: models.RoomStandard, Name: "Phòng Mới",
 		MaxGuests: 3, IncludedGuests: 2, ExtraGuestFeeVND: 100000, IsActive: true,
 		NightPriceVND: 450000, Combos: samplePrices(),
 	}
@@ -24,6 +24,7 @@ func validRoom() models.AdminRoomInput {
 func TestCreateAdminRoomRejectsInvalidRulesBeforeWriting(t *testing.T) {
 	cases := map[string]func(*models.AdminRoomInput){
 		"thiếu tên phòng":               func(r *models.AdminRoomInput) { r.Name = "  " },
+		"loại phòng lạ":                 func(r *models.AdminRoomInput) { r.RoomType = "vip" },
 		"thiếu mã phòng":                func(r *models.AdminRoomInput) { r.Code = "" },
 		"không có khách":                func(r *models.AdminRoomInput) { r.MaxGuests = 0 },
 		"số khách đã gồm vượt sức chứa": func(r *models.AdminRoomInput) { r.IncludedGuests = 4 },

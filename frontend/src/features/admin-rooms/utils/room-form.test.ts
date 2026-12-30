@@ -13,6 +13,7 @@ const BASE: RoomFormValues = {
   branchSlug: "ho-tay",
   slug: "phong-moi",
   code: "P.401",
+  roomType: "standard",
   name: "Phòng Mới",
   description: "",
   maxGuests: "3",

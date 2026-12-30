@@ -160,6 +160,7 @@ SELECT
     r.id,
     r.slug,
     r.code,
+    r.room_type,
     r.name,
     r.description,
     r.max_guests,
@@ -186,6 +187,7 @@ type GetRoomBySlugRow struct {
 	ID                  uuid.UUID
 	Slug                string
 	Code                string
+	RoomType            string
 	Name                string
 	Description         string
 	MaxGuests           int32
@@ -209,6 +211,7 @@ func (q *Queries) GetRoomBySlug(ctx context.Context, slug string) (GetRoomBySlug
 		&i.ID,
 		&i.Slug,
 		&i.Code,
+		&i.RoomType,
 		&i.Name,
 		&i.Description,
 		&i.MaxGuests,
@@ -300,9 +303,9 @@ func (q *Queries) InsertBranch(ctx context.Context, arg InsertBranchParams) erro
 }
 
 const insertRoom = `-- name: InsertRoom :one
-INSERT INTO rooms (branch_id, slug, code, name, description, max_guests, included_guests, extra_guest_fee_vnd, is_active)
-VALUES ($1::bigint, $2::text, $3::text, $4::text, $5::text,
-        $6::integer, $7::integer, $8::bigint, $9::boolean)
+INSERT INTO rooms (branch_id, slug, code, room_type, name, description, max_guests, included_guests, extra_guest_fee_vnd, is_active)
+VALUES ($1::bigint, $2::text, $3::text, $4::text, $5::text, $6::text,
+        $7::integer, $8::integer, $9::bigint, $10::boolean)
 RETURNING id
 `
 
@@ -310,6 +313,7 @@ type InsertRoomParams struct {
 	BranchID         int64
 	Slug             string
 	Code             string
+	RoomType         string
 	Name             string
 	Description      string
 	MaxGuests        int32
@@ -323,6 +327,7 @@ func (q *Queries) InsertRoom(ctx context.Context, arg InsertRoomParams) (uuid.UU
 		arg.BranchID,
 		arg.Slug,
 		arg.Code,
+		arg.RoomType,
 		arg.Name,
 		arg.Description,
 		arg.MaxGuests,
@@ -445,7 +450,7 @@ func (q *Queries) ListAdminBranches(ctx context.Context) ([]ListAdminBranchesRow
 }
 
 const listAdminRooms = `-- name: ListAdminRooms :many
-SELECT r.slug, b.slug AS branch_slug, r.code, r.name, r.description, r.max_guests, r.included_guests,
+SELECT r.slug, b.slug AS branch_slug, r.code, r.room_type, r.name, r.description, r.max_guests, r.included_guests,
        r.extra_guest_fee_vnd, r.is_active, p.night_vnd,
        c.two_hours_vnd, c.three_hours_vnd, c.four_hours_vnd, c.six_hours_vnd, c.seven_hours_vnd,
        c.overnight_vnd, c.extra_hour_vnd,
@@ -463,6 +468,7 @@ type ListAdminRoomsRow struct {
 	Slug             string
 	BranchSlug       string
 	Code             string
+	RoomType         string
 	Name             string
 	Description      string
 	MaxGuests        int32
@@ -494,6 +500,7 @@ func (q *Queries) ListAdminRooms(ctx context.Context) ([]ListAdminRoomsRow, erro
 			&i.Slug,
 			&i.BranchSlug,
 			&i.Code,
+			&i.RoomType,
 			&i.Name,
 			&i.Description,
 			&i.MaxGuests,
@@ -615,6 +622,7 @@ SELECT
     r.id,
     r.slug,
     r.code,
+    r.room_type,
     r.name,
     r.max_guests,
     r.area_m2,
@@ -646,6 +654,7 @@ type ListFeaturedRoomsRow struct {
 	ID              uuid.UUID
 	Slug            string
 	Code            string
+	RoomType        string
 	Name            string
 	MaxGuests       int32
 	AreaM2          pgtype.Int4
@@ -670,6 +679,7 @@ func (q *Queries) ListFeaturedRooms(ctx context.Context) ([]ListFeaturedRoomsRow
 			&i.ID,
 			&i.Slug,
 			&i.Code,
+			&i.RoomType,
 			&i.Name,
 			&i.MaxGuests,
 			&i.AreaM2,
@@ -900,6 +910,7 @@ SELECT
     r.id,
     r.slug,
     r.code,
+    r.room_type,
     r.name,
     r.max_guests,
     r.area_m2,
@@ -978,6 +989,7 @@ type ListRoomsRow struct {
 	ID              uuid.UUID
 	Slug            string
 	Code            string
+	RoomType        string
 	Name            string
 	MaxGuests       int32
 	AreaM2          pgtype.Int4
@@ -1016,6 +1028,7 @@ func (q *Queries) ListRooms(ctx context.Context, arg ListRoomsParams) ([]ListRoo
 			&i.ID,
 			&i.Slug,
 			&i.Code,
+			&i.RoomType,
 			&i.Name,
 			&i.MaxGuests,
 			&i.AreaM2,
@@ -1139,18 +1152,20 @@ func (q *Queries) UpdateBranch(ctx context.Context, arg UpdateBranchParams) (int
 const updateRoom = `-- name: UpdateRoom :execrows
 UPDATE rooms
 SET code = $1::text,
-    name = $2::text,
-    description = $3::text,
-    max_guests = $4::integer,
-    included_guests = $5::integer,
-    extra_guest_fee_vnd = $6::bigint,
-    is_active = $7::boolean,
+    room_type = $2::text,
+    name = $3::text,
+    description = $4::text,
+    max_guests = $5::integer,
+    included_guests = $6::integer,
+    extra_guest_fee_vnd = $7::bigint,
+    is_active = $8::boolean,
     updated_at = now()
-WHERE slug = $8::text
+WHERE slug = $9::text
 `
 
 type UpdateRoomParams struct {
 	Code             string
+	RoomType         string
 	Name             string
 	Description      string
 	MaxGuests        int32
@@ -1163,6 +1178,7 @@ type UpdateRoomParams struct {
 func (q *Queries) UpdateRoom(ctx context.Context, arg UpdateRoomParams) (int64, error) {
 	result, err := q.db.Exec(ctx, updateRoom,
 		arg.Code,
+		arg.RoomType,
 		arg.Name,
 		arg.Description,
 		arg.MaxGuests,

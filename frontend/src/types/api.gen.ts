@@ -809,8 +809,14 @@ export interface components {
             url: string;
             alt: string;
         };
+        /**
+         * @description Loại phòng, một trong bốn loại cố định.
+         * @enum {string}
+         */
+        RoomType: "standard" | "deluxe" | "premium" | "family-sky-villa";
         RoomSummary: {
             slug: components["schemas"]["Slug"];
+            roomType: components["schemas"]["RoomType"];
             /** @description Mã phòng hiển thị, như "P.201"; chỉ duy nhất trong một cơ sở. */
             code: string;
             branch: components["schemas"]["RoomBranch"];
@@ -934,6 +940,7 @@ export interface components {
         /** @description Trang chi tiết phòng. `bookedNights` và `bookedHours` là lịch của khoảng ban đầu; đổi khoảng xem thì gọi `getRoomAvailability`. */
         RoomDetail: {
             slug: components["schemas"]["Slug"];
+            roomType: components["schemas"]["RoomType"];
             code: string;
             branch: {
                 slug: components["schemas"]["Slug"];
@@ -1145,6 +1152,7 @@ export interface components {
          *       "slug": "phong-ban-cong",
          *       "branchSlug": "ho-tay",
          *       "code": "P.201",
+         *       "roomType": "standard",
          *       "name": "Phòng Ban Công",
          *       "description": "Ban công nhìn ra hồ, giường đôi.",
          *       "maxGuests": 3,
@@ -1167,6 +1175,7 @@ export interface components {
         AdminRoom: {
             slug: components["schemas"]["Slug"];
             branchSlug: components["schemas"]["Slug"];
+            roomType: components["schemas"]["RoomType"];
             code: string;
             name: string;
             description: string;
@@ -1209,6 +1218,7 @@ export interface components {
          *       "slug": "phong-studio",
          *       "branchSlug": "ho-tay",
          *       "code": "P.105",
+         *       "roomType": "standard",
          *       "name": "Phòng Studio",
          *       "description": "Phòng nhỏ, đủ tiện nghi cơ bản.",
          *       "maxGuests": 2,
@@ -1230,6 +1240,7 @@ export interface components {
         AdminRoomCreate: {
             slug: components["schemas"]["Slug"];
             branchSlug: components["schemas"]["Slug"];
+            roomType: components["schemas"]["RoomType"];
             code: string;
             name: string;
             description: string;
@@ -1243,6 +1254,7 @@ export interface components {
         /**
          * @example {
          *       "code": "P.201",
+         *       "roomType": "standard",
          *       "name": "Phòng Ban Công",
          *       "description": "Ban công nhìn ra hồ, giường đôi.",
          *       "maxGuests": 3,
@@ -1262,6 +1274,7 @@ export interface components {
          *     }
          */
         AdminRoomUpdate: {
+            roomType: components["schemas"]["RoomType"];
             code: string;
             name: string;
             description: string;
@@ -1825,6 +1838,7 @@ export interface operations {
                      *         {
                      *           "slug": "phong-ban-cong",
                      *           "code": "P.201",
+                     *           "roomType": "standard",
                      *           "branch": {
                      *             "slug": "ho-tay",
                      *             "name": "Hồ Tây",
@@ -1857,6 +1871,7 @@ export interface operations {
                      *         {
                      *           "slug": "phong-bon-tam",
                      *           "code": "P.301",
+                     *           "roomType": "standard",
                      *           "branch": {
                      *             "slug": "hoan-kiem",
                      *             "name": "Hoàn Kiếm",
@@ -1910,6 +1925,7 @@ export interface operations {
                      *       {
                      *         "slug": "phong-ban-cong",
                      *         "code": "P.201",
+                     *         "roomType": "standard",
                      *         "branch": {
                      *           "slug": "ho-tay",
                      *           "name": "Hồ Tây",
@@ -1962,6 +1978,7 @@ export interface operations {
                      * @example {
                      *       "slug": "phong-ban-cong",
                      *       "code": "P.201",
+                     *       "roomType": "standard",
                      *       "branch": {
                      *         "slug": "ho-tay",
                      *         "name": "Hồ Tây",

@@ -19,6 +19,7 @@ const ROOM: roomsApi.AdminRoom = {
   slug: "phong-ban-cong",
   branchSlug: "ho-tay",
   code: "P.201",
+  roomType: "standard",
   name: "Phòng Ban Công",
   description: "Phòng nhỏ.",
   maxGuests: 2,

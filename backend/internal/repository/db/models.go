@@ -161,6 +161,7 @@ type Room struct {
 	CancellationSummary string
 	IsFeatured          bool
 	SortOrder           int32
+	RoomType            string
 }
 
 type RoomAmenity struct {

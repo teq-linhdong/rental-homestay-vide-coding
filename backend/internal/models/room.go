@@ -50,10 +50,19 @@ type PriceTier struct {
 	Price int64
 }
 
+// Loại phòng, khớp ràng buộc rooms_room_type_check.
+const (
+	RoomStandard       = "standard"
+	RoomDeluxe         = "deluxe"
+	RoomPremium        = "premium"
+	RoomFamilySkyVilla = "family-sky-villa"
+)
+
 // RoomSummary là thông tin phòng đủ để hiển thị trên thẻ và danh sách.
 type RoomSummary struct {
 	Slug             string
 	Code             string
+	RoomType         string
 	Branch           RoomBranch
 	Name             string
 	MaxGuests        int
@@ -116,6 +125,7 @@ type RoomDetail struct {
 	ID                  uuid.UUID
 	Slug                string
 	Code                string
+	RoomType            string
 	Branch              RoomDetailBranch
 	Name                string
 	MaxGuests           int

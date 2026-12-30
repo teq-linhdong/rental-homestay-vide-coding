@@ -6,6 +6,7 @@ import type {
   AdminRoomCreate,
   AdminRoomUpdate,
 } from "@/features/admin-rooms/api/rooms";
+import { ROOM_TYPES } from "@/utils/room-type";
 
 const MAX_GUESTS = 20;
 
@@ -54,6 +55,7 @@ export const roomFormSchema = z
       .min(1, "Nhập mã phòng.")
       .max(12, "Mã phòng tối đa 12 ký tự.")
       .regex(/^[A-Za-z0-9.-]+$/, "Mã phòng chỉ gồm chữ, số, dấu chấm và dấu gạch ngang."),
+    roomType: z.enum(ROOM_TYPES),
     name: z.string().trim().min(1, "Nhập tên phòng.").max(120, "Tên tối đa 120 ký tự."),
     description: z.string().trim().max(2000, "Mô tả tối đa 2000 ký tự."),
     maxGuests: z.string().refine((v) => isGuestCount(v), `Sức chứa từ 1 đến ${MAX_GUESTS} khách.`),
@@ -139,6 +141,7 @@ export function toRoomCreate(values: RoomFormValues): AdminRoomCreate {
 export function toRoomUpdate(values: RoomFormValues): AdminRoomUpdate {
   return {
     code: values.code,
+    roomType: values.roomType,
     name: values.name,
     description: values.description,
     maxGuests: Number(values.maxGuests),

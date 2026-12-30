@@ -10,7 +10,7 @@ import (
 
 func newRoomInput(slug, code string) models.AdminRoomInput {
 	return models.AdminRoomInput{
-		Slug: slug, Code: code, Name: "Phòng " + code, Description: "Mô tả",
+		Slug: slug, Code: code, RoomType: models.RoomDeluxe, Name: "Phòng " + code, Description: "Mô tả",
 		MaxGuests: 2, IncludedGuests: 2, ExtraGuestFeeVND: 0, IsActive: true,
 		NightPriceVND: 400000, Combos: comboPrices(),
 	}
@@ -173,4 +173,25 @@ func findAdminRoom(rooms []models.AdminRoom, slug string) *models.AdminRoom {
 	}
 
 	return nil
+}
+
+// Loại phòng lưu qua thêm và sửa; database chỉ nhận bốn loại.
+func TestRoomTypeIsSavedAndLimitedByDatabase(t *testing.T) {
+	repo, pool := seededRooms(t)
+	ctx := t.Context()
+
+	input := newRoomInput("phong-bon-tam", "P.301")
+	input.RoomType = models.RoomFamilySkyVilla
+	if err := repo.UpdateRoom(ctx, "phong-bon-tam", input); err != nil {
+		t.Fatalf("UpdateRoom() error = %v", err)
+	}
+
+	room, err := repo.GetRoom(ctx, "phong-bon-tam")
+	if err != nil || room.RoomType != models.RoomFamilySkyVilla {
+		t.Fatalf("GetRoom() type = %q, %v; muốn %q", room.RoomType, err, models.RoomFamilySkyVilla)
+	}
+
+	if _, err := pool.Exec(ctx, "UPDATE rooms SET room_type = 'vip' WHERE slug = 'phong-bon-tam'"); err == nil {
+		t.Error("database nhận loại phòng ngoài bốn loại")
+	}
 }

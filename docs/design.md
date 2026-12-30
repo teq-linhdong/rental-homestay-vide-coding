@@ -422,7 +422,15 @@ Bản vẽ được duyệt ngày 2026-12-29: [room-combo.html](ui/room-combo.ht
 - Combo đêm là loại đơn mới (`stay_kind = overnight`, `check_out` = `check_in` + 1), chung lịch với mọi đơn khác. Giờ 21:00, 09:00 và khung 10:00–21:00 cố định trong code, chưa đưa vào `settings`.
 - URL: `kieu=gio&ngay=&tu=&so-gio=&combo=2h|3h|4h|6h|7h` cho combo theo giờ, `kieu=qua-dem&ngay=` cho combo đêm.
 - Tìm theo combo thì ẩn bộ lọc giá một đêm.
-- **Dữ liệu phòng thật (2026-12-30):** `backend/seed/kove.sql` (`make db-seed-kove`) thêm Kove Home 1, 2 và Kove Living, ẩn cơ sở mẫu, không xóa dữ liệu. Giá một ngày lấy từ "Combo ngày". Không nạp giảm giá, điểm đánh giá, loại phòng (schema không có; phòng PREMIUM được đánh dấu nổi bật); ảnh chưa nạp.
+- **Dữ liệu phòng thật (2026-12-30):** `backend/seed/kove.sql` (`make db-seed-kove`) thêm Kove Home 1, 2 và Kove Living, ẩn cơ sở mẫu, không xóa dữ liệu. Giá một ngày lấy từ "Combo ngày". Không nạp giảm giá, điểm đánh giá; ảnh chưa nạp. Loại phòng nạp theo nguồn từ việc 3.15; phòng PREMIUM được đánh dấu nổi bật.
+
+### Loại phòng (chốt 2026-12-30, việc 3.15)
+
+Bản vẽ được duyệt ngày 2026-12-30: [room-type.html](ui/room-type.html).
+
+- Bốn loại cố định: Standard, Deluxe, Premium, Family Sky Villa. Lưu ở `rooms.room_type` (`standard`, `deluxe`, `premium`, `family-sky-villa`), mỗi phòng đúng một loại, mặc định `standard`. Thêm hay đổi tên loại cần migration và sửa hợp đồng; chưa có màn quản lý loại.
+- Quản trị chọn loại trong form thêm và sửa phòng. Khách thấy nhãn loại trên thẻ phòng và trang chi tiết. Chưa có bộ lọc theo loại.
+- Loại phòng không ảnh hưởng giá và không tự đánh dấu nổi bật.
 
 ### Combo 3h, 6h và gói theo từng phòng (chốt 2026-12-30, việc 3.13)
 

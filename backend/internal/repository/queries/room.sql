@@ -73,6 +73,7 @@ SELECT
     r.id,
     r.slug,
     r.code,
+    r.room_type,
     r.name,
     r.max_guests,
     r.area_m2,
@@ -135,6 +136,7 @@ SELECT
     r.id,
     r.slug,
     r.code,
+    r.room_type,
     r.name,
     r.max_guests,
     r.area_m2,
@@ -166,6 +168,7 @@ SELECT
     r.id,
     r.slug,
     r.code,
+    r.room_type,
     r.name,
     r.description,
     r.max_guests,
@@ -266,7 +269,7 @@ SELECT id FROM branches WHERE slug = @slug::text;
 
 -- name: ListAdminRooms :many
 -- Mọi phòng, kể cả phòng đang ẩn, kèm giá chung (quy tắc base không theo thứ, không theo ngày).
-SELECT r.slug, b.slug AS branch_slug, r.code, r.name, r.description, r.max_guests, r.included_guests,
+SELECT r.slug, b.slug AS branch_slug, r.code, r.room_type, r.name, r.description, r.max_guests, r.included_guests,
        r.extra_guest_fee_vnd, r.is_active, p.night_vnd,
        c.two_hours_vnd, c.three_hours_vnd, c.four_hours_vnd, c.six_hours_vnd, c.seven_hours_vnd,
        c.overnight_vnd, c.extra_hour_vnd,
@@ -280,14 +283,15 @@ LEFT JOIN price_rules p
 ORDER BY b.name, r.code, r.id;
 
 -- name: InsertRoom :one
-INSERT INTO rooms (branch_id, slug, code, name, description, max_guests, included_guests, extra_guest_fee_vnd, is_active)
-VALUES (@branch_id::bigint, @slug::text, @code::text, @name::text, @description::text,
+INSERT INTO rooms (branch_id, slug, code, room_type, name, description, max_guests, included_guests, extra_guest_fee_vnd, is_active)
+VALUES (@branch_id::bigint, @slug::text, @code::text, @room_type::text, @name::text, @description::text,
         @max_guests::integer, @included_guests::integer, @extra_guest_fee_vnd::bigint, @is_active::boolean)
 RETURNING id;
 
 -- name: UpdateRoom :execrows
 UPDATE rooms
 SET code = @code::text,
+    room_type = @room_type::text,
     name = @name::text,
     description = @description::text,
     max_guests = @max_guests::integer,

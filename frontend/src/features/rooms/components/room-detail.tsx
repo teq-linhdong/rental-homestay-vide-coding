@@ -25,6 +25,7 @@ import { comboWindow, isOvernightAllowed, offeredHourCombos } from "@/utils/comb
 import { hourInVietnam, parseIsoDate, todayInVietnam } from "@/utils/date";
 import { formatHour, formatVnd } from "@/utils/format";
 import { isSlotAllowed } from "@/utils/hourly";
+import { ROOM_TYPE_LABELS } from "@/utils/room-type";
 
 /** Lịch hiển thị trên trang chi tiết tính từ hôm nay, số ngày này. */
 const CALENDAR_DAYS = 60;
@@ -160,9 +161,14 @@ export async function RoomDetail({ room, search }: { room: RoomDetailData; searc
         <div className="grid gap-8 lg:grid-cols-[1fr_360px] lg:gap-10">
           <div className="flex min-w-0 flex-col gap-8">
             <header className="flex flex-col gap-3">
-              <p className="text-xs font-semibold tracking-wide text-muted-foreground">
-                {room.code} · TẦNG {room.floor}
-              </p>
+              <div className="flex items-center gap-3">
+                <p className="text-xs font-semibold tracking-wide text-muted-foreground">
+                  {room.code} · TẦNG {room.floor}
+                </p>
+                <Badge variant="secondary" className="font-bold tracking-wide uppercase">
+                  {ROOM_TYPE_LABELS[room.roomType]}
+                </Badge>
+              </div>
               <h1 className="text-3xl font-bold tracking-tight">{room.name}</h1>
               <p className="flex items-center gap-1.5 text-primary-deep">
                 <MapPinIcon aria-hidden="true" className="size-4 shrink-0" />

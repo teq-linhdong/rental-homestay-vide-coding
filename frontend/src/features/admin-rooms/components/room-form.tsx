@@ -31,6 +31,7 @@ import {
   toRoomUpdate,
   type RoomFormValues,
 } from "@/features/admin-rooms/utils/room-form";
+import { ROOM_TYPE_LABELS, ROOM_TYPES } from "@/utils/room-type";
 
 const PRICE_FIELDS = [
   ["nightPrice", "Ngày (14h–12h)"],
@@ -135,13 +136,34 @@ export function RoomForm({ mode, branches, room, onSaved }: RoomFormProps) {
         </div>
       ) : null}
 
-      <div className="grid gap-4 sm:grid-cols-2">
+      <div className="grid gap-4 sm:grid-cols-3">
         <TextField id={`${idPrefix}-code`} label="Mã phòng" error={formState.errors.code?.message}>
           <Input id={`${idPrefix}-code`} {...register("code")} />
         </TextField>
         <TextField id={`${idPrefix}-name`} label="Tên phòng" error={formState.errors.name?.message}>
           <Input id={`${idPrefix}-name`} {...register("name")} />
         </TextField>
+        <div className="flex flex-col gap-2">
+          <Label htmlFor={`${idPrefix}-type`}>Loại phòng</Label>
+          <Controller
+            control={control}
+            name="roomType"
+            render={({ field }) => (
+              <Select value={field.value} onValueChange={field.onChange}>
+                <SelectTrigger id={`${idPrefix}-type`} className="w-full">
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  {ROOM_TYPES.map((type) => (
+                    <SelectItem key={type} value={type}>
+                      {ROOM_TYPE_LABELS[type]}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            )}
+          />
+        </div>
       </div>
 
       <TextField
@@ -256,6 +278,7 @@ function roomToValues(room: AdminRoom): RoomFormValues {
     branchSlug: room.branchSlug,
     slug: room.slug,
     code: room.code,
+    roomType: room.roomType,
     name: room.name,
     description: room.description,
     maxGuests: String(room.maxGuests),
@@ -278,6 +301,7 @@ function emptyValues(branches: AdminBranch[]): RoomFormValues {
     branchSlug: branches[0]?.slug ?? "",
     slug: "",
     code: "",
+    roomType: "standard",
     name: "",
     description: "",
     maxGuests: "2",
