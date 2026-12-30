@@ -12,28 +12,21 @@ const branch = {
   roomsHref: "/phong?co-so=ho-tay",
 };
 
-const pendingText = "Bản đồ đang cập nhật.";
-
 describe("ContactBranches", () => {
-  it("có toạ độ nhưng thiếu link thì hiện bản đồ, không báo đang cập nhật", () => {
-    render(<ContactBranches branches={[branch]} />);
+  it("chưa có toạ độ vẫn hiện bản đồ tìm theo địa chỉ", () => {
+    render(<ContactBranches branches={[{ ...branch, location: null }]} />);
 
-    expect(screen.getByTitle("Bản đồ cơ sở Hồ Tây")).toBeInTheDocument();
-    expect(screen.queryByText(pendingText)).not.toBeInTheDocument();
+    expect(screen.getByTitle("Bản đồ cơ sở Hồ Tây")).toHaveAttribute(
+      "src",
+      expect.stringContaining(encodeURIComponent(branch.address)),
+    );
     expect(screen.queryByRole("link", { name: "Mở bản đồ" })).not.toBeInTheDocument();
   });
 
-  it("thiếu cả toạ độ và link thì báo bản đồ đang cập nhật", () => {
-    render(<ContactBranches branches={[{ ...branch, location: null }]} />);
-
-    expect(screen.getByText(pendingText)).toBeInTheDocument();
-  });
-
-  it("có link thì hiện nút mở bản đồ, không báo đang cập nhật", () => {
+  it("có link thì hiện nút mở bản đồ", () => {
     const mapUrl = "https://maps.google.com/?q=21.05,105.82";
-    render(<ContactBranches branches={[{ ...branch, location: null, mapUrl }]} />);
+    render(<ContactBranches branches={[{ ...branch, mapUrl }]} />);
 
     expect(screen.getByRole("link", { name: "Mở bản đồ" })).toHaveAttribute("href", mapUrl);
-    expect(screen.queryByText(pendingText)).not.toBeInTheDocument();
   });
 });

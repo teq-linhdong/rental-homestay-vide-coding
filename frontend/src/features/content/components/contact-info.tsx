@@ -5,7 +5,6 @@ import { GoogleMapEmbed } from "@/components/maps/google-map-embed";
 import { Reveal, RevealLine } from "@/components/motion/reveal";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
-import { ImagePlaceholder } from "@/components/ui/image-placeholder";
 import { paths } from "@/config/paths";
 import { toTelHref } from "@/features/content/utils/tel-href";
 
@@ -80,16 +79,12 @@ export function ContactBranches({ branches }: { branches: ContactBranch[] }) {
           <Reveal key={branch.slug} as="li" from="left" delay={index * 120}>
             <Card className="gap-0 overflow-hidden py-0 shadow-none md:grid md:grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)]">
               <div className="aspect-[16/9] md:aspect-auto md:min-h-72">
-                {branch.location ? (
-                  <GoogleMapEmbed
-                    lat={branch.location.lat}
-                    lng={branch.location.lng}
-                    title={`Bản đồ cơ sở ${branch.name}`}
-                    className="h-full min-h-full"
-                  />
-                ) : (
-                  <ImagePlaceholder label="Bản đồ" className="h-full" />
-                )}
+                <GoogleMapEmbed
+                  location={branch.location}
+                  address={branch.address}
+                  title={`Bản đồ cơ sở ${branch.name}`}
+                  className="h-full min-h-full"
+                />
               </div>
               <div className="flex flex-col gap-3 p-4 md:justify-center md:gap-4 md:p-8">
                 <h3 className="text-lg font-semibold md:text-2xl">Cơ sở {branch.name}</h3>
@@ -104,9 +99,6 @@ export function ContactBranches({ branches }: { branches: ContactBranch[] }) {
                         Mở bản đồ
                       </a>
                     </Button>
-                  )}
-                  {!branch.mapUrl && !branch.location && (
-                    <p className="text-sm text-muted-foreground">Bản đồ đang cập nhật.</p>
                   )}
                   <Link href={branch.roomsHref} className={buttonVariants({ size: "sm" })}>
                     Xem phòng ở {branch.name}
