@@ -21,7 +21,7 @@ import {
 } from "@/features/rooms/utils/room-search";
 import { ISO_DATE_FORMAT } from "@/lib/dayjs";
 import { isRangeFree } from "@/utils/availability";
-import { comboWindow, isOvernightAllowed } from "@/utils/combo";
+import { comboWindow, isOvernightAllowed, offeredHourCombos } from "@/utils/combo";
 import { hourInVietnam, parseIsoDate, todayInVietnam } from "@/utils/date";
 import { formatHour, formatVnd } from "@/utils/format";
 import { isSlotAllowed } from "@/utils/hourly";
@@ -49,14 +49,17 @@ function priceRows(room: RoomDetailData): [string, number][] {
       ? room.priceTiers.map((tier) => [`Theo ngày · ${tier.label}`, tier.price])
       : [[day, room.nightlyPriceFrom]];
   const combo = room.comboPrices;
-  return [
-    ...days,
+  const offered: [string, number | null][] = [
     ["Combo 2h", combo.twoHours],
+    ["Combo 3h", combo.threeHours],
     ["Combo 4h", combo.fourHours],
+    ["Combo 6h", combo.sixHours],
     ["Combo 7h (10:00 – 21:00)", combo.sevenHours],
     ["Combo đêm (21:00 – 09:00)", combo.overnight],
-    ["Thêm 1 giờ", combo.extraHour],
+    // Giá thêm giờ chỉ có nghĩa khi phòng bán combo theo giờ.
+    ["Thêm 1 giờ", offeredHourCombos(combo).length > 0 ? combo.extraHour : null],
   ];
+  return [...days, ...offered.filter((row): row is [string, number] => row[1] !== null)];
 }
 
 /**
@@ -83,7 +86,9 @@ export async function RoomDetail({ room, search }: { room: RoomDetailData; searc
     search.hourly !== undefined &&
     isSlotAllowed(
       search.hourly,
-      comboWindow(room.hourly, search.combo ?? "2h"),
+      search.combo && offeredHourCombos(room.comboPrices).includes(search.combo)
+        ? comboWindow(room.hourly, search.combo)
+        : room.hourly,
       availability.bookedHours,
     );
   const hasValidNight =
@@ -111,6 +116,7 @@ export async function RoomDetail({ room, search }: { room: RoomDetailData; searc
       roomSlug={room.slug}
       nightlyPriceFrom={room.nightlyPriceFrom}
       hourlyPriceFrom={room.hourlyPriceFrom}
+      hourlyFromHours={room.hourlyFromHours}
       comboPrices={room.comboPrices}
       checkInTime={room.checkInTime}
       checkOutTime={room.checkOutTime}
@@ -179,9 +185,11 @@ export async function RoomDetail({ room, search }: { room: RoomDetailData; searc
                 <li className="rounded-md bg-muted px-2.5 py-1">
                   Nhận {room.checkInTime} · Trả {room.checkOutTime}
                 </li>
-                <li className="rounded-md bg-muted px-2.5 py-1">
-                  Combo {formatHour(room.hourly.openHour)}–{formatHour(room.hourly.closeHour)}
-                </li>
+                {offeredHourCombos(room.comboPrices).length > 0 && (
+                  <li className="rounded-md bg-muted px-2.5 py-1">
+                    Combo {formatHour(room.hourly.openHour)}–{formatHour(room.hourly.closeHour)}
+                  </li>
+                )}
               </ul>
               {room.amenities.length > 0 && (
                 <ul aria-label="Tiện nghi nổi bật" className="flex flex-wrap gap-2">

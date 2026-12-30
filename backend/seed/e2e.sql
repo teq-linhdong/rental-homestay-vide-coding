@@ -18,7 +18,7 @@ SELECT r.id, 'base', NULL, 450000, 160000, 64000, 0, 'Thứ 2 – Thứ 5'
 FROM rooms r
 WHERE r.slug LIKE 'e2e-phong-%';
 
--- Phòng phải có giá combo thì mới hiện ra trang công khai.
+-- Giá combo cho phòng e2e; phòng không có giá combo chỉ đặt được theo ngày.
 INSERT INTO room_combo_prices (room_id, two_hours_vnd, four_hours_vnd, seven_hours_vnd, overnight_vnd, extra_hour_vnd)
 SELECT id, 390000, 510000, 760000, 810000, 80000 FROM rooms
 WHERE slug LIKE 'e2e-phong-%';

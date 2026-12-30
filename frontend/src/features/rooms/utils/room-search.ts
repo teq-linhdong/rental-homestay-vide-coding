@@ -4,6 +4,7 @@ import {
   COMBO_HOURS,
   comboForHours,
   comboWindow,
+  HOUR_COMBOS,
   formatOvernight,
   OVERNIGHT_START,
   type HourCombo,
@@ -233,7 +234,7 @@ const hourSchema = (min: number, max: number) =>
 
 const urlSchema = z.object({
   kieu: z.preprocess(firstValue, z.enum(["gio", "qua-dem"]).optional().catch(undefined)),
-  combo: z.preprocess(firstValue, z.enum(["2h", "4h", "7h"]).optional().catch(undefined)),
+  combo: z.preprocess(firstValue, z.enum(HOUR_COMBOS).optional().catch(undefined)),
   ngay: z.preprocess(firstValue, z.iso.date().optional().catch(undefined)),
   tu: hourSchema(0, 23),
   "so-gio": hourSchema(DEFAULT_HOURLY_WINDOW.minHours, 24),

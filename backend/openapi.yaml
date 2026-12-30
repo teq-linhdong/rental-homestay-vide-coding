@@ -61,6 +61,7 @@ paths:
                   location:
                     lat: 21.0583
                     lng: 105.82
+                  combos: [2h, 4h, 7h, overnight]
                 - slug: hoan-kiem
                   name: Hoàn Kiếm
                   district: Hoàn Kiếm
@@ -69,6 +70,7 @@ paths:
                   location:
                     lat: 21.0285
                     lng: 105.8522
+                  combos: [2h, 4h, 7h, overnight]
 
   /api/v1/amenities:
     get:
@@ -144,6 +146,7 @@ paths:
                         label: Bếp
                     nightlyPriceFrom: 450000
                     hourlyPriceFrom: 160000
+                    hourlyFromHours: 2
                     coverImage: null
                     stay:
                       kind: night
@@ -164,6 +167,7 @@ paths:
                         label: Bồn tắm
                     nightlyPriceFrom: 620000
                     hourlyPriceFrom: 220000
+                    hourlyFromHours: 2
                     coverImage: null
                     stay:
                       kind: night
@@ -203,6 +207,7 @@ paths:
                       label: Ban công
                   nightlyPriceFrom: 450000
                   hourlyPriceFrom: 160000
+                  hourlyFromHours: 2
                   coverImage: null
 
   /api/v1/rooms/{slug}:
@@ -243,6 +248,7 @@ paths:
                     label: Bếp
                 nightlyPriceFrom: 450000
                 hourlyPriceFrom: 160000
+                hourlyFromHours: 2
                 coverImage: null
                 floor: 2
                 description: Phòng nhỏ gọn, có ban công nhìn ra hồ.
@@ -275,7 +281,9 @@ paths:
                   minHours: 2
                 comboPrices:
                   twoHours: 390000
+                  threeHours: null
                   fourHours: 510000
+                  sixHours: null
                   sevenHours: 760000
                   overnight: 810000
                   extraHour: 80000
@@ -1506,7 +1514,9 @@ components:
       name: kieu
       in: query
       required: false
-      description: Combo theo giờ là `gio`, combo đêm là `qua-dem`; bỏ trống là theo ngày.
+      description: >
+        Combo theo giờ là `gio`, combo đêm là `qua-dem`; bỏ trống là theo ngày. Danh sách phòng nhận
+        `kieu` không kèm ngày để chỉ liệt kê phòng bán kiểu combo đó; báo giá thì bắt buộc có ngày.
       schema:
         type: string
         enum: [gio, qua-dem]
@@ -1543,10 +1553,10 @@ components:
       name: combo
       in: query
       required: false
-      description: Combo khách chọn, chỉ dùng với `kieu=gio`. Không làm đổi giá, chỉ để báo số tiền tiết kiệm.
+      description: Combo khách chọn, chỉ dùng với `kieu=gio`. Không làm đổi giá, chỉ để báo số tiền tiết kiệm; phòng không bán gói đó thì bỏ qua.
       schema:
         type: string
-        enum: [2h, 4h, 7h]
+        enum: [2h, 3h, 4h, 6h, 7h]
     GuestsQuery:
       name: khach
       in: query
@@ -2039,7 +2049,7 @@ components:
       description: "Cơ sở: một địa chỉ có nhiều phòng."
       type: object
       additionalProperties: false
-      required: [slug, name, district, address, mapUrl, location]
+      required: [slug, name, district, address, mapUrl, location, combos]
       properties:
         slug:
           $ref: "#/components/schemas/Slug"
@@ -2048,6 +2058,12 @@ components:
         district:
           type: string
           description: Quận, huyện; hiện trên thẻ phòng cho gọn.
+        combos:
+          type: array
+          description: Các gói mà phòng đang hiện của cơ sở có bán, cho ô tìm kiếm.
+          items:
+            type: string
+            enum: [2h, 3h, 4h, 6h, 7h, overnight]
         address:
           type: string
         mapUrl:
@@ -2092,7 +2108,7 @@ components:
     RoomSummary:
       type: object
       additionalProperties: false
-      required: [slug, code, branch, name, maxGuests, areaM2, amenities, nightlyPriceFrom, hourlyPriceFrom, coverImage]
+      required: [slug, code, branch, name, maxGuests, areaM2, amenities, nightlyPriceFrom, hourlyPriceFrom, hourlyFromHours, coverImage]
       properties:
         slug:
           $ref: "#/components/schemas/Slug"
@@ -2120,9 +2136,14 @@ components:
             - $ref: "#/components/schemas/Money"
           description: Giá thấp nhất một đêm.
         hourlyPriceFrom:
-          allOf:
-            - $ref: "#/components/schemas/Money"
-          description: Giá combo 2 giờ của phòng.
+          type: integer
+          nullable: true
+          description: Giá gói theo giờ ngắn nhất phòng bán; null khi phòng không có combo theo giờ.
+        hourlyFromHours:
+          type: integer
+          nullable: true
+          enum: [2, 3, 4, 6, 7]
+          description: Số giờ của gói ở `hourlyPriceFrom`.
         coverImage:
           nullable: true
           allOf:
@@ -2296,31 +2317,47 @@ components:
           type: integer
           minimum: 1
     ComboPrices:
-      description: Giá combo của một phòng.
+      description: Giá combo của một phòng. null là phòng không bán gói đó.
       type: object
       additionalProperties: false
-      required: [twoHours, fourHours, sevenHours, overnight, extraHour]
+      required: [twoHours, threeHours, fourHours, sixHours, sevenHours, overnight, extraHour]
       properties:
         twoHours:
           type: integer
           minimum: 1
+          nullable: true
+        threeHours:
+          type: integer
+          minimum: 1
+          nullable: true
         fourHours:
           type: integer
           minimum: 1
+          nullable: true
+        sixHours:
+          type: integer
+          minimum: 1
+          nullable: true
         sevenHours:
           type: integer
           minimum: 1
-          description: Chỉ áp dụng khi cả khoảng thuê nằm trong 10:00–21:00.
+          nullable: true
+          description: Chỉ áp dụng khi cả khoảng thuê nằm trong 10:00–21:00; phải có kèm một combo giờ ngắn hơn.
         overnight:
           type: integer
           minimum: 1
+          nullable: true
           description: 21:00 đến 09:00 hôm sau.
         extraHour:
           type: integer
           minimum: 1
+          nullable: true
+          description: Bắt buộc khi có combo theo giờ.
       example:
         twoHours: 390000
+        threeHours: null
         fourHours: 510000
+        sixHours: null
         sevenHours: 760000
         overnight: 810000
         extraHour: 80000
@@ -2338,7 +2375,7 @@ components:
       description: Trang chi tiết phòng. `bookedNights` và `bookedHours` là lịch của khoảng ban đầu; đổi khoảng xem thì gọi `getRoomAvailability`.
       type: object
       additionalProperties: false
-      required: [slug, code, branch, name, maxGuests, areaM2, amenities, nightlyPriceFrom, hourlyPriceFrom, coverImage, floor, description, images, features, checkInTime, checkOutTime, priceTiers, rules, cancellationSummary, bookedNights, hourly, bookedHours, comboPrices]
+      required: [slug, code, branch, name, maxGuests, areaM2, amenities, nightlyPriceFrom, hourlyPriceFrom, hourlyFromHours, coverImage, floor, description, images, features, checkInTime, checkOutTime, priceTiers, rules, cancellationSummary, bookedNights, hourly, bookedHours, comboPrices]
       properties:
         slug:
           $ref: "#/components/schemas/Slug"
@@ -2387,7 +2424,14 @@ components:
         nightlyPriceFrom:
           $ref: "#/components/schemas/Money"
         hourlyPriceFrom:
-          $ref: "#/components/schemas/Money"
+          type: integer
+          nullable: true
+          description: Giá gói theo giờ ngắn nhất phòng bán; null khi phòng không có combo theo giờ.
+        hourlyFromHours:
+          type: integer
+          nullable: true
+          enum: [2, 3, 4, 6, 7]
+          description: Số giờ của gói ở `hourlyPriceFrom`.
         coverImage:
           nullable: true
           allOf:
@@ -2516,7 +2560,7 @@ components:
           $ref: "#/components/schemas/Money"
         appliedCombo:
           type: string
-          enum: [2h, 4h, 7h, day]
+          enum: [2h, 3h, 4h, 6h, 7h, day]
           description: Combo API dùng để tính giá; `day` là giá chạm trần bằng một ngày.
         extraHours:
           type: integer
@@ -2525,7 +2569,7 @@ components:
         chosenPrice:
           type: integer
           nullable: true
-          description: Giá theo đúng combo khách chọn cộng giờ thêm; null khi không gửi `combo`.
+          description: Giá theo đúng combo khách chọn cộng giờ thêm; null khi không gửi `combo` hoặc phòng không bán gói đó.
 
     RoomQuote:
       description: Giá của một đơn, API tính. Đơn theo đêm có giá từng đêm trong `lines`.
@@ -2790,7 +2834,9 @@ components:
         nightPrice: 450000
         comboPrices:
           twoHours: 390000
+          threeHours: null
           fourHours: 510000
+          sixHours: null
           sevenHours: 760000
           overnight: 810000
           extraHour: 80000
@@ -2904,7 +2950,9 @@ components:
         nightPrice: 380000
         comboPrices:
           twoHours: 390000
+          threeHours: null
           fourHours: 510000
+          sixHours: null
           sevenHours: 760000
           overnight: 810000
           extraHour: 80000
@@ -2951,7 +2999,9 @@ components:
         nightPrice: 450000
         comboPrices:
           twoHours: 390000
+          threeHours: null
           fourHours: 510000
+          sixHours: null
           sevenHours: 760000
           overnight: 810000
           extraHour: 80000

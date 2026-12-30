@@ -16,7 +16,7 @@ export async function FeaturedRooms() {
     <ul className="grid gap-4 md:grid-cols-3 md:gap-6">
       {rooms.map((room) => (
         <li key={room.slug}>
-          {/* Trang chủ giới thiệu giá combo 2h theo bản vẽ. */}
+          {/* Trang chủ giới thiệu giá combo giờ ngắn nhất theo bản vẽ. */}
           <RoomCard room={room} kind="hour" />
         </li>
       ))}

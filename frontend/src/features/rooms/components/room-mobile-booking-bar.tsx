@@ -35,7 +35,7 @@ export function RoomMobileBookingBar() {
     guests,
     nightlyPriceFrom,
     hourlyPriceFrom,
-    hourly,
+    hourlyFromHours,
     bookingHref,
     unavailable,
   } = useRoomBooking();
@@ -92,9 +92,9 @@ export function RoomMobileBookingBar() {
           <p className="text-sm text-muted-foreground">
             Từ{" "}
             <strong className="text-lg font-bold text-foreground">
-              {formatVnd(isDay ? nightlyPriceFrom : hourlyPriceFrom)}
+              {formatVnd(isDay ? nightlyPriceFrom : (hourlyPriceFrom ?? nightlyPriceFrom))}
             </strong>{" "}
-            / {isDay ? "ngày" : `${hourly.minHours} giờ`}
+            / {isDay || hourlyFromHours === null ? "ngày" : `${hourlyFromHours} giờ`}
           </p>
           {isDay ? (
             <a href="#lich" className={buttonVariants({ size: "lg" })}>

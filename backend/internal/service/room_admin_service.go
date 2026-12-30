@@ -3,6 +3,7 @@ package service
 import (
 	"context"
 	"fmt"
+	"slices"
 	"strings"
 
 	"happy-home/backend/internal/models"
@@ -155,9 +156,24 @@ func validateAdminRoom(room models.AdminRoomInput) error {
 	if room.NightPriceVND < 1 || room.ExtraGuestFeeVND < 0 {
 		return fmt.Errorf("giá không hợp lệ: %w", models.ErrInvalidInput)
 	}
-	combos := room.Combos
-	if min(combos.TwoHours, combos.FourHours, combos.SevenHours, combos.Overnight, combos.ExtraHour) < 1 {
+
+	return validateAdminCombos(room.Combos)
+}
+
+// validateAdminCombos kiểm tra giá combo; 0 là không bán. Combo theo giờ cần giá thêm giờ.
+// Combo 7h chỉ dùng ban ngày nên phải có kèm một gói ngắn hơn cho các khung giờ còn lại.
+func validateAdminCombos(combos models.ComboPrices) error {
+	shorter := []int64{combos.TwoHours, combos.ThreeHours, combos.FourHours, combos.SixHours}
+	if min(slices.Min(shorter), combos.SevenHours, combos.Overnight, combos.ExtraHour) < 0 {
 		return fmt.Errorf("giá combo không hợp lệ: %w", models.ErrInvalidInput)
+	}
+
+	hasShorter := slices.Max(shorter) > 0
+	if combos.SevenHours > 0 && !hasShorter {
+		return fmt.Errorf("combo 7h cần thêm một combo giờ ngắn hơn: %w", models.ErrInvalidInput)
+	}
+	if hasShorter && combos.ExtraHour == 0 {
+		return fmt.Errorf("thiếu giá thêm giờ: %w", models.ErrInvalidInput)
 	}
 
 	return nil

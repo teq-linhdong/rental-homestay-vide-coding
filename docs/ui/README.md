@@ -26,6 +26,7 @@ Thay phần chọn "Theo đêm / Theo giờ" trong các bản vẽ ở bảng tr
 - [room-combo.html](room-combo.html): các trạng thái của khung giá, bảng trượt điện thoại, ô tìm kiếm và ô giá trong quản trị.
 - [room-combo-desktop.html](room-combo-desktop.html), [home-combo-desktop.html](home-combo-desktop.html), [rooms-combo-desktop.html](rooms-combo-desktop.html): trọn trang trên máy tính.
 - Canvas: các artboard trang chủ, danh sách, chi tiết phòng và sửa phòng được cập nhật theo.
+- [room-combo-3h6h.html](room-combo-3h6h.html) (duyệt 2026-12-30, việc 3.13): thêm combo 3h, 6h, mỗi phòng bán gói riêng, phòng chỉ đặt theo ngày. Canvas: artboard `ComboShort` và hộp thoại sửa phòng.
 
 ## Lưu ý
 

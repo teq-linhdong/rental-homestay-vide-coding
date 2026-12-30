@@ -28,7 +28,9 @@ const ROOM: roomsApi.AdminRoom = {
   nightPrice: 450000,
   comboPrices: {
     twoHours: 390000,
+    threeHours: null,
     fourHours: 510000,
+    sixHours: null,
     sevenHours: 760000,
     overnight: 810000,
     extraHour: 80000,

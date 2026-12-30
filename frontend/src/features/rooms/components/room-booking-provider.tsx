@@ -9,14 +9,22 @@ import { DEFAULT_START_HOUR, type StayKind } from "@/features/rooms/utils/room-s
 import { toBookingHref, type StaySelection } from "@/features/rooms/utils/room-stay";
 import {
   COMBO_HOURS,
+  comboForHours,
   comboWindow,
   isOvernightAllowed,
+  offeredHourCombos,
   type ComboChoice,
   type HourCombo,
 } from "@/utils/combo";
 import { countNights, hourInVietnam, todayInVietnam } from "@/utils/date";
 import type { DateRange } from "@/utils/date-range";
-import { maxFreeHours, normalizeSlot, type BookedHours, type HourlySlot } from "@/utils/hourly";
+import {
+  maxFreeHours,
+  normalizeSlot,
+  type BookedHours,
+  type HourlySlot,
+  type HourlyWindow,
+} from "@/utils/hourly";
 
 /** Khách vào trang với ngày giờ mà phòng đã kín: không cho chọn lại và đặt phòng này. */
 export type RoomUnavailable = {
@@ -29,8 +37,12 @@ export type RoomUnavailable = {
 type RoomBooking = {
   roomSlug: string;
   nightlyPriceFrom: number;
-  hourlyPriceFrom: number;
+  /** Giá gói theo giờ ngắn nhất; null khi phòng không bán combo giờ. */
+  hourlyPriceFrom: number | null;
+  hourlyFromHours: number | null;
   comboPrices: ComboPrices;
+  /** Các gói phòng bán; rỗng là phòng chỉ đặt theo ngày. */
+  comboChoices: readonly ComboChoice[];
   checkInTime: string;
   checkOutTime: string;
   maxGuests: number;
@@ -51,10 +63,12 @@ type RoomBooking = {
   /** Combo theo giờ: giờ nhận khách muốn (chưa chuẩn hóa theo giờ còn trống). */
   startHour: number;
   onStartHourChange: (hour: number) => void;
-  /** Giờ thêm của khung giờ đang xem, đã chuẩn hóa. */
+  /** Giờ thêm của khung giờ đang xem, đã chuẩn hóa; âm khi thuê ngắn hơn gói đang chọn. */
   extraHours: number;
   onExtraHoursChange: (hours: number) => void;
   canAddHour: boolean;
+  /** Khung giờ của combo đang chọn; số giờ tối thiểu hạ xuống khi khách thuê ngắn hơn gói. */
+  slotWindow: HourlyWindow;
   /** Giờ sớm nhất chọn được trong ngày đã chọn: hôm nay thì sau giờ hiện tại. */
   earliestHour: number | undefined;
   guests: number;
@@ -83,6 +97,7 @@ type ProviderProps = Pick<
   | "roomSlug"
   | "nightlyPriceFrom"
   | "hourlyPriceFrom"
+  | "hourlyFromHours"
   | "comboPrices"
   | "checkInTime"
   | "checkOutTime"
@@ -115,15 +130,33 @@ export function RoomBookingProvider({
   children,
   ...room
 }: ProviderProps) {
-  const [isCombo, setIsCombo] = useState(defaultKind !== "night");
+  const hourCombos = offeredHourCombos(room.comboPrices);
+  const comboChoices: ComboChoice[] = [
+    ...hourCombos,
+    ...(room.comboPrices.overnight === null ? [] : ["overnight" as const]),
+  ];
+  // Khách tìm gói phòng không bán (ví dụ 2h ở phòng bán 3h): giữ số giờ, đổi sang gói gần nhất.
+  const wantedHours = defaultSlot?.hours ?? (defaultCombo ? COMBO_HOURS[defaultCombo] : undefined);
+  const initialHourCombo =
+    defaultCombo && hourCombos.includes(defaultCombo)
+      ? defaultCombo
+      : comboForHours(
+          defaultSlot?.startHour ?? DEFAULT_START_HOUR,
+          wantedHours ?? COMBO_HOURS["2h"],
+          hourCombos,
+        );
+  const [isCombo, setIsCombo] = useState(
+    (defaultKind === "hour" && hourCombos.length > 0) ||
+      (defaultKind === "overnight" && comboChoices.includes("overnight")),
+  );
   const [combo, setCombo] = useState<ComboChoice>(
-    defaultKind === "overnight" ? "overnight" : (defaultCombo ?? "2h"),
+    defaultKind === "overnight" || hourCombos.length === 0 ? "overnight" : initialHourCombo,
   );
   const [range, setRange] = useState(defaultRange);
   const [date, setDate] = useState(defaultSlot?.date ?? defaultOvernightDate);
   const [startHour, setStartHour] = useState(defaultSlot?.startHour ?? DEFAULT_START_HOUR);
   const [wantedExtra, setWantedExtra] = useState(
-    defaultSlot && defaultCombo ? Math.max(0, defaultSlot.hours - COMBO_HOURS[defaultCombo]) : 0,
+    wantedHours === undefined ? 0 : wantedHours - COMBO_HOURS[initialHourCombo],
   );
   const [guests, setGuests] = useState(defaultGuests);
 
@@ -134,12 +167,18 @@ export function RoomBookingProvider({
   const earliestHour = date === today ? hourInVietnam() + 1 : undefined;
 
   // Chưa chọn ngày thì chuẩn hóa trên một ngày không có giờ kín, để nút thêm giờ vẫn đúng khung.
-  const hourCombo = combo === "overnight" ? "2h" : combo;
-  const slotWindow = comboWindow(room.hourly, hourCombo);
+  const hourCombo = combo === "overnight" ? initialHourCombo : combo;
+  const wanted = COMBO_HOURS[hourCombo] + wantedExtra;
+  const fullWindow = comboWindow(room.hourly, hourCombo);
+  // Thuê ngắn hơn gói vẫn được, tính giá gói đó; không xuống dưới số giờ tối thiểu chung.
+  const slotWindow = {
+    ...fullWindow,
+    minHours: Math.max(room.hourly.minHours, Math.min(fullWindow.minHours, wanted)),
+  };
   const day = date ?? "";
   const normalized = normalizeSlot(
     day,
-    { startHour, hours: COMBO_HOURS[hourCombo] + wantedExtra },
+    { startHour, hours: wanted },
     slotWindow,
     room.bookedHours,
     earliestHour,
@@ -159,8 +198,10 @@ export function RoomBookingProvider({
   let selection: StaySelection;
   let quoteRequest: QuoteRequest | null = null;
   if (kind === "hour") {
-    selection = { kind, slot: slot ?? undefined, combo: hourCombo };
-    if (slot) quoteRequest = { kind, ...slot, combo: hourCombo };
+    // API từ chối gói đang bán mà dài hơn khoảng thuê, nên khoảng ngắn hơn thì không gửi gói.
+    const chosen = extraHours < 0 ? undefined : hourCombo;
+    selection = { kind, slot: slot ?? undefined, combo: chosen };
+    if (slot) quoteRequest = { kind, ...slot, combo: chosen };
   } else if (kind === "overnight") {
     selection = { kind, date: overnightDate ?? undefined };
     if (overnightDate) quoteRequest = { kind, date: overnightDate };
@@ -183,9 +224,11 @@ export function RoomBookingProvider({
     ...room,
     kind,
     onKindChange: () => setIsCombo(false),
+    comboChoices,
     combo,
     onComboChange: (next) => {
       setCombo(next);
+      setWantedExtra((extra) => Math.max(0, extra));
       setIsCombo(true);
     },
     range,
@@ -197,6 +240,7 @@ export function RoomBookingProvider({
     extraHours,
     onExtraHoursChange: setWantedExtra,
     canAddHour,
+    slotWindow,
     earliestHour,
     guests,
     onGuestsChange: setGuests,

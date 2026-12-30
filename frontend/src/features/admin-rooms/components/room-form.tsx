@@ -35,7 +35,9 @@ import {
 const PRICE_FIELDS = [
   ["nightPrice", "Ngày (14h–12h)"],
   ["comboTwoHours", "Combo 2h"],
+  ["comboThreeHours", "Combo 3h"],
   ["comboFourHours", "Combo 4h"],
+  ["comboSixHours", "Combo 6h"],
   ["comboSevenHours", "Combo 7h (10h–21h)"],
   ["comboOvernight", "Combo đêm (21h–9h)"],
   ["comboExtraHour", "Thêm 1 giờ"],
@@ -187,7 +189,8 @@ export function RoomForm({ mode, branches, room, onSaved }: RoomFormProps) {
           </TextField>
         ))}
         <p className="text-xs text-muted-foreground sm:col-span-3">
-          Đổi giá không ảnh hưởng đơn đã đặt.
+          Để trống là không bán gói đó. Có combo theo giờ thì phải nhập giá thêm giờ. Chỉ nhập giá
+          ngày thì phòng chỉ đặt theo ngày. Đổi giá không ảnh hưởng đơn đã đặt.
         </p>
       </fieldset>
 
@@ -259,11 +262,13 @@ function roomToValues(room: AdminRoom): RoomFormValues {
     includedGuests: String(room.includedGuests),
     extraGuestFee: String(room.extraGuestFeeVnd),
     nightPrice: String(room.nightPrice),
-    comboTwoHours: String(room.comboPrices.twoHours),
-    comboFourHours: String(room.comboPrices.fourHours),
-    comboSevenHours: String(room.comboPrices.sevenHours),
-    comboOvernight: String(room.comboPrices.overnight),
-    comboExtraHour: String(room.comboPrices.extraHour),
+    comboTwoHours: String(room.comboPrices.twoHours ?? ""),
+    comboThreeHours: String(room.comboPrices.threeHours ?? ""),
+    comboFourHours: String(room.comboPrices.fourHours ?? ""),
+    comboSixHours: String(room.comboPrices.sixHours ?? ""),
+    comboSevenHours: String(room.comboPrices.sevenHours ?? ""),
+    comboOvernight: String(room.comboPrices.overnight ?? ""),
+    comboExtraHour: String(room.comboPrices.extraHour ?? ""),
     isActive: room.isActive,
   };
 }
@@ -280,7 +285,9 @@ function emptyValues(branches: AdminBranch[]): RoomFormValues {
     extraGuestFee: "0",
     nightPrice: "",
     comboTwoHours: "",
+    comboThreeHours: "",
     comboFourHours: "",
+    comboSixHours: "",
     comboSevenHours: "",
     comboOvernight: "",
     comboExtraHour: "",

@@ -1,9 +1,9 @@
--- Dữ liệu phòng thật của Kove Home 1 và Kove Home 2. Lệnh: make db-seed-kove
+-- Dữ liệu phòng thật của Kove Home 1, Kove Home 2 và Kove Living. Lệnh: make db-seed-kove
 -- Chỉ thêm, chạy lại được: dòng đã có được giữ nguyên, nên giá và nội dung admin đã sửa không bị ghi đè.
 -- Ngoại lệ: các cơ sở mẫu của dev.sql (nếu có) bị ẩn, không bị xóa. Không chạy dev.sql hay e2e.sql kèm theo
 -- trên database thật.
 --
--- Chưa có: Kove Living (bán combo 3h, 6h mà web chưa hỗ trợ), ảnh, giảm giá, điểm đánh giá, loại phòng.
+-- Gói để NULL là phòng không bán gói đó. Chưa có: ảnh, giảm giá, điểm đánh giá, loại phòng.
 
 BEGIN;
 
@@ -13,7 +13,8 @@ WHERE slug IN ('ho-tay', 'hoan-kiem', 'cau-giay') AND is_active;
 -- Nguồn chỉ có tên khu vực, dùng tạm cho cả quận và địa chỉ; sửa ở trang admin khi có địa chỉ đầy đủ.
 INSERT INTO branches (slug, name, district, address, sort_order) VALUES
     ('kove-home-1', 'Kove Home 1', 'Đoàn Thị Điểm', 'Đoàn Thị Điểm', 1),
-    ('kove-home-2', 'Kove Home 2', 'Tân Cảng', 'Tân Cảng', 2)
+    ('kove-home-2', 'Kove Home 2', 'Tân Cảng', 'Tân Cảng', 2),
+    ('kove-living', 'Kove Living', 'Tân Cảng', 'Tân Cảng', 3)
 ON CONFLICT (slug) DO NOTHING;
 
 INSERT INTO amenities (code, name, sort_order, is_highlight) VALUES
@@ -28,7 +29,14 @@ INSERT INTO amenities (code, name, sort_order, is_highlight) VALUES
     ('ban-trang-diem', 'Bàn tiện ích/trang điểm', 11, false),
     ('cua-so', 'Cửa sổ', 12, false),
     ('san-sau', 'Sân sau', 13, false),
-    ('board-game', 'Board Game', 14, false)
+    ('board-game', 'Board Game', 14, false),
+    ('tv-netflix', 'TV/Netflix', 15, false),
+    ('tu-lanh', 'Tủ lạnh', 16, false),
+    ('may-giat', 'Máy giặt riêng', 17, false),
+    ('san-vuon', 'Sân vườn', 18, false),
+    ('landmark-view', 'Landmark View', 19, false),
+    ('city-view', 'City View', 20, false),
+    ('2-phong-ngu', '2 phòng ngủ', 21, false)
 ON CONFLICT (code) DO NOTHING;
 
 -- Phòng 2 khách; phòng loại PREMIUM được đưa lên trang chủ; tầng suy từ số phòng.
@@ -117,6 +125,50 @@ INSERT INTO kove_rooms VALUES
      ARRAY['giuong-king', 'bon-tam', 'bep', 'cua-so', 'netflix-youtube', 'board-game', 'ban-trang-diem', 'sofa'],
      450000, 610000, 860000, 900000, 1400000, 80000);
 
+-- Kove Living chỉ bán combo 3h, 6h và đêm; phòng 501 chỉ đặt theo ngày.
+ALTER TABLE kove_rooms
+    ADD COLUMN three_hours bigint,
+    ADD COLUMN six_hours bigint;
+
+INSERT INTO kove_rooms (branch_slug, slug, code, name, floor, is_featured, sort_order, description, amenities,
+                        three_hours, six_hours, overnight, full_day, extra_hour) VALUES
+    ('kove-living', 'kove-living-201', '201', 'Phòng 201', 2, true, 1,
+     '',
+     ARRAY['giuong-king', 'nha-ve-sinh-rieng', 'ban-trang-diem', 'bep', 'tu-lanh', 'tv-netflix', 'landmark-view', 'may-giat', 'san-vuon'],
+     610000, 870000, 920000, 1600000, 90000),
+    ('kove-living', 'kove-living-202', '202', 'Phòng 202', 2, true, 2,
+     '',
+     ARRAY['giuong-king', 'nha-ve-sinh-rieng', 'ban-trang-diem', 'bep', 'tu-lanh', 'tv-netflix', 'landmark-view', 'may-giat', 'san-vuon'],
+     610000, 870000, 920000, 1600000, 90000),
+    ('kove-living', 'kove-living-203', '203', 'Phòng 203', 2, false, 3,
+     '',
+     ARRAY['giuong-king', 'nha-ve-sinh-rieng', 'ban-trang-diem', 'bep', 'tu-lanh', 'tv-netflix', 'city-view'],
+     530000, 800000, 820000, 1360000, 90000),
+    ('kove-living', 'kove-living-301', '301', 'Phòng 301', 3, true, 4,
+     '',
+     ARRAY['giuong-king', 'nha-ve-sinh-rieng', 'ban-trang-diem', 'bep', 'tu-lanh', 'tv-netflix', 'landmark-view', 'may-giat', 'san-vuon'],
+     610000, 870000, 920000, 1600000, 90000),
+    ('kove-living', 'kove-living-302', '302', 'Phòng 302', 3, true, 5,
+     'Chốn hẹn yên bình tại Tân Cảng, nơi hai bạn có thể chậm lại và tận hưởng thời gian bên nhau.',
+     ARRAY['giuong-king', 'nha-ve-sinh-rieng', 'ban-trang-diem', 'bep', 'tu-lanh', 'tv-netflix', 'landmark-view', 'may-giat', 'san-vuon'],
+     610000, 870000, 920000, 1600000, 90000),
+    ('kove-living', 'kove-living-303', '303', 'Phòng 303', 3, false, 6,
+     '',
+     ARRAY['giuong-king', 'nha-ve-sinh-rieng', 'ban-trang-diem', 'bep', 'tu-lanh', 'tv-netflix', 'city-view'],
+     530000, 800000, 820000, 1360000, 90000),
+    ('kove-living', 'kove-living-402', '402', 'Phòng 402', 4, true, 7,
+     '',
+     ARRAY['giuong-king', 'nha-ve-sinh-rieng', 'ban-trang-diem', 'bep', 'tu-lanh', 'tv-netflix', 'landmark-view', 'may-giat', 'san-vuon'],
+     610000, 870000, 920000, 1600000, 90000),
+    ('kove-living', 'kove-living-403', '403', 'Phòng 403', 4, false, 8,
+     'Một khoảng lặng dịu dàng tại Tân Cảng, để mỗi cuộc hẹn trở thành kỷ niệm đáng nhớ.',
+     ARRAY['giuong-king', 'nha-ve-sinh-rieng', 'ban-trang-diem', 'bep', 'tu-lanh', 'tv-netflix', 'city-view'],
+     530000, 800000, 820000, 1360000, 90000),
+    ('kove-living', 'kove-living-501', '501', 'Phòng 501', 5, false, 9,
+     '',
+     ARRAY['2-phong-ngu', 'nha-ve-sinh-rieng', 'ban-trang-diem', 'bep', 'tu-lanh', 'tv-netflix', 'landmark-view', 'may-giat', 'san-vuon'],
+     NULL, NULL, NULL, 2280000, NULL);
+
 INSERT INTO rooms (branch_id, slug, code, name, description, max_guests, included_guests, floor,
                    cancellation_summary, is_featured, sort_order)
 SELECT b.id, k.slug, k.code, k.name, k.description, 2, 2, k.floor,
@@ -140,10 +192,12 @@ FROM kove_rooms k
 JOIN rooms r ON r.slug = k.slug
 WHERE NOT EXISTS (SELECT 1 FROM price_rules p WHERE p.room_id = r.id AND p.kind = 'base');
 
-INSERT INTO room_combo_prices (room_id, two_hours_vnd, four_hours_vnd, seven_hours_vnd, overnight_vnd, extra_hour_vnd)
-SELECT r.id, k.two_hours, k.four_hours, k.seven_hours, k.overnight, k.extra_hour
+INSERT INTO room_combo_prices (room_id, two_hours_vnd, three_hours_vnd, four_hours_vnd, six_hours_vnd,
+                               seven_hours_vnd, overnight_vnd, extra_hour_vnd)
+SELECT r.id, k.two_hours, k.three_hours, k.four_hours, k.six_hours, k.seven_hours, k.overnight, k.extra_hour
 FROM kove_rooms k
 JOIN rooms r ON r.slug = k.slug
+WHERE num_nonnulls(k.two_hours, k.three_hours, k.four_hours, k.six_hours, k.seven_hours, k.overnight) > 0
 ON CONFLICT (room_id) DO NOTHING;
 
 COMMIT;

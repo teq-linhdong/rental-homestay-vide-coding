@@ -35,7 +35,6 @@ export async function RoomList({ search }: { search: RoomListSearch }) {
               room={room}
               stay={room.stay}
               kind={search.kind ?? "night"}
-              comboLabel={describeSearchCombo(search)}
               orientation="horizontal"
             />
           </li>
@@ -44,15 +43,6 @@ export async function RoomList({ search }: { search: RoomListSearch }) {
       <RoomPagination search={search} page={page} pageSize={pageSize} total={total} />
     </div>
   );
-}
-
-/** Tên combo đang tìm, kèm giờ thêm; undefined khi tìm theo ngày. */
-function describeSearchCombo(search: RoomListSearch): string | undefined {
-  if (search.kind === "overnight") return COMBO_LABELS.overnight;
-  if (search.kind !== "hour") return undefined;
-  const combo = search.combo ?? "2h";
-  const extra = search.hourly ? search.hourly.hours - COMBO_HOURS[combo] : 0;
-  return describeCombo(combo, Math.max(0, extra));
 }
 
 function describeResult(search: RoomListSearch, count: number): string {
@@ -66,6 +56,15 @@ function describeResult(search: RoomListSearch, count: number): string {
   parts.push(`${search.guests ?? DEFAULT_GUESTS} khách`);
   parts.push(`${count} phòng ${describeStay(search) ? "còn trống" : "phù hợp"}`);
   return parts.join(" · ");
+}
+
+/** Tên combo đang tìm, kèm giờ thêm; undefined khi tìm theo ngày. */
+function describeSearchCombo(search: RoomListSearch): string | undefined {
+  if (search.kind === "overnight") return COMBO_LABELS.overnight;
+  if (search.kind !== "hour") return undefined;
+  const combo = search.combo ?? "2h";
+  const extra = search.hourly ? search.hourly.hours - COMBO_HOURS[combo] : 0;
+  return describeCombo(combo, Math.max(0, extra));
 }
 
 export function RoomListEmpty({ search }: { search: RoomListSearch }) {

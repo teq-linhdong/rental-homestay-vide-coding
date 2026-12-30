@@ -56,8 +56,8 @@ func TestAdminRoomWithComboPricesIsPublicAndCarriesBasePrice(t *testing.T) {
 	}
 }
 
-// Test này kiểm tra phòng không có giá combo không hiện ra trang công khai, nhưng vẫn có trong màn quản trị.
-func TestAdminRoomWithoutComboPricesStaysOutOfPublicList(t *testing.T) {
+// Phòng chỉ có giá ngày (không bán combo) vẫn hiện ra trang công khai và có trong màn quản trị.
+func TestAdminRoomWithoutComboPricesIsPublic(t *testing.T) {
 	repo, _ := seededRooms(t)
 	ctx := t.Context()
 
@@ -78,8 +78,9 @@ func TestAdminRoomWithoutComboPricesStaysOutOfPublicList(t *testing.T) {
 		t.Fatalf("create room error = %v", err)
 	}
 
-	if _, err := repo.GetRoom(ctx, "phong-khong-combo"); !errors.Is(err, models.ErrNotFound) {
-		t.Fatalf("GetRoom(phong-khong-combo) error = %v, muốn ErrNotFound vì chưa có giá combo", err)
+	room, err := repo.GetRoom(ctx, "phong-khong-combo")
+	if err != nil || room.Combos != (models.ComboPrices{}) {
+		t.Fatalf("GetRoom(phong-khong-combo) = %+v, %v; muốn phòng công khai không có combo", room.Combos, err)
 	}
 
 	rooms, err := repo.ListAdminRooms(ctx)

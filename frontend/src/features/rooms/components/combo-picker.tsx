@@ -9,12 +9,11 @@ import { Label } from "@/components/ui/label";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { HourlySlotFields } from "@/features/rooms/components/hourly-slot-fields";
 import { useRoomBooking } from "@/features/rooms/components/room-booking-provider";
-import type { ComboPrices } from "@/features/rooms/types/room";
 import { cn } from "@/utils/cn";
 import {
-  COMBO_CHOICES,
   COMBO_HOURS,
   COMBO_LABELS,
+  comboPrice,
   comboWindow,
   isOvernightAllowed,
   type ComboChoice,
@@ -22,13 +21,6 @@ import {
 import { hourInVietnam, todayInVietnam } from "@/utils/date";
 import { formatHour, formatVnd } from "@/utils/format";
 import { normalizeSlot, type HourlyWindow } from "@/utils/hourly";
-
-const PRICE_KEYS = {
-  "2h": "twoHours",
-  "4h": "fourHours",
-  "7h": "sevenHours",
-  overnight: "overnight",
-} as const satisfies Record<ComboChoice, keyof ComboPrices>;
 
 function comboNote(combo: ComboChoice, room: HourlyWindow): string {
   if (combo === "overnight") return "21:00 đến 09:00 sáng hôm sau";
@@ -54,6 +46,7 @@ export function ComboPicker({
     combo,
     onComboChange,
     comboPrices,
+    comboChoices,
     hourly,
     bookedHours,
     date,
@@ -63,12 +56,12 @@ export function ComboPicker({
     extraHours,
     onExtraHoursChange,
     canAddHour,
+    slotWindow,
     earliestHour,
     unavailable,
   } = useRoomBooking();
   const today = todayInVietnam();
   const isOvernight = combo === "overnight";
-  const slotWindow = comboWindow(hourly, isOvernight ? "2h" : combo);
   const disabled = unavailable !== null;
 
   function isDayBlocked(day: string): boolean {
@@ -85,13 +78,13 @@ export function ComboPicker({
         aria-label="Combo"
         value={combo}
         onValueChange={(next) => {
-          const picked = COMBO_CHOICES.find((choice) => choice === next);
+          const picked = comboChoices.find((choice) => choice === next);
           if (picked) onComboChange(picked);
         }}
         disabled={disabled}
         className="gap-2"
       >
-        {COMBO_CHOICES.map((choice) => (
+        {comboChoices.map((choice) => (
           <Label
             key={choice}
             htmlFor={`${idPrefix}-${choice}`}
@@ -105,7 +98,7 @@ export function ComboPicker({
               <span className="font-semibold">{COMBO_LABELS[choice]}</span>
               <span className="text-xs text-muted-foreground">{comboNote(choice, hourly)}</span>
             </span>
-            <span className="font-semibold">{formatVnd(comboPrices[PRICE_KEYS[choice]])}</span>
+            <span className="font-semibold">{formatVnd(comboPrice(comboPrices, choice) ?? 0)}</span>
           </Label>
         ))}
       </RadioGroup>
@@ -144,7 +137,7 @@ export function ComboPicker({
           <span>
             Thêm giờ{" "}
             <span className="text-xs text-muted-foreground">
-              ({formatVnd(comboPrices.extraHour)}/giờ)
+              ({formatVnd(comboPrices.extraHour ?? 0)}/giờ)
             </span>
           </span>
           <span className="flex items-center gap-3">
@@ -153,13 +146,13 @@ export function ComboPicker({
               variant="outline"
               size="icon"
               aria-label="Bớt giờ"
-              disabled={disabled || extraHours === 0}
+              disabled={disabled || extraHours <= 0}
               onClick={() => onExtraHoursChange(extraHours - 1)}
             >
               <MinusIcon aria-hidden="true" />
             </Button>
             <output aria-label="Số giờ thêm" className="min-w-4 text-center font-semibold">
-              {extraHours}
+              {Math.max(0, extraHours)}
             </output>
             <Button
               type="button"

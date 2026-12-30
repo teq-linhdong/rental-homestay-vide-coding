@@ -101,7 +101,7 @@ db-seed: db-migrate ## Nạp dữ liệu mẫu cho máy phát triển (chạy l�
 	docker compose exec -T postgres psql -v ON_ERROR_STOP=1 -U $${POSTGRES_USER:-happyhome} -d $${POSTGRES_DB:-happyhome} < backend/seed/dev.sql
 
 .PHONY: db-seed-kove
-db-seed-kove: db-migrate ## Thêm phòng Kove Home và ẩn cơ sở mẫu (chạy lại được, không xóa dữ liệu)
+db-seed-kove: db-migrate ## Thêm phòng Kove và ẩn cơ sở mẫu (chạy lại được, không xóa dữ liệu)
 	docker compose exec -T postgres psql -v ON_ERROR_STOP=1 -U $${POSTGRES_USER:-happyhome} -d $${POSTGRES_DB:-happyhome} < backend/seed/kove.sql
 
 .PHONY: dev-mock

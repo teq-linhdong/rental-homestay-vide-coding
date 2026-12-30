@@ -145,7 +145,8 @@ func (r *roomRepository) ListAdminRooms(ctx context.Context) ([]models.AdminRoom
 			IsActive:         row.IsActive,
 			NightPriceVND:    row.NightVnd.Int64,
 			Combos: models.ComboPrices{
-				TwoHours: row.TwoHoursVnd.Int64, FourHours: row.FourHoursVnd.Int64, SevenHours: row.SevenHoursVnd.Int64,
+				TwoHours: row.TwoHoursVnd.Int64, ThreeHours: row.ThreeHoursVnd.Int64, FourHours: row.FourHoursVnd.Int64,
+				SixHours: row.SixHoursVnd.Int64, SevenHours: row.SevenHoursVnd.Int64,
 				Overnight: row.OvernightVnd.Int64, ExtraHour: row.ExtraHourVnd.Int64,
 			},
 			ImageCount: int(row.ImageCount),
@@ -234,21 +235,24 @@ func (r *roomRepository) UpsertBasePrice(ctx context.Context, roomID int64, nigh
 func (r *roomRepository) GetComboPrices(ctx context.Context, roomID int64) (models.ComboPrices, error) {
 	row, err := r.writer(ctx).GetRoomComboPrices(ctx, roomID)
 	if errors.Is(err, pgx.ErrNoRows) {
-		return models.ComboPrices{}, fmt.Errorf("combo prices of room %d: %w", roomID, models.ErrNotFound)
+		// Phòng chỉ đặt theo ngày không có dòng giá combo.
+		return models.ComboPrices{}, nil
 	}
 	if err != nil {
 		return models.ComboPrices{}, fmt.Errorf("combo prices of room %d: %w", roomID, err)
 	}
 
 	return models.ComboPrices{
-		TwoHours: row.TwoHoursVnd, FourHours: row.FourHoursVnd, SevenHours: row.SevenHoursVnd,
-		Overnight: row.OvernightVnd, ExtraHour: row.ExtraHourVnd,
+		TwoHours: row.TwoHoursVnd.Int64, ThreeHours: row.ThreeHoursVnd.Int64, FourHours: row.FourHoursVnd.Int64,
+		SixHours: row.SixHoursVnd.Int64, SevenHours: row.SevenHoursVnd.Int64,
+		Overnight: row.OvernightVnd.Int64, ExtraHour: row.ExtraHourVnd.Int64,
 	}, nil
 }
 
 func (r *roomRepository) UpsertComboPrices(ctx context.Context, roomID int64, prices models.ComboPrices) error {
 	err := r.writer(ctx).UpsertRoomComboPrices(ctx, db.UpsertRoomComboPricesParams{
-		RoomID: roomID, TwoHoursVnd: prices.TwoHours, FourHoursVnd: prices.FourHours, SevenHoursVnd: prices.SevenHours,
+		RoomID: roomID, TwoHoursVnd: prices.TwoHours, ThreeHoursVnd: prices.ThreeHours, FourHoursVnd: prices.FourHours,
+		SixHoursVnd: prices.SixHours, SevenHoursVnd: prices.SevenHours,
 		OvernightVnd: prices.Overnight, ExtraHourVnd: prices.ExtraHour,
 	})
 	if err != nil {
@@ -280,6 +284,7 @@ func (r *roomRepository) ListBranches(ctx context.Context) ([]models.Branch, err
 			District: row.District,
 			Address:  row.Address,
 			MapURL:   textPtr(row.MapUrl),
+			Combos:   row.Combos,
 		}
 		branch.Location = coordinates(row.Lat, row.Lng)
 		branches = append(branches, branch)
@@ -315,16 +320,18 @@ func (r *roomRepository) ListRooms(
 	ctx context.Context, filter models.RoomFilter, limit, offset int,
 ) ([]models.RoomSummary, error) {
 	rows, err := r.queries.ListRooms(ctx, db.ListRoomsParams{
-		BranchSlug:   branchParam(filter),
-		MinGuests:    minGuestsParam(filter),
-		AmenityCodes: nonNil(filter.AmenitySlugs),
-		PriceMin:     int8Param(filter.PriceMin),
-		PriceMax:     int8Param(filter.PriceMax),
-		FreeFrom:     timestampParam(filter.FreeFrom),
-		FreeTo:       timestampParam(filter.FreeTo),
-		Sort:         filter.Sort,
-		PageSize:     int32(limit),  //nolint:gosec // service giới hạn số phòng mỗi trang
-		PageOffset:   int32(offset), //nolint:gosec // offset do service tính từ số trang đã kiểm tra
+		BranchSlug:     branchParam(filter),
+		MinGuests:      minGuestsParam(filter),
+		AmenityCodes:   nonNil(filter.AmenitySlugs),
+		PriceMin:       int8Param(filter.PriceMin),
+		PriceMax:       int8Param(filter.PriceMax),
+		FreeFrom:       timestampParam(filter.FreeFrom),
+		FreeTo:         timestampParam(filter.FreeTo),
+		NeedsHourly:    filter.NeedsHourly,
+		NeedsOvernight: filter.NeedsOvernight,
+		Sort:           filter.Sort,
+		PageSize:       int32(limit),  //nolint:gosec // service giới hạn số phòng mỗi trang
+		PageOffset:     int32(offset), //nolint:gosec // offset do service tính từ số trang đã kiểm tra
 	})
 	if err != nil {
 		return nil, fmt.Errorf("list rooms: %w", err)
@@ -336,7 +343,8 @@ func (r *roomRepository) ListRooms(
 			ID: row.ID, Slug: row.Slug, Code: row.Code, Name: row.Name, MaxGuests: row.MaxGuests,
 			AreaM2: row.AreaM2, BranchSlug: row.BranchSlug, BranchName: row.BranchName,
 			BranchDistrict: row.BranchDistrict, NightlyFrom: row.NightlyFrom, HourlyFrom: row.HourlyFrom,
-			Booked: row.Booked,
+			HourlyFromHours: row.HourlyFromHours,
+			Booked:          row.Booked,
 		})
 	}
 
@@ -355,6 +363,7 @@ func (r *roomRepository) ListFeaturedRooms(ctx context.Context) ([]models.RoomSu
 			ID: row.ID, Slug: row.Slug, Code: row.Code, Name: row.Name, MaxGuests: row.MaxGuests,
 			AreaM2: row.AreaM2, BranchSlug: row.BranchSlug, BranchName: row.BranchName,
 			BranchDistrict: row.BranchDistrict, NightlyFrom: row.NightlyFrom, HourlyFrom: row.HourlyFrom,
+			HourlyFromHours: row.HourlyFromHours,
 		})
 	}
 
@@ -388,6 +397,8 @@ func (r *roomRepository) GetRoom(ctx context.Context, slug string) (models.RoomD
 		return models.RoomDetail{}, fmt.Errorf("room %q: %w", slug, err)
 	}
 
+	hourlyFrom, hourlyFromHours := shortestCombo(combos)
+
 	amenities := media.amenities[row.ID]
 	features := make([]string, 0, len(amenities))
 	highlights := make([]models.Amenity, 0, len(amenities))
@@ -417,7 +428,8 @@ func (r *roomRepository) GetRoom(ctx context.Context, slug string) (models.RoomD
 		AreaM2:              intPtr(row.AreaM2),
 		Amenities:           highlights,
 		NightlyPriceFrom:    nightly,
-		HourlyPriceFrom:     combos.TwoHours,
+		HourlyPriceFrom:     hourlyFrom,
+		HourlyFromHours:     hourlyFromHours,
 		Combos:              combos,
 		CoverImage:          firstImage(images),
 		Floor:               int(row.Floor),
@@ -446,18 +458,19 @@ func (r *roomRepository) ListSettings(ctx context.Context) (map[string]string, e
 
 // roomSummaryRow gom các cột chung của truy vấn danh sách và phòng nổi bật.
 type roomSummaryRow struct {
-	ID             int64
-	Slug           string
-	Code           string
-	Name           string
-	MaxGuests      int32
-	AreaM2         pgtype.Int4
-	BranchSlug     string
-	BranchName     string
-	BranchDistrict string
-	NightlyFrom    int64
-	HourlyFrom     int64
-	Booked         bool
+	ID              int64
+	Slug            string
+	Code            string
+	Name            string
+	MaxGuests       int32
+	AreaM2          pgtype.Int4
+	BranchSlug      string
+	BranchName      string
+	BranchDistrict  string
+	NightlyFrom     int64
+	HourlyFrom      int64
+	HourlyFromHours int32
+	Booked          bool
 }
 
 // assembleSummaries ghép ảnh bìa và tiện nghi nổi bật vào từng phòng, với đúng hai truy vấn theo lô.
@@ -500,6 +513,7 @@ func (r *roomRepository) assembleSummaries(ctx context.Context, rows []roomSumma
 			Amenities:        highlights,
 			NightlyPriceFrom: row.NightlyFrom,
 			HourlyPriceFrom:  row.HourlyFrom,
+			HourlyFromHours:  int(row.HourlyFromHours),
 			CoverImage:       firstImage(media.images[row.ID]),
 		})
 	}
@@ -597,13 +611,15 @@ func firstImage(images []models.Image) *models.Image {
 
 func countParams(filter models.RoomFilter) db.CountRoomsParams {
 	return db.CountRoomsParams{
-		BranchSlug:   branchParam(filter),
-		MinGuests:    minGuestsParam(filter),
-		AmenityCodes: nonNil(filter.AmenitySlugs),
-		PriceMin:     int8Param(filter.PriceMin),
-		PriceMax:     int8Param(filter.PriceMax),
-		FreeFrom:     timestampParam(filter.FreeFrom),
-		FreeTo:       timestampParam(filter.FreeTo),
+		BranchSlug:     branchParam(filter),
+		MinGuests:      minGuestsParam(filter),
+		AmenityCodes:   nonNil(filter.AmenitySlugs),
+		PriceMin:       int8Param(filter.PriceMin),
+		PriceMax:       int8Param(filter.PriceMax),
+		FreeFrom:       timestampParam(filter.FreeFrom),
+		FreeTo:         timestampParam(filter.FreeTo),
+		NeedsHourly:    filter.NeedsHourly,
+		NeedsOvernight: filter.NeedsOvernight,
 	}
 }
 
@@ -825,4 +841,18 @@ func (r *roomRepository) UpdateRoomImageSortOrder(ctx context.Context, roomID, i
 	}
 
 	return nil
+}
+
+// shortestCombo trả giá và số giờ của gói theo giờ ngắn nhất phòng bán, cùng cách chọn với ListRooms.
+func shortestCombo(prices models.ComboPrices) (price int64, hours int) {
+	for _, combo := range []struct {
+		price int64
+		hours int
+	}{{prices.TwoHours, 2}, {prices.ThreeHours, 3}, {prices.FourHours, 4}, {prices.SixHours, 6}, {prices.SevenHours, 7}} {
+		if combo.price > 0 {
+			return combo.price, combo.hours
+		}
+	}
+
+	return 0, 0
 }

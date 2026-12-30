@@ -288,11 +288,13 @@ erDiagram
     }
     room_combo_prices {
         bigint room_id PK, FK
-        bigint two_hours_vnd
-        bigint four_hours_vnd
-        bigint seven_hours_vnd
-        bigint overnight_vnd
-        bigint extra_hour_vnd
+        bigint two_hours_vnd "null là không bán"
+        bigint three_hours_vnd "null là không bán"
+        bigint four_hours_vnd "null là không bán"
+        bigint six_hours_vnd "null là không bán"
+        bigint seven_hours_vnd "null là không bán"
+        bigint overnight_vnd "null là không bán"
+        bigint extra_hour_vnd "bắt buộc khi có combo giờ"
     }
     room_occupancies {
         bigint id PK
@@ -412,10 +414,23 @@ Bản vẽ được duyệt ngày 2026-12-29: [room-combo.html](ui/room-combo.ht
 - Đơn theo giờ lưu như cũ (`stay_kind = hour`, ngày, giờ bắt đầu, số giờ). **API tính giá rẻ nhất** trên mọi combo: giá combo cộng số giờ vượt nhân giá giờ thêm. Vì vậy combo khách bấm không làm đổi giá; API trả thêm giá của combo đó để giao diện báo số tiền tiết kiệm. Với giá ban đầu, 7 giờ tính 750.000 (4h + 3 giờ), không phải 760.000.
 - Combo 7h chỉ được tính khi cả khoảng thuê nằm trong 10:00–21:00. Giờ thêm chỉ áp dụng cho combo theo giờ. Combo theo giờ vẫn trong khung giờ của `settings` (08:00–22:00).
 - Combo đêm là loại đơn mới (`stay_kind = overnight`, `check_out` = `check_in` + 1), chung lịch với mọi đơn khác. Giờ 21:00, 09:00 và khung 10:00–21:00 cố định trong code, chưa đưa vào `settings`.
-- URL: `kieu=gio&ngay=&tu=&so-gio=&combo=2h|4h|7h` cho combo theo giờ, `kieu=qua-dem&ngay=` cho combo đêm.
+- URL: `kieu=gio&ngay=&tu=&so-gio=&combo=2h|3h|4h|6h|7h` cho combo theo giờ, `kieu=qua-dem&ngay=` cho combo đêm.
 - Tìm theo combo thì ẩn bộ lọc giá một đêm.
 - **Dữ liệu phòng thật (2026-12-30):** `backend/seed/kove.sql` (`make db-seed-kove`) thêm Kove Home 1 và 2, ẩn cơ sở mẫu, không xóa dữ liệu. Giá một ngày lấy từ "Combo ngày". Không nạp giảm giá, điểm đánh giá, loại phòng (schema không có; phòng PREMIUM được đánh dấu nổi bật); ảnh chưa nạp.
-- **Kove Living (chốt 2026-12-30):** bán combo 3h, 6h (phòng 501 chỉ có combo ngày), sẽ thêm hai loại này vào web rồi mới nạp. Cách tính giá và giao diện chưa chốt; cần duyệt bản vẽ trước khi code.
+
+### Combo 3h, 6h và gói theo từng phòng (chốt 2026-12-30, việc 3.13)
+
+Bản vẽ được duyệt ngày 2026-12-30: [room-combo-3h6h.html](ui/room-combo-3h6h.html). Phần này thay các điểm tương ứng ở mục combo phía trên.
+
+- Combo theo giờ có 2h, 3h, 4h, 6h, 7h; mỗi phòng **tự chọn bán gói nào** (kể cả combo đêm). Trong `room_combo_prices` giá để trống là không bán; có ít nhất một combo theo giờ thì bắt buộc có giá thêm giờ (database kiểm tra). Kove Living bán 3h, 6h, đêm.
+- Phòng chỉ cần giá một ngày là hiện cho khách. Phòng không có combo nào (Kove Living 501) chỉ đặt theo ngày. Đổi lại, phòng admin quên nhập combo cũng hiện ra ở dạng chỉ đặt theo ngày.
+- Combo 3h, 6h không bị giới hạn khung giờ riêng (vẫn trong khung của `settings`); chỉ combo 7h bị giới hạn 10:00–21:00. Vì vậy phòng bán combo 7h phải bán thêm một combo giờ ngắn hơn (trang quản trị và API chặn).
+- Giá vẫn là cách ghép rẻ nhất trong các gói phòng bán, không vượt giá một ngày. Thuê ngắn hơn gói nhỏ nhất thì tính giá gói đó (Kove Living thuê 2 giờ trả giá 3h).
+- Khách chọn gói mà phòng không bán (ví dụ tìm "Combo 2h" rồi mở phòng Kove Living): API bỏ qua lựa chọn, không báo lỗi; giao diện ghi rõ phòng tính theo gói nào.
+- Trong kết quả tìm, thẻ phòng ghi "cho N giờ" dưới tổng tiền, không ghi tên combo, vì phòng có thể không bán đúng gói khách tìm. Ô tìm vẫn giữ gói đang có trên URL.
+- Tìm theo combo giờ chỉ liệt kê phòng có combo theo giờ; tìm combo đêm chỉ liệt kê phòng có giá combo đêm. Danh sách gói ở ô tìm kiếm là hợp các gói của cơ sở đang chọn (`Branch.combos`).
+- Tìm chưa chọn ngày vẫn lọc theo kiểu đặt như trên.
+- Thẻ phòng ghi giá gói theo giờ ngắn nhất kèm số giờ (`hourlyPriceFrom`, `hourlyFromHours`); hai trường này null khi phòng không có combo giờ, thẻ ghi giá ngày.
 
 ### Thuê theo đêm và theo giờ (chốt ngày 2026-12-18, phần theo giờ được thay bằng combo ở trên)
 

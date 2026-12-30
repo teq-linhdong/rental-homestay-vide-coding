@@ -22,9 +22,10 @@ afterEach(() => {
 
 const setupUser = () => userEvent.setup({ advanceTimers: vi.advanceTimersByTime });
 const search = () => screen.getByRole("button", { name: "Tìm phòng trống" });
+const combos = ["2h", "4h", "7h", "overnight"] as const;
 const branches = [
-  { slug: "ho-tay", name: "Hồ Tây" },
-  { slug: "cau-giay", name: "Cầu Giấy" },
+  { slug: "ho-tay", name: "Hồ Tây", combos: [...combos] },
+  { slug: "cau-giay", name: "Cầu Giấy", combos: [...combos] },
 ];
 
 it("dẫn sang danh sách phòng với ngày và số khách trên URL", async () => {
@@ -136,4 +137,22 @@ it("combo không chọn ngày thì vẫn tìm, giữ combo trên URL", async () 
   await user.click(search());
 
   expect(push).toHaveBeenCalledWith("/phong?kieu=gio&combo=2h&khach=2");
+});
+
+it("chỉ liệt kê combo mà cơ sở đang chọn có bán", async () => {
+  const user = setupUser();
+  render(
+    <RoomSearchForm
+      branches={[{ slug: "kove-living", name: "Kove Living", combos: ["3h", "6h", "overnight"] }]}
+    />,
+  );
+
+  await user.click(screen.getByRole("button", { name: "Combo" }));
+  await user.click(screen.getByRole("combobox", { name: "Combo" }));
+
+  expect(screen.getAllByRole("option").map((option) => option.textContent)).toEqual([
+    "Combo 3h",
+    "Combo 6h",
+    "Combo đêm",
+  ]);
 });

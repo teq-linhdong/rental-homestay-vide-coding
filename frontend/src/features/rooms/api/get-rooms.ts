@@ -10,16 +10,17 @@ import type {
 import { DEFAULT_SORT, type RoomListSearch } from "@/features/rooms/utils/room-search";
 import { apiClient } from "@/lib/api-client";
 
-/** Tham số thời gian của danh sách phòng; chưa chọn đủ thì không gửi. */
+/** Tham số thời gian của danh sách phòng; tìm combo thì luôn gửi `kieu` để API lọc phòng bán combo. */
 function toStayQuery(search: RoomListSearch) {
   if (search.kind === "hour") {
     const slot = search.hourly;
     return slot
       ? { kieu: "gio" as const, ngay: slot.date, tu: slot.startHour, "so-gio": slot.hours }
-      : {};
+      : { kieu: "gio" as const };
   }
   if (search.kind === "overnight") {
-    return search.overnightDate ? { kieu: "qua-dem" as const, ngay: search.overnightDate } : {};
+    const date = search.overnightDate;
+    return { kieu: "qua-dem" as const, ...(date !== undefined && { ngay: date }) };
   }
   return search.checkIn && search.checkOut ? { nhan: search.checkIn, tra: search.checkOut } : {};
 }

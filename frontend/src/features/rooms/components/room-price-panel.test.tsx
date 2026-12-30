@@ -4,6 +4,7 @@ import userEvent from "@testing-library/user-event";
 import { http, HttpResponse } from "msw";
 import { describe, expect, it, vi } from "vitest";
 
+import type { ComboPrices } from "@/features/rooms/types/room";
 import type { StayKind } from "@/features/rooms/utils/room-search";
 import { mockServer } from "@/testing/mock-server";
 import { formatVnd } from "@/utils/format";
@@ -16,16 +17,48 @@ const QUOTE = "http://localhost:3000/api/v1/rooms/phong-ban-cong/quote";
 const HOURLY = { openHour: 8, closeHour: 22, minHours: 2 };
 const COMBO_PRICES = {
   twoHours: 390000,
+  threeHours: null,
   fourHours: 510000,
+  sixHours: null,
   sevenHours: 760000,
   overnight: 810000,
   extraHour: 80000,
 };
 
+// Phòng chỉ bán 3h, 6h và đêm.
+const THREE_SIX_PRICES: ComboPrices = {
+  twoHours: null,
+  threeHours: 610000,
+  fourHours: null,
+  sixHours: 870000,
+  sevenHours: null,
+  overnight: 920000,
+  extraHour: 90000,
+};
+
+const DAY_ONLY_PRICES: ComboPrices = {
+  twoHours: null,
+  threeHours: null,
+  fourHours: null,
+  sixHours: null,
+  sevenHours: null,
+  overnight: null,
+  extraHour: null,
+};
+
 function renderPanel({
   defaultKind = "night",
   bookedHours = {},
-}: { defaultKind?: StayKind; bookedHours?: BookedHours } = {}) {
+  comboPrices = COMBO_PRICES,
+  hours = 4,
+  startHour = 14,
+}: {
+  defaultKind?: StayKind;
+  bookedHours?: BookedHours;
+  comboPrices?: ComboPrices;
+  hours?: number;
+  startHour?: number;
+} = {}) {
   const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
   return render(
     <QueryClientProvider client={client}>
@@ -33,7 +66,8 @@ function renderPanel({
         roomSlug="phong-ban-cong"
         nightlyPriceFrom={450000}
         hourlyPriceFrom={390000}
-        comboPrices={COMBO_PRICES}
+        hourlyFromHours={2}
+        comboPrices={comboPrices}
         checkInTime="14:00"
         checkOutTime="12:00"
         maxGuests={2}
@@ -43,9 +77,7 @@ function renderPanel({
         unavailable={null}
         defaultKind={defaultKind}
         defaultRange={{ from: "2026-12-24", to: "2026-12-26" }}
-        defaultSlot={
-          defaultKind === "hour" ? { date: "2099-12-20", startHour: 14, hours: 4 } : undefined
-        }
+        defaultSlot={defaultKind === "hour" ? { date: "2099-12-20", startHour, hours } : undefined}
         defaultCombo={defaultKind === "hour" ? "2h" : undefined}
         defaultOvernightDate={defaultKind === "overnight" ? "2099-12-20" : undefined}
         defaultGuests={2}
@@ -176,4 +208,52 @@ describe("RoomPricePanel", () => {
     expect(url?.search).toBe("?kieu=qua-dem&ngay=2099-12-20");
     expect(screen.queryByRole("button", { name: "Thêm giờ" })).not.toBeInTheDocument();
   });
+
+  it("khách tìm 2h ở phòng bán từ 3h: chọn 3h, giữ 2 giờ và không gửi mã gói", async () => {
+    let url: URL | undefined;
+    mockServer.use(
+      http.get(QUOTE, ({ request }) => {
+        url = new URL(request.url);
+        return HttpResponse.json({
+          kind: "hour",
+          date: "2099-12-20",
+          startHour: 14,
+          hours: 2,
+          totalPrice: 610000,
+          appliedCombo: "3h",
+          extraHours: 0,
+          chosenPrice: null,
+        });
+      }),
+    );
+
+    renderPanel({ defaultKind: "hour", comboPrices: THREE_SIX_PRICES, hours: 2 });
+
+    expect(await screen.findByText(/không có combo 2 giờ/)).toHaveTextContent(
+      "Phòng này không có combo 2 giờ. Thuê 2 giờ tính giá Combo 3h.",
+    );
+    expect(screen.getByRole("radio", { name: /Combo 3h/ })).toBeChecked();
+    expect(screen.queryByRole("radio", { name: /Combo 2h/ })).not.toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Bớt giờ" })).toBeDisabled();
+    expect(url?.searchParams.get("so-gio")).toBe("2");
+    expect(url?.searchParams.has("combo")).toBe(false);
+  });
+
+  it("phòng chỉ có giá ngày: không có nút đổi sang combo", () => {
+    mockServer.use(http.get(QUOTE, () => new Promise(() => {})));
+
+    renderPanel({ defaultKind: "hour", comboPrices: DAY_ONLY_PRICES });
+
+    expect(screen.queryByRole("radio")).not.toBeInTheDocument();
+    expect(screen.queryByText("Combo")).not.toBeInTheDocument();
+    expect(screen.getByText(/NHẬN PHÒNG/)).toBeInTheDocument();
+  });
+});
+
+it("thuê ngắn hơn gói vào cuối ngày: ô giờ nhận vẫn đúng giờ đang báo giá", () => {
+  mockServer.use(http.get(QUOTE, () => new Promise(() => {})));
+
+  renderPanel({ defaultKind: "hour", comboPrices: THREE_SIX_PRICES, hours: 2, startHour: 20 });
+
+  expect(screen.getByRole("combobox", { name: "Giờ nhận" })).toHaveTextContent("20:00");
 });

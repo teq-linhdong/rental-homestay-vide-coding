@@ -18,7 +18,6 @@ JOIN branches b ON b.id = r.branch_id
 WHERE r.is_active
   AND b.is_active
   AND EXISTS (SELECT 1 FROM price_rules p WHERE p.room_id = r.id AND p.kind = 'base')
-  AND EXISTS (SELECT 1 FROM room_combo_prices c WHERE c.room_id = r.id)
   AND ($1::text IS NULL OR b.slug = $1::text)
   AND ($2::integer IS NULL OR r.max_guests >= $2::integer)
   AND NOT EXISTS (
@@ -31,28 +30,37 @@ WHERE r.is_active
           WHERE ra.room_id = r.id AND a.code = want.code
       )
   )
-  AND ($4::bigint IS NULL OR (
+  AND (NOT $4::boolean OR EXISTS (
+      SELECT 1 FROM room_combo_prices c
+      WHERE c.room_id = r.id AND COALESCE(c.two_hours_vnd, c.three_hours_vnd, c.four_hours_vnd, c.six_hours_vnd, c.seven_hours_vnd) IS NOT NULL
+  ))
+  AND (NOT $5::boolean OR EXISTS (
+      SELECT 1 FROM room_combo_prices c WHERE c.room_id = r.id AND c.overnight_vnd IS NOT NULL
+  ))
+  AND ($6::bigint IS NULL OR (
       SELECT min(p.night_vnd) FROM price_rules p WHERE p.room_id = r.id
-  ) >= $4::bigint)
-  AND ($5::bigint IS NULL OR (
+  ) >= $6::bigint)
+  AND ($7::bigint IS NULL OR (
       SELECT min(p.night_vnd) FROM price_rules p WHERE p.room_id = r.id
-  ) < $5::bigint)
-  AND ($6::timestamptz IS NULL OR NOT EXISTS (
+  ) < $7::bigint)
+  AND ($8::timestamptz IS NULL OR NOT EXISTS (
       SELECT 1 FROM room_occupancies o
       WHERE o.room_id = r.id AND o.active
-        AND o.start_at < $7::timestamptz
-        AND o.end_at > $6::timestamptz
+        AND o.start_at < $9::timestamptz
+        AND o.end_at > $8::timestamptz
   ))
 `
 
 type CountRoomsParams struct {
-	BranchSlug   pgtype.Text
-	MinGuests    pgtype.Int4
-	AmenityCodes []string
-	PriceMin     pgtype.Int8
-	PriceMax     pgtype.Int8
-	FreeFrom     pgtype.Timestamptz
-	FreeTo       pgtype.Timestamptz
+	BranchSlug     pgtype.Text
+	MinGuests      pgtype.Int4
+	AmenityCodes   []string
+	NeedsHourly    bool
+	NeedsOvernight bool
+	PriceMin       pgtype.Int8
+	PriceMax       pgtype.Int8
+	FreeFrom       pgtype.Timestamptz
+	FreeTo         pgtype.Timestamptz
 }
 
 func (q *Queries) CountRooms(ctx context.Context, arg CountRoomsParams) (int64, error) {
@@ -60,6 +68,8 @@ func (q *Queries) CountRooms(ctx context.Context, arg CountRoomsParams) (int64, 
 		arg.BranchSlug,
 		arg.MinGuests,
 		arg.AmenityCodes,
+		arg.NeedsHourly,
+		arg.NeedsOvernight,
 		arg.PriceMin,
 		arg.PriceMax,
 		arg.FreeFrom,
@@ -107,7 +117,6 @@ WHERE r.slug = $1::text
   AND r.is_active
   AND b.is_active
   AND EXISTS (SELECT 1 FROM price_rules p WHERE p.room_id = r.id AND p.kind = 'base')
-  AND EXISTS (SELECT 1 FROM room_combo_prices c WHERE c.room_id = r.id)
 `
 
 func (q *Queries) FindPublicRoomID(ctx context.Context, slug string) (int64, error) {
@@ -170,7 +179,6 @@ WHERE r.slug = $1::text
   AND r.is_active
   AND b.is_active
   AND EXISTS (SELECT 1 FROM price_rules p WHERE p.room_id = r.id AND p.kind = 'base')
-  AND EXISTS (SELECT 1 FROM room_combo_prices c WHERE c.room_id = r.id)
 `
 
 type GetRoomBySlugRow struct {
@@ -219,17 +227,19 @@ func (q *Queries) GetRoomBySlug(ctx context.Context, slug string) (GetRoomBySlug
 }
 
 const getRoomComboPrices = `-- name: GetRoomComboPrices :one
-SELECT two_hours_vnd, four_hours_vnd, seven_hours_vnd, overnight_vnd, extra_hour_vnd
+SELECT two_hours_vnd, three_hours_vnd, four_hours_vnd, six_hours_vnd, seven_hours_vnd, overnight_vnd, extra_hour_vnd
 FROM room_combo_prices
 WHERE room_id = $1::bigint
 `
 
 type GetRoomComboPricesRow struct {
-	TwoHoursVnd   int64
-	FourHoursVnd  int64
-	SevenHoursVnd int64
-	OvernightVnd  int64
-	ExtraHourVnd  int64
+	TwoHoursVnd   pgtype.Int8
+	ThreeHoursVnd pgtype.Int8
+	FourHoursVnd  pgtype.Int8
+	SixHoursVnd   pgtype.Int8
+	SevenHoursVnd pgtype.Int8
+	OvernightVnd  pgtype.Int8
+	ExtraHourVnd  pgtype.Int8
 }
 
 func (q *Queries) GetRoomComboPrices(ctx context.Context, roomID int64) (GetRoomComboPricesRow, error) {
@@ -237,7 +247,9 @@ func (q *Queries) GetRoomComboPrices(ctx context.Context, roomID int64) (GetRoom
 	var i GetRoomComboPricesRow
 	err := row.Scan(
 		&i.TwoHoursVnd,
+		&i.ThreeHoursVnd,
 		&i.FourHoursVnd,
+		&i.SixHoursVnd,
 		&i.SevenHoursVnd,
 		&i.OvernightVnd,
 		&i.ExtraHourVnd,
@@ -434,7 +446,8 @@ func (q *Queries) ListAdminBranches(ctx context.Context) ([]ListAdminBranchesRow
 const listAdminRooms = `-- name: ListAdminRooms :many
 SELECT r.slug, b.slug AS branch_slug, r.code, r.name, r.description, r.max_guests, r.included_guests,
        r.extra_guest_fee_vnd, r.is_active, p.night_vnd,
-       c.two_hours_vnd, c.four_hours_vnd, c.seven_hours_vnd, c.overnight_vnd, c.extra_hour_vnd,
+       c.two_hours_vnd, c.three_hours_vnd, c.four_hours_vnd, c.six_hours_vnd, c.seven_hours_vnd,
+       c.overnight_vnd, c.extra_hour_vnd,
        (SELECT count(*)::int FROM room_images i WHERE i.room_id = r.id) AS image_count
 FROM rooms r
 JOIN branches b ON b.id = r.branch_id
@@ -457,7 +470,9 @@ type ListAdminRoomsRow struct {
 	IsActive         bool
 	NightVnd         pgtype.Int8
 	TwoHoursVnd      pgtype.Int8
+	ThreeHoursVnd    pgtype.Int8
 	FourHoursVnd     pgtype.Int8
+	SixHoursVnd      pgtype.Int8
 	SevenHoursVnd    pgtype.Int8
 	OvernightVnd     pgtype.Int8
 	ExtraHourVnd     pgtype.Int8
@@ -486,7 +501,9 @@ func (q *Queries) ListAdminRooms(ctx context.Context) ([]ListAdminRoomsRow, erro
 			&i.IsActive,
 			&i.NightVnd,
 			&i.TwoHoursVnd,
+			&i.ThreeHoursVnd,
 			&i.FourHoursVnd,
+			&i.SixHoursVnd,
 			&i.SevenHoursVnd,
 			&i.OvernightVnd,
 			&i.ExtraHourVnd,
@@ -534,10 +551,22 @@ func (q *Queries) ListAmenities(ctx context.Context) ([]ListAmenitiesRow, error)
 }
 
 const listBranches = `-- name: ListBranches :many
-SELECT slug, name, district, address, map_url, lat, lng
-FROM branches
-WHERE is_active
-ORDER BY sort_order, id
+SELECT b.slug, b.name, b.district, b.address, b.map_url, b.lat, b.lng,
+    -- Gói các phòng đang hiện của cơ sở có bán, cho ô tìm kiếm.
+    ARRAY(
+        SELECT DISTINCT offer.code
+        FROM rooms r
+        JOIN room_combo_prices c ON c.room_id = r.id
+        CROSS JOIN LATERAL (VALUES
+            ('2h', c.two_hours_vnd), ('3h', c.three_hours_vnd), ('4h', c.four_hours_vnd),
+            ('6h', c.six_hours_vnd), ('7h', c.seven_hours_vnd), ('overnight', c.overnight_vnd)
+        ) AS offer(code, price)
+        WHERE r.branch_id = b.id AND r.is_active AND offer.price IS NOT NULL
+        ORDER BY offer.code
+    )::text[] AS combos
+FROM branches b
+WHERE b.is_active
+ORDER BY b.sort_order, b.id
 `
 
 type ListBranchesRow struct {
@@ -548,6 +577,7 @@ type ListBranchesRow struct {
 	MapUrl   pgtype.Text
 	Lat      pgtype.Float8
 	Lng      pgtype.Float8
+	Combos   []string
 }
 
 func (q *Queries) ListBranches(ctx context.Context) ([]ListBranchesRow, error) {
@@ -567,6 +597,7 @@ func (q *Queries) ListBranches(ctx context.Context) ([]ListBranchesRow, error) {
 			&i.MapUrl,
 			&i.Lat,
 			&i.Lng,
+			&i.Combos,
 		); err != nil {
 			return nil, err
 		}
@@ -590,29 +621,39 @@ SELECT
     b.name AS branch_name,
     b.district AS branch_district,
     (SELECT min(p.night_vnd) FROM price_rules p WHERE p.room_id = r.id)::bigint AS nightly_from,
-    (SELECT c.two_hours_vnd FROM room_combo_prices c WHERE c.room_id = r.id)::bigint AS hourly_from
+    -- Gói theo giờ ngắn nhất phòng bán; 0 nghĩa là phòng không có combo theo giờ.
+    COALESCE((SELECT COALESCE(c.two_hours_vnd, c.three_hours_vnd, c.four_hours_vnd, c.six_hours_vnd, c.seven_hours_vnd)
+        FROM room_combo_prices c WHERE c.room_id = r.id), 0)::bigint AS hourly_from,
+    COALESCE((SELECT CASE
+            WHEN c.two_hours_vnd IS NOT NULL THEN 2
+            WHEN c.three_hours_vnd IS NOT NULL THEN 3
+            WHEN c.four_hours_vnd IS NOT NULL THEN 4
+            WHEN c.six_hours_vnd IS NOT NULL THEN 6
+            WHEN c.seven_hours_vnd IS NOT NULL THEN 7
+        END
+        FROM room_combo_prices c WHERE c.room_id = r.id), 0)::integer AS hourly_from_hours
 FROM rooms r
 JOIN branches b ON b.id = r.branch_id
 WHERE r.is_active
   AND b.is_active
   AND EXISTS (SELECT 1 FROM price_rules p WHERE p.room_id = r.id AND p.kind = 'base')
-  AND EXISTS (SELECT 1 FROM room_combo_prices c WHERE c.room_id = r.id)
   AND r.is_featured
 ORDER BY r.sort_order, r.id
 `
 
 type ListFeaturedRoomsRow struct {
-	ID             int64
-	Slug           string
-	Code           string
-	Name           string
-	MaxGuests      int32
-	AreaM2         pgtype.Int4
-	BranchSlug     string
-	BranchName     string
-	BranchDistrict string
-	NightlyFrom    int64
-	HourlyFrom     int64
+	ID              int64
+	Slug            string
+	Code            string
+	Name            string
+	MaxGuests       int32
+	AreaM2          pgtype.Int4
+	BranchSlug      string
+	BranchName      string
+	BranchDistrict  string
+	NightlyFrom     int64
+	HourlyFrom      int64
+	HourlyFromHours int32
 }
 
 func (q *Queries) ListFeaturedRooms(ctx context.Context) ([]ListFeaturedRoomsRow, error) {
@@ -636,6 +677,7 @@ func (q *Queries) ListFeaturedRooms(ctx context.Context) ([]ListFeaturedRoomsRow
 			&i.BranchDistrict,
 			&i.NightlyFrom,
 			&i.HourlyFrom,
+			&i.HourlyFromHours,
 		); err != nil {
 			return nil, err
 		}
@@ -864,13 +906,22 @@ SELECT
     b.name AS branch_name,
     b.district AS branch_district,
     (SELECT min(p.night_vnd) FROM price_rules p WHERE p.room_id = r.id)::bigint AS nightly_from,
-    (SELECT c.two_hours_vnd FROM room_combo_prices c WHERE c.room_id = r.id)::bigint AS hourly_from
+    -- Gói theo giờ ngắn nhất phòng bán; 0 nghĩa là phòng không có combo theo giờ.
+    COALESCE((SELECT COALESCE(c.two_hours_vnd, c.three_hours_vnd, c.four_hours_vnd, c.six_hours_vnd, c.seven_hours_vnd)
+        FROM room_combo_prices c WHERE c.room_id = r.id), 0)::bigint AS hourly_from,
+    COALESCE((SELECT CASE
+            WHEN c.two_hours_vnd IS NOT NULL THEN 2
+            WHEN c.three_hours_vnd IS NOT NULL THEN 3
+            WHEN c.four_hours_vnd IS NOT NULL THEN 4
+            WHEN c.six_hours_vnd IS NOT NULL THEN 6
+            WHEN c.seven_hours_vnd IS NOT NULL THEN 7
+        END
+        FROM room_combo_prices c WHERE c.room_id = r.id), 0)::integer AS hourly_from_hours
 FROM rooms r
 JOIN branches b ON b.id = r.branch_id
 WHERE r.is_active
   AND b.is_active
   AND EXISTS (SELECT 1 FROM price_rules p WHERE p.room_id = r.id AND p.kind = 'base')
-  AND EXISTS (SELECT 1 FROM room_combo_prices c WHERE c.room_id = r.id)
   AND ($3::text IS NULL OR b.slug = $3::text)
   AND ($4::integer IS NULL OR r.max_guests >= $4::integer)
   AND NOT EXISTS (
@@ -883,48 +934,58 @@ WHERE r.is_active
           WHERE ra.room_id = r.id AND a.code = want.code
       )
   )
-  AND ($6::bigint IS NULL OR (
+  AND (NOT $6::boolean OR EXISTS (
+      SELECT 1 FROM room_combo_prices c
+      WHERE c.room_id = r.id AND COALESCE(c.two_hours_vnd, c.three_hours_vnd, c.four_hours_vnd, c.six_hours_vnd, c.seven_hours_vnd) IS NOT NULL
+  ))
+  AND (NOT $7::boolean OR EXISTS (
+      SELECT 1 FROM room_combo_prices c WHERE c.room_id = r.id AND c.overnight_vnd IS NOT NULL
+  ))
+  AND ($8::bigint IS NULL OR (
       SELECT min(p.night_vnd) FROM price_rules p WHERE p.room_id = r.id
-  ) >= $6::bigint)
-  AND ($7::bigint IS NULL OR (
+  ) >= $8::bigint)
+  AND ($9::bigint IS NULL OR (
       SELECT min(p.night_vnd) FROM price_rules p WHERE p.room_id = r.id
-  ) < $7::bigint)
+  ) < $9::bigint)
 ORDER BY
     booked,
-    CASE WHEN $8::text = 'gia-giam' THEN (SELECT min(p.night_vnd) FROM price_rules p WHERE p.room_id = r.id) END DESC NULLS LAST,
-    CASE WHEN $8::text = 'rong-nhat' THEN r.area_m2 END DESC NULLS LAST,
+    CASE WHEN $10::text = 'gia-giam' THEN (SELECT min(p.night_vnd) FROM price_rules p WHERE p.room_id = r.id) END DESC NULLS LAST,
+    CASE WHEN $10::text = 'rong-nhat' THEN r.area_m2 END DESC NULLS LAST,
     (SELECT min(p.night_vnd) FROM price_rules p WHERE p.room_id = r.id) ASC NULLS LAST,
     r.id ASC
-LIMIT $10::integer
-OFFSET $9::integer
+LIMIT $12::integer
+OFFSET $11::integer
 `
 
 type ListRoomsParams struct {
-	FreeTo       pgtype.Timestamptz
-	FreeFrom     pgtype.Timestamptz
-	BranchSlug   pgtype.Text
-	MinGuests    pgtype.Int4
-	AmenityCodes []string
-	PriceMin     pgtype.Int8
-	PriceMax     pgtype.Int8
-	Sort         string
-	PageOffset   int32
-	PageSize     int32
+	FreeTo         pgtype.Timestamptz
+	FreeFrom       pgtype.Timestamptz
+	BranchSlug     pgtype.Text
+	MinGuests      pgtype.Int4
+	AmenityCodes   []string
+	NeedsHourly    bool
+	NeedsOvernight bool
+	PriceMin       pgtype.Int8
+	PriceMax       pgtype.Int8
+	Sort           string
+	PageOffset     int32
+	PageSize       int32
 }
 
 type ListRoomsRow struct {
-	Booked         bool
-	ID             int64
-	Slug           string
-	Code           string
-	Name           string
-	MaxGuests      int32
-	AreaM2         pgtype.Int4
-	BranchSlug     string
-	BranchName     string
-	BranchDistrict string
-	NightlyFrom    int64
-	HourlyFrom     int64
+	Booked          bool
+	ID              int64
+	Slug            string
+	Code            string
+	Name            string
+	MaxGuests       int32
+	AreaM2          pgtype.Int4
+	BranchSlug      string
+	BranchName      string
+	BranchDistrict  string
+	NightlyFrom     int64
+	HourlyFrom      int64
+	HourlyFromHours int32
 }
 
 func (q *Queries) ListRooms(ctx context.Context, arg ListRoomsParams) ([]ListRoomsRow, error) {
@@ -934,6 +995,8 @@ func (q *Queries) ListRooms(ctx context.Context, arg ListRoomsParams) ([]ListRoo
 		arg.BranchSlug,
 		arg.MinGuests,
 		arg.AmenityCodes,
+		arg.NeedsHourly,
+		arg.NeedsOvernight,
 		arg.PriceMin,
 		arg.PriceMax,
 		arg.Sort,
@@ -960,6 +1023,7 @@ func (q *Queries) ListRooms(ctx context.Context, arg ListRoomsParams) ([]ListRoo
 			&i.BranchDistrict,
 			&i.NightlyFrom,
 			&i.HourlyFrom,
+			&i.HourlyFromHours,
 		); err != nil {
 			return nil, err
 		}
@@ -1133,12 +1197,23 @@ func (q *Queries) UpdateRoomImageSortOrder(ctx context.Context, arg UpdateRoomIm
 }
 
 const upsertRoomComboPrices = `-- name: UpsertRoomComboPrices :exec
-INSERT INTO room_combo_prices (room_id, two_hours_vnd, four_hours_vnd, seven_hours_vnd, overnight_vnd, extra_hour_vnd)
-VALUES ($1::bigint, $2::bigint, $3::bigint, $4::bigint,
-        $5::bigint, $6::bigint)
+INSERT INTO room_combo_prices (
+    room_id, two_hours_vnd, three_hours_vnd, four_hours_vnd, six_hours_vnd, seven_hours_vnd, overnight_vnd, extra_hour_vnd
+) VALUES (
+    $1::bigint,
+    NULLIF($2::bigint, 0),
+    NULLIF($3::bigint, 0),
+    NULLIF($4::bigint, 0),
+    NULLIF($5::bigint, 0),
+    NULLIF($6::bigint, 0),
+    NULLIF($7::bigint, 0),
+    NULLIF($8::bigint, 0)
+)
 ON CONFLICT (room_id) DO UPDATE
 SET two_hours_vnd = excluded.two_hours_vnd,
+    three_hours_vnd = excluded.three_hours_vnd,
     four_hours_vnd = excluded.four_hours_vnd,
+    six_hours_vnd = excluded.six_hours_vnd,
     seven_hours_vnd = excluded.seven_hours_vnd,
     overnight_vnd = excluded.overnight_vnd,
     extra_hour_vnd = excluded.extra_hour_vnd,
@@ -1148,17 +1223,22 @@ SET two_hours_vnd = excluded.two_hours_vnd,
 type UpsertRoomComboPricesParams struct {
 	RoomID        int64
 	TwoHoursVnd   int64
+	ThreeHoursVnd int64
 	FourHoursVnd  int64
+	SixHoursVnd   int64
 	SevenHoursVnd int64
 	OvernightVnd  int64
 	ExtraHourVnd  int64
 }
 
+// Giá 0 nghĩa là không bán, lưu thành NULL.
 func (q *Queries) UpsertRoomComboPrices(ctx context.Context, arg UpsertRoomComboPricesParams) error {
 	_, err := q.db.Exec(ctx, upsertRoomComboPrices,
 		arg.RoomID,
 		arg.TwoHoursVnd,
+		arg.ThreeHoursVnd,
 		arg.FourHoursVnd,
+		arg.SixHoursVnd,
 		arg.SevenHoursVnd,
 		arg.OvernightVnd,
 		arg.ExtraHourVnd,

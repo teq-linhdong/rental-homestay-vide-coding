@@ -8,7 +8,7 @@ import {
   type StayKind,
 } from "@/features/rooms/utils/room-search";
 import { isRangeFree } from "@/utils/availability";
-import { isOvernightAllowed, type HourCombo } from "@/utils/combo";
+import { HOUR_COMBOS, isOvernightAllowed, type HourCombo } from "@/utils/combo";
 import { countNights, parseIsoDate } from "@/utils/date";
 import type { DateRange } from "@/utils/date-range";
 import {
@@ -59,7 +59,7 @@ const hourSchema = baseSchema.extend({
   ngay: z.iso.date(),
   tu: z.coerce.number().int().min(0).max(23),
   "so-gio": z.coerce.number().int().min(DEFAULT_HOURLY_WINDOW.minHours).max(24),
-  combo: z.enum(["2h", "4h", "7h"]).optional().catch(undefined),
+  combo: z.enum(HOUR_COMBOS).optional().catch(undefined),
 });
 const overnightSchema = baseSchema.extend({ kieu: z.literal("qua-dem"), ngay: z.iso.date() });
 
