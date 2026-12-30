@@ -111,6 +111,13 @@ export function AdminCalendar({ search }: { search: CalendarSearch }) {
   const [selectedBlockId, setSelectedBlockId] = useState<number | null>(null);
   const [pendingAction, setPendingAction] = useState<"block" | "unblock" | null>(null);
 
+  const isLoadingRooms =
+    branchesQuery.isPending ||
+    branchCalendarQueries.some(
+      (query, index) =>
+        query.isPending && (!formBranch || branchesQuery.data?.[index]?.slug === formBranch),
+    );
+
   useEffect(() => {
     if (calendarResult?.status === "unauthorized") router.replace(paths.adminLogin);
   }, [calendarResult, router]);
@@ -357,9 +364,16 @@ export function AdminCalendar({ search }: { search: CalendarSearch }) {
               </div>
               <div className="flex flex-col gap-1.5">
                 <Label htmlFor="cal-room">Phòng</Label>
-                <Select value={roomSlug} onValueChange={setRoomSlug}>
+                <Select value={roomSlug} onValueChange={setRoomSlug} disabled={isLoadingRooms}>
                   <SelectTrigger id="cal-room" className="h-12 w-full text-base">
-                    <SelectValue placeholder="Chọn phòng" />
+                    {isLoadingRooms ? (
+                      <span className="flex items-center gap-2">
+                        <Spinner className="size-4" />
+                        Đang tải phòng…
+                      </span>
+                    ) : (
+                      <SelectValue placeholder="Chọn phòng" />
+                    )}
                   </SelectTrigger>
                   <SelectContent>
                     {roomOptionsFor(roomOptions, formBranch).map((room) => (

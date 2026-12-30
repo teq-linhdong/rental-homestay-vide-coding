@@ -103,6 +103,8 @@ function CreatePhoneBookingForm({ branches }: { branches: BranchOption[] }) {
     enabled: Boolean(branch),
   });
   const rooms = roomsQuery.data ?? [];
+  // Chưa chọn cơ sở thì query bị tắt nhưng vẫn "pending", nên phải xét cả cơ sở.
+  const isLoadingRooms = Boolean(branch) && roomsQuery.isPending;
 
   // Chỉ cho chọn kiểu đặt mà phòng bán; chưa chọn phòng thì hiện đủ.
   const roomSlug = useWatch({ control: form.control, name: "roomSlug" });
@@ -220,9 +222,20 @@ function CreatePhoneBookingForm({ branches }: { branches: BranchOption[] }) {
               control={form.control}
               name="roomSlug"
               render={({ field }) => (
-                <Select value={field.value} onValueChange={field.onChange}>
+                <Select
+                  value={field.value}
+                  onValueChange={field.onChange}
+                  disabled={isLoadingRooms}
+                >
                   <SelectTrigger id="don-phong" className="h-11 w-full">
-                    <SelectValue placeholder="Chọn phòng" />
+                    {isLoadingRooms ? (
+                      <span className="flex items-center gap-2">
+                        <Spinner className="size-4" />
+                        Đang tải phòng…
+                      </span>
+                    ) : (
+                      <SelectValue placeholder="Chọn phòng" />
+                    )}
                   </SelectTrigger>
                   <SelectContent>
                     {rooms.map((room) => (

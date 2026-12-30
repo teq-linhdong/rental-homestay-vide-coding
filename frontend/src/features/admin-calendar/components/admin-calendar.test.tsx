@@ -328,4 +328,26 @@ describe("AdminCalendar", () => {
     await waitFor(() => expect(block).toBeEnabled());
     expect(remove).toHaveBeenCalledTimes(1);
   });
+
+  it("ô phòng của form khóa bị khóa tới khi có danh sách phòng", async () => {
+    const gate = Promise.withResolvers<void>();
+    mockServer.use(
+      http.get(BRANCHES, () => HttpResponse.json([{ slug: "ho-tay", name: "Hồ Tây" }])),
+      http.get(CALENDAR, async () => {
+        await gate.promise;
+
+        return HttpResponse.json(CALENDAR_BODY);
+      }),
+    );
+
+    renderCalendar();
+    const room = screen.getByRole("combobox", { name: "Phòng" });
+    // Chờ danh sách cơ sở về, để ô còn khóa chỉ vì chưa có danh sách phòng.
+    await waitFor(() => expect(screen.queryAllByText("Hồ Tây").length).toBeGreaterThan(0));
+    expect(room).toBeDisabled();
+    expect(room).toHaveTextContent("Đang tải phòng…");
+
+    gate.resolve();
+    await waitFor(() => expect(room).toBeEnabled());
+  });
 });

@@ -32,7 +32,7 @@ Thay phần chọn "Theo đêm / Theo giờ" trong các bản vẽ ở bảng tr
 
 ## Trạng thái chờ dữ liệu (duyệt 2026-12-30)
 
-[loading-states.html](loading-states.html): spinner ở trang quản trị, dòng tính giá và nút đang gửi; trang chủ, danh sách và chi tiết phòng giữ khung xám. Canvas: artboard `LoadingStates`.
+[loading-states.html](loading-states.html): spinner ở trang quản trị, dòng tính giá, nút đang gửi và hai ô chọn phòng; trang chủ, danh sách và chi tiết phòng giữ khung xám. Canvas: artboard `LoadingStates`.
 
 ## Lưu ý
 

@@ -456,6 +456,7 @@ Bản vẽ [loading-states.html](ui/loading-states.html). Spinner dùng chung �
 - Trang chủ, danh sách phòng, chi tiết phòng giữ khung xám (skeleton): giữ đúng chỗ nên chân trang không nhảy.
 - Chuyển trang quản trị và vùng dữ liệu trong quản trị: spinner giữa vùng, chữ chỉ dành cho trình đọc màn hình. Trang công khai còn lại giữ spinner toàn trang.
 - "Đang tính giá…" và nút đang gửi: spinner nhỏ kèm chữ, khóa nút.
+- Ô chọn phòng (tạo đơn gọi điện, form khóa lịch): đang tải thì khóa ô, hiện spinner nhỏ kèm "Đang tải phòng…". Ô chọn khác không cần.
 
 ### Thuê theo đêm và theo giờ (chốt ngày 2026-12-18, phần theo giờ được thay bằng combo ở trên)
 
