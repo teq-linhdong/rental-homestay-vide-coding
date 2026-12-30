@@ -10,6 +10,7 @@ import {
   type PriceRange,
   type RoomSort,
 } from "@/features/rooms/utils/room-search";
+import { ROOM_TYPE_LABELS, ROOM_TYPES, type RoomType } from "@/utils/room-type";
 
 /** Giá trị của lựa chọn "Mọi mức giá"; không ghi lên URL. */
 const ALL_PRICES = "tat-ca";
@@ -49,6 +50,36 @@ export function PriceOptions({
         </Label>
       ))}
     </RadioGroup>
+  );
+}
+
+export function RoomTypeOptions({
+  idPrefix,
+  value,
+  onChange,
+}: {
+  idPrefix: string;
+  value: RoomType[];
+  onChange: (value: RoomType[]) => void;
+}) {
+  function handleToggle(type: RoomType, isChecked: boolean) {
+    // Dựng lại theo thứ tự của danh sách loại để URL không phụ thuộc thứ tự bấm.
+    onChange(ROOM_TYPES.filter((item) => (item === type ? isChecked : value.includes(item))));
+  }
+
+  return (
+    <div role="group" aria-label="Loại phòng" className="flex flex-col">
+      {ROOM_TYPES.map((type) => (
+        <Label key={type} htmlFor={`${idPrefix}-${type}`} className={optionClassName}>
+          <Checkbox
+            id={`${idPrefix}-${type}`}
+            checked={value.includes(type)}
+            onCheckedChange={(state) => handleToggle(type, state === true)}
+          />
+          {ROOM_TYPE_LABELS[type]}
+        </Label>
+      ))}
+    </div>
   );
 }
 

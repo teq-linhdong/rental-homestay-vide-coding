@@ -31,24 +31,25 @@ WHERE r.is_active
           WHERE ra.room_id = r.id AND a.code = want.code
       )
   )
-  AND (NOT $4::boolean OR EXISTS (
+  AND (cardinality($4::text[]) = 0 OR r.room_type = ANY($4::text[]))
+  AND (NOT $5::boolean OR EXISTS (
       SELECT 1 FROM room_combo_prices c
       WHERE c.room_id = r.id AND COALESCE(c.two_hours_vnd, c.three_hours_vnd, c.four_hours_vnd, c.six_hours_vnd, c.seven_hours_vnd) IS NOT NULL
   ))
-  AND (NOT $5::boolean OR EXISTS (
+  AND (NOT $6::boolean OR EXISTS (
       SELECT 1 FROM room_combo_prices c WHERE c.room_id = r.id AND c.overnight_vnd IS NOT NULL
   ))
-  AND ($6::bigint IS NULL OR (
-      SELECT min(p.night_vnd) FROM price_rules p WHERE p.room_id = r.id
-  ) >= $6::bigint)
   AND ($7::bigint IS NULL OR (
       SELECT min(p.night_vnd) FROM price_rules p WHERE p.room_id = r.id
-  ) < $7::bigint)
-  AND ($8::timestamptz IS NULL OR NOT EXISTS (
+  ) >= $7::bigint)
+  AND ($8::bigint IS NULL OR (
+      SELECT min(p.night_vnd) FROM price_rules p WHERE p.room_id = r.id
+  ) < $8::bigint)
+  AND ($9::timestamptz IS NULL OR NOT EXISTS (
       SELECT 1 FROM room_occupancies o
       WHERE o.room_id = r.id AND o.active
-        AND o.start_at < $9::timestamptz
-        AND o.end_at > $8::timestamptz
+        AND o.start_at < $10::timestamptz
+        AND o.end_at > $9::timestamptz
   ))
 `
 
@@ -56,6 +57,7 @@ type CountRoomsParams struct {
 	BranchSlug     pgtype.Text
 	MinGuests      pgtype.Int4
 	AmenityCodes   []string
+	RoomTypes      []string
 	NeedsHourly    bool
 	NeedsOvernight bool
 	PriceMin       pgtype.Int8
@@ -69,6 +71,7 @@ func (q *Queries) CountRooms(ctx context.Context, arg CountRoomsParams) (int64, 
 		arg.BranchSlug,
 		arg.MinGuests,
 		arg.AmenityCodes,
+		arg.RoomTypes,
 		arg.NeedsHourly,
 		arg.NeedsOvernight,
 		arg.PriceMin,
@@ -946,27 +949,28 @@ WHERE r.is_active
           WHERE ra.room_id = r.id AND a.code = want.code
       )
   )
-  AND (NOT $6::boolean OR EXISTS (
+  AND (cardinality($6::text[]) = 0 OR r.room_type = ANY($6::text[]))
+  AND (NOT $7::boolean OR EXISTS (
       SELECT 1 FROM room_combo_prices c
       WHERE c.room_id = r.id AND COALESCE(c.two_hours_vnd, c.three_hours_vnd, c.four_hours_vnd, c.six_hours_vnd, c.seven_hours_vnd) IS NOT NULL
   ))
-  AND (NOT $7::boolean OR EXISTS (
+  AND (NOT $8::boolean OR EXISTS (
       SELECT 1 FROM room_combo_prices c WHERE c.room_id = r.id AND c.overnight_vnd IS NOT NULL
   ))
-  AND ($8::bigint IS NULL OR (
-      SELECT min(p.night_vnd) FROM price_rules p WHERE p.room_id = r.id
-  ) >= $8::bigint)
   AND ($9::bigint IS NULL OR (
       SELECT min(p.night_vnd) FROM price_rules p WHERE p.room_id = r.id
-  ) < $9::bigint)
+  ) >= $9::bigint)
+  AND ($10::bigint IS NULL OR (
+      SELECT min(p.night_vnd) FROM price_rules p WHERE p.room_id = r.id
+  ) < $10::bigint)
 ORDER BY
     booked,
-    CASE WHEN $10::text = 'gia-giam' THEN (SELECT min(p.night_vnd) FROM price_rules p WHERE p.room_id = r.id) END DESC NULLS LAST,
-    CASE WHEN $10::text = 'rong-nhat' THEN r.area_m2 END DESC NULLS LAST,
+    CASE WHEN $11::text = 'gia-giam' THEN (SELECT min(p.night_vnd) FROM price_rules p WHERE p.room_id = r.id) END DESC NULLS LAST,
+    CASE WHEN $11::text = 'rong-nhat' THEN r.area_m2 END DESC NULLS LAST,
     (SELECT min(p.night_vnd) FROM price_rules p WHERE p.room_id = r.id) ASC NULLS LAST,
     r.id ASC
-LIMIT $12::integer
-OFFSET $11::integer
+LIMIT $13::integer
+OFFSET $12::integer
 `
 
 type ListRoomsParams struct {
@@ -975,6 +979,7 @@ type ListRoomsParams struct {
 	BranchSlug     pgtype.Text
 	MinGuests      pgtype.Int4
 	AmenityCodes   []string
+	RoomTypes      []string
 	NeedsHourly    bool
 	NeedsOvernight bool
 	PriceMin       pgtype.Int8
@@ -1008,6 +1013,7 @@ func (q *Queries) ListRooms(ctx context.Context, arg ListRoomsParams) ([]ListRoo
 		arg.BranchSlug,
 		arg.MinGuests,
 		arg.AmenityCodes,
+		arg.RoomTypes,
 		arg.NeedsHourly,
 		arg.NeedsOvernight,
 		arg.PriceMin,

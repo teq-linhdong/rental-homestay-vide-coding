@@ -429,7 +429,8 @@ Bản vẽ được duyệt ngày 2026-12-29: [room-combo.html](ui/room-combo.ht
 Bản vẽ được duyệt ngày 2026-12-30: [room-type.html](ui/room-type.html).
 
 - Bốn loại cố định: Standard, Deluxe, Premium, Family Sky Villa. Lưu ở `rooms.room_type` (`standard`, `deluxe`, `premium`, `family-sky-villa`), mỗi phòng đúng một loại, mặc định `standard`. Thêm hay đổi tên loại cần migration và sửa hợp đồng; chưa có màn quản lý loại.
-- Quản trị chọn loại trong form thêm và sửa phòng. Khách thấy nhãn loại trên thẻ phòng và trang chi tiết. Chưa có bộ lọc theo loại.
+- Quản trị chọn loại trong form thêm và sửa phòng. Khách thấy nhãn loại trên thẻ phòng và trang chi tiết.
+- **Lọc theo loại ở `/phong` (chốt 2026-12-30, việc 3.16, bản vẽ [room-type-filter.html](ui/room-type-filter.html)):** chọn được nhiều loại, phòng thuộc một trong các loại đã chọn; không chọn là mọi loại. Dùng cho cả theo ngày và combo. Luôn hiện đủ bốn loại, kể cả loại cơ sở đang chọn không có. URL và API dùng `loai=deluxe,premium`; API lọc trước khi phân trang, giá trị lạ không khớp phòng nào (trang web bỏ giá trị lạ trước khi gọi). "Xóa bộ lọc" xóa cả loại phòng.
 - Loại phòng không ảnh hưởng giá và không tự đánh dấu nổi bật.
 
 ### Combo 3h, 6h và gói theo từng phòng (chốt 2026-12-30, việc 3.13)
@@ -533,7 +534,7 @@ Bản vẽ cho máy tính và điện thoại lưu trong repo ở [docs/ui/](ui/
 | Trang | Đường dẫn | Việc |
 |---|---|---|
 | Trang chủ | `/` | 2.4 |
-| Danh sách phòng | `/phong?co-so=&nhan=&tra=&khach=&gia=&tien-nghi=&xep=` | 2.5 |
+| Danh sách phòng | `/phong?co-so=&nhan=&tra=&khach=&gia=&loai=&tien-nghi=&xep=` | 2.5 |
 | Chi tiết phòng | `/phong/[slug]` | 2.6 |
 | Đặt phòng, bước 1–2 | `/dat-phong?phong=&nhan=&tra=&khach=` | 2.7 |
 | Đã gửi, bước 3 | `/dat-phong/da-gui/[ma]` | 2.7 |
@@ -542,11 +543,11 @@ Bản vẽ cho máy tính và điện thoại lưu trong repo ở [docs/ui/](ui/
 
 - **Đường dẫn tiếng Việt không dấu** vì khách tìm bằng tiếng Việt. API vẫn giữ tên tiếng Anh như `/api/v1/rooms`.
 - **Điện thoại:** ô tìm kiếm thu gọn thành một nút, chạm vào mở bảng chọn ngày từ dưới lên.
-- **Bộ lọc danh sách phòng nằm trên URL** (việc 2.5): `co-so` là slug của một cơ sở, không có nghĩa là mọi cơ sở; `nhan`, `tra` dạng `YYYY-MM-DD`; `khach` 1–6; `gia` là `duoi-500`, `500-800` hoặc `tren-800`; `tien-nghi` là các slug cách nhau bằng dấu phẩy; `xep` là `gia-tang` (mặc định, không ghi lên URL), `gia-giam` hoặc `rong-nhat`. Giá trị sai bị bỏ qua thay vì báo lỗi, để link cũ hay gõ tay vẫn mở được; hai ngày chỉ giữ khi đủ cả hai và ngày trả sau ngày nhận. Cơ sở, ngày và số khách đổi khi bấm "Tìm phòng"; giá, tiện nghi và cách sắp xếp đổi URL mà không cuộn lên đầu trang.
+- **Bộ lọc danh sách phòng nằm trên URL** (việc 2.5): `co-so` là slug của một cơ sở, không có nghĩa là mọi cơ sở; `nhan`, `tra` dạng `YYYY-MM-DD`; `khach` 1–6; `gia` là `duoi-500`, `500-800` hoặc `tren-800`; `tien-nghi` là các slug cách nhau bằng dấu phẩy; `loai` là các loại phòng cách nhau bằng dấu phẩy; `xep` là `gia-tang` (mặc định, không ghi lên URL), `gia-giam` hoặc `rong-nhat`. Giá trị sai bị bỏ qua thay vì báo lỗi, để link cũ hay gõ tay vẫn mở được; hai ngày chỉ giữ khi đủ cả hai và ngày trả sau ngày nhận. Cơ sở, ngày và số khách đổi khi bấm "Tìm phòng"; giá, loại phòng, tiện nghi và cách sắp xếp đổi URL mà không cuộn lên đầu trang.
 - **Bố cục danh sách phòng (chốt ngày 2026-12-18, bản vẽ trong `docs/ui/` đã cập nhật theo):** bố cục tham khảo trang danh sách phòng của một chuỗi homestay khác, chỉ lấy cách sắp xếp, không lấy nhận diện thương hiệu.
   - Thanh tìm kiếm có cơ sở, ngày và số khách, dính ở đầu trang khi cuộn. Trên điện thoại nó thu gọn thành nút mở bảng trượt.
-  - Máy tính (từ `lg`): cột "Bộ lọc" bên trái gồm giá mỗi đêm (chọn một) và tiện nghi (chọn nhiều). Chọn đến đâu URL đổi đến đó. Ô sắp xếp nằm bên phải tiêu đề.
-  - Dưới `lg`: hàng ba nút "Tiện nghi", "Giá", "Sắp xếp", mỗi nút mở một bảng trượt. Lựa chọn chỉ áp dụng khi bấm "Áp dụng". Nút hiện số bộ lọc đang chọn.
+  - Máy tính (từ `lg`): cột "Bộ lọc" bên trái gồm loại phòng (chọn nhiều), giá mỗi đêm (chọn một) và tiện nghi (chọn nhiều). Chọn đến đâu URL đổi đến đó. Ô sắp xếp nằm bên phải tiêu đề.
+  - Dưới `lg`: hàng nút "Loại", "Tiện nghi", "Giá", "Sắp xếp" (tìm combo thì không có "Giá"), mỗi nút mở một bảng trượt; khi đủ bốn nút thì ẩn icon trên màn hẹp hơn 480px. Lựa chọn chỉ áp dụng khi bấm "Áp dụng". Nút hiện số bộ lọc đang chọn.
   - Danh sách một cột. Từ `md`, thẻ nằm ngang với ảnh bên trái. Trên ảnh có nhãn "Còn phòng" hoặc "Đã kín" khi khách đã chọn ngày. Thẻ có mã, tên, ô sức chứa và diện tích kèm icon, nhãn tiện nghi, giá và nút "Xem phòng".
   - Dưới danh sách là thanh phân trang: nút trước/sau, số trang (trang đầu, trang cuối và các trang kề trang hiện tại, chỗ hở là "…") và dòng "Trang N / M · tổng số phòng". Tối đa 8 phòng mỗi trang, giống nhau ở điện thoại và máy tính; nút cao 44px trên điện thoại. Bản vẽ cập nhật ngày 2026-12-21.
   - Giá lọc theo ba khoảng có sẵn thay vì thanh kéo, vì ba khoảng ghi lên URL gọn hơn và dễ chia sẻ hơn.

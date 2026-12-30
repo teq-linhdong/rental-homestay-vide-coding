@@ -37,6 +37,7 @@ export async function getRooms(search: RoomListSearch): Promise<RoomListPage> {
         ...toStayQuery(search),
         ...(search.guests !== undefined && { khach: search.guests }),
         ...(search.price !== undefined && !search.kind && { gia: search.price }),
+        ...(search.roomTypes.length > 0 && { loai: search.roomTypes.join(",") }),
         ...(search.amenities.length > 0 && { "tien-nghi": search.amenities.join(",") }),
         xep: search.sort,
         ...(search.page !== undefined && { trang: search.page }),
@@ -106,6 +107,6 @@ export async function getRoom(slug: string): Promise<RoomDetail | null> {
 
 /** Phòng khác để gợi ý cuối trang chi tiết: trang đầu của danh sách, bỏ phòng đang xem. */
 export async function getOtherRooms(slug: string): Promise<RoomSummary[]> {
-  const page = await getRooms({ amenities: [], sort: DEFAULT_SORT });
+  const page = await getRooms({ roomTypes: [], amenities: [], sort: DEFAULT_SORT });
   return page.items.filter((room) => room.slug !== slug).slice(0, OTHER_ROOMS_LIMIT);
 }

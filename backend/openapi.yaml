@@ -115,6 +115,7 @@ paths:
         - $ref: "#/components/parameters/GuestsQuery"
         - $ref: "#/components/parameters/PriceRangeQuery"
         - $ref: "#/components/parameters/AmenitiesQuery"
+        - $ref: "#/components/parameters/RoomTypesQuery"
         - $ref: "#/components/parameters/SortQuery"
         - $ref: "#/components/parameters/PageQuery"
       responses:
@@ -1587,6 +1588,16 @@ components:
       schema:
         type: string
       example: ban-cong,bon-tam
+    RoomTypesQuery:
+      name: loai
+      in: query
+      required: false
+      description: >
+        Loại phòng (`standard`, `deluxe`, `premium`, `family-sky-villa`), cách nhau bằng dấu phẩy.
+        Phòng thuộc một trong các loại đã chọn; bỏ trống là mọi loại.
+      schema:
+        type: string
+      example: deluxe,premium
     SortQuery:
       name: xep
       in: query

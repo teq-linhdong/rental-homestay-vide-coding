@@ -92,6 +92,10 @@ func (h *RoomHandler) ListRooms(
 		query.AmenitySlugs = splitList(*params.TienNghi)
 	}
 
+	if params.Loai != nil {
+		query.RoomTypes = splitList(*params.Loai)
+	}
+
 	if params.Xep != nil {
 		query.Sort = string(*params.Xep)
 	}
