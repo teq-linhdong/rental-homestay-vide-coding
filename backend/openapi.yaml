@@ -182,7 +182,7 @@ paths:
   /api/v1/featured-rooms:
     get:
       operationId: listFeaturedRooms
-      summary: Phòng nổi bật trên trang chủ
+      summary: Phòng nổi bật trên trang chủ, tối đa 6 phòng theo thứ tự hiển thị
       tags: [rooms]
       responses:
         "501":
