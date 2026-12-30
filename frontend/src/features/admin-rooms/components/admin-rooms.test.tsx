@@ -9,10 +9,10 @@ import { mockServer } from "@/testing/mock-server";
 
 import { AdminRooms } from "./admin-rooms";
 
-const { replace } = vi.hoisted(() => ({ replace: vi.fn() }));
+const { replace, push } = vi.hoisted(() => ({ replace: vi.fn(), push: vi.fn() }));
 
 vi.mock("next/navigation", () => ({
-  useRouter: () => ({ replace, push: vi.fn() }),
+  useRouter: () => ({ replace, push }),
 }));
 
 const BRANCHES = "http://localhost:3000/api/v1/admin/branches";
@@ -72,12 +72,12 @@ const ROOMS_BODY = {
 
 type PutResolver = Parameters<typeof http.put>[1];
 
-function renderRooms() {
+function renderRooms(branch?: string) {
   const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
   render(
     <QueryClientProvider client={client}>
       <ToastProvider>
-        <AdminRooms />
+        <AdminRooms branch={branch} />
       </ToastProvider>
     </QueryClientProvider>,
   );
@@ -97,7 +97,79 @@ async function openEditRoom(user: ReturnType<typeof userEvent.setup>) {
   return screen.findByRole("form", { name: "Sửa phòng P.201" });
 }
 
+function useTwoBranches() {
+  const [hoTay] = BRANCHES_BODY.items;
+  mockServer.use(
+    http.get(BRANCHES, () =>
+      HttpResponse.json({
+        items: [
+          hoTay,
+          { ...hoTay, slug: "hoan-kiem", name: "Hoàn Kiếm" },
+          { ...hoTay, slug: "cau-giay", name: "Cầu Giấy" },
+        ],
+      }),
+    ),
+    http.get(ROOMS, () =>
+      HttpResponse.json({
+        items: [
+          ROOM_BODY,
+          { ...ROOM_BODY, slug: "phong-bon-tam", branchSlug: "hoan-kiem", name: "Phòng Bồn Tắm" },
+        ],
+      }),
+    ),
+  );
+}
+
+async function findRoomTable() {
+  return screen.findByRole("table", { name: "Danh sách phòng và giá" });
+}
+
 describe("AdminRooms", () => {
+  it("chỉ hiện phòng của cơ sở đang lọc", async () => {
+    useTwoBranches();
+
+    renderRooms("hoan-kiem");
+
+    const table = await findRoomTable();
+    expect(within(table).getByText("Phòng Bồn Tắm")).toBeInTheDocument();
+    expect(within(table).queryByText("Phòng Ban Công")).not.toBeInTheDocument();
+  });
+
+  it("cơ sở trên URL không tồn tại thì hiện mọi phòng", async () => {
+    useTwoBranches();
+
+    renderRooms("khong-co");
+
+    const table = await findRoomTable();
+    expect(within(table).getByText("Phòng Bồn Tắm")).toBeInTheDocument();
+    expect(within(table).getByText("Phòng Ban Công")).toBeInTheDocument();
+  });
+
+  it("cơ sở chưa có phòng thì báo trống", async () => {
+    useTwoBranches();
+
+    renderRooms("cau-giay");
+
+    expect(await screen.findByText("Cơ sở này chưa có phòng nào.")).toBeInTheDocument();
+  });
+
+  it("chọn cơ sở thì ghi bộ lọc lên URL, chọn tất cả thì bỏ", async () => {
+    const user = userEvent.setup();
+    useTwoBranches();
+
+    renderRooms("hoan-kiem");
+    await findRoomTable();
+    const select = screen.getByRole("combobox", { name: "Cơ sở:" });
+
+    await user.click(select);
+    await user.click(screen.getByRole("option", { name: "Hồ Tây" }));
+    expect(push).toHaveBeenLastCalledWith("/admin/phong-va-gia?co-so=ho-tay");
+
+    await user.click(select);
+    await user.click(screen.getByRole("option", { name: "Tất cả cơ sở" }));
+    expect(push).toHaveBeenLastCalledWith("/admin/phong-va-gia");
+  });
+
   it("hiện giá ngày, giá combo và trạng thái của phòng", async () => {
     useFixtures();
 

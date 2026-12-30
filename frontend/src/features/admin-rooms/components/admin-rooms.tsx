@@ -14,6 +14,14 @@ import {
   DialogTitle,
   DialogTrigger,
 } from "@/components/ui/dialog";
+import { Label } from "@/components/ui/label";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 import { paths } from "@/config/paths";
 import {
   listAdminBranches,
@@ -25,10 +33,14 @@ import { BranchForm } from "@/features/admin-rooms/components/branch-form";
 import { RoomEditDialog } from "@/features/admin-rooms/components/room-edit-dialog";
 import { RoomForm } from "@/features/admin-rooms/components/room-form";
 import { formatVnd } from "@/features/admin-rooms/utils/room-form";
+import { roomListHref } from "@/features/admin-rooms/utils/room-list-search";
 import { comboPrice, offeredHourCombos } from "@/utils/combo";
 
+/** Giá trị của mục "Tất cả cơ sở"; Radix không nhận chuỗi rỗng làm giá trị mục. */
+const ALL_BRANCHES = "all";
+
 /** Màn quản trị phòng và giá: cơ sở, danh sách phòng và form sửa phòng. Ẩn thay vì xóa. */
-export function AdminRooms() {
+export function AdminRooms({ branch }: { branch?: string | undefined }) {
   const router = useRouter();
   const queryClient = useQueryClient();
   const branchesQuery = useQuery({ queryKey: ["admin-branches"], queryFn: listAdminBranches });
@@ -45,6 +57,11 @@ export function AdminRooms() {
   const branches = branchesResult?.status === "ok" ? branchesResult.data : [];
   const rooms = roomsResult?.status === "ok" ? roomsResult.data : [];
   const selected = rooms.find((room) => room.slug === selectedSlug) ?? null;
+  // Slug trên URL không còn khớp cơ sở nào (đổi đường dẫn, gõ tay) thì hiện tất cả.
+  const filterBranch = branches.find((item) => item.slug === branch);
+  const visibleRooms = filterBranch
+    ? rooms.filter((room) => room.branchSlug === filterBranch.slug)
+    : rooms;
   const hasFailure =
     branchesResult?.status === "error" ||
     branchesResult?.status === "not_found" ||
@@ -61,7 +78,32 @@ export function AdminRooms() {
 
   return (
     <>
-      <AdminTopBar left="Phòng và giá" />
+      <AdminTopBar
+        left="Phòng và giá"
+        right={
+          <div className="flex items-center gap-2">
+            <Label htmlFor="co-so-phong">Cơ sở:</Label>
+            <Select
+              value={filterBranch?.slug ?? ALL_BRANCHES}
+              onValueChange={(value) => {
+                router.push(roomListHref(value === ALL_BRANCHES ? undefined : value));
+              }}
+            >
+              <SelectTrigger id="co-so-phong" className="h-9 w-auto min-w-40 text-sm">
+                <SelectValue placeholder="Tất cả cơ sở" />
+              </SelectTrigger>
+              <SelectContent align="end">
+                <SelectItem value={ALL_BRANCHES}>Tất cả cơ sở</SelectItem>
+                {branches.map((option) => (
+                  <SelectItem key={option.slug} value={option.slug}>
+                    {option.name}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+          </div>
+        }
+      />
       <section className="flex flex-col gap-6 p-7">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div className="flex flex-col gap-1">
@@ -120,7 +162,8 @@ export function AdminRooms() {
             <BranchList branches={branches} onSaved={refresh} />
 
             <RoomTable
-              rooms={rooms}
+              rooms={visibleRooms}
+              emptyText={filterBranch ? "Cơ sở này chưa có phòng nào." : "Chưa có phòng nào."}
               branches={branches}
               selectedSlug={selectedSlug}
               onSelect={setSelectedSlug}
@@ -194,14 +237,16 @@ function RoomTable({
   branches,
   selectedSlug,
   onSelect,
+  emptyText,
 }: {
   rooms: AdminRoom[];
   branches: AdminBranch[];
   selectedSlug: string | null;
   onSelect: (slug: string) => void;
+  emptyText: string;
 }) {
   if (rooms.length === 0) {
-    return <p className="text-sm text-muted-foreground">Chưa có phòng nào.</p>;
+    return <p className="text-sm text-muted-foreground">{emptyText}</p>;
   }
 
   return (
