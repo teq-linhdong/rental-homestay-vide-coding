@@ -416,7 +416,7 @@ Bản vẽ được duyệt ngày 2026-12-29: [room-combo.html](ui/room-combo.ht
 - Combo đêm là loại đơn mới (`stay_kind = overnight`, `check_out` = `check_in` + 1), chung lịch với mọi đơn khác. Giờ 21:00, 09:00 và khung 10:00–21:00 cố định trong code, chưa đưa vào `settings`.
 - URL: `kieu=gio&ngay=&tu=&so-gio=&combo=2h|3h|4h|6h|7h` cho combo theo giờ, `kieu=qua-dem&ngay=` cho combo đêm.
 - Tìm theo combo thì ẩn bộ lọc giá một đêm.
-- **Dữ liệu phòng thật (2026-12-30):** `backend/seed/kove.sql` (`make db-seed-kove`) thêm Kove Home 1 và 2, ẩn cơ sở mẫu, không xóa dữ liệu. Giá một ngày lấy từ "Combo ngày". Không nạp giảm giá, điểm đánh giá, loại phòng (schema không có; phòng PREMIUM được đánh dấu nổi bật); ảnh chưa nạp.
+- **Dữ liệu phòng thật (2026-12-30):** `backend/seed/kove.sql` (`make db-seed-kove`) thêm Kove Home 1, 2 và Kove Living, ẩn cơ sở mẫu, không xóa dữ liệu. Giá một ngày lấy từ "Combo ngày". Không nạp giảm giá, điểm đánh giá, loại phòng (schema không có; phòng PREMIUM được đánh dấu nổi bật); ảnh chưa nạp.
 
 ### Combo 3h, 6h và gói theo từng phòng (chốt 2026-12-30, việc 3.13)
 
@@ -430,6 +430,8 @@ Bản vẽ được duyệt ngày 2026-12-30: [room-combo-3h6h.html](ui/room-com
 - Trong kết quả tìm, thẻ phòng ghi "cho N giờ" dưới tổng tiền, không ghi tên combo, vì phòng có thể không bán đúng gói khách tìm. Ô tìm vẫn giữ gói đang có trên URL.
 - Tìm theo combo giờ chỉ liệt kê phòng có combo theo giờ; tìm combo đêm chỉ liệt kê phòng có giá combo đêm. Danh sách gói ở ô tìm kiếm là hợp các gói của cơ sở đang chọn (`Branch.combos`).
 - Tìm chưa chọn ngày vẫn lọc theo kiểu đặt như trên.
+- Khách vào phòng với số giờ ngắn hơn gói (2 giờ ở gói 3h): bấm thêm giờ rồi vẫn bớt lại được về số giờ đó.
+- Trang quản trị tạo đơn điện thoại chỉ cho chọn kiểu đặt mà phòng bán; phòng chỉ có giá ngày thì không có nút chọn kiểu.
 - Thẻ phòng ghi giá gói theo giờ ngắn nhất kèm số giờ (`hourlyPriceFrom`, `hourlyFromHours`); hai trường này null khi phòng không có combo giờ, thẻ ghi giá ngày.
 
 ### Thuê theo đêm và theo giờ (chốt ngày 2026-12-18, phần theo giờ được thay bằng combo ở trên)

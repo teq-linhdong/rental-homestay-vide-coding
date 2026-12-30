@@ -56,6 +56,7 @@ export function ComboPicker({
     extraHours,
     onExtraHoursChange,
     canAddHour,
+    minExtraHours,
     slotWindow,
     earliestHour,
     unavailable,
@@ -146,7 +147,7 @@ export function ComboPicker({
               variant="outline"
               size="icon"
               aria-label="Bớt giờ"
-              disabled={disabled || extraHours <= 0}
+              disabled={disabled || extraHours <= minExtraHours}
               onClick={() => onExtraHoursChange(extraHours - 1)}
             >
               <MinusIcon aria-hidden="true" />

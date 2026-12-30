@@ -257,3 +257,34 @@ it("thuê ngắn hơn gói vào cuối ngày: ô giờ nhận vẫn đúng giờ
 
   expect(screen.getByRole("combobox", { name: "Giờ nhận" })).toHaveTextContent("20:00");
 });
+
+it("thuê 2 giờ ở gói 3h: thêm giờ rồi bớt lại được về 2 giờ", async () => {
+  const user = userEvent.setup();
+  mockServer.use(
+    http.get(QUOTE, ({ request }) => {
+      const hours = Number(new URL(request.url).searchParams.get("so-gio"));
+      return HttpResponse.json({
+        kind: "hour",
+        date: "2099-12-20",
+        startHour: 14,
+        hours,
+        totalPrice: 610000,
+        appliedCombo: "3h",
+        extraHours: 0,
+        chosenPrice: null,
+      });
+    }),
+  );
+
+  renderPanel({ defaultKind: "hour", comboPrices: THREE_SIX_PRICES, hours: 2 });
+  const less = screen.getByRole("button", { name: "Bớt giờ" });
+  expect(await screen.findByText("14:00 – 16:00 (2 giờ)")).toBeInTheDocument();
+  expect(less).toBeDisabled();
+
+  await user.click(screen.getByRole("button", { name: "Thêm giờ" }));
+  expect(await screen.findByText("14:00 – 17:00 (3 giờ)")).toBeInTheDocument();
+  await user.click(less);
+
+  expect(await screen.findByText("14:00 – 16:00 (2 giờ)")).toBeInTheDocument();
+  expect(less).toBeDisabled();
+});

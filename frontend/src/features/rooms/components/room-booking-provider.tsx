@@ -67,6 +67,8 @@ type RoomBooking = {
   extraHours: number;
   onExtraHoursChange: (hours: number) => void;
   canAddHour: boolean;
+  /** Mức thấp nhất của `extraHours`: âm khi khách vào với số giờ ngắn hơn gói đang chọn. */
+  minExtraHours: number;
   /** Khung giờ của combo đang chọn; số giờ tối thiểu hạ xuống khi khách thuê ngắn hơn gói. */
   slotWindow: HourlyWindow;
   /** Giờ sớm nhất chọn được trong ngày đã chọn: hôm nay thì sau giờ hiện tại. */
@@ -240,6 +242,11 @@ export function RoomBookingProvider({
     extraHours,
     onExtraHoursChange: setWantedExtra,
     canAddHour,
+    // Giữ được đường quay lại số giờ khách tìm sau khi bấm thêm giờ.
+    minExtraHours:
+      hourCombo === initialHourCombo && wantedHours !== undefined
+        ? Math.min(0, wantedHours - COMBO_HOURS[hourCombo])
+        : 0,
     slotWindow,
     earliestHour,
     guests,
