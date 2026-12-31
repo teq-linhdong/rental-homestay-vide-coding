@@ -449,6 +449,14 @@ Bản vẽ được duyệt ngày 2026-12-30: [room-combo-3h6h.html](ui/room-com
 - Trang quản trị tạo đơn điện thoại chỉ cho chọn kiểu đặt mà phòng bán; phòng chỉ có giá ngày thì không có nút chọn kiểu.
 - Thẻ phòng ghi giá gói theo giờ ngắn nhất kèm số giờ (`hourlyPriceFrom`, `hourlyFromHours`); hai trường này null khi phòng không có combo giờ, thẻ ghi giá ngày.
 
+### Icon tiện nghi (duyệt 2026-12-30)
+
+Mục "Tiện nghi trong phòng" ở trang chi tiết phòng hiện một icon `lucide-react` cho từng tiện nghi (`features/rooms/components/room-feature-list.tsx`). Nhãn tiện nghi dưới tên phòng và trên thẻ phòng không có icon.
+
+- Icon chọn theo **tên** tiện nghi (không phân biệt hoa thường), vì API chỉ trả `features` là danh sách tên và chưa cần đổi hợp đồng cho việc trang trí.
+- Tên chưa gán thì hiện dấu tích. Thêm hay đổi tên tiện nghi (hiện chỉ làm bằng SQL, seed) thì sửa bảng icon cùng lúc.
+- Không dùng logo thương hiệu (Netflix, YouTube); ban công dùng hình lan can vì bộ icon không có hình ban công.
+
 ### Trạng thái chờ dữ liệu (duyệt 2026-12-30)
 
 Bản vẽ [loading-states.html](ui/loading-states.html). Spinner dùng chung ở `components/ui/spinner.tsx` (`Spinner`, `LoadingArea`); không tự viết chữ "Đang tải…" thay cho nó.
