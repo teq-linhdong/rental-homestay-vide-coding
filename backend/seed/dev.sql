@@ -15,7 +15,7 @@ INSERT INTO branches (slug, name, district, address, map_url, lat, lng, sort_ord
 INSERT INTO amenities (code, name, sort_order, is_highlight) VALUES
     ('ban-cong', 'Ban công', 1, true),
     ('bon-tam', 'Bồn tắm', 2, true),
-    ('bep', 'Bếp', 3, true),
+    ('bep', 'Bếp', 3, false),
     ('may-lanh', 'Máy lạnh', 4, false),
     ('wifi', 'Wifi', 5, false);
 
