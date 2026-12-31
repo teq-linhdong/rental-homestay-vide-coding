@@ -224,7 +224,7 @@ func TestListRoomsCarriesCoverAndHighlightAmenities(t *testing.T) {
 		highlights = append(highlights, amenity.Label)
 	}
 
-	if want := []string{"Ban công", "Bếp"}; !slices.Equal(highlights, want) {
+	if want := []string{"Ban công"}; !slices.Equal(highlights, want) {
 		t.Errorf("tiện nghi nổi bật = %v, want %v", highlights, want)
 	}
 }

@@ -1,6 +1,7 @@
 -- Dữ liệu phòng thật của Kove Home 1, Kove Home 2 và Kove Living. Lệnh: make db-seed-kove
 -- Chỉ thêm, chạy lại được: dòng đã có được giữ nguyên, nên giá và nội dung admin đã sửa không bị ghi đè.
--- Ngoại lệ: các cơ sở mẫu của dev.sql (nếu có) bị ẩn, không bị xóa. Không chạy dev.sql hay e2e.sql kèm theo
+-- Ngoại lệ: các cơ sở mẫu của dev.sql (nếu có) bị ẩn, không bị xóa; cờ tiện nghi nổi bật được đặt lại.
+-- Không chạy dev.sql hay e2e.sql kèm theo
 -- trên database thật.
 --
 -- Gói để NULL là phòng không bán gói đó. Chưa có: ảnh, giảm giá, điểm đánh giá.
@@ -20,24 +21,30 @@ ON CONFLICT (slug) DO NOTHING;
 INSERT INTO amenities (code, name, sort_order, is_highlight) VALUES
     ('ban-cong', 'Ban công', 1, true),
     ('bon-tam', 'Bồn tắm', 2, true),
-    ('bep', 'Bếp', 3, true),
+    ('bep', 'Bếp', 3, false),
     ('giuong-king', 'Giường Size King', 6, false),
     ('sofa', 'Sofa', 7, false),
     ('may-chieu', 'Máy chiếu', 8, false),
     ('netflix-youtube', 'Netflix & YouTube', 9, false),
     ('nha-ve-sinh-rieng', 'Nhà vệ sinh riêng', 10, false),
     ('ban-trang-diem', 'Bàn tiện ích/trang điểm', 11, false),
-    ('cua-so', 'Cửa sổ', 12, false),
-    ('san-sau', 'Sân sau', 13, false),
+    ('cua-so', 'Cửa sổ', 12, true),
+    ('san-sau', 'Sân sau', 13, true),
     ('board-game', 'Board Game', 14, false),
     ('tv-netflix', 'TV/Netflix', 15, false),
     ('tu-lanh', 'Tủ lạnh', 16, false),
-    ('may-giat', 'Máy giặt riêng', 17, false),
+    ('may-giat', 'Máy giặt riêng', 17, true),
     ('san-vuon', 'Sân vườn', 18, false),
-    ('landmark-view', 'Landmark View', 19, false),
-    ('city-view', 'City View', 20, false),
+    ('landmark-view', 'Landmark View', 19, true),
+    ('city-view', 'City View', 20, true),
     ('2-phong-ngu', '2 phòng ngủ', 21, false)
 ON CONFLICT (code) DO NOTHING;
+
+-- Tiện nghi nổi bật (hiện trên thẻ phòng). Đặt lại cả cho dòng đã có, vì admin chưa sửa được cờ này.
+UPDATE amenities
+SET is_highlight = code IN ('ban-cong', 'bon-tam', 'cua-so', 'san-sau', 'may-giat', 'landmark-view', 'city-view')
+WHERE is_highlight IS DISTINCT FROM
+      (code IN ('ban-cong', 'bon-tam', 'cua-so', 'san-sau', 'may-giat', 'landmark-view', 'city-view'));
 
 -- Phòng 2 khách; phòng loại PREMIUM được đưa lên trang chủ; tầng suy từ số phòng.
 CREATE TEMPORARY TABLE kove_rooms (

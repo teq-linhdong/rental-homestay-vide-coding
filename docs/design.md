@@ -449,6 +449,10 @@ Bản vẽ được duyệt ngày 2026-12-30: [room-combo-3h6h.html](ui/room-com
 - Trang quản trị tạo đơn điện thoại chỉ cho chọn kiểu đặt mà phòng bán; phòng chỉ có giá ngày thì không có nút chọn kiểu.
 - Thẻ phòng ghi giá gói theo giờ ngắn nhất kèm số giờ (`hourlyPriceFrom`, `hourlyFromHours`); hai trường này null khi phòng không có combo giờ, thẻ ghi giá ngày.
 
+### Tiện nghi nổi bật (chốt 2026-12-31)
+
+Thẻ phòng và hàng nhãn dưới tên phòng ở trang chi tiết chỉ hiện tiện nghi nổi bật (`amenities.is_highlight`, API trả ở `amenities`); mục "Tiện nghi trong phòng" hiện đủ (`features`). Danh sách nổi bật: Ban công, Bồn tắm, Cửa sổ, Sân sau, Máy giặt riêng, Landmark View, City View. Bếp không còn nổi bật. Cờ này đặt trong seed (`backend/seed/kove.sql`, chạy lại là đặt lại theo danh sách), trang admin chưa sửa được.
+
 ### Icon tiện nghi (duyệt 2026-12-30)
 
 Mục "Tiện nghi trong phòng" ở trang chi tiết phòng hiện một icon `lucide-react` cho từng tiện nghi (`features/rooms/components/room-feature-list.tsx`). Nhãn tiện nghi dưới tên phòng và trên thẻ phòng không có icon.
