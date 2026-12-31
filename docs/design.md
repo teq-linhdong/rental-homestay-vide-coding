@@ -451,7 +451,7 @@ Bản vẽ được duyệt ngày 2026-12-30: [room-combo-3h6h.html](ui/room-com
 
 ### Tiện nghi nổi bật (chốt 2026-12-31)
 
-Thẻ phòng và hàng nhãn dưới tên phòng ở trang chi tiết chỉ hiện tiện nghi nổi bật (`amenities.is_highlight`, API trả ở `amenities`); mục "Tiện nghi trong phòng" hiện đủ (`features`). Danh sách nổi bật: Ban công, Bồn tắm, Cửa sổ, Sân sau, Máy giặt riêng, Landmark View, City View. Bếp không còn nổi bật. Cờ này đặt trong seed (`backend/seed/kove.sql`, chạy lại là đặt lại theo danh sách), trang admin chưa sửa được.
+Thẻ phòng và hàng nhãn dưới tên phòng ở trang chi tiết chỉ hiện tiện nghi nổi bật (`amenities.is_highlight`, API trả ở `amenities`); mục "Tiện nghi trong phòng" hiện đủ (`features`). Danh sách nổi bật: Ban công, Bồn tắm, Cửa sổ, Sân vườn, Máy giặt riêng, Landmark View, City View. Bếp không còn nổi bật. Cờ này đặt trong seed (`backend/seed/kove.sql`, chạy lại là đặt lại theo danh sách), trang admin chưa sửa được.
 
 ### Icon tiện nghi (duyệt 2026-12-30)
 

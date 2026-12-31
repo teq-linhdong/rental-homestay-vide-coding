@@ -29,12 +29,12 @@ INSERT INTO amenities (code, name, sort_order, is_highlight) VALUES
     ('nha-ve-sinh-rieng', 'Nhà vệ sinh riêng', 10, false),
     ('ban-trang-diem', 'Bàn tiện ích/trang điểm', 11, false),
     ('cua-so', 'Cửa sổ', 12, true),
-    ('san-sau', 'Sân sau', 13, true),
+    ('san-sau', 'Sân sau', 13, false),
     ('board-game', 'Board Game', 14, false),
     ('tv-netflix', 'TV/Netflix', 15, false),
     ('tu-lanh', 'Tủ lạnh', 16, false),
     ('may-giat', 'Máy giặt riêng', 17, true),
-    ('san-vuon', 'Sân vườn', 18, false),
+    ('san-vuon', 'Sân vườn', 18, true),
     ('landmark-view', 'Landmark View', 19, true),
     ('city-view', 'City View', 20, true),
     ('2-phong-ngu', '2 phòng ngủ', 21, false)
@@ -42,9 +42,9 @@ ON CONFLICT (code) DO NOTHING;
 
 -- Tiện nghi nổi bật (hiện trên thẻ phòng). Đặt lại cả cho dòng đã có, vì admin chưa sửa được cờ này.
 UPDATE amenities
-SET is_highlight = code IN ('ban-cong', 'bon-tam', 'cua-so', 'san-sau', 'may-giat', 'landmark-view', 'city-view')
+SET is_highlight = code IN ('ban-cong', 'bon-tam', 'cua-so', 'san-vuon', 'may-giat', 'landmark-view', 'city-view')
 WHERE is_highlight IS DISTINCT FROM
-      (code IN ('ban-cong', 'bon-tam', 'cua-so', 'san-sau', 'may-giat', 'landmark-view', 'city-view'));
+      (code IN ('ban-cong', 'bon-tam', 'cua-so', 'san-vuon', 'may-giat', 'landmark-view', 'city-view'));
 
 -- Phòng 2 khách; phòng loại PREMIUM được đưa lên trang chủ; tầng suy từ số phòng.
 CREATE TEMPORARY TABLE kove_rooms (
