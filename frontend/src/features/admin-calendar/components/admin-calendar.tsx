@@ -3,7 +3,7 @@
 import { useQueries, useQuery, useQueryClient } from "@tanstack/react-query";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useEffect, useState, type FormEvent } from "react";
+import { useEffect, useState, type CSSProperties, type FormEvent } from "react";
 
 import { AdminTopBar } from "@/components/admin-top-bar";
 import { DatePicker } from "@/components/forms/date-picker";
@@ -32,6 +32,13 @@ import {
   deleteRoomBlock,
   type RoomBlockStay,
 } from "@/features/admin-calendar/api/room-block";
+import {
+  CALENDAR_STATUSES,
+  filterRooms,
+  itemStatus,
+  toggleStatus,
+  type CalendarStatus,
+} from "@/features/admin-calendar/utils/calendar-filter";
 import { calendarHref, type CalendarSearch } from "@/features/admin-calendar/utils/calendar-search";
 import {
   addDays,
@@ -51,6 +58,14 @@ const HATCH = {
 
 /** Giá trị của mục "Tất cả cơ sở" trong dropdown; Radix không nhận chuỗi rỗng làm giá trị mục. */
 const ALL_BRANCHES = "all";
+
+/** Ô màu trên nút lọc, cũng là chú thích màu của lịch. */
+const STATUS_SWATCHES: Record<CalendarStatus, { className: string; style?: CSSProperties }> = {
+  "da-xac-nhan": { className: "bg-secondary" },
+  "cho-duyet": { className: "bg-accent/30" },
+  "da-khoa": { className: "", style: HATCH },
+  trong: { className: "border border-border bg-card" },
+};
 
 const WEEKDAY_LABELS = ["T2", "T3", "T4", "T5", "T6", "T7", "CN"];
 
@@ -122,7 +137,17 @@ export function AdminCalendar({ search }: { search: CalendarSearch }) {
     if (calendarResult?.status === "unauthorized") router.replace(paths.adminLogin);
   }, [calendarResult, router]);
 
-  const selectedBlock = calendar?.rooms
+  const { statuses } = search;
+  const visibleRooms = calendar ? filterRooms(calendar.rooms, days, statuses) : [];
+
+  function applyStatuses(next: CalendarStatus[]) {
+    router.push(calendarHref({ branch: search.branch, week: search.week, statuses: next }), {
+      scroll: false,
+    });
+  }
+
+  // Chỉ mở lại được khóa đang hiện; phòng bị bộ lọc ẩn thì không tính.
+  const selectedBlock = visibleRooms
     .flatMap((room) => room.items)
     .find((item) => item.kind === "block" && item.blockId === selectedBlockId);
 
@@ -225,7 +250,7 @@ export function AdminCalendar({ search }: { search: CalendarSearch }) {
       <Select
         value={branch ?? ""}
         onValueChange={(value) => {
-          router.push(calendarHref({ branch: value, week }));
+          router.push(calendarHref({ branch: value, week, statuses }));
         }}
       >
         <SelectTrigger id="co-so-lich" className="h-9 w-auto min-w-40 text-sm">
@@ -251,7 +276,7 @@ export function AdminCalendar({ search }: { search: CalendarSearch }) {
           <div className="flex flex-wrap items-center gap-2 text-sm">
             <Link
               className="rounded-md border border-border px-3 py-1.5 hover:bg-secondary"
-              href={calendarHref({ branch, week: addDays(week, -7) })}
+              href={calendarHref({ branch, week: addDays(week, -7), statuses })}
             >
               ‹ Tuần trước
             </Link>
@@ -260,11 +285,54 @@ export function AdminCalendar({ search }: { search: CalendarSearch }) {
             </span>
             <Link
               className="rounded-md border border-border px-3 py-1.5 hover:bg-secondary"
-              href={calendarHref({ branch, week: nextWeek })}
+              href={calendarHref({ branch, week: nextWeek, statuses })}
             >
               Tuần sau ›
             </Link>
           </div>
+        </div>
+
+        <div
+          role="group"
+          aria-label="Lọc theo trạng thái"
+          className="flex flex-wrap items-center gap-2 text-sm"
+        >
+          <span className="text-muted-foreground">Lọc:</span>
+          {CALENDAR_STATUSES.map(({ slug, label }) => {
+            const pressed = statuses.includes(slug);
+            const swatch = STATUS_SWATCHES[slug];
+
+            return (
+              <button
+                key={slug}
+                type="button"
+                aria-pressed={pressed}
+                className={`flex h-9 items-center gap-2 rounded-full border bg-card px-3.5 hover:bg-secondary ${pressed ? "border-primary font-semibold ring-1 ring-primary" : "border-border"}`}
+                onClick={() => {
+                  applyStatuses(toggleStatus(statuses, slug));
+                }}
+              >
+                <span
+                  className={`size-3.5 rounded ${swatch.className}`}
+                  style={swatch.style}
+                  aria-hidden="true"
+                />
+                {label}
+              </button>
+            );
+          })}
+          {statuses.length > 0 ? (
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              onClick={() => {
+                applyStatuses([]);
+              }}
+            >
+              Bỏ lọc
+            </Button>
+          ) : null}
         </div>
 
         {calendarResult?.status === "error" || calendarResult?.status === "not_found" ? (
@@ -277,7 +345,13 @@ export function AdminCalendar({ search }: { search: CalendarSearch }) {
           <LoadingArea label="Đang tải lịch" />
         ) : null}
 
-        {calendar ? (
+        {calendar && statuses.length > 0 && visibleRooms.length === 0 ? (
+          <p className="rounded-xl border border-border bg-card p-7 text-center text-sm text-muted-foreground">
+            Không có phòng nào khớp bộ lọc trong tuần này.
+          </p>
+        ) : null}
+
+        {calendar && (statuses.length === 0 || visibleRooms.length > 0) ? (
           <div className="max-h-[32rem] overflow-auto rounded-xl border border-border bg-card">
             <div className="grid min-w-[44rem] grid-cols-[9rem_repeat(7,1fr)] text-sm">
               <div className="sticky top-0 left-0 z-20 bg-secondary p-2 font-semibold text-primary-deep">
@@ -291,12 +365,13 @@ export function AdminCalendar({ search }: { search: CalendarSearch }) {
                   {WEEKDAY_LABELS[i]} {day.slice(8, 10)}
                 </div>
               ))}
-              {calendar.rooms.map((room) => (
+              {visibleRooms.map((room) => (
                 <RoomRow
                   key={room.slug}
                   name={room.name}
                   items={room.items}
                   days={days}
+                  statuses={statuses}
                   selectedBlockId={selectedBlockId}
                   onSelectBlock={setSelectedBlockId}
                 />
@@ -305,18 +380,7 @@ export function AdminCalendar({ search }: { search: CalendarSearch }) {
           </div>
         ) : null}
 
-        <div className="flex flex-wrap items-center gap-4 text-sm text-muted-foreground">
-          <span className="flex items-center gap-2">
-            <span className="size-4 rounded bg-secondary" aria-hidden="true" /> Đã xác nhận
-          </span>
-          <span className="flex items-center gap-2">
-            <span className="size-4 rounded bg-accent/30" aria-hidden="true" /> Chờ duyệt
-          </span>
-          <span className="flex items-center gap-2">
-            <span className="size-4 rounded" style={HATCH} aria-hidden="true" /> Đã khóa
-          </span>
-          <span>Ô trống để trắng</span>
-        </div>
+        <p className="text-sm text-muted-foreground">Ô trống để trắng.</p>
 
         <div className="grid gap-5 md:grid-cols-2">
           <form
@@ -502,12 +566,14 @@ function RoomRow({
   name,
   items,
   days,
+  statuses,
   selectedBlockId,
   onSelectBlock,
 }: {
   name: string;
   items: AdminCalendarItem[];
   days: string[];
+  statuses: CalendarStatus[];
   selectedBlockId: number | null;
   onSelectBlock: (id: number) => void;
 }) {
@@ -539,6 +605,7 @@ function RoomRow({
                 key={`${item.startAt}-${item.bookingCode ?? item.blockId ?? ""}`}
                 label={`${name} ${day}`}
                 item={item}
+                dimmed={statuses.length > 0 && !statuses.includes(itemStatus(item))}
                 selectedBlockId={selectedBlockId}
                 onSelectBlock={onSelectBlock}
               />
@@ -564,11 +631,14 @@ function ChipText({ range, text }: { range: string | null; text: string }) {
 function CalendarChip({
   label,
   item,
+  dimmed,
   selectedBlockId,
   onSelectBlock,
 }: {
   label: string;
   item: AdminCalendarItem;
+  /** Không thuộc trạng thái đang lọc: làm mờ chứ không ẩn, để ô đã kín không trông như ô trống. */
+  dimmed: boolean;
   selectedBlockId: number | null;
   onSelectBlock: (id: number) => void;
 }) {
@@ -584,7 +654,7 @@ function CalendarChip({
         type="button"
         aria-pressed={selected}
         aria-label={`${label}: đã khóa${labelSuffix}`}
-        className={`flex min-h-9 w-full grow flex-col items-center justify-center rounded px-1 text-xs text-muted-foreground ${selected ? "ring-2 ring-primary" : ""}`}
+        className={`flex min-h-9 w-full grow flex-col items-center justify-center rounded px-1 text-xs text-muted-foreground ${selected ? "ring-2 ring-primary" : ""} ${dimmed ? "opacity-25" : ""}`}
         style={HATCH}
         onClick={() => {
           if (id !== null) onSelectBlock(id);
@@ -600,7 +670,7 @@ function CalendarChip({
   return (
     <div
       aria-label={`${label}: đơn ${item.bookingCode ?? ""}${labelSuffix}`}
-      className={`flex min-h-9 grow flex-col items-center justify-center rounded px-1 text-center text-xs font-semibold ${confirmed ? "bg-secondary text-primary-deep" : "bg-accent/30 text-accent-foreground"}`}
+      className={`flex min-h-9 grow flex-col items-center justify-center rounded px-1 text-center text-xs font-semibold ${confirmed ? "bg-secondary text-primary-deep" : "bg-accent/30 text-accent-foreground"} ${dimmed ? "opacity-25" : ""}`}
     >
       <ChipText range={range} text={item.bookingCode ?? ""} />
     </div>

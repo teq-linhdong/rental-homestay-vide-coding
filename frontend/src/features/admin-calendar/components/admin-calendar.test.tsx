@@ -5,15 +5,16 @@ import { http, HttpResponse } from "msw";
 import { describe, expect, it, vi } from "vitest";
 
 import { ToastProvider } from "@/components/ui/toast";
+import type { CalendarStatus } from "@/features/admin-calendar/utils/calendar-filter";
 import { setDesktopViewport } from "@/testing/browser-apis";
 import { mockServer } from "@/testing/mock-server";
 
 import { AdminCalendar } from "./admin-calendar";
 
-const { replace } = vi.hoisted(() => ({ replace: vi.fn() }));
+const { replace, push } = vi.hoisted(() => ({ replace: vi.fn(), push: vi.fn() }));
 
 vi.mock("next/navigation", () => ({
-  useRouter: () => ({ replace, push: vi.fn() }),
+  useRouter: () => ({ replace, push }),
 }));
 
 const BRANCHES = "http://localhost:3000/api/v1/branches";
@@ -49,12 +50,12 @@ const CALENDAR_BODY = {
   ],
 };
 
-function renderCalendar() {
+function renderCalendar(statuses: CalendarStatus[] = []) {
   const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
   render(
     <QueryClientProvider client={client}>
       <ToastProvider>
-        <AdminCalendar search={{ branch: "ho-tay", week: "2027-01-04" }} />
+        <AdminCalendar search={{ branch: "ho-tay", week: "2027-01-04", statuses }} />
       </ToastProvider>
     </QueryClientProvider>,
   );
@@ -126,6 +127,67 @@ describe("AdminCalendar", () => {
     expect(morning.compareDocumentPosition(afternoon)).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
     expect(afternoon.compareDocumentPosition(block)).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
     expect(screen.getByLabelText("P.201 Ban Công 2027-01-06: trống")).toBeInTheDocument();
+  });
+
+  it("lọc trạng thái: ẩn phòng không khớp và làm mờ mục khác trạng thái", async () => {
+    mockServer.use(
+      http.get(BRANCHES, () => HttpResponse.json([{ slug: "ho-tay", name: "Hồ Tây" }])),
+      http.get(CALENDAR, () =>
+        HttpResponse.json({
+          ...CALENDAR_BODY,
+          rooms: [...CALENDAR_BODY.rooms, { slug: "p-105", name: "P.105", items: [] }],
+        }),
+      ),
+    );
+
+    renderCalendar(["cho-duyet"]);
+
+    const pending = await screen.findByLabelText("P.201 Ban Công 2027-01-05: đơn HH-K7P2QM");
+    expect(pending).not.toHaveClass("opacity-25");
+    expect(
+      screen.getByRole("button", { name: "P.201 Ban Công 2027-01-08: đã khóa 14–17" }),
+    ).toHaveClass("opacity-25");
+    // Form khóa vẫn liệt kê mọi phòng, nên chỉ kiểm tra ô trên lưới.
+    expect(screen.queryByLabelText("P.105 2027-01-05: trống")).not.toBeInTheDocument();
+  });
+
+  it("không phòng nào khớp bộ lọc thì báo rõ", async () => {
+    mockServer.use(
+      http.get(BRANCHES, () => HttpResponse.json([{ slug: "ho-tay", name: "Hồ Tây" }])),
+      http.get(CALENDAR, () => HttpResponse.json(CALENDAR_BODY)),
+    );
+
+    renderCalendar(["da-xac-nhan"]);
+
+    expect(
+      await screen.findByText("Không có phòng nào khớp bộ lọc trong tuần này."),
+    ).toBeInTheDocument();
+  });
+
+  it("bấm nút lọc thì ghi lên URL, giữ cơ sở và tuần; đổi tuần vẫn giữ bộ lọc", async () => {
+    const user = userEvent.setup();
+    mockServer.use(
+      http.get(BRANCHES, () => HttpResponse.json([{ slug: "ho-tay", name: "Hồ Tây" }])),
+      http.get(CALENDAR, () => HttpResponse.json(CALENDAR_BODY)),
+    );
+
+    renderCalendar(["cho-duyet"]);
+    const base = "/admin/lich?co-so=ho-tay&tuan=2027-01-04";
+
+    expect(screen.getByRole("button", { name: "Chờ duyệt" })).toHaveAttribute(
+      "aria-pressed",
+      "true",
+    );
+    await user.click(screen.getByRole("button", { name: "Trống" }));
+    expect(push).toHaveBeenLastCalledWith(`${base}&trang-thai=cho-duyet%2Ctrong`, {
+      scroll: false,
+    });
+    await user.click(screen.getByRole("button", { name: "Bỏ lọc" }));
+    expect(push).toHaveBeenLastCalledWith(base, { scroll: false });
+    expect(screen.getByRole("link", { name: "Tuần sau ›" })).toHaveAttribute(
+      "href",
+      "/admin/lich?co-so=ho-tay&tuan=2027-01-11&trang-thai=cho-duyet",
+    );
   });
 
   it("không gửi khóa khi chưa chọn phòng", async () => {
