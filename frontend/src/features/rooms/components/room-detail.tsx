@@ -1,4 +1,4 @@
-import { CheckIcon, MapPinIcon, MaximizeIcon, UsersIcon } from "lucide-react";
+import { MapPinIcon, MaximizeIcon, UsersIcon } from "lucide-react";
 import Link from "next/link";
 
 import { GoogleMapEmbed } from "@/components/maps/google-map-embed";
@@ -9,6 +9,7 @@ import { getOtherRooms } from "@/features/rooms/api/get-rooms";
 import { RoomAvailability } from "@/features/rooms/components/room-availability";
 import { RoomBookingProvider } from "@/features/rooms/components/room-booking-provider";
 import { RoomCard } from "@/features/rooms/components/room-card";
+import { RoomFeatureList } from "@/features/rooms/components/room-feature-list";
 import { RoomGallery } from "@/features/rooms/components/room-gallery";
 import { RoomMobileBookingBar } from "@/features/rooms/components/room-mobile-booking-bar";
 import { RoomPricePanel } from "@/features/rooms/components/room-price-panel";
@@ -213,14 +214,7 @@ export async function RoomDetail({ room, search }: { room: RoomDetailData; searc
             </Section>
 
             <Section title="Tiện nghi trong phòng">
-              <ul className="grid grid-cols-2 gap-x-4 gap-y-2">
-                {room.features.map((feature) => (
-                  <li key={feature} className="flex items-center gap-2">
-                    <CheckIcon aria-hidden="true" className="size-4 shrink-0 text-primary-deep" />
-                    {feature}
-                  </li>
-                ))}
-              </ul>
+              <RoomFeatureList features={room.features} />
             </Section>
 
             <RoomAvailability />
